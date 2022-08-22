@@ -1,5 +1,4 @@
 import React from 'react';
-// import ISearchBox from '../../../../types/ISearchBox';
 
 /**
  * The ISearchBox type interface.
