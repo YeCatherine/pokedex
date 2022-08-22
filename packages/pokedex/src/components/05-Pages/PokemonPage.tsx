@@ -10,7 +10,7 @@ import {
   Row
 } from 'react-bootstrap';
 import EvolutionChain from '../02-Organisms/EvolutionChain/EvolutionChain';
-import { useGlobalContext } from '../../services/Context';
+import { useGlobalContext } from '@/context/Context';
 import PokemonCard from '../02-Organisms/PokemonCard';
 import Spinner from '../01-Atoms/UI/Spinner';
 
