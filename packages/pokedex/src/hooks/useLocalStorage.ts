@@ -8,7 +8,9 @@ type SetValue<T> = Dispatch<SetStateAction<T>>
  * @param {String} key The key for storage.
  * @param initialValue The value to be held in storage.
  */
-function useLocalStorage<T>(key: string, initialValue: T): [T, SetValue<T>] {
+export function useLocalStorage<T>(
+  key: string, initialValue: T): [T, SetValue<T>] {
+
   /**
    * Get from local storage, then parse stored json or return initialValue
    */
