@@ -4,7 +4,6 @@
 
 ## Table of Contents:
 
-- [Task](./01-task.md)
 - [Introduction](./01-introduction.md)
 - [Solution Description](./02-solution-description.md)
 - [Trouble Shooting (Current)](./03-troubleshooting.md)
