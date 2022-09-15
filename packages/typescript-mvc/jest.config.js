@@ -1,5 +1,5 @@
 /*
- * For a detailed explanation regarding each configuration property, visit:
+ * For a detailed explanation regarding each configuration property and type check, visit:
  * https://jestjs.io/docs/configuration
  */
 
@@ -34,16 +34,10 @@ module.exports = {
   // ],
 
   // Indicates which provider should be used to instrument code for coverage
-  // coverageProvider: "babel",
+  coverageProvider: 'v8',
 
   // A list of reporter names that Jest uses when writing coverage reports
-  // coverageReporters: [
-  //   "json",
-  //   "text",
-  //   "lcov",
-  //   "clover"
-  // ],
-
+  coverageReporters: ['json', 'text', 'lcov', 'clover'],
   // An object that configures minimum threshold enforcement for coverage
   // results coverageThreshold: undefined,
 
@@ -93,7 +87,9 @@ module.exports = {
   // A map from regular expressions to module names or to arrays of module
   // names that allow to stub out resources with a single module
   // moduleNameMapper: {},
-
+  moduleNameMapper: {
+    '^@/(.+)': '<rootDir>/src/$1'
+  },
   // An array of regexp pattern strings, matched against all module paths
   // before considered 'visible' to the module loader modulePathIgnorePatterns:
   // [],
@@ -149,7 +145,7 @@ module.exports = {
   // snapshot testing snapshotSerializers: [],
 
   // The test environment that will be used for testing
-  testEnvironment: 'jsdom'
+  testEnvironment: 'jsdom',
 
   // Options that will be passed to the testEnvironment
   // testEnvironmentOptions: {},
