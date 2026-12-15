@@ -43,7 +43,7 @@
     "workbox-streams": "^6.5.4"
   },
   "scripts": {
-    "start": "PORT=3001 craco start",
+    "start": "PORT=${PORT:-3001} craco start",
     "build": "CI='' react-scripts build",
     "deploy": "gh-pages -b master -d build",
     "test:jest": "craco test --collect-coverage",

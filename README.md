@@ -6,6 +6,42 @@
 ![react form](docs/assets/typescript-mvc.png) | Vanilla TypeScript MVC | [http://localhost:3030/](http://localhost:3030/) | [Readme](./packages/typescript-mvc/README.md) |
 ![react form](docs/assets/react-form.png) | Form| [http://localhost:3005/](http://localhost:3005/) |[Readme](./packages/form/README.md)  |
 
+## Getting started
+
+Pinned toolchain: **Node 16.16.0** (`.nvmrc`) and **Yarn 1.22.19** (`packageManager` in `package.json`).
+The root `yarn.lock` is the only lockfile used by the workspaces.
+
+```bash
+nvm install && nvm use                      # reads .nvmrc -> 16.16.0
+npm i -g yarn@1.22.19                       # or: corepack enable
+yarn install --frozen-lockfile              # never rewrites yarn.lock
+CYPRESS_INSTALL_BINARY=0 yarn install --frozen-lockfile   # offline / no Cypress binary
+```
+
+### Run
+
+```bash
+yarn start:pokemon        # Pokédex app (packages/pokedex)       http://localhost:3001/pokedex/
+yarn start:pokemon:rest   # Pokédex REST refactor (pokedex-rest) http://localhost:3002/
+yarn start:form           # Form example + json-server :4002     http://localhost:3005/
+yarn start:type:mvc       # Vanilla TypeScript MVC example       http://localhost:3030/
+yarn start                # every package that has a start script, in parallel
+```
+
+The Pokédex app honours `PORT`, e.g. `PORT=5201 yarn workspace @monorepo/pokemon-app start`.
+
+### Build, test, check
+
+```bash
+yarn build                # lerna run build (all packages)
+yarn test                 # lerna run test (Jest, then Cypress where configured)
+yarn typecheck            # tsc in packages that define it
+yarn lint                 # ESLint in packages that define it
+yarn check:scripts        # verifies every root script and command in this README resolves
+yarn workspace @monorepo/pokemon-app build
+yarn workspace @monorepo/pokemon-app test:jest --watchAll=false
+```
+
 ## Technologies & Approaches:
 
 - [x] General:

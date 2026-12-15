@@ -1,24 +1,26 @@
 {
   "name": "@monorepo/root",
   "private": true,
+  "packageManager": "yarn@1.22.19",
   "devDependencies": {
     "craco": "^0.0.3",
     "lerna": "^5.5.1"
   },
   "scripts": {
-    "start0": "concurrently \"yarn run start:pokemon:rest\" \"yarn run start:form\" \"yarn nx:graph\"",
+    "start0": "concurrently \"yarn run start:pokemon\" \"yarn run start:pokemon:rest\" \"yarn run start:form\"",
 
     "start": "lerna run start --parallel",
     "build": "lerna run build --parallel",
     "test": "CI=true lerna run test --parallel",
     "typecheck": "lerna run typecheck --parallel",
     "start:form": "lerna exec --scope @monorepo/form -- yarn start",
-    "start:type:mvc": "lerna exec --scope @monorepo/form -- yarn start",
+    "start:type:mvc": "lerna exec --scope @monorepo/typescript-mvc -- yarn start",
     "start:form:storybook": "lerna exec --scope @monorepo/form -- yarn storybook",
-    "start:form:cyperss": "lerna exec --scope @monorepo/form -- yarn cy:test",
-    "start:cypress:open": "lerna exec --scope @monorepo/cypress -- yarn test:cy",
+    "start:form:cyperss": "lerna exec --scope @monorepo/form -- yarn test:cy",
+    "start:cypress:open": "lerna exec --scope @monorepo/pokemon-app -- yarn test:cy:open",
 
-    "start:pokemon": "lerna exec --scope @monorepo/pokemonrest -- yarn start",
+    "start:pokemon": "lerna exec --scope @monorepo/pokemon-app -- yarn start",
+    "start:pokemon:rest": "lerna exec --scope @monorepo/pokedex-rest -- yarn start",
     "start:storybook": "lerna exec --scope @monorepo/storybook -- yarn storybook",
     "format": "lerna run format",
     "lint": "lerna run lint --parallel",
@@ -26,7 +28,8 @@
     "graph": "nx graph",
     "clean": "lerna clean",
     "clean:update": "lerna clean && lerna bootstrap",
-    "docs": "lerna run docs"
+    "docs": "lerna run docs",
+    "check:scripts": "node scripts/check-scripts.js"
   },
   "workspaces": {
     "packages": [
