@@ -1,18 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  Alert,
-  Col,
-  Container,
-  ListGroup as Ul,
-  ListGroupItem as Li,
-  Row
-} from 'react-bootstrap';
 import EvolutionChain from '../UI/EvolutionChain';
 import { useGlobalContext } from '../../Services/Context';
-import PokemonCard from '../UI/PokemonCard';
-import Spinner from '../UI/Spinner';
+import PokemonImage from '../UI/PokemonImage';
+import CaptureButton from '../UI/CaptureButton';
+import TypeChips from '../UI/TypeChips';
+import { formatId } from '../UI/PokemonCard';
 import LoadError from '../UI/LoadError';
+import { EmptyState, Skeleton } from '../UI/kit';
 import { loadPokemonDetail, PokemonDetail } from '../../Services/pokedexData';
 import { DataError, toDataError } from '../../Services/DataError';
 
@@ -22,14 +17,16 @@ type DetailState =
   | { status: 'not_found' }
   | { status: 'ready'; detail: PokemonDetail };
 
-/**
- * Outputs the list of pokemon weight, height, order, type name, abilities,
- * moves.
- * @param props The pokemon.
- * @constructor Functional component of pokemon page.
- */
-const PokemonPage: React.FC = (props) => {
-  const params = useParams<any>();
+/** Highest base stat in the main series; the stat bars are scaled to it. */
+const MAX_BASE_STAT = 255;
+
+/** PokeAPI height is in decimetres and weight in hectograms. */
+const metres = (decimetres: string | number) => `${(Number(decimetres) / 10).toLocaleString('en', { maximumFractionDigits: 1 })} m`;
+const kilograms = (hectograms: string | number) => `${(Number(hectograms) / 10).toLocaleString('en', { maximumFractionDigits: 1 })} kg`;
+
+/** One creature: artwork, number, name, types, stats, profile, evolution and moves. */
+const PokemonPage: React.FC = () => {
+  const params = useParams<{ name: string }>();
   const [state, setState] = useState<DetailState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const { language } = useGlobalContext();
@@ -50,17 +47,26 @@ const PokemonPage: React.FC = (props) => {
 
   if (state.status === 'loading') {
     return (
-      <h1><Spinner/>Loading...</h1>);
+      <div className="page detail-page" aria-busy="true">
+        <section className="detail-hero detail-hero--loading">
+          <div className="detail-hero__art"><Skeleton height="100%" radius="var(--forma-radius-card)"/></div>
+          <div className="detail-hero__text">
+            <Skeleton width="4rem" height="1.5rem"/>
+            <Skeleton width="60%" height="3.5rem"/>
+          </div>
+        </section>
+      </div>
+    );
   }
   if (state.status === 'error') {
     return <LoadError title={`Couldn't load "${params.name}"`} error={state.error} onRetry={() => setAttempt(attempt + 1)}/>;
   }
   if (state.status === 'not_found') {
     return (
-      <Alert variant="warning" className="not-found">
-        <h1 className="h4">{`No Pokémon called "${params.name}"`}</h1>
-        <Link to="/">Back to the list</Link>
-      </Alert>);
+      <div className="page not-found">
+        <EmptyState level={1} tone="warning" title={`No Pokémon called "${params.name}"`} action={<Link to="/">Back to the list</Link>}/>
+      </div>
+    );
   }
 
   const { pokemon, species: pokemonSpecies, warnings } = state.detail;
@@ -68,67 +74,74 @@ const PokemonPage: React.FC = (props) => {
     ?.find(n => n.language?.name === language)?.name || params.name;
 
   return (
-    <>
-      <Container>
-        <Row>
-          <Col className="pokemon">
-            <h1>{`My name is "${name}"`}</h1>
-            {warnings.map(warning => (
-              <Alert key={warning} variant="warning" className="partial-warning">{warning}</Alert>))}
-            <PokemonCard pokemon={pokemon}/>
-          </Col>
-          <Col className="card card-header text-dark text-center">
-            <h3>Base stats</h3>
-            <Ul className="pokemon-base-stats flex-wrap" horizontal>
-              {pokemon.stats.map(st => (
-                <Li key={st.stat.name}>{st.stat.name} - {st.base_stat}</Li>))}
-            </Ul>
-            <hr/>
-            <h3>Abilities</h3>
-            <Ul className="pokemon-abilities flex-wrap" horizontal>
-              {pokemon.abilities.map(ability => (
-                <Li key={ability.ability.name}>{ability.ability.name}</Li>))}
-            </Ul>
-            <hr/>
-            <h3>Properties</h3>
-            <Ul className="pokemon-properties flex-wrap" horizontal>
-              <Li>{`weight - ${pokemon.weight}`}</Li>
-              <Li>{`height - ${pokemon.height}`}</Li>
-              <Li>{`order - ${pokemon.order}`}</Li>
-            </Ul>
-            <hr/>
-            <h3>Types</h3>
-            <Ul className="pokemon-types flex-wrap" horizontal>
-              {pokemon.types.map(typ => (
-                <Li key={typ.type.name}>{typ.type.name}</Li>))}
-            </Ul>
-            <hr/>
-          </Col>
-        </Row>
-        <Row>
-          <Col>
-            {pokemonSpecies && <EvolutionChain pokemon={pokemon}
-                                               pokemonSpecies={pokemonSpecies}/>}
-          </Col>
-        </Row>
-        <Row>
-          <Col>
-            <h3>Moves</h3>
-            <Ul className="pokemon-moves flex-wrap" horizontal>
-              {pokemon.moves.map(move => (
-                <Li key={move.move.name}>
-                  <Link
-                    to={`/move/${move.move.name}`}>
-                    <h5>{move.move.name}</h5>
-                  </Link>
-                </Li>))}
-            </Ul>
-          </Col>
-        </Row>
+    <article className="page detail-page pokemon">
+      <section className="detail-hero">
+        <div className="detail-hero__art">
+          <PokemonImage pokemon={pokemon} eager decorative className="detail-hero__image pokemon-main-image"/>
+        </div>
+        <div className="detail-hero__text">
+          <p className="pokemon-id detail-hero__id">{formatId(pokemon.id)}</p>
+          <h1 className="detail-hero__name">{name}</h1>
+          <TypeChips types={pokemon.types.map((t) => t.type.name)} className="pokemon-types"/>
+          <div className="detail-hero__actions">
+            <CaptureButton pokemon={pokemon}/>
+          </div>
+        </div>
+      </section>
 
+      {warnings.map(warning => (
+        <p key={warning} className="notice notice--warning partial-warning" role="status">{warning}</p>
+      ))}
 
-      </Container>
-    </>);
+      <div className="detail-grid">
+        <section className="panel" aria-labelledby="stats-title">
+          <h2 id="stats-title">Base stats</h2>
+          <ul className="pokemon-base-stats stat-list">
+            {pokemon.stats.map(st => (
+              <li key={st.stat.name} className="stat">
+                <span className="stat__name">{st.stat.name}</span>
+                <span className="stat__bar" aria-hidden="true">
+                  <span style={{ width: `${Math.min(100, (Number(st.base_stat) / MAX_BASE_STAT) * 100)}%` }}/>
+                </span>
+                <span className="stat__value">{st.base_stat}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="panel" aria-labelledby="profile-title">
+          <h2 id="profile-title">Profile</h2>
+          <dl className="pokemon-properties facts">
+            <div><dt>Height</dt><dd>{metres(pokemon.height)}</dd></div>
+            <div><dt>Weight</dt><dd>{kilograms(pokemon.weight)}</dd></div>
+          </dl>
+          <h3>Abilities</h3>
+          <ul className="pokemon-abilities plain-chips">
+            {pokemon.abilities.map(ability => (
+              <li key={ability.ability.name} className="ui-chip">{ability.ability.name}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      {pokemonSpecies && <EvolutionChain pokemon={pokemon} pokemonSpecies={pokemonSpecies}/>}
+
+      <section className="panel" aria-labelledby="moves-title">
+        <h2 id="moves-title">Moves</h2>
+        {pokemon.moves.length ? (
+          <ul className="pokemon-moves plain-chips">
+            {pokemon.moves.map(move => (
+              <li key={move.move.name}>
+                <Link className="ui-chip ui-chip--link" to={`/move/${move.move.name}`}>{move.move.name}</Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">This species learns no moves.</p>
+        )}
+      </section>
+    </article>
+  );
 };
 
 export default PokemonPage;

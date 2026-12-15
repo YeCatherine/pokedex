@@ -1,11 +1,8 @@
 import React from 'react';
+import { render, screen } from '@testing-library/react';
 import Footer from './Footer';
-import { getByText, render } from '@testing-library/react';
 
-test('testing the Footer', () => {
-  const myName: string = 'foo';
-  const { getByText } = render(
-    <Footer/>
-  );
-  expect(getByText('Pokédex Mission')).toBeTruthy();
+test('the footer links to the project', () => {
+  render(<Footer/>);
+  expect(screen.getByRole('link', { name: 'Pokédex Mission' })).toHaveAttribute('href', 'https://github.com/YeCatherine/pokedex');
 });

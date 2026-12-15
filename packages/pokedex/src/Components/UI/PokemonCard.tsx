@@ -2,45 +2,46 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import PokemonImage from './PokemonImage';
 import CaptureButton from './CaptureButton';
-import IPokemonSimpleComponent from '../../Types/IPokemonSimpleComponent';
-import { Card } from 'react-bootstrap';
-import Spinner from './Spinner';
+import TypeChips from './TypeChips';
+import { Card } from './kit';
+import IPokemonData from '../../Types/IPokemonData';
+import { getIdFromURL } from '../../Services/Common';
+
+/** "#007" style number, or empty when the id is unknown. */
+export const formatId = (id?: number): string => (typeof id === 'number' && !Number.isNaN(id) ? `#${String(id).padStart(3, '0')}` : '');
+
+export const pokemonId = (pokemon: Pick<IPokemonData, 'id' | 'url'>): number | undefined =>
+  typeof pokemon.id === 'number' ? pokemon.id : getIdFromURL(pokemon.url);
+
+interface PokemonCardProps {
+  pokemon: IPokemonData;
+  /** Types, when known; the card keeps its size without them. */
+  types?: string[];
+  /** Heading level of the name inside the page outline. */
+  headingLevel?: 2 | 3;
+}
 
 /**
- * The pokemon card.
- *
- * @param props Pokemon.
- *
- * @constructor the functional component for pokemon card.
+ * A creature in a grid: number, name, types, artwork and the capture
+ * toggle. The name is the link; it stretches over the whole card.
  */
-const PokemonCard: React.FC<IPokemonSimpleComponent> = (props) => {
-  const { pokemon } = props;
-  if (!pokemon) {
-    return <Spinner/>;
-  }
-
+const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, types, headingLevel = 3 }) => {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
-    <Card style={{ width: '18rem' }}
-          className="pokemon-card card text-dark text-center">
-      <Card.Body>
-        <Card.Title className="pokemon-name">
-                    <span>
-                        {pokemon.name}
-                      {pokemon.id &&
-                      <><br/><span
-                        className="pokemon-id">(#{pokemon.id})</span></>}
-                    </span>
-        </Card.Title>
-        <Card.Text>
-          <Link className=""
-                to={`/pokemon/${pokemon.name}`}>
-            <PokemonImage pokemon={pokemon}/>
-          </Link>
-        </Card.Text>
-
-        <CaptureButton pokemon={pokemon}/>
-      </Card.Body>
-    </Card>);
+    <Card as="article" interactive className="pokemon-card">
+      <div className="pokemon-card__media">
+        <PokemonImage pokemon={pokemon} decorative/>
+      </div>
+      <div className="pokemon-card__body">
+        <p className="pokemon-id">{formatId(pokemonId(pokemon))}</p>
+        <Heading className="pokemon-name">
+          <Link className="pokemon-card__link" to={`/pokemon/${pokemon.name}`}>{pokemon.name}</Link>
+        </Heading>
+        <div className="pokemon-card__types">{types && <TypeChips types={types}/>}</div>
+      </div>
+      <CaptureButton pokemon={pokemon}/>
+    </Card>
+  );
 };
 
 export default PokemonCard;

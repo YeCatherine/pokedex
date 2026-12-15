@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Button } from 'react-bootstrap';
+import { Button, EmptyState } from './kit';
 import { DataError, describeDataError } from '../../Services/DataError';
 
 interface LoadErrorProps {
@@ -8,17 +8,17 @@ interface LoadErrorProps {
   onRetry?: () => void;
 }
 
-/** A page section that failed to load, with what went wrong and a retry. */
+/** A page that failed to load, with what went wrong and a retry. */
 const LoadError: React.FC<LoadErrorProps> = ({ title, error, onRetry }) => (
-  <Alert variant="danger" className="load-error" data-error-kind={error.kind}>
-    <h1 className="h4">{title}</h1>
-    <p>{describeDataError(error.kind)}</p>
-    {onRetry && (
-      <Button variant="outline-danger" onClick={onRetry}>
-        Try again
-      </Button>
-    )}
-  </Alert>
+  <div className="load-error" data-error-kind={error.kind}>
+    <EmptyState
+      level={1}
+      tone="danger"
+      title={title}
+      description={describeDataError(error.kind)}
+      action={onRetry && <Button variant="secondary" onPress={onRetry}>Try again</Button>}
+    />
+  </div>
 );
 
 export default LoadError;

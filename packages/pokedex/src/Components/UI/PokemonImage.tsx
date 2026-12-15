@@ -1,58 +1,47 @@
 import React, { useEffect, useState } from 'react';
 import { getIdFromURL } from '../../Services/Common';
 import IPokemonSimpleComponent from '../../Types/IPokemonSimpleComponent';
-import ReactImageFallback from 'react-image-fallback';
 import { SPRITE_BASE_URL } from '../../config';
 import artworkPlaceholder from '../../assets/artwork-placeholder.svg';
 
+/** Intrinsic size of the artwork slot; CSS scales it, the ratio stays 1:1. */
+export const ARTWORK_SIZE = 240;
+
+/** Artwork first, then the small sprite, then the bundled placeholder. */
+export const artworkSources = (pokemon: IPokemonSimpleComponent['pokemon']): string[] => {
+  const id = typeof pokemon.id !== 'undefined' ? pokemon.id : getIdFromURL(pokemon.url);
+  if (typeof id === 'undefined') return [artworkPlaceholder];
+  return [`${SPRITE_BASE_URL}/other/official-artwork/${id}.png`, `${SPRITE_BASE_URL}/${id}.png`, artworkPlaceholder];
+};
+
 /**
- * Gets the image of the pokemon.
- * @param props
- * @constructor The functional component for PokemonImage.
+ * Pokémon artwork. Width and height are set up front so the card keeps its
+ * size while the image loads, and each failed source falls back to the next.
+ * `decorative` gives it an empty alt where the name is already next to it.
  */
-const PokemonImage: React.FC<IPokemonSimpleComponent> = (props) => {
-  const { pokemon } = props;
-  /**
-   * Pokemon Id.
-   */
-  const [pokemonImageURL, setPokemonImageURL] = useState<string>('');
-  const [pokemonFallbackImageURL, setFallbackPokemonImageURL] = useState<string>(
-    '');
+const PokemonImage: React.FC<IPokemonSimpleComponent & { className?: string; eager?: boolean; decorative?: boolean }> = ({
+  pokemon,
+  className = 'pokemon-main-image',
+  eager = false,
+  decorative = false
+}) => {
+  const sources = artworkSources(pokemon);
+  const [index, setIndex] = useState(0);
+  useEffect(() => setIndex(0), [pokemon.id, pokemon.url]);
 
-  useEffect(() => {
-    let pokemonId: number | undefined;
-    if (typeof pokemon.id !== 'undefined') {
-      pokemonId = pokemon.id;
-    }
-    else {
-      pokemonId = getIdFromURL(pokemon.url);
-    }
-
-    if (typeof pokemon.sprites?.other?.front_default?.front_default !==
-      'undefined') {
-      setPokemonImageURL(pokemon.sprites.other.front_default.front_default);
-    }
-    else {
-      setPokemonImageURL(
-        `${SPRITE_BASE_URL}/other/official-artwork/${pokemonId}.png`);
-    }
-
-    if (typeof pokemon.sprites?.other?.front_default?.front_default !==
-      'undefined') {
-      setPokemonImageURL(pokemon.sprites.front_default);
-    }
-    else {
-      setFallbackPokemonImageURL(
-        `${SPRITE_BASE_URL}/${pokemonId}.png`);
-    }
-  }, [pokemon]);
-
-  return <ReactImageFallback
-    src={pokemonImageURL}
-    fallbackImage={pokemonFallbackImageURL}
-    initialImage={artworkPlaceholder}
-    alt={pokemon.name}
-    className="pokemon-main-image"/>;
+  return (
+    <img
+      src={sources[Math.min(index, sources.length - 1)]}
+      onError={() => setIndex((i) => Math.min(i + 1, sources.length - 1))}
+      alt={decorative ? '' : pokemon.name}
+      width={ARTWORK_SIZE}
+      height={ARTWORK_SIZE}
+      loading={eager ? 'eager' : 'lazy'}
+      {...(eager ? { fetchpriority: 'high' } : {})}
+      decoding="async"
+      className={className}
+    />
+  );
 };
 
 export default PokemonImage;

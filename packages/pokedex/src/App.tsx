@@ -1,29 +1,21 @@
 import React from 'react';
 import './App.css';
-import 'bootstrap/dist/css/bootstrap.min.css';
 import Layout from './Components/Layout/Layout';
 import { Route, Routes } from 'react-router-dom';
-// import {Route, Switch} from "react-router-dom";
 import PokemonList from './Components/Pages/PokemonList';
 import PokemonPage from './Components/Pages/PokemonPage';
 import PokemonMovePage from './Components/Pages/PokemonMovePage';
+import CollectionPage from './Components/Pages/CollectionPage';
 import Page404 from './Components/Pages/Page404';
 
-/**
- * The App functional component.
- * @constructor
- */
 function App() {
   return (
-    <Layout className="App">
+    <Layout>
       <Routes>
-        <Route path="/" element={
-          <PokemonList/>}/>
-        <Route path="/pokemon/:name" element={
-          <PokemonPage/>}/>
-        <Route path="/move/:name" element={
-          <PokemonMovePage/>
-        }/>
+        <Route path="/" element={<PokemonList/>}/>
+        <Route path="/collection" element={<CollectionPage/>}/>
+        <Route path="/pokemon/:name" element={<PokemonPage/>}/>
+        <Route path="/move/:name" element={<PokemonMovePage/>}/>
         <Route path="*" element={<Page404/>}/>
       </Routes>
     </Layout>

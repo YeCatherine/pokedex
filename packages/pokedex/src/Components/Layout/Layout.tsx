@@ -1,49 +1,31 @@
 import React, { useState } from 'react';
 import { BrowserRouter as Router } from 'react-router-dom';
-import { Col, Container, Row } from 'react-bootstrap';
 import { MyGlobalContext } from '../../Services/Context';
 import Header from './Header';
-import RightSidebar from './RightSidebar';
 import Footer from './Footer';
+import BottomNav from './BottomNav';
 
 type Props = {
-  className: string,
-  children: JSX.Element,
+  className?: string;
+  children: React.ReactNode;
 };
-/**
- * Main Layout component.
- *
- * @param children
- *
- * @constructor
- */
-// @ts-ignore
-const Layout: React.FC<Props> = ({ className, children }) => {
+
+/** App shell: header, the routed page, footer and the mobile section bar. */
+const Layout: React.FC<Props> = ({ className = '', children }) => {
   const [language, setLanguage] = useState<string>('en');
 
   return (
-    <Container className={className}>
-      <MyGlobalContext.Provider
-        value={{ language, setLanguage }}>
-        <Router basename={'/pokedex'}>
-          <Row>
-            <Header/>
-          </Row>
-          <Row>
-            <Col md={{ span: 10, order: 0 }}
-                 xs={{ span: 12, order: 1 }}>
-              <main>{children}</main>
-            </Col>
-            <Col md={{ span: 2, order: 1 }} xs={{ span: 12, order: 0 }}>
-              <RightSidebar/>
-            </Col>
-          </Row>
-          <Row>
-            <Footer/>
-          </Row>
-        </Router>
-      </MyGlobalContext.Provider>
-    </Container>
+    <MyGlobalContext.Provider value={{ language, setLanguage }}>
+      <Router basename={'/pokedex'}>
+        <div className={`app-shell ${className}`.trim()}>
+          <a className="skip-link" href="#main">Skip to content</a>
+          <Header/>
+          <main id="main" tabIndex={-1}>{children}</main>
+          <Footer/>
+          <BottomNav/>
+        </div>
+      </Router>
+    </MyGlobalContext.Provider>
   );
 };
 

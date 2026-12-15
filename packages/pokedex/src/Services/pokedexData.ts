@@ -126,3 +126,17 @@ export const loadCatalog = (): Promise<CatalogEntry[]> => (GRAPHQL_URL ? graphql
 /** A Pokémon with its species, or null when it does not exist. */
 export const loadPokemonDetail = (name: string): Promise<PokemonDetail | null> =>
   GRAPHQL_URL ? graphqlDetail(GRAPHQL_URL, name) : restDetail(name);
+
+/**
+ * A move, or null when it does not exist. Moves are read over REST in both
+ * modes (through the adapter's REST routes when GraphQL is on).
+ */
+export const loadMove = async (name: string): Promise<IPokemonData | null> => {
+  try {
+    const response = await PokemonListService.getMove(name);
+    return response.data;
+  } catch (error) {
+    if ((error as any)?.response?.status === 404) return null;
+    throw restError(error);
+  }
+};

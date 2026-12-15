@@ -3,7 +3,6 @@ import IPokemonData from '../../Types/IPokemonData';
 import { getIdFromURL } from '../../Services/Common';
 import PokemonListService from '../../Services/PokemonListService';
 import PokemonCard from './PokemonCard';
-import { ListGroup as Ul, ListGroupItem as Li } from 'react-bootstrap';
 
 /**
  * Item of chain evolution sequence.
@@ -18,74 +17,49 @@ interface IEvolutionComponent {
   pokemonSpecies: IPokemonData;
 }
 
-/**
- * Retrieves evolution chain.
- * @param props The pokemon.
- * @constructor The functional component of EvolutionChain.
- */
-const EvolutionChain: React.FC<IEvolutionComponent> = (props) => {
-  const { pokemonSpecies } = props;
+/** The first line of the species' evolution chain; hidden when it has one stage. */
+const EvolutionChain: React.FC<IEvolutionComponent> = ({ pokemonSpecies }) => {
   const [evolution, setEvolution] = useState<Array<IPokemonData>>([]);
 
   useEffect(() => {
-    // Get evolution id.
-    if (pokemonSpecies.evolution_chain?.url) {
-      const evolutionId = getIdFromURL(pokemonSpecies.evolution_chain?.url);
-      if (typeof evolutionId === 'undefined') {
-        return undefined;
-      }
-
-      PokemonListService.getEvolutionChain(evolutionId)
-        .then((response: any) => {
-          // Restructure chain.
-          if (typeof response.data.chain === 'undefined') {
-            return;
-          }
-
-          const evolutionChain = response.data.chain;
-          const evolutionList: Array<IPokemonData> = [];
-          if (typeof evolutionChain === 'undefined') {
-            return;
-          }
-
-          (function getItem(chainItem: IEvolutionChainItem): any {
-              if (chainItem.species) {
-                evolutionList.push(chainItem.species);
-                if (chainItem.evolves_to.length) {
-                  getItem(chainItem.evolves_to[0]);
-                }
-              }
-            }
-          )(evolutionChain);
-          setEvolution(evolutionList);
-
-        })
-        .catch((e: any) => {
-          console.log(e);
-        });
+    const evolutionId = pokemonSpecies.evolution_chain?.url ? getIdFromURL(pokemonSpecies.evolution_chain.url) : undefined;
+    if (typeof evolutionId === 'undefined') {
+      return undefined;
     }
+    let current = true;
+    PokemonListService.getEvolutionChain(evolutionId)
+      .then((response: any) => {
+        const stages: Array<IPokemonData> = [];
+        let item: IEvolutionChainItem | undefined = response.data.chain;
+        while (item?.species) {
+          stages.push(item.species);
+          item = item.evolves_to[0];
+        }
+        if (current) setEvolution(stages);
+      })
+      .catch((e: unknown) => {
+        console.log(e);
+      });
+    return () => {
+      current = false;
+    };
   }, [pokemonSpecies]);
 
-  /**
-   * Get Evolution sequence.
-   * @param {Array} evolution - List of related pokemons evolution.
-   */
   if (evolution.length <= 1) {
     return null;
   }
   return (
-    <>
-      <h3>Evolution Chain</h3>
-      <Ul horizontal className="card text-dark text-center">
-        {evolution.map((currentPokemon, index) => {
-          return (<Li>
-            <PokemonCard
-              key={index}
-              pokemon={currentPokemon}/>
-          </Li>);
-        })}
-      </Ul>
-    </>
-  )
-}
+    <section className="panel evolution-chain" aria-labelledby="evolution-title">
+      <h2 id="evolution-title">Evolution chain</h2>
+      <ol className="evolution-list">
+        {evolution.map((stage) => (
+          <li key={stage.name}>
+            <PokemonCard pokemon={stage}/>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+};
+
 export default EvolutionChain;

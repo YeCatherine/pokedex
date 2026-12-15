@@ -1,10 +1,15 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { ButtonLink, EmptyState } from '../UI/kit';
 
-const Page404: React.FC = (props) => {
-  return <>
-    <h1>Page Not Found</h1>
-    <Link to="/">Home</Link>
-  </>;
-};
+const Page404: React.FC = () => (
+  <div className="page not-found">
+    <EmptyState
+      level={1}
+      title="Page Not Found"
+      description="There is nothing at this address."
+      action={<ButtonLink to="/">Back to Explore</ButtonLink>}
+    />
+  </div>
+);
+
 export default Page404;

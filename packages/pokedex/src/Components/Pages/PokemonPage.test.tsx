@@ -45,7 +45,7 @@ describe('PokemonPage', () => {
   test('renders the Pokémon with its translated name', async () => {
     load.mockResolvedValue({ pokemon: POKEMON, species: SPECIES, warnings: [] });
     renderAt('cloudseal');
-    expect(await screen.findByRole('heading', { level: 1, name: 'My name is "Cloudseal"' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cloudseal' })).toBeInTheDocument();
     expect(screen.getByText('evolution chain')).toBeInTheDocument();
     expect(screen.queryByText(SPECIES_WARNING)).not.toBeInTheDocument();
   });
@@ -53,7 +53,7 @@ describe('PokemonPage', () => {
   test('renders what it has and a warning when the species failed', async () => {
     load.mockResolvedValue({ pokemon: POKEMON, species: null, warnings: [SPECIES_WARNING] });
     renderAt('cloudseal');
-    expect(await screen.findByRole('heading', { level: 1, name: 'My name is "cloudseal"' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'cloudseal' })).toBeInTheDocument();
     expect(screen.getByText(SPECIES_WARNING)).toBeInTheDocument();
     expect(screen.getByText('tide-slap')).toBeInTheDocument();
     expect(screen.queryByText('evolution chain')).not.toBeInTheDocument();
@@ -73,7 +73,7 @@ describe('PokemonPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Couldn\'t load "cloudseal"' })).toBeInTheDocument();
     expect(screen.getByText(/not responding right now/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'My name is "Cloudseal"' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cloudseal' })).toBeInTheDocument();
     expect(load).toHaveBeenCalledTimes(2);
   });
 });

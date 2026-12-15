@@ -40,12 +40,17 @@ const ROUTES = [
   {
     name: 'detail',
     path: 'pokemon/cloudseal',
-    check: (page: Page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('My name is "Cloudseal"')
+    check: (page: Page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('Cloudseal')
   },
   {
     name: 'move',
     path: 'move/tide-slap',
     check: (page: Page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('"tide-slap" move')
+  },
+  {
+    name: 'collection',
+    path: 'collection',
+    check: (page: Page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing captured yet')
   },
   {
     name: 'unknown',
