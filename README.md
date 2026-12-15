@@ -44,6 +44,16 @@ yarn workspace @monorepo/pokemon-app build
 yarn workspace @monorepo/pokemon-app test:jest --watchAll=false
 ```
 
+### Pokédex API adapter
+
+`packages/pokedex-api` is a NestJS 10 adapter in front of PokeAPI. It adds timeouts, caching, response validation and rate limiting. See its [README](packages/pokedex-api/README.md).
+
+```bash
+yarn workspace @monorepo/pokedex-api test
+yarn workspace @monorepo/pokedex-api build
+yarn workspace @monorepo/pokedex-api start   # http://127.0.0.1:3100/api/v2/
+```
+
 ### Offline browser tests (Pokédex)
 
 ```bash

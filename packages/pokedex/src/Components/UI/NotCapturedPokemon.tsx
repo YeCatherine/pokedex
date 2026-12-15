@@ -8,10 +8,13 @@ import { RANDOM_SEED } from '../../config';
 import { createSeededRandom, pickRandom } from '../../Services/Random';
 
 /**
- * Generator for the suggestion: seeded (reproducible) when REACT_APP_RANDOM_SEED
- * is set, Math.random otherwise.
+ * Generator for one suggestion. With REACT_APP_RANDOM_SEED set, a fresh seeded
+ * generator is created per pick, so the same seed and list always give the
+ * same creature (dev StrictMode, production build, remounts); otherwise
+ * Math.random.
  */
-const random = typeof RANDOM_SEED === 'number' ? createSeededRandom(RANDOM_SEED) : Math.random;
+const suggestionRandom = (): (() => number) =>
+  typeof RANDOM_SEED === 'number' ? createSeededRandom(RANDOM_SEED) : Math.random;
 
 /**
  * Functional component for random notcaptured pokemon.
@@ -53,7 +56,7 @@ const NotCapturedPokemon: React.FC = (props) => {
       }
       return x;
     });
-    setRandomPokemon(pickRandom(freePokemons, random));
+    setRandomPokemon(pickRandom(freePokemons, suggestionRandom()));
   }, [capturedPokemons, pokemons]);
 
   if (!randomPokemon) {

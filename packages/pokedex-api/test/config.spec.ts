@@ -1,0 +1,47 @@
+import { loadConfig } from '../src/config';
+
+describe('loadConfig', () => {
+  it('uses the documented defaults', () => {
+    expect(loadConfig({})).toEqual({
+      upstreamBaseUrl: 'https://pokeapi.co/api/v2/',
+      upstreamTimeoutMs: 5000,
+      cacheTtlMs: 3600000,
+      cacheStaleIfErrorMs: 86400000,
+      cacheMaxEntries: 500,
+      rateLimit: 120,
+      rateLimitWindowMs: 60000,
+      corsOrigins: [],
+      port: 3100,
+      host: '127.0.0.1'
+    });
+  });
+
+  it('reads overrides and normalises the upstream URL and origins', () => {
+    const config = loadConfig({
+      POKEAPI_UPSTREAM_URL: 'http://127.0.0.1:5208/api/v2',
+      UPSTREAM_TIMEOUT_MS: '1500',
+      CACHE_TTL_MS: '0',
+      CACHE_MAX_ENTRIES: '0',
+      CORS_ORIGINS: ' http://a.test , http://b.test,'
+    });
+    expect(config.upstreamBaseUrl).toBe('http://127.0.0.1:5208/api/v2/');
+    expect([config.upstreamTimeoutMs, config.cacheTtlMs, config.cacheMaxEntries]).toEqual([1500, 0, 0]);
+    expect(config.corsOrigins).toEqual(['http://a.test', 'http://b.test']);
+  });
+
+  it('treats an empty value as unset', () => {
+    expect(loadConfig({ UPSTREAM_TIMEOUT_MS: '' }).upstreamTimeoutMs).toBe(5000);
+  });
+
+  it.each([
+    ['UPSTREAM_TIMEOUT_MS', '0'], // axios reads 0 as "no timeout"
+    ['UPSTREAM_TIMEOUT_MS', '-5'],
+    ['UPSTREAM_TIMEOUT_MS', '2.5'],
+    ['RATE_LIMIT', '0'],
+    ['RATE_LIMIT_WINDOW_MS', '0'],
+    ['CACHE_TTL_MS', 'soon'],
+    ['PORT', '70000']
+  ])('refuses to start with %s=%s', (name, value) => {
+    expect(() => loadConfig({ [name]: value })).toThrow(new RegExp(`^${name} must be`));
+  });
+});

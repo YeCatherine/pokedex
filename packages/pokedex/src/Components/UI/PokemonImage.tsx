@@ -3,6 +3,7 @@ import { getIdFromURL } from '../../Services/Common';
 import IPokemonSimpleComponent from '../../Types/IPokemonSimpleComponent';
 import ReactImageFallback from 'react-image-fallback';
 import { SPRITE_BASE_URL } from '../../config';
+import artworkPlaceholder from '../../assets/artwork-placeholder.svg';
 
 /**
  * Gets the image of the pokemon.
@@ -49,7 +50,7 @@ const PokemonImage: React.FC<IPokemonSimpleComponent> = (props) => {
   return <ReactImageFallback
     src={pokemonImageURL}
     fallbackImage={pokemonFallbackImageURL}
-    initialImage="loader.gif"
+    initialImage={artworkPlaceholder}
     alt={pokemon.name}
     className="pokemon-main-image"/>;
 };

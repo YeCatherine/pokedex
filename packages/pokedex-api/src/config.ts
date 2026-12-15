@@ -1,0 +1,55 @@
+/** Adapter settings; every value can be overridden through the environment. */
+export interface ApiConfig {
+  /** PokeAPI-compatible upstream, e.g. https://pokeapi.co/api/v2/ */
+  upstreamBaseUrl: string;
+  /** Abort an upstream request after this many milliseconds. */
+  upstreamTimeoutMs: number;
+  /** How long a validated upstream response is served from memory. */
+  cacheTtlMs: number;
+  /** After expiry, keep serving a cached response for this long while the upstream is failing. */
+  cacheStaleIfErrorMs: number;
+  /** Maximum cached responses; least recently used entries are evicted first. */
+  cacheMaxEntries: number;
+  /** Requests allowed per client within rateLimitWindowMs. */
+  rateLimit: number;
+  rateLimitWindowMs: number;
+  /** Allowed CORS origins; empty list disables CORS. */
+  corsOrigins: string[];
+  port: number;
+  host: string;
+}
+
+/**
+ * Integer setting from the environment. Unset or empty means the default;
+ * anything else outside [min, max] stops the start-up with a clear message
+ * instead of silently running with a surprising value (UPSTREAM_TIMEOUT_MS=0,
+ * for instance, would mean "never time out" to axios).
+ */
+const int = (env: NodeJS.ProcessEnv, name: string, fallback: number, min: number, max = Number.MAX_SAFE_INTEGER): number => {
+  const raw = env[name];
+  if (raw === undefined || raw.trim() === '') return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new Error(`${name} must be an integer from ${min} to ${max}, got "${raw}"`);
+  }
+  return value;
+};
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
+  const base = env.POKEAPI_UPSTREAM_URL || 'https://pokeapi.co/api/v2/';
+  return {
+    upstreamBaseUrl: base.endsWith('/') ? base : `${base}/`,
+    upstreamTimeoutMs: int(env, 'UPSTREAM_TIMEOUT_MS', 5000, 1),
+    cacheTtlMs: int(env, 'CACHE_TTL_MS', 60 * 60 * 1000, 0),
+    cacheStaleIfErrorMs: int(env, 'CACHE_STALE_IF_ERROR_MS', 24 * 60 * 60 * 1000, 0),
+    cacheMaxEntries: int(env, 'CACHE_MAX_ENTRIES', 500, 0),
+    rateLimit: int(env, 'RATE_LIMIT', 120, 1),
+    rateLimitWindowMs: int(env, 'RATE_LIMIT_WINDOW_MS', 60 * 1000, 1),
+    corsOrigins: (env.CORS_ORIGINS || '')
+      .split(',')
+      .map((o) => o.trim())
+      .filter(Boolean),
+    port: int(env, 'PORT', 3100, 0, 65535),
+    host: env.HOST || '127.0.0.1'
+  };
+}

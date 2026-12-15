@@ -7,7 +7,7 @@
     "lerna": "^5.5.1"
   },
   "scripts": {
-    "start0": "concurrently \"yarn run start:pokemon\" \"yarn run start:pokemon:rest\" \"yarn run start:form\"",
+    "start0": "concurrently \"yarn run start:pokemon:rest\" \"yarn run start:form\" \"yarn run graph\"",
 
     "start": "lerna run start --parallel",
     "build": "lerna run build --parallel",

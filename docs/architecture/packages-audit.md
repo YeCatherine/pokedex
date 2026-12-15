@@ -1,9 +1,10 @@
 # Packages audit and canonical Pokédex app
 
-Audited at `299c49c` (Sept 2022 `main`). The environment was Node 16.16.0 and Yarn 1.22.19, with a frozen-lockfile install.
-Status reflects what was observed when each script ran, not what the package READMEs claim.
+The canonical-app decision and its reasons are the durable part of this document.
+The package and route tables are a **snapshot as of `299c49c`** (Sept 2022 `main`), observed on Node 16.16.0 and Yarn 1.22.19 with a frozen-lockfile install.
+Later commits change some of these results, so take current status from the scripts and test runs, not from this snapshot.
 
-## Packages
+## Packages (as of `299c49c`)
 
 | Package (workspace name) | Stack | Build | Dev server | Data source | Unit tests |
 |---|---|---|---|---|---|
@@ -17,7 +18,7 @@ Status reflects what was observed when each script ran, not what the package REA
 
 `typecheck` passes in every package that defines it. `lint` fails in every package that defines it.
 
-## Routes of the Pokédex apps
+## Routes of the Pokédex apps (as of `299c49c`)
 
 | Route | `pokedex` (served under `/pokedex/`) | `pokedex-rest` |
 |---|---|---|
