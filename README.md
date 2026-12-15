@@ -10,11 +10,12 @@ Which Pokédex package is canonical, and what works in each package: [docs/archi
 
 ## Getting started
 
-Pinned toolchain: **Node 16.16.0** (`.nvmrc`) and **Yarn 1.22.19** (`packageManager` in `package.json`).
+Pinned toolchain: **Node 24.14.1** (`.nvmrc`, LTS, supported until April 2028) and **Yarn 1.22.19** (`packageManager` in `package.json`).
+The workspace moved from Node 16, which reached end of life in 2023 and blocks current build tools (Vite and recent Playwright need Node 18 or newer). On a fresh clone, every package builds and tests the same on Node 24 as on Node 16.
 The root `yarn.lock` is the only lockfile used by the workspaces.
 
 ```bash
-nvm install && nvm use                      # reads .nvmrc -> 16.16.0
+nvm install && nvm use                      # reads .nvmrc -> 24.14.1
 npm i -g yarn@1.22.19                       # or: corepack enable
 yarn install --frozen-lockfile              # never rewrites yarn.lock
 CYPRESS_INSTALL_BINARY=0 yarn install --frozen-lockfile   # offline / no Cypress binary
@@ -23,7 +24,7 @@ CYPRESS_INSTALL_BINARY=0 yarn install --frozen-lockfile   # offline / no Cypress
 ### Run
 
 ```bash
-yarn start:pokemon        # Pokédex app (packages/pokedex)       http://localhost:3001/pokedex/
+yarn start:pokemon        # Pokédex app (packages/pokedex, Vite) http://localhost:3001/pokedex/
 yarn start:pokemon:rest   # Pokédex REST refactor (pokedex-rest) http://localhost:3002/
 yarn start:form           # Form example + json-server :4002     http://localhost:3005/
 yarn start:type:mvc       # Vanilla TypeScript MVC example       http://localhost:3030/
@@ -31,6 +32,7 @@ yarn start                # every package that has a start script, in parallel
 ```
 
 The Pokédex app honours `PORT`, e.g. `PORT=5201 yarn workspace @monorepo/pokemon-app start`.
+It is built with Vite and served under `/pokedex/`. Build-time settings keep their `REACT_APP_*` names (`REACT_APP_POKEAPI_BASE_URL`, `REACT_APP_SPRITE_BASE_URL`, `REACT_APP_LOGO_URL`, `REACT_APP_RANDOM_SEED`) and are read from the environment or `.env` files.
 
 ### Build, test, check
 
@@ -40,8 +42,9 @@ yarn test                 # lerna run test (Jest, then Cypress where configured)
 yarn typecheck            # tsc in packages that define it
 yarn lint                 # ESLint in packages that define it
 yarn check:scripts        # verifies every root script and command in this README resolves
-yarn workspace @monorepo/pokemon-app build
-yarn workspace @monorepo/pokemon-app test:jest --watchAll=false
+yarn workspace @monorepo/pokemon-app build     # type-check, then Vite production build -> packages/pokedex/build
+yarn workspace @monorepo/pokemon-app preview   # serve that build under /pokedex/ (PORT, default 3001)
+yarn workspace @monorepo/pokemon-app test:unit       # Vitest + coverage
 ```
 
 ### Pokédex API adapter

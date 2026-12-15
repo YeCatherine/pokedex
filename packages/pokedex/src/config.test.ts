@@ -1,20 +1,19 @@
-export {};
+import { afterEach, vi } from 'vitest';
 
-const loadConfig = (env: Record<string, string | undefined>) => {
-  const saved = { ...process.env };
-  Object.assign(process.env, env);
-  let config: typeof import('./config') | undefined;
-  jest.isolateModules(() => {
-    // eslint-disable-next-line global-require
-    config = require('./config');
-  });
-  process.env = saved;
-  return config as typeof import('./config');
+/** Loads a fresh copy of ./config with the given build-time settings. */
+const loadConfig = async (env: Record<string, string>) => {
+  for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
+  vi.resetModules();
+  return import('./config');
 };
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 describe('config', () => {
-  test('defaults to the public PokeAPI endpoints', () => {
-    const config = loadConfig({
+  test('defaults to the public PokeAPI endpoints', async () => {
+    const config = await loadConfig({
       REACT_APP_POKEAPI_BASE_URL: '',
       REACT_APP_SPRITE_BASE_URL: '',
       REACT_APP_RANDOM_SEED: ''
@@ -26,8 +25,8 @@ describe('config', () => {
     expect(config.RANDOM_SEED).toBeUndefined();
   });
 
-  test('normalises overridden URLs and parses the seed', () => {
-    const config = loadConfig({
+  test('normalises overridden URLs and parses the seed', async () => {
+    const config = await loadConfig({
       REACT_APP_POKEAPI_BASE_URL: 'http://127.0.0.1:5208/api/v2',
       REACT_APP_SPRITE_BASE_URL: 'http://127.0.0.1:5208/sprites/pokemon/',
       REACT_APP_RANDOM_SEED: '7'
@@ -37,7 +36,7 @@ describe('config', () => {
     expect(config.RANDOM_SEED).toBe(7);
   });
 
-  test('ignores a non-numeric seed', () => {
-    expect(loadConfig({ REACT_APP_RANDOM_SEED: 'abc' }).RANDOM_SEED).toBeUndefined();
+  test('ignores a non-numeric seed', async () => {
+    expect((await loadConfig({ REACT_APP_RANDOM_SEED: 'abc' })).RANDOM_SEED).toBeUndefined();
   });
 });

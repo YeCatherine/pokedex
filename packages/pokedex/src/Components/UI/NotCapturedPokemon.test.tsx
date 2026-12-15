@@ -1,16 +1,17 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { Mock, vi } from 'vitest';
 import NotCapturedPokemon from './NotCapturedPokemon';
 import PokemonListService from '../../Services/PokemonListService';
 
-jest.mock('../../config', () => ({
-  ...jest.requireActual('../../config'),
+vi.mock('../../config', async () => ({
+  ...(await vi.importActual<typeof import('../../config')>('../../config')),
   RANDOM_SEED: 7
 }));
-jest.mock('../../Services/PokemonListService', () => ({
+vi.mock('../../Services/PokemonListService', () => ({
   __esModule: true,
-  default: { getAll: jest.fn() }
+  default: { getAll: vi.fn() }
 }));
 
 const names = ['fernlynx', 'embermoth', 'cloudseal', 'crystalram', 'ripplet', 'sparkit', 'mossnail', 'galewing'];
@@ -31,7 +32,7 @@ const mountSuggestion = async (strict: boolean): Promise<string> => {
 describe('NotCapturedPokemon with a seed', () => {
   beforeEach(() => {
     window.localStorage.clear();
-    (PokemonListService.getAll as jest.Mock).mockResolvedValue({
+    (PokemonListService.getAll as Mock).mockResolvedValue({
       data: { results: names.map((name, i) => ({ name, url: `/api/v2/pokemon-species/${i + 1}/` })) }
     });
   });

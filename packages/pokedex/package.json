@@ -4,10 +4,9 @@
   "private": true,
   "homepage": "https://yecatherine.github.io/pokedex/",
   "dependencies": {
-    "@testing-library/jest-dom": "^5.16.5",
+    "@testing-library/jest-dom": "^6.10.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^14.4.3",
-    "@types/jest": "^29.0.2",
     "@types/node": "^18.7.18",
     "@types/react": "^18.0.20",
     "@types/react-bootstrap": "^0.32.30",
@@ -24,7 +23,6 @@
     "react-helmet": "^6.1.0",
     "react-image-fallback": "^8.0.0",
     "react-router-dom": "^6.4.0",
-    "react-scripts": "5.0.1",
     "react-testing-library": "^8.0.1",
     "typedoc": "^0.23.14",
     "typescript": "^4.8.3",
@@ -43,22 +41,22 @@
     "workbox-streams": "^6.5.4"
   },
   "scripts": {
-    "start": "PORT=${PORT:-3001} craco start",
-    "build": "CI='' react-scripts build",
+    "start": "vite",
+    "build": "yarn typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "deploy": "gh-pages -b master -d build",
-    "test:jest": "craco test --collect-coverage",
+    "test:unit": "vitest run --coverage",
     "test:cy": "cypress run --headless --browser chrome",
     "test:cy:open": "cypress open",
-    "test": "npm run test:jest; npm run test:cy",
-    "eject": "react-scripts eject",
+    "test": "npm run test:unit; npm run test:cy",
     "docs": "typedoc",
-    "e2e:build": "BUILD_PATH=build-e2e GENERATE_SOURCEMAP=false CI='' REACT_APP_POKEAPI_BASE_URL=/api/v2/ REACT_APP_SPRITE_BASE_URL=/sprites/pokemon REACT_APP_LOGO_URL=/fixtures/logo.svg REACT_APP_RANDOM_SEED=7 react-scripts build",
+    "e2e:build": "BUILD_PATH=build-e2e GENERATE_SOURCEMAP=false REACT_APP_POKEAPI_BASE_URL=/api/v2/ REACT_APP_SPRITE_BASE_URL=/sprites/pokemon REACT_APP_LOGO_URL=/fixtures/logo.svg REACT_APP_RANDOM_SEED=7 vite build",
     "e2e": "yarn e2e:build && playwright test",
     "e2e:test": "playwright test",
     "e2e:serve": "BUILD_DIR=build-e2e node e2e/fixtures/server.js",
     "e2e:install": "playwright install chromium"
   },
-  "cracoConfig": "craco.config.js",
   "eslintConfig": {
     "extends": [
       "react-app",
@@ -79,7 +77,13 @@
   },
   "devDependencies": {
     "@playwright/test": "1.44.1",
+    "@vitejs/plugin-react": "^5.2.0",
+    "@vitest/coverage-v8": "^3.2.7",
     "cypress": "^10.8.0",
-    "gh-pages": "^4.0.0"
+    "gh-pages": "^4.0.0",
+    "jsdom": "^26.1.0",
+    "vite": "^7.3.8",
+    "vite-plugin-pwa": "^1.3.0",
+    "vitest": "^3.2.7"
   }
 }

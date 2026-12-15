@@ -29,7 +29,7 @@ export default defineConfig({
   webServer: {
     command: 'node e2e/fixtures/server.js',
     url: `${ORIGIN}/pokedex/`,
-    env: { PORT: String(PORT), BUILD_DIR: 'build-e2e' },
+    env: { PORT: String(PORT), BUILD_DIR: process.env.E2E_BUILD_DIR || 'build-e2e' },
     reuseExistingServer: false,
     timeout: 30000
   }

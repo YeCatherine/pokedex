@@ -61,13 +61,16 @@ PORT=5209 POKEAPI_UPSTREAM_URL=http://127.0.0.1:5208/api/v2/ yarn workspace @mon
 
 ## Runtime choice
 
-The package runs on the repository's pinned **Node 16.16.0**, so the workspace keeps a single runtime and a single
-`yarn install --frozen-lockfile`. That constraint decides several versions:
+The package runs on the workspace's **Node 24** (`.nvmrc`), with one `yarn install --frozen-lockfile` for every package.
+It was written while the workspace was still on Node 16, which is why the versions are what they are:
 
-- **NestJS 11** requires Node 20, so the package uses **NestJS 10**, which still supports Node 16.
+- **NestJS 10** was the newest major that supported Node 16 (NestJS 11 needs Node 20).
 - `@nestjs/*` is pinned to **10.4.16**. Releases 10.4.17 and later add `file-type@20`, which requires Node 18, and Yarn 1
-  refuses to install it.
-- The HTTP platform is **Express**. `@nestjs/platform-fastify` 10.4.x pulls in `cookie@1`, which also requires Node 18.
+  refused to install it.
+- The HTTP platform is **Express**. `@nestjs/platform-fastify` 10.4.x pulls in `cookie@1`, which also required Node 18.
+
+On Node 24 these constraints no longer apply. Moving to a newer NestJS is a separate, explicit upgrade.
+
 - The contract tests inject requests in-process with `light-my-request` and open no sockets. An earlier version
   used supertest's ephemeral ports, and on a busy machine another process answered some of those requests, which
   made the tests flaky.
