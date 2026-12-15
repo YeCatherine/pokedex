@@ -21,8 +21,8 @@ const getEvolutionChain = (id: number): any => {
  *
  * @param {String} name The name of pokemon.
  */
-const get = (name: string): any => {
-  return http.get(`/pokemon/${name}`);
+const get = (name: string, config?: { signal?: AbortSignal }): any => {
+  return http.get(`/pokemon/${name}`, config);
 };
 
 /**

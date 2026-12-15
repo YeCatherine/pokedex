@@ -47,3 +47,13 @@ export const POKEMON_DETAIL = graphql(`
     }
   }
 `);
+
+/** Types for a page of cards, in one request. */
+export const CARD_TYPES = graphql(`
+  query CardTypes($names: [String!]!) {
+    pokemons(names: $names) {
+      name
+      types
+    }
+  }
+`);

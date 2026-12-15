@@ -5,7 +5,7 @@ import { DataError } from './DataError';
 import { fieldError, graphqlRequest } from './graphqlClient';
 import PokemonListService from './PokemonListService';
 import type { PokemonDetailQuery } from '../gql/graphql';
-import { CATALOG_PAGE, POKEMON_DETAIL } from './queries';
+import { CARD_TYPES, CATALOG_PAGE, POKEMON_DETAIL } from './queries';
 
 /**
  * Data access for the catalog and detail pages. With REACT_APP_GRAPHQL_URL
@@ -140,3 +140,39 @@ export const loadMove = async (name: string): Promise<IPokemonData | null> => {
     throw restError(error);
   }
 };
+
+/** Names per types request; the API takes up to 50. */
+export const CARD_TYPES_BATCH = 48;
+
+const abortError = () => new DOMException('The operation was aborted.', 'AbortError');
+
+const restCardTypes = async (names: string[], signal?: AbortSignal): Promise<Record<string, string[]>> => {
+  const settled = await Promise.allSettled(names.map((name) => PokemonListService.get(name, { signal })));
+  if (signal?.aborted) throw abortError();
+  const types: Record<string, string[]> = {};
+  settled.forEach((result, i) => {
+    if (result.status === 'fulfilled') types[names[i]] = result.value.data.types.map((t: { type: { name: string } }) => t.type.name);
+  });
+  return types;
+};
+
+const graphqlCardTypes = async (url: string, names: string[], signal?: AbortSignal): Promise<Record<string, string[]>> => {
+  const types: Record<string, string[]> = {};
+  for (let start = 0; start < names.length; start += CARD_TYPES_BATCH) {
+    const { data } = await graphqlRequest(url, CARD_TYPES, { names: names.slice(start, start + CARD_TYPES_BATCH) }, { signal });
+    for (const pokemon of data?.pokemons ?? []) {
+      if (pokemon) types[pokemon.name] = pokemon.types;
+    }
+  }
+  if (signal?.aborted) throw abortError();
+  return types;
+};
+
+/**
+ * Types for the given Pokémon, keyed by name, for cards. Names that fail
+ * are left out (a card shows without types). Rejects with an AbortError
+ * once `signal` is aborted, so a superseded request never delivers data.
+ */
+export const loadCardTypes = (names: string[], signal?: AbortSignal): Promise<Record<string, string[]>> =>
+  GRAPHQL_URL ? graphqlCardTypes(GRAPHQL_URL, names, signal) : restCardTypes(names, signal);
+

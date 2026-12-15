@@ -17,6 +17,20 @@ test.describe('app through pokedex-api', () => {
     expect(traffic.adapter.filter((r) => r.startsWith('GET /api/v2/pokemon-species'))).toEqual([]);
   });
 
+  test('loads the types of a page of cards with one GraphQL request', async ({ page, traffic }) => {
+    const cardTypeRequests: string[][] = [];
+    page.on('request', (request) => {
+      const body = request.method() === 'POST' ? request.postDataJSON() : null;
+      if (body?.query?.includes('query CardTypes')) cardTypeRequests.push(body.variables.names);
+    });
+    await page.goto('');
+    const fernlynx = page.locator('main .pokemon-grid .pokemon-card').filter({ has: page.getByRole('link', { name: 'fernlynx', exact: true }) });
+    await expect(fernlynx.locator('.type-chip')).toHaveText(['forest', 'earth']);
+    // One request for the 30 cards, one for the spotlight; no per-card REST reads.
+    expect(cardTypeRequests.map((names) => names.length).sort((a, b) => a - b)).toEqual([1, 30]);
+    expect(traffic.adapter.filter((r) => r.startsWith('GET /api/v2/pokemon/'))).toEqual([]);
+  });
+
   test('opens a detail page from one GraphQL query', async ({ page, traffic }) => {
     await page.goto('pokemon/cloudseal');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cloudseal');

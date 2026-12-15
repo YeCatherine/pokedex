@@ -29,6 +29,12 @@ export class TtlCache<V> {
     return this.live(key)?.value;
   }
 
+  /** Like getStale, with how long ago the value was stored. */
+  getStaleEntry(key: string): { value: V; ageMs: number } | undefined {
+    const entry = this.live(key);
+    return entry && { value: entry.value, ageMs: this.now() - (entry.expiresAt - this.ttlMs) };
+  }
+
   set(key: string, value: V): void {
     if (this.ttlMs <= 0 || this.maxEntries <= 0) return;
     this.entries.delete(key);

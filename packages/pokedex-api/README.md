@@ -37,9 +37,10 @@ query Detail($name: String!) {
 ```
 
 - **Pagination:** `species(first, after)` follows opaque cursors, or `species(first, offset)` jumps to a position. Not both; `first` is 1–100.
+- **Several Pokémon at once:** `pokemons(names: [...])` takes up to 50 names or ids and answers in the same order, `null` for unknown names. The app uses it to load the types of a page of cards in one request instead of one request per card.
 - **Errors:** a failed field is `null` and listed in `errors` with `extensions.code`: `UPSTREAM_TIMEOUT`, `UPSTREAM_UNAVAILABLE`, `UPSTREAM_RATE_LIMITED`, `UPSTREAM_MALFORMED`, `BAD_USER_INPUT` or `INTERNAL_SERVER_ERROR` (no internal details). The rest of the response is still returned, so a Pokémon whose species read failed comes back with `species: null` and one error. An unknown Pokémon is `null` without an error.
-- **Batching:** nested reads (`Species.pokemon`, `Pokemon.species`) go through per-request DataLoaders: at most `GRAPHQL_BATCH_SIZE` keys per batch and at most that many upstream reads in flight per request, repeated keys read once. PokeAPI has no batch endpoint, so a batch is a bounded set of single cached reads.
-- **Query limits,** checked before anything runs: at most 5 root fields, at most 10 levels of nesting (introspection included), and at most 201 upstream reads in the worst case. That is one full page with each node's Pokémon and species. `species(first)` multiplies everything selected under it by its page size; a page size passed as a variable counts as 100.
+- **Batching:** `pokemons(names)` and nested reads (`Species.pokemon`, `Pokemon.species`) go through per-request DataLoaders: at most `GRAPHQL_BATCH_SIZE` keys per batch and at most that many upstream reads in flight per request, repeated keys read once. PokeAPI has no batch endpoint, so a batch is a bounded set of single cached reads.
+- **Query limits,** checked before anything runs: at most 5 root fields, at most 10 levels of nesting (introspection included), and at most 201 upstream reads in the worst case. That is one full page with each node's Pokémon and species. `species(first)` multiplies everything selected under it by its page size, and `pokemons(names)` by its number of names. A page size passed as a variable counts as 100, and a name list passed as a variable counts as 50.
 - **Request errors** (no query, syntax or validation errors, a query over the limits) are HTTP 400 with `errors` only. Executed operations are HTTP 200.
 - Responses are `Cache-Control: no-store`. GraphQL requests count against the same per-client rate limit as the REST routes, and upstream reads go through the same cache.
 
@@ -48,6 +49,7 @@ query Detail($name: String!) {
 - **Input:** names are lower-cased and must match `[a-z0-9-]{1,64}`. Anything else gets a 400 before any upstream call is made.
 - **Timeouts:** every upstream request is aborted after `UPSTREAM_TIMEOUT_MS` and answered with **504**.
 - **Caching:** a validated 200 response is kept in memory for `CACHE_TTL_MS`. Entries are bounded by `CACHE_MAX_ENTRIES` and evicted least-recently-used first. Concurrent identical requests share one upstream call. Failures and malformed bodies are never cached. When a refresh fails because the upstream is down, times out or rate limits, the last valid copy is served for up to `CACHE_STALE_IF_ERROR_MS` after it expired (stale-if-error). A 404 or a malformed body is never hidden behind a stale copy.
+- **Stale answers are marked and quick:** a REST response built from a stale copy carries `Cache-Control: no-store`, `X-Cache: stale` and `Age` (seconds since the copy was fetched), so no downstream cache keeps it as fresh. With a copy at hand, a caller waits at most `UPSTREAM_STALE_TIMEOUT_MS` for the refresh; after that the copy is served and the refresh keeps running in the background, updating the cache if it lands. After an outage on a path that has a copy, the copy is served without asking the upstream for `UPSTREAM_FAILURE_BACKOFF_MS`. With no copy, every request still goes upstream and waits for its answer or `UPSTREAM_TIMEOUT_MS`. GraphQL responses are always `no-store`.
 - **Malformed responses:** bodies that lack the fields the app reads (stats, abilities, types, moves, localized names, evolution links and so on) are answered with **502** (`error: "malformed"`).
 - **Upstream errors:**
   - 404 → **404**
@@ -65,12 +67,13 @@ query Detail($name: String!) {
 | `UPSTREAM_TIMEOUT_MS` | `5000` |
 | `CACHE_TTL_MS` / `CACHE_MAX_ENTRIES` | `3600000` / `500` |
 | `CACHE_STALE_IF_ERROR_MS` | `86400000` (24 h) |
+| `UPSTREAM_STALE_TIMEOUT_MS` / `UPSTREAM_FAILURE_BACKOFF_MS` | `300` / `10000` |
 | `RATE_LIMIT` / `RATE_LIMIT_WINDOW_MS` | `120` / `60000` |
 | `GRAPHQL_BATCH_SIZE` | `10` (1–100) |
 | `CORS_ORIGINS` | empty (CORS off) |
 | `HOST` / `PORT` | `127.0.0.1` / `3100` |
 
-Values must be whole numbers in range: `UPSTREAM_TIMEOUT_MS`, `RATE_LIMIT` and `RATE_LIMIT_WINDOW_MS` are at least 1, the cache settings may be 0 to turn caching off, and `PORT` is 0–65535. An empty value means the default. Anything else stops the start-up with an error naming the variable.
+Values must be whole numbers in range: `UPSTREAM_TIMEOUT_MS`, `UPSTREAM_STALE_TIMEOUT_MS`, `RATE_LIMIT` and `RATE_LIMIT_WINDOW_MS` are at least 1, `UPSTREAM_FAILURE_BACKOFF_MS` may be 0 to turn the backoff off, the cache settings may be 0 to turn caching off, and `PORT` is 0–65535. An empty value means the default. Anything else stops the start-up with an error naming the variable.
 
 ## Commands
 

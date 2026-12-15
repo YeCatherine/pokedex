@@ -21,17 +21,31 @@ export class UpstreamError extends Error {
 /** Failures where a recently valid copy is a better answer than an error. */
 const OUTAGES: ReadonlySet<UpstreamErrorKind> = new Set(['timeout', 'unavailable', 'rate_limited']);
 
+const isOutage = (error: unknown): boolean => error instanceof UpstreamError && OUTAGES.has(error.kind);
+
+/** A body, and whether it is an expired copy served because the upstream is failing or slow. */
+export type UpstreamRead = { data: unknown; stale: false } | { data: unknown; stale: true; ageSeconds: number };
+
 /**
  * Reads PokeAPI resources with a per-request timeout, response validation,
- * a TTL cache and de-duplication of concurrent identical requests. When the
- * upstream is down, times out or rate limits, an expired copy younger than
- * CACHE_STALE_IF_ERROR_MS is served instead of the error.
+ * a TTL cache and de-duplication of concurrent identical requests.
+ *
+ * Stale-if-error: once a cached copy has expired, it is refreshed first. If the
+ * upstream is down, times out or rate limits, the expired copy (younger than
+ * CACHE_STALE_IF_ERROR_MS) is served instead of the error, marked stale. With
+ * such a copy at hand the caller never waits the full upstream timeout: after
+ * UPSTREAM_STALE_TIMEOUT_MS it gets the copy while the refresh carries on, and
+ * for UPSTREAM_FAILURE_BACKOFF_MS after an outage the copy is served without
+ * asking the upstream again.
  */
 @Injectable()
 export class PokeApiClient {
   private readonly cache: TtlCache<unknown>;
 
   private readonly inFlight = new Map<string, Promise<unknown>>();
+
+  /** path -> time until which a failed upstream is not asked again while a stale copy exists. */
+  private readonly failedUntil = new Map<string, number>();
 
   constructor(
     @Inject(API_CONFIG) private readonly config: ApiConfig,
@@ -42,21 +56,70 @@ export class PokeApiClient {
 
   /** @param path upstream path relative to the base URL, e.g. `pokemon/1` */
   async fetch(resource: Resource, path: string): Promise<unknown> {
-    const cached = this.cache.get(path);
-    if (cached !== undefined) return cached;
+    return (await this.read(resource, path)).data;
+  }
 
+  /** Like fetch, but says whether the body is a stale copy and how old it is. */
+  async read(resource: Resource, path: string): Promise<UpstreamRead> {
+    const cached = this.cache.get(path);
+    if (cached !== undefined) return { data: cached, stale: false };
+
+    const copy = this.cache.getStaleEntry(path);
+    const asStale = (): UpstreamRead => ({ data: copy!.value, stale: true, ageSeconds: Math.floor(copy!.ageMs / 1000) });
+    if (copy && (this.failedUntil.get(path) ?? 0) > Date.now()) return asStale();
+
+    const refresh = this.refresh(resource, path);
+    if (!copy) return { data: await refresh, stale: false };
+
+    let timer: NodeJS.Timeout | undefined;
+    const slow = new Promise<'slow'>((resolve) => {
+      timer = setTimeout(() => resolve('slow'), this.config.staleTimeoutMs);
+    });
+    try {
+      const winner = await Promise.race([refresh, slow]);
+      if (winner === 'slow') {
+        refresh.catch(() => undefined); // finishes in the background; its outcome lands in the cache
+        return asStale();
+      }
+      return { data: winner, stale: false };
+    } catch (error) {
+      if (isOutage(error)) return asStale();
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** One shared upstream request per path; an outage starts the backoff. */
+  private refresh(resource: Resource, path: string): Promise<unknown> {
     const pending = this.inFlight.get(path);
     if (pending) return pending;
-
     const request = this.load(resource, path)
-      .catch((error: unknown) => {
-        const stale = error instanceof UpstreamError && OUTAGES.has(error.kind) ? this.cache.getStale(path) : undefined;
-        if (stale === undefined) throw error;
-        return stale;
-      })
+      .then(
+        (data) => {
+          this.failedUntil.delete(path);
+          return data;
+        },
+        (error: unknown) => {
+          // Only paths with a copy to fall back on back off, which also bounds the map by the cache size.
+          if (isOutage(error) && this.config.failureBackoffMs > 0 && this.cache.getStale(path) !== undefined) {
+            this.failedUntil.set(path, Date.now() + this.config.failureBackoffMs);
+            if (this.failedUntil.size > this.config.cacheMaxEntries) this.pruneBackoff();
+          }
+          throw error;
+        }
+      )
       .finally(() => this.inFlight.delete(path));
     this.inFlight.set(path, request);
     return request;
+  }
+
+  /** Drops finished backoffs and those whose copy has left the cache. */
+  private pruneBackoff(): void {
+    const now = Date.now();
+    for (const [path, until] of this.failedUntil) {
+      if (until <= now || this.cache.getStale(path) === undefined) this.failedUntil.delete(path);
+    }
   }
 
   private async load(resource: Resource, path: string): Promise<unknown> {

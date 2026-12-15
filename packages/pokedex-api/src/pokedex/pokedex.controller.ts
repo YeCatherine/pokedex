@@ -1,6 +1,8 @@
-import { BadRequestException, Controller, Get, Header, Param, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Header, Param, Query, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import { SkipThrottle } from '@nestjs/throttler';
-import { PokeApiClient } from '../upstream/pokeapi.client';
+import { PokeApiClient, UpstreamRead } from '../upstream/pokeapi.client';
+import type { Resource } from '../upstream/validators';
 
 const KEY = /^[a-z0-9-]{1,64}$/;
 
@@ -20,47 +22,65 @@ const int = (raw: string | undefined, fallback: number, min: number, max: number
   return value;
 };
 
+/**
+ * A stale copy (served because the upstream is failing or slow) must not be
+ * cached downstream as if it were fresh: it goes out with no-store, an
+ * `X-Cache: stale` marker and its age.
+ */
+const send = (res: Response, read: UpstreamRead): unknown => {
+  if (read.stale) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Cache', 'stale');
+    res.setHeader('Age', String(read.ageSeconds));
+  }
+  return read.data;
+};
+
 /** PokeAPI v2-compatible routes consumed by the Pokédex app. */
 @Controller('api/v2')
 export class PokedexController {
   constructor(private readonly client: PokeApiClient) {}
 
+  private async get(res: Response, resource: Resource, path: string): Promise<unknown> {
+    return send(res, await this.client.read(resource, path));
+  }
+
   @Get('pokemon-species')
   @Header('Cache-Control', 'public, max-age=300')
-  listSpecies(@Query('limit') limit?: string, @Query('offset') offset?: string) {
+  listSpecies(@Res({ passthrough: true }) res: Response, @Query('limit') limit?: string, @Query('offset') offset?: string) {
     const l = int(limit, 20, 1, 2000, 'limit');
     const o = int(offset, 0, 0, 100000, 'offset');
-    return this.client.fetch('pokemon-species-list', `pokemon-species?limit=${l}&offset=${o}`);
+    return this.get(res, 'pokemon-species-list', `pokemon-species?limit=${l}&offset=${o}`);
   }
 
   @Get('pokemon-species/:key')
   @Header('Cache-Control', 'public, max-age=300')
-  species(@Param('key') raw: string) {
-    return this.client.fetch('pokemon-species', `pokemon-species/${key(raw)}`);
+  species(@Res({ passthrough: true }) res: Response, @Param('key') raw: string) {
+    return this.get(res, 'pokemon-species', `pokemon-species/${key(raw)}`);
   }
 
   @Get('pokemon/:key')
   @Header('Cache-Control', 'public, max-age=300')
-  pokemon(@Param('key') raw: string) {
-    return this.client.fetch('pokemon', `pokemon/${key(raw)}`);
+  pokemon(@Res({ passthrough: true }) res: Response, @Param('key') raw: string) {
+    return this.get(res, 'pokemon', `pokemon/${key(raw)}`);
   }
 
   @Get('move/:key')
   @Header('Cache-Control', 'public, max-age=300')
-  move(@Param('key') raw: string) {
-    return this.client.fetch('move', `move/${key(raw)}`);
+  move(@Res({ passthrough: true }) res: Response, @Param('key') raw: string) {
+    return this.get(res, 'move', `move/${key(raw)}`);
   }
 
   @Get('evolution-chain/:id')
   @Header('Cache-Control', 'public, max-age=300')
-  evolutionChain(@Param('id') raw: string) {
-    return this.client.fetch('evolution-chain', `evolution-chain/${int(raw, 0, 1, 100000, 'id')}`);
+  evolutionChain(@Res({ passthrough: true }) res: Response, @Param('id') raw: string) {
+    return this.get(res, 'evolution-chain', `evolution-chain/${int(raw, 0, 1, 100000, 'id')}`);
   }
 
   @Get('language')
   @Header('Cache-Control', 'public, max-age=300')
-  languages() {
-    return this.client.fetch('language-list', 'language?limit=100');
+  languages(@Res({ passthrough: true }) res: Response) {
+    return this.get(res, 'language-list', 'language?limit=100');
   }
 }
 

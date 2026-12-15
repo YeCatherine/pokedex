@@ -7,6 +7,10 @@
  *   /fixtures/logo.svg   header logo
  *   /pokedex/...         the production build in BUILD_DIR, with SPA fallback
  *
+ * With STATIC_HOST=gh-pages there is no SPA fallback; the build is served the
+ * way GitHub Pages serves it: a directory serves its index.html, and a
+ * missing file serves BUILD_DIR/404.html with status 404 (or a bare 404).
+ *
  * With FIXTURE_FAULTS=1, tests can make API paths fail on purpose:
  *   POST   /__fixtures/faults  {"path": "/api/v2/pokemon/cloudseal", "status": 503}
  *   DELETE /__fixtures/faults  clears every fault
@@ -24,6 +28,7 @@ const HOST = process.env.HOST || '127.0.0.1';
 const BUILD_DIR = path.resolve(__dirname, '../..', process.env.BUILD_DIR || 'build-e2e');
 const BASE = '/pokedex/';
 const FAULTS_ENABLED = process.env.FIXTURE_FAULTS === '1';
+const GH_PAGES = process.env.STATIC_HOST === 'gh-pages';
 /** API pathname -> HTTP status to answer instead of the fixture. */
 const faults = new Map();
 
@@ -64,7 +69,27 @@ function api(res, segments, query) {
   }
 }
 
+/** GitHub Pages semantics: no rewrites, 404.html for anything missing. */
+function serveBuildLikeGitHubPages(res, pathname) {
+  const relative = decodeURIComponent(pathname.slice(BASE.length));
+  let file = path.join(BUILD_DIR, relative);
+  if (file.startsWith(BUILD_DIR) && fs.existsSync(file) && fs.statSync(file).isDirectory()) {
+    file = path.join(file, 'index.html');
+  }
+  if (file.startsWith(BUILD_DIR) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+    return send(res, 200, MIME[path.extname(file)] || 'application/octet-stream', fs.readFileSync(file));
+  }
+  const notFound = path.join(BUILD_DIR, '404.html');
+  if (fs.existsSync(notFound)) {
+    return send(res, 404, MIME['.html'], fs.readFileSync(notFound));
+  }
+  return send(res, 404, 'text/plain', 'Not Found');
+}
+
 function serveBuild(res, pathname) {
+  if (GH_PAGES) {
+    return serveBuildLikeGitHubPages(res, pathname);
+  }
   const relative = decodeURIComponent(pathname.slice(BASE.length));
   let file = path.join(BUILD_DIR, relative);
   if (!file.startsWith(BUILD_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {

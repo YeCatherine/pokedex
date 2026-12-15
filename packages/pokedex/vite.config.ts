@@ -1,7 +1,29 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { copyFileSync } from 'fs';
+import { join } from 'path';
+import { defineConfig, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+
+/**
+ * GitHub Pages (the deploy target) has no SPA fallback: a first visit to
+ * /pokedex/pokemon/<name> gets the site's 404.html with status 404. Making
+ * 404.html a copy of index.html lets the app boot there and route on the
+ * URL, so every deep link works on a first visit and on reload.
+ */
+const spaFallbackFor404 = (): Plugin => {
+  let outDir = 'build';
+  return {
+    name: 'pokedex-404-fallback',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    writeBundle() {
+      copyFileSync(join(outDir, 'index.html'), join(outDir, '404.html'));
+    }
+  };
+};
 
 export default defineConfig({
   // Served under /pokedex/ (GitHub Pages project site and the e2e fixture server).
@@ -12,6 +34,7 @@ export default defineConfig({
   resolve: { alias: { '@': '/src' } },
   plugins: [
     react(),
+    spaFallbackFor404(),
     VitePWA({
       // Keep the app's own Workbox service worker and registration code.
       strategies: 'injectManifest',
@@ -19,7 +42,8 @@ export default defineConfig({
       filename: 'service-worker.ts',
       injectRegister: false,
       manifest: false,
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,ico,json}'] }
+      // 404.html is the host's fallback page, not part of the app shell.
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,ico,json}'], globIgnores: ['404.html'] }
     })
   ],
   server: { port: Number(process.env.PORT || 3001), strictPort: true },

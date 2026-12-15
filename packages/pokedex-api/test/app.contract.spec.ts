@@ -54,6 +54,25 @@ describe('pokedex-api HTTP contract', () => {
     expect(res.headers['cache-control']).toBe('public, max-age=300');
   });
 
+  it('marks a stale answer so caches do not keep it as fresh', async () => {
+    let now = 1_000_000;
+    jest.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      const api = await start({ CACHE_TTL_MS: '1000', CACHE_STALE_IF_ERROR_MS: '60000' });
+      await api.get('/api/v2/pokemon/fernlynx');
+      now += 7000;
+      fake.on('pokemon/fernlynx', () => ({ status: 503, data: 'down' }));
+      const res = await api.get('/api/v2/pokemon/fernlynx');
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual(bodies.pokemon);
+      expect(res.headers['cache-control']).toBe('no-store');
+      expect(res.headers['x-cache']).toBe('stale');
+      expect(res.headers.age).toBe('7');
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
+
   it('normalises names to lower case before calling upstream', async () => {
     const api = await start();
     expect((await api.get('/api/v2/pokemon/FernLynx')).status).toBe(200);

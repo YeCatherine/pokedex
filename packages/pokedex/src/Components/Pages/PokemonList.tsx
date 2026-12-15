@@ -1,37 +1,16 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import IPokemonData from '../../Types/IPokemonData';
 import PokemonGrid from '../UI/PokemonGrid';
 import NotCapturedPokemon from '../UI/NotCapturedPokemon';
 import LoadError from '../UI/LoadError';
 import { Button, EmptyState, VisuallyHidden } from '../UI/kit';
 import useCatalog from '../../Hooks/useCatalog';
+import useCardTypes from '../../Hooks/useCardTypes';
+import TypeChips from '../UI/TypeChips';
+import useDiscoveryFilters, { SortId, SORTS } from '../../Hooks/useDiscoveryFilters';
 
-export enum SortDirection {
-  SortIDAsc = 'SortIDAsc',
-  SortIDDesc = 'SortIDDesc',
-  SortNameAZ = 'SortNameAZ',
-  SortNameZA = 'SortNameZA',
-}
-
-export const SORT_LABELS: Record<SortDirection, string> = {
-  [SortDirection.SortIDAsc]: 'Number, low to high',
-  [SortDirection.SortIDDesc]: 'Number, high to low',
-  [SortDirection.SortNameAZ]: 'Name, A to Z',
-  [SortDirection.SortNameZA]: 'Name, Z to A'
-};
-
-const compare = (sort: SortDirection) => (a: IPokemonData, b: IPokemonData): number => {
-  switch (sort) {
-    case SortDirection.SortIDDesc:
-      return b.id - a.id;
-    case SortDirection.SortNameAZ:
-      return a.name.localeCompare(b.name);
-    case SortDirection.SortNameZA:
-      return b.name.localeCompare(a.name);
-    default:
-      return a.id - b.id;
-  }
-};
+/** Cards shown per page; one types request covers a page. */
+export const PAGE_SIZE = 48;
 
 /** Name contains the query, or the number matches ("7", "#007"). */
 export const matchesQuery = (pokemon: IPokemonData, query: string): boolean => {
@@ -42,16 +21,26 @@ export const matchesQuery = (pokemon: IPokemonData, query: string): boolean => {
   return pokemon.name.toLowerCase().includes(q);
 };
 
-/** Explore: the spotlight, then every species with search and sort. */
+/** Types under the spotlight's name. */
+const SpotlightTypes: React.FC<{ name: string }> = ({ name }) => {
+  const types = useCardTypes(useMemo(() => [name], [name]))[name];
+  return types ? <TypeChips types={types}/> : null;
+};
+
+/** Explore: the spotlight, then every species with search and sort (both in the URL). */
 const PokemonList: React.FC = () => {
   const { pokemons, error, loading, retry } = useCatalog();
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<SortDirection>(SortDirection.SortIDAsc);
+  const { query, sort, setQuery, setSort } = useDiscoveryFilters();
 
   const results = useMemo(
-    () => pokemons.filter((pokemon) => matchesQuery(pokemon, query)).sort(compare(sort)),
+    () => pokemons.filter((pokemon) => matchesQuery(pokemon, query)).sort(SORTS[sort].compare),
     [pokemons, query, sort]
   );
+  const [pages, setPages] = useState(1);
+  useEffect(() => setPages(1), [query, sort]);
+  const visible = useMemo(() => results.slice(0, pages * PAGE_SIZE), [results, pages]);
+  const types = useCardTypes(useMemo(() => visible.map((pokemon) => pokemon.name), [visible]));
+  const remaining = results.length - visible.length;
 
   if (error) {
     return <LoadError title="Couldn't load the Pokédex" error={error} onRetry={retry}/>;
@@ -60,7 +49,8 @@ const PokemonList: React.FC = () => {
   return (
     <div className="page explore-page">
       <h1 className="visually-hidden">Explore species</h1>
-      <NotCapturedPokemon pokemons={pokemons}/>
+      {/* While searching, results come first (on a phone the hero would fill the screen). */}
+      {!query.trim() && <NotCapturedPokemon pokemons={pokemons} renderTypes={(pokemon) => <SpotlightTypes name={pokemon.name}/>}/>}
       <section className="results" aria-labelledby="results-title">
         <div className="toolbar">
           <h2 id="results-title" className="toolbar__title">
@@ -76,9 +66,9 @@ const PokemonList: React.FC = () => {
           </label>
           <label className="select-field">
             <span className="select-field__label">Sort</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value as SortDirection)}>
-              {Object.values(SortDirection).map((value) => (
-                <option key={value} value={value}>{SORT_LABELS[value]}</option>
+            <select value={sort} onChange={(e) => setSort(e.target.value as SortId)}>
+              {(Object.keys(SORTS) as SortId[]).map((value) => (
+                <option key={value} value={value}>{SORTS[value].label}</option>
               ))}
             </select>
           </label>
@@ -86,7 +76,14 @@ const PokemonList: React.FC = () => {
         {loading ? (
           <PokemonGrid pokemons={[]} loading/>
         ) : results.length ? (
-          <PokemonGrid pokemons={results}/>
+          <>
+            <PokemonGrid pokemons={visible} types={types}/>
+            {remaining > 0 && (
+              <div className="results__more">
+                <Button variant="secondary" onPress={() => setPages(pages + 1)}>{`Show more (${remaining} left)`}</Button>
+              </div>
+            )}
+          </>
         ) : (
           <EmptyState
             title={`No species match "${query.trim()}"`}

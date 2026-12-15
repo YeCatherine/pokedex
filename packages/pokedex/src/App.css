@@ -949,3 +949,9 @@ main:focus {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   }
 }
+
+.results__more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--forma-space-2);
+}

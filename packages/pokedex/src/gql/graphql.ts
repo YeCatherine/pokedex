@@ -19,6 +19,13 @@ export type PokemonDetailQueryVariables = Exact<{
 
 export type PokemonDetailQuery = { pokemon: { id: number, name: string, order: number | null, height: number, weight: number, types: Array<string>, abilities: Array<string>, moves: Array<string>, stats: Array<{ name: string, baseStat: number }>, species: { id: number, name: string, evolutionChainId: number | null, names: Array<{ language: string, name: string }> } | null } | null };
 
+export type CardTypesQueryVariables = Exact<{
+  names: Array<string> | string;
+}>;
+
+
+export type CardTypesQuery = { pokemons: Array<{ name: string, types: Array<string> } | null> };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -82,3 +89,11 @@ export const PokemonDetailDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<PokemonDetailQuery, PokemonDetailQueryVariables>;
+export const CardTypesDocument = new TypedDocumentString(`
+    query CardTypes($names: [String!]!) {
+  pokemons(names: $names) {
+    name
+    types
+  }
+}
+    `) as unknown as TypedDocumentString<CardTypesQuery, CardTypesQueryVariables>;

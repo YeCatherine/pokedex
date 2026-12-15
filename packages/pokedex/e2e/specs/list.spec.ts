@@ -30,11 +30,11 @@ test.describe('creature list', () => {
   test('sorts by name and by id', async ({ page }) => {
     await page.goto('./');
     const sort = page.getByLabel('Sort');
-    await sort.selectOption('SortNameAZ');
+    await sort.selectOption('name');
     await expect(cardNames(page).first()).toHaveText('aurorafly');
-    await sort.selectOption('SortNameZA');
+    await sort.selectOption('name-desc');
     await expect(cardNames(page).first()).toHaveText('voltbug');
-    await sort.selectOption('SortIDDesc');
+    await sort.selectOption('number-desc');
     await expect(cardNames(page).first()).toHaveText('aurorafly');
     await expect(cardIds(page).first()).toHaveText('#090');
   });
@@ -66,5 +66,29 @@ test.describe('creature list', () => {
     const img = page.locator('main .pokemon-grid img.pokemon-main-image').first();
     await expect(img).toHaveAttribute('src', '/sprites/pokemon/other/official-artwork/1.png');
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  });
+});
+
+test.describe('filters in the URL', () => {
+  test('a shared link restores search and sort, and they survive a reload and a round trip', async ({ page }) => {
+    await page.goto('./?q=lynx&sort=name-desc');
+    await expect(cardNames(page)).toHaveText(['thornlynx', 'grovelynx', 'fernlynx']);
+    await expect(search(page)).toHaveValue('lynx');
+    await page.reload();
+    await expect(cardNames(page)).toHaveText(['thornlynx', 'grovelynx', 'fernlynx']);
+    await page.locator('main .pokemon-grid .pokemon-card').filter({ hasText: 'grovelynx' }).click({ position: { x: 40, y: 80 } });
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Grovelynx');
+    await page.goBack();
+    await expect(page).toHaveURL(/\?q=lynx&sort=name-desc$/);
+    await expect(cardNames(page)).toHaveText(['thornlynx', 'grovelynx', 'fernlynx']);
+  });
+
+  test('typing does not add a history entry per keystroke', async ({ page }) => {
+    await page.goto('./');
+    await expect(cardNames(page)).toHaveCount(30);
+    const before = await page.evaluate(() => history.length);
+    await search(page).pressSequentially('lynx');
+    await expect(page).toHaveURL(/\?q=lynx$/);
+    expect(await page.evaluate(() => history.length)).toBe(before);
   });
 });

@@ -45,7 +45,9 @@ export const MAX_DEPTH = 10;
 export const MAX_UPSTREAM_READS = 201;
 
 /** Fields that each cost one upstream read per resolved parent. */
-const READS = new Set(['Query.species', 'Query.pokemon', 'Species.pokemon', 'Pokemon.species']);
+const READS = new Set(['Query.species', 'Query.pokemon', 'Query.pokemons', 'Species.pokemon', 'Pokemon.species']);
+/** Mirrors MAX_NAMES in resolvers.ts. */
+const MAX_NAMES = 50;
 const DEFAULT_PAGE = 20;
 const MAX_PAGE = 100;
 
@@ -76,14 +78,20 @@ export const maxDepth = (context: ValidationContext): ASTVisitor => {
 /**
  * Validation rule: estimate the upstream reads an operation can cause and
  * reject it above MAX_UPSTREAM_READS. `species(first)` multiplies what is
- * selected under it by its page size; a size given as a variable counts as
- * the maximum, since validation runs before variables are known.
+ * selected under it by its page size, and `pokemons(names)` by the number
+ * of names. A size or list given as a variable counts as the maximum,
+ * since validation runs before variables are known.
  */
 export const maxUpstreamReads = (context: ValidationContext): ASTVisitor => {
   const pageSize = (field: FieldNode): number => {
     const arg = field.arguments?.find((a) => a.name.value === 'first');
     if (!arg) return DEFAULT_PAGE;
     return arg.value.kind === Kind.INT ? Math.min(Number(arg.value.value), MAX_PAGE) : MAX_PAGE;
+  };
+  /** Names in a literal list; a list passed as a variable counts as the maximum. */
+  const nameCount = (field: FieldNode): number => {
+    const arg = field.arguments?.find((a) => a.name.value === 'names');
+    return arg?.value.kind === Kind.LIST ? Math.min(arg.value.values.length, MAX_NAMES) : MAX_NAMES;
   };
   const cost = (selections: Selections, parent: GraphQLObjectType, multiplier: number, seen: Set<string>): number =>
     selections.reduce((total, selection) => {
@@ -96,10 +104,11 @@ export const maxUpstreamReads = (context: ValidationContext): ASTVisitor => {
       const definition = parent.getFields()[selection.name.value];
       if (!definition) return total;
       const coordinate = `${parent.name}.${selection.name.value}`;
-      const own = READS.has(coordinate) ? multiplier : 0;
+      const fanOut = coordinate === 'Query.pokemons' ? nameCount(selection) : 1;
+      const own = READS.has(coordinate) ? multiplier * fanOut : 0;
       const type = getNamedType(definition.type);
       if (!selection.selectionSet || !isObjectType(type)) return total + own;
-      const inner = coordinate === 'Query.species' ? multiplier * pageSize(selection) : multiplier;
+      const inner = coordinate === 'Query.species' ? multiplier * pageSize(selection) : multiplier * fanOut;
       return total + own + cost(selection.selectionSet.selections, type, inner, seen);
     }, 0);
   return {

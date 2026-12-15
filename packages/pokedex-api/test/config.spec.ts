@@ -7,6 +7,8 @@ describe('loadConfig', () => {
       upstreamTimeoutMs: 5000,
       cacheTtlMs: 3600000,
       cacheStaleIfErrorMs: 86400000,
+      staleTimeoutMs: 300,
+      failureBackoffMs: 10000,
       cacheMaxEntries: 500,
       graphqlBatchSize: 10,
       rateLimit: 120,
@@ -43,7 +45,9 @@ describe('loadConfig', () => {
     ['CACHE_TTL_MS', 'soon'],
     ['PORT', '70000'],
     ['GRAPHQL_BATCH_SIZE', '0'],
-    ['GRAPHQL_BATCH_SIZE', '101']
+    ['GRAPHQL_BATCH_SIZE', '101'],
+    ['UPSTREAM_STALE_TIMEOUT_MS', '0'],
+    ['UPSTREAM_FAILURE_BACKOFF_MS', '-1']
   ])('refuses to start with %s=%s', (name, value) => {
     expect(() => loadConfig({ [name]: value })).toThrow(new RegExp(`^${name} must be`));
   });

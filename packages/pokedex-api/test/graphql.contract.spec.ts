@@ -187,6 +187,65 @@ describe('POST /graphql', () => {
     });
   });
 
+  describe('several Pokémon by name', () => {
+    const CARDS = /* GraphQL */ `
+      query Cards($names: [String!]!) {
+        pokemons(names: $names) { id name types }
+      }
+    `;
+
+    it('returns them in the order asked, null for unknown names, reading each once', async () => {
+      await start();
+      const res = await gql(CARDS, { names: ['cloudseal', 'nobody', 'fernlynx', 'cloudseal'] });
+      expect(res.status).toBe(200);
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data!.pokemons).toEqual([
+        { id: 7, name: 'cloudseal', types: ['forest'] },
+        null,
+        { id: 1, name: 'fernlynx', types: ['forest'] },
+        { id: 7, name: 'cloudseal', types: ['forest'] }
+      ]);
+      expect([...fake.calls].sort()).toEqual([`${BASE}pokemon/cloudseal`, `${BASE}pokemon/fernlynx`, `${BASE}pokemon/nobody`]);
+    });
+
+    it('accepts numeric ids and upper case like `pokemon(name)`', async () => {
+      await start();
+      const res = await gql(CARDS, { names: ['Fernlynx'] });
+      expect(res.body.data!.pokemons).toEqual([{ id: 1, name: 'fernlynx', types: ['forest'] }]);
+    });
+
+    it.each([
+      ['more than 50 names', Array.from({ length: 51 }, (_, i) => `creature-${i}`), '`names` takes at most 50 names'],
+      ['an invalid name', ['fernlynx', '../secret'], '`names` must be numeric ids or lowercase names (a-z, 0-9, -)']
+    ])('rejects %s as BAD_USER_INPUT without calling upstream', async (_label, names, message) => {
+      await start();
+      const res = await gql(CARDS, { names });
+      expect(res.body.data).toBeNull();
+      expect(res.body.errors!.map((e) => [e.message, e.path, e.extensions?.code])).toEqual([[message, ['pokemons'], 'BAD_USER_INPUT']]);
+      expect(fake.calls).toEqual([]);
+    });
+
+    it('returns the others when one read fails, with the error at its index', async () => {
+      await start();
+      fake.on('pokemon/fernlynx', () => ({ status: 503, data: 'down' }));
+      const res = await gql(CARDS, { names: ['cloudseal', 'fernlynx'] });
+      expect(res.status).toBe(200);
+      expect(res.body.data!.pokemons).toEqual([{ id: 7, name: 'cloudseal', types: ['forest'] }, null]);
+      expect(res.body.errors!.map((e) => [e.path, e.extensions?.code])).toEqual([[['pokemons', 1], 'UPSTREAM_UNAVAILABLE']]);
+    });
+
+    it('counts up to 50 reads per call, and nested species again, in the read limit', async () => {
+      await start();
+      const nested = 'query ($n: [String!]!) { a: pokemons(names: $n) { species { id } } b: pokemons(names: $n) { species { id } } c: pokemons(names: $n) { id } }';
+      const res = await gql(nested, { n: ['fernlynx'] });
+      expect(res.status).toBe(400);
+      expect(res.body.errors!.map((e) => e.message)).toEqual([expect.stringContaining('up to 250 upstream reads; the limit is 201')]);
+      expect(fake.calls).toEqual([]);
+      const literal = await gql('{ a: pokemons(names: ["fernlynx", "cloudseal"]) { species { id } } b: pokemons(names: ["fernlynx"]) { id } }');
+      expect(literal.status).toBe(200);
+    });
+  });
+
   describe('upstream failures', () => {
     it.each([
       ['UPSTREAM_UNAVAILABLE', () => ({ status: 503, data: 'down' })],

@@ -11,6 +11,8 @@ export interface GraphQLContext {
 }
 
 const MAX_PAGE = 100;
+/** Most names one `pokemons` call takes; see limits.ts. */
+export const MAX_NAMES = 50;
 const MAX_OFFSET = 100000;
 const CURSOR_PREFIX = 'species:';
 
@@ -67,6 +69,14 @@ export const resolvers = {
       const key = args.name.toLowerCase();
       if (!KEY.test(key)) throw badInput('`name` must be a numeric id or a lowercase name (a-z, 0-9, -)');
       return pokemonByName(ctx, key);
+    },
+
+    pokemons(_: unknown, args: { names: string[] }, ctx: GraphQLContext) {
+      if (args.names.length > MAX_NAMES) throw badInput(`\`names\` takes at most ${MAX_NAMES} names`);
+      const keys = args.names.map((name) => name.toLowerCase());
+      if (!keys.every((key) => KEY.test(key))) throw badInput('`names` must be numeric ids or lowercase names (a-z, 0-9, -)');
+      // One promise per item: a failed read nulls only its own index.
+      return keys.map((key) => pokemonByName(ctx, key));
     }
   },
 

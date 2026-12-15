@@ -1,5 +1,22 @@
+import { existsSync, readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
 import { defineConfig, devices } from '@playwright/test';
 import { ADAPTER_ORIGIN, APP_ORIGIN, APP_PORT, ADAPTER_PORT } from './e2e/fixtures/adapter-test';
+
+const BUILD_DIR = 'build-e2e-adapter';
+
+/**
+ * The adapter URL is baked into the build. A build made for another
+ * E2E_ADAPTER_PORT would send every data request to the wrong port, so stop
+ * here with the fix instead of failing every test on a blocked request.
+ */
+const assets = join(__dirname, BUILD_DIR, 'assets');
+if (existsSync(assets)) {
+  const bundles = readdirSync(assets).filter((file) => file.endsWith('.js'));
+  if (!bundles.some((file) => readFileSync(join(assets, file), 'utf8').includes(`${ADAPTER_ORIGIN}/graphql`))) {
+    throw new Error(`${BUILD_DIR} was not built for ${ADAPTER_ORIGIN}; run "E2E_ADAPTER_PORT=${ADAPTER_PORT} yarn e2e:adapter:build" first.`);
+  }
+}
 
 /**
  * The app running against pokedex-api, fully offline:
@@ -9,7 +26,8 @@ import { ADAPTER_ORIGIN, APP_ORIGIN, APP_PORT, ADAPTER_PORT } from './e2e/fixtur
  *   pokedex-api -> APP_ORIGIN/api/v2/  the fixture server doubles as the PokeAPI upstream
  *
  * `yarn e2e:adapter` builds the adapter and an app build pointed at it, then
- * runs these specs. Faults are injected into the upstream, so tests run one
+ * runs these specs. Ports come from E2E_APP_PORT / E2E_ADAPTER_PORT (default
+ * 5203 / 5204). Faults are injected into the upstream, so tests run one
  * at a time; adapter caching is off so every page load reaches the upstream.
  */
 export default defineConfig({
@@ -33,7 +51,7 @@ export default defineConfig({
     {
       command: 'node e2e/fixtures/server.js',
       url: `${APP_ORIGIN}/pokedex/`,
-      env: { PORT: String(APP_PORT), BUILD_DIR: 'build-e2e-adapter', FIXTURE_FAULTS: '1' },
+      env: { PORT: String(APP_PORT), BUILD_DIR, FIXTURE_FAULTS: '1' },
       reuseExistingServer: false,
       timeout: 30000
     },

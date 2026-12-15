@@ -8,6 +8,13 @@ export interface ApiConfig {
   cacheTtlMs: number;
   /** After expiry, keep serving a cached response for this long while the upstream is failing. */
   cacheStaleIfErrorMs: number;
+  /**
+   * With a stale copy at hand, wait this long for the refresh before answering
+   * with the copy; the refresh carries on and updates the cache if it lands.
+   */
+  staleTimeoutMs: number;
+  /** After an outage, serve the stale copy without asking upstream for this long. */
+  failureBackoffMs: number;
   /** Maximum cached responses; least recently used entries are evicted first. */
   cacheMaxEntries: number;
   /** GraphQL: most Pokémon/species keys per batch and upstream reads in flight per request. */
@@ -44,6 +51,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     upstreamTimeoutMs: int(env, 'UPSTREAM_TIMEOUT_MS', 5000, 1),
     cacheTtlMs: int(env, 'CACHE_TTL_MS', 60 * 60 * 1000, 0),
     cacheStaleIfErrorMs: int(env, 'CACHE_STALE_IF_ERROR_MS', 24 * 60 * 60 * 1000, 0),
+    staleTimeoutMs: int(env, 'UPSTREAM_STALE_TIMEOUT_MS', 300, 1),
+    failureBackoffMs: int(env, 'UPSTREAM_FAILURE_BACKOFF_MS', 10 * 1000, 0),
     cacheMaxEntries: int(env, 'CACHE_MAX_ENTRIES', 500, 0),
     graphqlBatchSize: int(env, 'GRAPHQL_BATCH_SIZE', 10, 1, 100),
     rateLimit: int(env, 'RATE_LIMIT', 120, 1),

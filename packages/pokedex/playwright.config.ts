@@ -9,6 +9,10 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const PORT = Number(process.env.E2E_PORT || 5207);
 const ORIGIN = `http://127.0.0.1:${PORT}`;
+/** Second server for the same build, with GitHub Pages semantics (no SPA fallback). */
+const PAGES_PORT = Number(process.env.E2E_PAGES_PORT || 5206);
+const PAGES_ORIGIN = `http://127.0.0.1:${PAGES_PORT}`;
+const BUILD_DIR = process.env.E2E_BUILD_DIR || 'build-e2e';
 
 export default defineConfig({
   testDir: './e2e/specs',
@@ -23,14 +27,36 @@ export default defineConfig({
     trace: 'retain-on-failure'
   },
   projects: [
-    { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile-chromium', use: { ...devices['Pixel 5'], viewport: { width: 390, height: 844 } } }
+    {
+      name: 'desktop-chromium',
+      testIgnore: /static-host\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
+    },
+    {
+      name: 'mobile-chromium',
+      testIgnore: /static-host\.spec\.ts/,
+      use: { ...devices['Pixel 5'], viewport: { width: 390, height: 844 } }
+    },
+    {
+      name: 'github-pages',
+      testMatch: /static-host\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'], baseURL: `${PAGES_ORIGIN}/pokedex/` }
+    }
   ],
-  webServer: {
-    command: 'node e2e/fixtures/server.js',
-    url: `${ORIGIN}/pokedex/`,
-    env: { PORT: String(PORT), BUILD_DIR: process.env.E2E_BUILD_DIR || 'build-e2e' },
-    reuseExistingServer: false,
-    timeout: 30000
-  }
+  webServer: [
+    {
+      command: 'node e2e/fixtures/server.js',
+      url: `${ORIGIN}/pokedex/`,
+      env: { PORT: String(PORT), BUILD_DIR },
+      reuseExistingServer: false,
+      timeout: 30000
+    },
+    {
+      command: 'node e2e/fixtures/server.js',
+      url: `${PAGES_ORIGIN}/pokedex/`,
+      env: { PORT: String(PAGES_PORT), BUILD_DIR, STATIC_HOST: 'gh-pages' },
+      reuseExistingServer: false,
+      timeout: 30000
+    }
+  ]
 });

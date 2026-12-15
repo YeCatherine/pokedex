@@ -1,5 +1,5 @@
 import { afterEach, vi } from 'vitest';
-import { CATALOG_PAGE_SIZE, loadCatalog, loadPokemonDetail, SPECIES_WARNING } from './pokedexData';
+import { CARD_TYPES_BATCH, CATALOG_PAGE_SIZE, loadCardTypes, loadCatalog, loadPokemonDetail, SPECIES_WARNING } from './pokedexData';
 
 vi.mock('../config', async () => ({
   ...(await vi.importActual<typeof import('../config')>('../config')),
@@ -111,3 +111,38 @@ describe('loadPokemonDetail over GraphQL', () => {
     await expect(loadPokemonDetail('cloudseal')).rejects.toMatchObject({ kind });
   });
 });
+
+describe('loadCardTypes over GraphQL', () => {
+  test('asks for all names in one request with the abort signal and leaves out nulls', async () => {
+    const fetchMock = serve({
+      data: { pokemons: [{ name: 'fernlynx', types: ['forest', 'earth'] }, null] },
+      errors: [{ message: 'down', path: ['pokemons', 1], extensions: { code: 'UPSTREAM_UNAVAILABLE' } }]
+    });
+    const controller = new AbortController();
+    await expect(loadCardTypes(['fernlynx', 'cloudseal'], controller.signal)).resolves.toEqual({ fernlynx: ['forest', 'earth'] });
+    expect(variablesOf(fetchMock)).toEqual([{ names: ['fernlynx', 'cloudseal'] }]);
+    expect((fetchMock.mock.calls[0] as any)[1].signal).toBe(controller.signal);
+  });
+
+  test(`splits more than ${CARD_TYPES_BATCH} names into requests the API accepts`, async () => {
+    const names = NAMES.slice(0, CARD_TYPES_BATCH + 2);
+    const fetchMock = serve(
+      { data: { pokemons: names.slice(0, CARD_TYPES_BATCH).map((name) => ({ name, types: ['forest'] })) } },
+      { data: { pokemons: names.slice(CARD_TYPES_BATCH).map((name) => ({ name, types: ['ember'] })) } }
+    );
+    const types = await loadCardTypes(names);
+    expect(variablesOf(fetchMock).map((v: any) => v.names.length)).toEqual([CARD_TYPES_BATCH, 2]);
+    expect(Object.keys(types)).toHaveLength(names.length);
+    expect(types[names[names.length - 1]]).toEqual(['ember']);
+  });
+
+  test('passes an abort through instead of reporting a network error', async () => {
+    const controller = new AbortController();
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      controller.abort();
+      throw new DOMException('The operation was aborted.', 'AbortError');
+    }));
+    await expect(loadCardTypes(['fernlynx'], controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
+  });
+});
+

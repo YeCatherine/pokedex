@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import PokemonListService from './PokemonListService';
-import { loadCatalog, loadPokemonDetail, SPECIES_WARNING } from './pokedexData';
+import { loadCardTypes, loadCatalog, loadPokemonDetail, SPECIES_WARNING } from './pokedexData';
 
 vi.mock('./PokemonListService', () => ({
   __esModule: true,
@@ -44,3 +44,34 @@ describe('loadPokemonDetail over REST (default)', () => {
     });
   });
 });
+
+describe('loadCardTypes over REST (default)', () => {
+  beforeEach(() => service.get.mockReset());
+
+  test('reads each Pokémon with the abort signal and leaves out failed reads', async () => {
+    service.get.mockImplementation(async (name: string) => {
+      if (name === 'nobody') throw httpError(404);
+      return { data: { name, types: [{ type: { name: name === 'cloudseal' ? 'cloud' : 'forest' } }] } };
+    });
+    const controller = new AbortController();
+    await expect(loadCardTypes(['fernlynx', 'nobody', 'cloudseal'], controller.signal)).resolves.toEqual({
+      fernlynx: ['forest'],
+      cloudseal: ['cloud']
+    });
+    expect(service.get.mock.calls).toEqual([
+      ['fernlynx', { signal: controller.signal }],
+      ['nobody', { signal: controller.signal }],
+      ['cloudseal', { signal: controller.signal }]
+    ]);
+  });
+
+  test('rejects with an AbortError once aborted, whatever arrived', async () => {
+    const controller = new AbortController();
+    service.get.mockImplementation(async (name: string) => {
+      controller.abort();
+      return { data: { name, types: [] } };
+    });
+    await expect(loadCardTypes(['fernlynx'], controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
+  });
+});
+

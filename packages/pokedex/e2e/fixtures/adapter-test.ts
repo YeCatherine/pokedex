@@ -1,8 +1,20 @@
 import { expect, test as base, APIRequestContext } from '@playwright/test';
 
-/** Must match the URLs baked into the build by `yarn e2e:adapter:build`. */
-export const APP_PORT = 5203;
-export const ADAPTER_PORT = 5204;
+/**
+ * Ports for the fixture server and the adapter, from E2E_APP_PORT and
+ * E2E_ADAPTER_PORT so runs can sit side by side. The adapter port is baked
+ * into the build by `yarn e2e:adapter:build`, which reads the same variable;
+ * playwright.adapter.config.ts refuses a build made for another port.
+ */
+const port = (name: string, fallback: number): number => {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 1 || value > 65535) throw new Error(`${name} must be a port number, got "${raw}"`);
+  return value;
+};
+export const APP_PORT = port('E2E_APP_PORT', 5203);
+export const ADAPTER_PORT = port('E2E_ADAPTER_PORT', 5204);
 export const APP_ORIGIN = `http://127.0.0.1:${APP_PORT}`;
 export const ADAPTER_ORIGIN = `http://127.0.0.1:${ADAPTER_PORT}`;
 

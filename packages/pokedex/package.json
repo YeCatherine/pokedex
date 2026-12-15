@@ -54,7 +54,7 @@
     "e2e:test": "playwright test",
     "e2e:serve": "BUILD_DIR=build-e2e node e2e/fixtures/server.js",
     "e2e:install": "playwright install chromium",
-    "e2e:adapter:build": "BUILD_PATH=build-e2e-adapter GENERATE_SOURCEMAP=false REACT_APP_GRAPHQL_URL=http://127.0.0.1:5204/graphql REACT_APP_POKEAPI_BASE_URL=http://127.0.0.1:5204/api/v2/ REACT_APP_SPRITE_BASE_URL=/sprites/pokemon REACT_APP_LOGO_URL=/fixtures/logo.svg REACT_APP_RANDOM_SEED=7 vite build",
+    "e2e:adapter:build": "BUILD_PATH=build-e2e-adapter GENERATE_SOURCEMAP=false REACT_APP_GRAPHQL_URL=http://127.0.0.1:${E2E_ADAPTER_PORT:-5204}/graphql REACT_APP_POKEAPI_BASE_URL=http://127.0.0.1:${E2E_ADAPTER_PORT:-5204}/api/v2/ REACT_APP_SPRITE_BASE_URL=/sprites/pokemon REACT_APP_LOGO_URL=/fixtures/logo.svg REACT_APP_RANDOM_SEED=7 vite build",
     "e2e:adapter": "yarn workspace @monorepo/pokedex-api build && yarn e2e:adapter:build && playwright test -c playwright.adapter.config.ts"
   },
   "eslintConfig": {

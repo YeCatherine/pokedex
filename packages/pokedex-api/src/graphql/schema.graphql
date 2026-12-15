@@ -16,6 +16,13 @@ type Query {
   One Pokémon by lowercase name or numeric id. Null when it does not exist.
   """
   pokemon(name: String!): Pokemon
+
+  """
+  Up to 50 Pokémon by lowercase name or numeric id, in the order given:
+  null where one does not exist, or where its read failed (with an error
+  at that index in `errors`). Reads are batched like nested ones.
+  """
+  pokemons(names: [String!]!): [Pokemon]!
 }
 
 type SpeciesConnection {

@@ -27,20 +27,25 @@ export const fieldError = (error: GraphQLFieldError): DataError =>
 /**
  * POSTs a typed document. Transport and request failures throw a
  * DataError; field errors come back next to whatever data was resolved.
+ * With an aborted signal it rejects with the abort error instead.
  */
 export async function graphqlRequest<TData, TVariables>(
   url: string,
   document: TypedDocumentString<TData, TVariables>,
-  variables: TVariables
+  variables: TVariables,
+  init: { signal?: AbortSignal } = {}
 ): Promise<GraphQLResult<TData>> {
   let response: Response;
   try {
     response = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ query: document.toString(), variables })
+      body: JSON.stringify({ query: document.toString(), variables }),
+      signal: init.signal
     });
-  } catch {
+  } catch (error) {
+    // A cancelled request is not a failure; let the caller see the abort.
+    if (init.signal?.aborted) throw error;
     throw new DataError('network', 'The Pokédex service cannot be reached');
   }
   if (response.status === 429) throw new DataError('rate_limited', 'Too many requests');

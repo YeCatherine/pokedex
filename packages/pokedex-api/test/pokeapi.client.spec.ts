@@ -131,6 +131,65 @@ describe('PokeApiClient', () => {
       expect(fake.calls).toHaveLength(2); // the expired entry was refreshed first, not served blindly
     });
 
+    const STALE = { CACHE_TTL_MS: '1000', CACHE_STALE_IF_ERROR_MS: '60000' };
+
+    it('says when an answer is stale, and how old it is', async () => {
+      let down = false;
+      const fake = new FakeUpstream().on('pokemon/1', () => (down ? { status: 503, data: 'down' } : { status: 200, data: bodies.pokemon }));
+      const client = new PokeApiClient(config(STALE), fake);
+      await expect(client.read('pokemon', 'pokemon/1')).resolves.toEqual({ data: bodies.pokemon, stale: false });
+      now += 5400;
+      down = true;
+      await expect(client.read('pokemon', 'pokemon/1')).resolves.toEqual({ data: bodies.pokemon, stale: true, ageSeconds: 5 });
+    });
+
+    it('answers with the stale copy after the soft timeout instead of waiting for a hanging upstream', async () => {
+      let hang = false;
+      let release: (r: UpstreamResponse) => void = () => undefined;
+      const fresh = { ...bodies.pokemon, name: 'refreshed' };
+      const fake = new FakeUpstream().on('pokemon/1', () =>
+        hang ? new Promise<UpstreamResponse>((resolve) => (release = resolve)) : { status: 200, data: bodies.pokemon }
+      );
+      const client = new PokeApiClient(config({ ...STALE, UPSTREAM_TIMEOUT_MS: '60000', UPSTREAM_STALE_TIMEOUT_MS: '50' }), fake);
+      await client.fetch('pokemon', 'pokemon/1');
+      now += 5000;
+      hang = true;
+      const started = process.hrtime.bigint();
+      await expect(client.read('pokemon', 'pokemon/1')).resolves.toMatchObject({ data: bodies.pokemon, stale: true });
+      expect(Number(process.hrtime.bigint() - started) / 1e6).toBeLessThan(1000);
+      // The refresh carries on in the background; when it lands, the next read is fresh.
+      release({ status: 200, data: fresh });
+      await new Promise((resolve) => setImmediate(resolve));
+      await expect(client.read('pokemon', 'pokemon/1')).resolves.toEqual({ data: fresh, stale: false });
+      expect(fake.calls).toHaveLength(2);
+    });
+
+    it('serves the stale copy without asking upstream again during the failure backoff', async () => {
+      let down = false;
+      const fake = new FakeUpstream().on('pokemon/1', () => (down ? { status: 503, data: 'down' } : { status: 200, data: bodies.pokemon }));
+      const client = new PokeApiClient(config({ ...STALE, UPSTREAM_FAILURE_BACKOFF_MS: '10000' }), fake);
+      await client.fetch('pokemon', 'pokemon/1');
+      now += 5000;
+      down = true;
+      await client.read('pokemon', 'pokemon/1'); // fails upstream, starts the backoff
+      expect(fake.calls).toHaveLength(2);
+      now += 9000;
+      await expect(client.read('pokemon', 'pokemon/1')).resolves.toMatchObject({ stale: true });
+      expect(fake.calls).toHaveLength(2);
+      now += 1000;
+      down = false;
+      await expect(client.read('pokemon', 'pokemon/1')).resolves.toEqual({ data: bodies.pokemon, stale: false });
+      expect(fake.calls).toHaveLength(3);
+    });
+
+    it('keeps asking upstream during the backoff when there is no stale copy', async () => {
+      const fake = new FakeUpstream().on('pokemon/1', () => ({ status: 503, data: 'down' }));
+      const client = new PokeApiClient(config(STALE), fake);
+      expect((await failure(client.fetch('pokemon', 'pokemon/1'))).kind).toBe('unavailable');
+      expect((await failure(client.fetch('pokemon', 'pokemon/1'))).kind).toBe('unavailable');
+      expect(fake.calls).toHaveLength(2); // no stale copy: the backoff does not swallow requests
+    });
+
     it('fails once the stale window has passed', async () => {
       let down = false;
       const fake = new FakeUpstream().on('pokemon/1', () => (down ? { status: 503, data: 'down' } : { status: 200, data: bodies.pokemon }));

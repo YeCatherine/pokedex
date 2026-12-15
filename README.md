@@ -33,6 +33,7 @@ yarn start                # every package that has a start script, in parallel
 
 The Pokédex app honours `PORT`, e.g. `PORT=5201 yarn workspace @monorepo/pokemon-app start`.
 It is built with Vite and served under `/pokedex/`. Build-time settings keep their `REACT_APP_*` names (`REACT_APP_POKEAPI_BASE_URL`, `REACT_APP_SPRITE_BASE_URL`, `REACT_APP_LOGO_URL`, `REACT_APP_RANDOM_SEED`, `REACT_APP_GRAPHQL_URL`) and are read from the environment or `.env` files.
+Every build also writes `404.html`, a copy of `index.html`. GitHub Pages (the deploy target, `yarn workspace @monorepo/pokemon-app deploy`) has no SPA fallback and serves that page, with status 404, for any path without a file. So `/pokedex/pokemon/<name>` boots the app and renders on a first visit, before the service worker is installed. The `github-pages` Playwright project serves the build without fallback (`STATIC_HOST=gh-pages`, port `E2E_PAGES_PORT`, default 5206) and checks every route on a first load and a reload.
 With `REACT_APP_GRAPHQL_URL` set (for example `http://127.0.0.1:3100/graphql`), the catalog and detail pages load through the pokedex-api GraphQL endpoint; otherwise they use the REST API. The typed queries in `src/Services/queries.ts` are compiled against the API schema by `yarn workspace @monorepo/pokemon-app codegen` into `src/gql/`, and `typecheck` fails when that output is stale.
 
 ### Build, test, check
@@ -73,7 +74,7 @@ yarn workspace @monorepo/pokemon-app e2e:adapter   # the app through pokedex-api
 Any request that leaves the fixture origin fails the test.
 
 `e2e:adapter` builds pokedex-api and an app build that reads the catalog and detail through its GraphQL endpoint.
-The browser may reach exactly two origins: the fixture server on :5203 (app, sprites) and the adapter on :5204;
+The browser may reach exactly two origins: the fixture server on :5203 (app, sprites) and the adapter on :5204 (`E2E_APP_PORT` / `E2E_ADAPTER_PORT` move them, e.g. `E2E_APP_PORT=5208 E2E_ADAPTER_PORT=5209 yarn workspace @monorepo/pokemon-app e2e:adapter`);
 the adapter uses the fixture server's `/api/v2/` as its upstream. A browser request to any other origin, or for data
 on the fixture origin (bypassing the adapter), fails the test. Error states are exercised by making upstream paths
 fail on purpose (`FIXTURE_FAULTS=1`, see `e2e/fixtures/server.js`).
