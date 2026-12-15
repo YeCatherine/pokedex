@@ -2,6 +2,7 @@ import React from 'react';
 import LanguageSwitcher from '../UI/LanguageSwitcher';
 import { Link } from 'react-router-dom';
 import { Image } from 'react-bootstrap';
+import { LOGO_URL } from '../../config';
 
 const Header: React.FC = () => {
   return (
@@ -10,7 +11,7 @@ const Header: React.FC = () => {
       <Link to={'/'}
             className="navbar-brand col-sm-3 col-md-2 mr-0 align-items-center">
         <Image alt="Homepage" className="class-logo"
-               src="https://raw.githubusercontent.com/PokeAPI/media/master/logo/pokeapi.svg?sanitize=true"
+               src={LOGO_URL}
         />
       </Link>
       <LanguageSwitcher/>

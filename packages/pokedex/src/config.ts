@@ -1,0 +1,32 @@
+/**
+ * Runtime endpoints, overridable at build time through CRA env variables so
+ * tests and demos can run against local fixtures. Defaults are the public
+ * PokeAPI endpoints the app has always used.
+ */
+const withTrailingSlash = (url: string): string => (url.endsWith('/') ? url : `${url}/`);
+const withoutTrailingSlash = (url: string): string => url.replace(/\/+$/, '');
+
+/** Base URL of the PokeAPI-compatible REST API. */
+export const API_BASE_URL = withTrailingSlash(
+  process.env.REACT_APP_POKEAPI_BASE_URL || 'https://pokeapi.co/api/v2/'
+);
+
+/** Base URL of the sprite repository (`<base>/<id>.png`, `<base>/other/official-artwork/<id>.png`). */
+export const SPRITE_BASE_URL = withoutTrailingSlash(
+  process.env.REACT_APP_SPRITE_BASE_URL ||
+    'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
+);
+
+/** Header logo. */
+export const LOGO_URL =
+  process.env.REACT_APP_LOGO_URL ||
+  'https://raw.githubusercontent.com/PokeAPI/media/master/logo/pokeapi.svg?sanitize=true';
+
+/**
+ * Optional seed for the "See also" suggestion. When set, the suggestion is
+ * reproducible (tests, screenshots); when unset it stays random.
+ */
+export const RANDOM_SEED: number | undefined =
+  process.env.REACT_APP_RANDOM_SEED && !Number.isNaN(Number(process.env.REACT_APP_RANDOM_SEED))
+    ? Number(process.env.REACT_APP_RANDOM_SEED)
+    : undefined;

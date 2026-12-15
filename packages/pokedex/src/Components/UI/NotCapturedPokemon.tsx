@@ -4,6 +4,14 @@ import usePokemonCapture from '../../Hooks/usePokemonCapture';
 import IPokemonData from '../../Types/IPokemonData';
 import PokemonCard from './PokemonCard';
 import Spinner from './Spinner';
+import { RANDOM_SEED } from '../../config';
+import { createSeededRandom, pickRandom } from '../../Services/Random';
+
+/**
+ * Generator for the suggestion: seeded (reproducible) when REACT_APP_RANDOM_SEED
+ * is set, Math.random otherwise.
+ */
+const random = typeof RANDOM_SEED === 'number' ? createSeededRandom(RANDOM_SEED) : Math.random;
 
 /**
  * Functional component for random notcaptured pokemon.
@@ -45,8 +53,7 @@ const NotCapturedPokemon: React.FC = (props) => {
       }
       return x;
     });
-    setRandomPokemon(
-      freePokemons[Math.floor(Math.random() * freePokemons.length)]);
+    setRandomPokemon(pickRandom(freePokemons, random));
   }, [capturedPokemons, pokemons]);
 
   if (!randomPokemon) {

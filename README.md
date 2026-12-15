@@ -6,6 +6,8 @@
 ![react form](docs/assets/typescript-mvc.png) | Vanilla TypeScript MVC | [http://localhost:3030/](http://localhost:3030/) | [Readme](./packages/typescript-mvc/README.md) |
 ![react form](docs/assets/react-form.png) | Form| [http://localhost:3005/](http://localhost:3005/) |[Readme](./packages/form/README.md)  |
 
+Which Pokédex package is canonical, and what works in each package: [docs/architecture/packages-audit.md](docs/architecture/packages-audit.md).
+
 ## Getting started
 
 Pinned toolchain: **Node 16.16.0** (`.nvmrc`) and **Yarn 1.22.19** (`packageManager` in `package.json`).
@@ -41,6 +43,19 @@ yarn check:scripts        # verifies every root script and command in this READM
 yarn workspace @monorepo/pokemon-app build
 yarn workspace @monorepo/pokemon-app test:jest --watchAll=false
 ```
+
+### Offline browser tests (Pokédex)
+
+```bash
+yarn workspace @monorepo/pokemon-app e2e:install   # once: Playwright Chromium
+yarn workspace @monorepo/pokemon-app e2e           # build against fixtures + run Playwright
+yarn workspace @monorepo/pokemon-app e2e:serve     # browse the fixture build at http://127.0.0.1:5207/pokedex/
+```
+
+`e2e` builds the app with `REACT_APP_POKEAPI_BASE_URL`, `REACT_APP_SPRITE_BASE_URL`,
+`REACT_APP_LOGO_URL` and `REACT_APP_RANDOM_SEED` pointing at a local fixture server
+(`packages/pokedex/e2e/fixtures`) with original synthetic creatures and generated artwork.
+Any request that leaves the fixture origin fails the test.
 
 ## Technologies & Approaches:
 

@@ -51,7 +51,12 @@
     "test:cy:open": "cypress open",
     "test": "npm run test:jest; npm run test:cy",
     "eject": "react-scripts eject",
-    "docs": "typedoc"
+    "docs": "typedoc",
+    "e2e:build": "BUILD_PATH=build-e2e GENERATE_SOURCEMAP=false CI='' REACT_APP_POKEAPI_BASE_URL=/api/v2/ REACT_APP_SPRITE_BASE_URL=/sprites/pokemon REACT_APP_LOGO_URL=/fixtures/logo.svg REACT_APP_RANDOM_SEED=7 react-scripts build",
+    "e2e": "yarn e2e:build && playwright test",
+    "e2e:test": "playwright test",
+    "e2e:serve": "BUILD_DIR=build-e2e node e2e/fixtures/server.js",
+    "e2e:install": "playwright install chromium"
   },
   "cracoConfig": "craco.config.js",
   "eslintConfig": {
@@ -73,6 +78,7 @@
     ]
   },
   "devDependencies": {
+    "@playwright/test": "1.44.1",
     "cypress": "^10.8.0",
     "gh-pages": "^4.0.0"
   }

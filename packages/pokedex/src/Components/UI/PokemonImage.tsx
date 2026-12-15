@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { getIdFromURL } from '../../Services/Common';
 import IPokemonSimpleComponent from '../../Types/IPokemonSimpleComponent';
 import ReactImageFallback from 'react-image-fallback';
+import { SPRITE_BASE_URL } from '../../config';
 
 /**
  * Gets the image of the pokemon.
@@ -32,7 +33,7 @@ const PokemonImage: React.FC<IPokemonSimpleComponent> = (props) => {
     }
     else {
       setPokemonImageURL(
-        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemonId}.png`);
+        `${SPRITE_BASE_URL}/other/official-artwork/${pokemonId}.png`);
     }
 
     if (typeof pokemon.sprites?.other?.front_default?.front_default !==
@@ -41,7 +42,7 @@ const PokemonImage: React.FC<IPokemonSimpleComponent> = (props) => {
     }
     else {
       setFallbackPokemonImageURL(
-        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`);
+        `${SPRITE_BASE_URL}/${pokemonId}.png`);
     }
   }, [pokemon]);
 

@@ -24,7 +24,7 @@ function App() {
         <Route path="/move/:name" element={
           <PokemonMovePage/>
         }/>
-        <Route element={<Page404/>}/>
+        <Route path="*" element={<Page404/>}/>
       </Routes>
     </Layout>
   );
