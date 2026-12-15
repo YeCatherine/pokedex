@@ -1,0 +1,128 @@
+import { GRAPHQL_URL } from '../config';
+import IPokemonData from '../Types/IPokemonData';
+import { getIdFromURL } from './Common';
+import { DataError } from './DataError';
+import { fieldError, graphqlRequest } from './graphqlClient';
+import PokemonListService from './PokemonListService';
+import type { PokemonDetailQuery } from '../gql/graphql';
+import { CATALOG_PAGE, POKEMON_DETAIL } from './queries';
+
+/**
+ * Data access for the catalog and detail pages. With REACT_APP_GRAPHQL_URL
+ * set, both come from the pokedex-api GraphQL endpoint; otherwise from the
+ * PokeAPI-compatible REST API, as before. Callers get the same shapes and
+ * the same DataError kinds either way.
+ */
+
+export interface CatalogEntry {
+  id: number;
+  name: string;
+}
+
+export interface PokemonDetail {
+  pokemon: IPokemonData;
+  /** Null when only the species read failed; see `warnings`. */
+  species: IPokemonData | null;
+  /** Parts of the page that could not be loaded. */
+  warnings: string[];
+}
+
+export const SPECIES_WARNING = 'Species details could not be loaded, so translated names and the evolution chain are missing.';
+
+/** Catalog page size; the API allows up to 100. */
+export const CATALOG_PAGE_SIZE = 100;
+const MAX_CATALOG_PAGES = 50;
+
+// REST ----------------------------------------------------------------------
+
+const restError = (error: any): DataError => {
+  const status: number | undefined = error?.response?.status;
+  if (status === undefined) return new DataError('network', 'The Pokédex service cannot be reached');
+  if (status === 429) return new DataError('rate_limited', 'Too many requests');
+  if (status === 504) return new DataError('timeout', 'The data source timed out');
+  if (status === 400) return new DataError('bad_request', 'Bad request');
+  return new DataError(status >= 500 ? 'unavailable' : 'internal', `HTTP ${status}`);
+};
+
+const restCatalog = async (): Promise<CatalogEntry[]> => {
+  try {
+    const response = await PokemonListService.getAll();
+    return response.data.results.map((entry: { name: string; url: string }) => ({
+      id: getIdFromURL(entry.url) as number,
+      name: entry.name
+    }));
+  } catch (error) {
+    throw restError(error);
+  }
+};
+
+const restDetail = async (name: string): Promise<PokemonDetail | null> => {
+  const [pokemon, species] = await Promise.allSettled([PokemonListService.get(name), PokemonListService.getSpecies(name)]);
+  if (pokemon.status === 'rejected') {
+    if ((pokemon.reason as any)?.response?.status === 404) return null;
+    throw restError(pokemon.reason);
+  }
+  const speciesOk = species.status === 'fulfilled';
+  return {
+    pokemon: pokemon.value.data,
+    species: speciesOk ? species.value.data : null,
+    warnings: speciesOk ? [] : [SPECIES_WARNING]
+  };
+};
+
+// GraphQL -------------------------------------------------------------------
+
+const graphqlCatalog = async (url: string): Promise<CatalogEntry[]> => {
+  const entries: CatalogEntry[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < MAX_CATALOG_PAGES; page += 1) {
+    const { data, errors } = await graphqlRequest(url, CATALOG_PAGE, { first: CATALOG_PAGE_SIZE, after });
+    if (!data) throw errors.length ? fieldError(errors[0]) : new DataError('malformed', 'No catalog data');
+    entries.push(...data.species.edges.map((edge) => edge.node));
+    if (!data.species.pageInfo.hasNextPage || !data.species.pageInfo.endCursor) return entries;
+    after = data.species.pageInfo.endCursor;
+  }
+  return entries;
+};
+
+/** GraphQL detail in the REST shapes the page components already render. */
+export const toRestShapes = (pokemon: NonNullable<PokemonDetailQuery['pokemon']>): { pokemon: IPokemonData; species: IPokemonData | null } => ({
+  pokemon: {
+    id: pokemon.id,
+    name: pokemon.name,
+    order: String(pokemon.order ?? ''),
+    height: String(pokemon.height),
+    weight: String(pokemon.weight),
+    types: pokemon.types.map((name) => ({ type: { name } })),
+    abilities: pokemon.abilities.map((name) => ({ ability: { name } })),
+    moves: pokemon.moves.map((name) => ({ move: { name } })),
+    stats: pokemon.stats.map((s) => ({ stat: { name: s.name }, base_stat: String(s.baseStat) }))
+  } as unknown as IPokemonData,
+  species: pokemon.species
+    ? ({
+        id: pokemon.species.id,
+        name: pokemon.species.name,
+        names: pokemon.species.names.map((n) => ({ language: { name: n.language }, name: n.name })),
+        evolution_chain: pokemon.species.evolutionChainId ? { url: `evolution-chain/${pokemon.species.evolutionChainId}/` } : undefined
+      } as unknown as IPokemonData)
+    : null
+});
+
+const graphqlDetail = async (url: string, name: string): Promise<PokemonDetail | null> => {
+  const { data, errors } = await graphqlRequest(url, POKEMON_DETAIL, { name });
+  const pokemonError = errors.find((e) => e.path?.length === 1 && e.path[0] === 'pokemon');
+  if (pokemonError || !data) throw pokemonError ? fieldError(pokemonError) : new DataError('malformed', 'No detail data');
+  if (!data.pokemon) return null;
+  const shapes = toRestShapes(data.pokemon);
+  const speciesFailed = errors.some((e) => e.path?.[0] === 'pokemon' && e.path?.[1] === 'species');
+  return { ...shapes, warnings: speciesFailed ? [SPECIES_WARNING] : [] };
+};
+
+// Public --------------------------------------------------------------------
+
+/** Every species in Pokédex order (id and name). */
+export const loadCatalog = (): Promise<CatalogEntry[]> => (GRAPHQL_URL ? graphqlCatalog(GRAPHQL_URL) : restCatalog());
+
+/** A Pokémon with its species, or null when it does not exist. */
+export const loadPokemonDetail = (name: string): Promise<PokemonDetail | null> =>
+  GRAPHQL_URL ? graphqlDetail(GRAPHQL_URL, name) : restDetail(name);

@@ -1,0 +1,22 @@
+import type { CodegenConfig } from '@graphql-codegen/cli';
+
+/**
+ * Typed GraphQL documents for the app. The schema is the pokedex-api
+ * contract; `yarn codegen` regenerates src/gql/, `yarn codegen:check` fails
+ * when a query or the schema changed without regenerating.
+ */
+const config: CodegenConfig = {
+  schema: '../pokedex-api/src/graphql/schema.graphql',
+  documents: ['src/**/*.{ts,tsx}', '!src/gql/**/*'],
+  ignoreNoDocuments: false,
+  generates: {
+    'src/gql/': {
+      preset: 'client',
+      presetConfig: { fragmentMasking: false },
+      // Documents are plain strings: no GraphQL runtime ships in the bundle.
+      config: { documentMode: 'string', useTypeImports: true, enumsAsTypes: true, avoidOptionals: true }
+    }
+  }
+};
+
+export default config;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import PokemonListService from '../../Services/PokemonListService';
+import { loadCatalog } from '../../Services/pokedexData';
 import usePokemonCapture from '../../Hooks/usePokemonCapture';
 import IPokemonData from '../../Types/IPokemonData';
 import PokemonCard from './PokemonCard';
@@ -30,9 +30,9 @@ const NotCapturedPokemon: React.FC = (props) => {
    * Gets the all pokemon.
    */
   useEffect(() => {
-    PokemonListService.getAll()
-      .then((response: any) => {
-        setPokemons(response.data.results);
+    loadCatalog()
+      .then((entries) => {
+        setPokemons(entries as Array<IPokemonData>);
       })
       .catch((e: any) => {
         console.log(e);

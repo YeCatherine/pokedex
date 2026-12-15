@@ -10,7 +10,8 @@ export async function createApp(config: ApiConfig, http?: UpstreamHttp): Promise
     logger: ['error', 'warn']
   });
   if (config.corsOrigins.length) {
-    app.enableCors({ origin: config.corsOrigins, methods: ['GET'] });
+    // GET for the REST routes, POST (with a JSON body, so a preflight) for /graphql.
+    app.enableCors({ origin: config.corsOrigins, methods: ['GET', 'POST'], allowedHeaders: ['content-type'], maxAge: 600 });
   }
   return app;
 }

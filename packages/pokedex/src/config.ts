@@ -30,3 +30,10 @@ export const RANDOM_SEED: number | undefined =
   import.meta.env.REACT_APP_RANDOM_SEED && !Number.isNaN(Number(import.meta.env.REACT_APP_RANDOM_SEED))
     ? Number(import.meta.env.REACT_APP_RANDOM_SEED)
     : undefined;
+
+/**
+ * GraphQL endpoint of pokedex-api (e.g. http://127.0.0.1:3100/graphql). When
+ * set, the catalog and detail pages load through it; otherwise through the
+ * REST API above.
+ */
+export const GRAPHQL_URL: string = import.meta.env.REACT_APP_GRAPHQL_URL || '';

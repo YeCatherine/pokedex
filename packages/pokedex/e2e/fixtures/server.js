@@ -7,6 +7,10 @@
  *   /fixtures/logo.svg   header logo
  *   /pokedex/...         the production build in BUILD_DIR, with SPA fallback
  *
+ * With FIXTURE_FAULTS=1, tests can make API paths fail on purpose:
+ *   POST   /__fixtures/faults  {"path": "/api/v2/pokemon/cloudseal", "status": 503}
+ *   DELETE /__fixtures/faults  clears every fault
+ *
  * Usage: PORT=5207 BUILD_DIR=build-e2e node e2e/fixtures/server.js
  * Never contacts the network.
  */
@@ -19,6 +23,9 @@ const PORT = Number(process.env.PORT || 5207);
 const HOST = process.env.HOST || '127.0.0.1';
 const BUILD_DIR = path.resolve(__dirname, '../..', process.env.BUILD_DIR || 'build-e2e');
 const BASE = '/pokedex/';
+const FAULTS_ENABLED = process.env.FIXTURE_FAULTS === '1';
+/** API pathname -> HTTP status to answer instead of the fixture. */
+const faults = new Map();
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -43,7 +50,7 @@ function api(res, segments, query) {
   const [resource, key] = segments;
   switch (resource) {
     case 'pokemon-species':
-      return key ? json(res, data.species(key)) : json(res, data.speciesList(Number(query.get('limit') || 20)));
+      return key ? json(res, data.species(key)) : json(res, data.speciesList(Number(query.get('limit') || 20), Number(query.get('offset') || 0)));
     case 'pokemon':
       return json(res, key && data.pokemon(key));
     case 'move':
@@ -73,7 +80,23 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || HOST}`);
   const { pathname } = url;
 
+  if (FAULTS_ENABLED && pathname === '/__fixtures/faults') {
+    if (req.method === 'DELETE') {
+      faults.clear();
+      return send(res, 204, 'text/plain', '');
+    }
+    let body = '';
+    req.on('data', (chunk) => (body += chunk));
+    return req.on('end', () => {
+      const { path: faultPath, status } = JSON.parse(body);
+      faults.set(faultPath, Number(status));
+      send(res, 204, 'text/plain', '');
+    });
+  }
   if (pathname.startsWith('/api/v2/')) {
+    if (faults.has(pathname)) {
+      return send(res, faults.get(pathname), 'text/plain', 'injected fault');
+    }
     return api(res, pathname.slice('/api/v2/'.length).split('/').filter(Boolean), url.searchParams);
   }
   const sprite = pathname.match(/^\/sprites\/pokemon\/(?:other\/official-artwork\/)?(\d+)\.png$/);

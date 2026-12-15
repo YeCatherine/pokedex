@@ -5,7 +5,7 @@
   "description": "NestJS adapter in front of the PokeAPI REST data source: timeouts, caching, response validation and rate limiting.",
   "main": "dist/main.js",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('fs').cpSync('src/graphql/schema.graphql', 'dist/graphql/schema.graphql')\"",
     "prestart": "yarn build",
     "start": "node dist/main.js",
     "test": "jest",
@@ -17,6 +17,8 @@
     "@nestjs/platform-express": "10.4.16",
     "@nestjs/throttler": "5.2.0",
     "axios": "^0.27.2",
+    "dataloader": "^2.2.3",
+    "graphql": "^16.15.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.5.5"
   },

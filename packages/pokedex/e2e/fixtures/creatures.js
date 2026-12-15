@@ -90,8 +90,8 @@ const stat = (id, offset) => 30 + ((id * 37 + offset * 17) % 70);
 const moveDef = (name) => (name === SHARED_MOVE[0] ? SHARED_MOVE : Object.values(MOVES).find((m) => m[0] === name));
 const movesOf = ([, , , types]) => [...new Set(types.map((t) => MOVES[t][0]).concat(SHARED_MOVE[0]))];
 
-function speciesList(limit) {
-  const results = CREATURES.slice(0, limit).map(([id, name]) => ({ name, url: api(`pokemon-species/${id}`) }));
+function speciesList(limit, offset = 0) {
+  const results = CREATURES.slice(offset, offset + limit).map(([id, name]) => ({ name, url: api(`pokemon-species/${id}`) }));
   return { count: CREATURES.length, next: null, previous: null, results };
 }
 

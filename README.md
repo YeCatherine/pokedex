@@ -32,7 +32,8 @@ yarn start                # every package that has a start script, in parallel
 ```
 
 The Pokédex app honours `PORT`, e.g. `PORT=5201 yarn workspace @monorepo/pokemon-app start`.
-It is built with Vite and served under `/pokedex/`. Build-time settings keep their `REACT_APP_*` names (`REACT_APP_POKEAPI_BASE_URL`, `REACT_APP_SPRITE_BASE_URL`, `REACT_APP_LOGO_URL`, `REACT_APP_RANDOM_SEED`) and are read from the environment or `.env` files.
+It is built with Vite and served under `/pokedex/`. Build-time settings keep their `REACT_APP_*` names (`REACT_APP_POKEAPI_BASE_URL`, `REACT_APP_SPRITE_BASE_URL`, `REACT_APP_LOGO_URL`, `REACT_APP_RANDOM_SEED`, `REACT_APP_GRAPHQL_URL`) and are read from the environment or `.env` files.
+With `REACT_APP_GRAPHQL_URL` set (for example `http://127.0.0.1:3100/graphql`), the catalog and detail pages load through the pokedex-api GraphQL endpoint; otherwise they use the REST API. The typed queries in `src/Services/queries.ts` are compiled against the API schema by `yarn workspace @monorepo/pokemon-app codegen` into `src/gql/`, and `typecheck` fails when that output is stale.
 
 ### Build, test, check
 
@@ -63,12 +64,19 @@ yarn workspace @monorepo/pokedex-api start   # http://127.0.0.1:3100/api/v2/
 yarn workspace @monorepo/pokemon-app e2e:install   # once: Playwright Chromium
 yarn workspace @monorepo/pokemon-app e2e           # build against fixtures + run Playwright
 yarn workspace @monorepo/pokemon-app e2e:serve     # browse the fixture build at http://127.0.0.1:5207/pokedex/
+yarn workspace @monorepo/pokemon-app e2e:adapter   # the app through pokedex-api (GraphQL), with injected upstream faults
 ```
 
 `e2e` builds the app with `REACT_APP_POKEAPI_BASE_URL`, `REACT_APP_SPRITE_BASE_URL`,
 `REACT_APP_LOGO_URL` and `REACT_APP_RANDOM_SEED` pointing at a local fixture server
 (`packages/pokedex/e2e/fixtures`) with original synthetic creatures and generated artwork.
 Any request that leaves the fixture origin fails the test.
+
+`e2e:adapter` builds pokedex-api and an app build that reads the catalog and detail through its GraphQL endpoint.
+The browser may reach exactly two origins: the fixture server on :5203 (app, sprites) and the adapter on :5204;
+the adapter uses the fixture server's `/api/v2/` as its upstream. A browser request to any other origin, or for data
+on the fixture origin (bypassing the adapter), fails the test. Error states are exercised by making upstream paths
+fail on purpose (`FIXTURE_FAULTS=1`, see `e2e/fixtures/server.js`).
 
 ## Technologies & Approaches:
 

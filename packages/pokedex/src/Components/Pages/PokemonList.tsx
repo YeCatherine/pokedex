@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import PokemonListService from '../../Services/PokemonListService';
 import IPokemonData from '../../Types/IPokemonData';
 import PokemonCard from '../UI/PokemonCard';
 import PokemonSearchBox from '../UI/PokemonSearchBox';
 import Spinner from '../UI/Spinner';
 import useLocalStorage from '../../Hooks/useLocalStorage';
-import { getIdFromURL } from '../../Services/Common';
+import LoadError from '../UI/LoadError';
+import { loadCatalog } from '../../Services/pokedexData';
+import { DataError, toDataError } from '../../Services/DataError';
 
 enum SortDirection {
   SortIDAsc = 'SortIDAsc',
@@ -26,6 +27,8 @@ const PokemonList: React.FC = (props) => {
     'pokemonsList', []);
   const [searchPokemon, setSearchPokemon] = useState<string>('');
   const [sortStatus, setSortStatus] = useState<string>(SortDirection.SortIDAsc);
+  const [loadError, setLoadError] = useState<DataError>();
+  const [attempt, setAttempt] = useState(0);
 
   /**
    * Retrieves all pokemons and extract ids.
@@ -34,19 +37,16 @@ const PokemonList: React.FC = (props) => {
     if (pokemons.length) {
       return;
     }
-    PokemonListService.getAll()
-      .then((response: any) => {
-        const responsePoke = response.data.results.map(poke => {
-          poke.id = getIdFromURL(poke.url);
-          return poke;
-        });
-        setPokemons(responsePoke);
+    setLoadError(undefined);
+    loadCatalog()
+      .then((entries) => {
+        setPokemons(entries as Array<IPokemonData>);
       })
-      .catch((e: any) => {
-        console.warn(e);
+      .catch((e: unknown) => {
+        setLoadError(toDataError(e));
       });
 
-  }, []);
+  }, [attempt]);
 
   /**
    * Handles search on input.
@@ -112,6 +112,10 @@ const PokemonList: React.FC = (props) => {
 
     return 0;
   };
+
+  if (loadError && !pokemons.length) {
+    return <LoadError title="Couldn't load the Pokédex" error={loadError} onRetry={() => setAttempt(attempt + 1)}/>;
+  }
 
   if (!pokemons || typeof pokemons === 'undefined') {
     return (

@@ -1,0 +1,79 @@
+"""
+Pokédex catalog and detail data, read from PokeAPI through the adapter's
+validated cache. Failures carry `extensions.code`: BAD_USER_INPUT,
+UPSTREAM_TIMEOUT, UPSTREAM_UNAVAILABLE, UPSTREAM_RATE_LIMITED,
+UPSTREAM_MALFORMED or INTERNAL_SERVER_ERROR.
+"""
+type Query {
+  """
+  Species in Pokédex order. Page forward with `first` + `after` (cursor from
+  `pageInfo.endCursor`), or jump with `first` + `offset`; not both.
+  `first` is 1–100.
+  """
+  species(first: Int = 20, after: String, offset: Int): SpeciesConnection!
+
+  """
+  One Pokémon by lowercase name or numeric id. Null when it does not exist.
+  """
+  pokemon(name: String!): Pokemon
+}
+
+type SpeciesConnection {
+  totalCount: Int!
+  edges: [SpeciesEdge!]!
+  pageInfo: PageInfo!
+}
+
+type SpeciesEdge {
+  cursor: String!
+  node: Species!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+type Species {
+  id: Int!
+  name: String!
+  """
+  The Pokémon of the same name. Reads are batched and run with bounded
+  concurrency; a failed read is null here with an error in `errors`.
+  """
+  pokemon: Pokemon
+}
+
+type Pokemon {
+  id: Int!
+  name: String!
+  order: Int
+  height: Int!
+  weight: Int!
+  types: [String!]!
+  abilities: [String!]!
+  moves: [String!]!
+  stats: [Stat!]!
+  """
+  Species details. Null with an error in `errors` when only this read fails,
+  so the rest of the Pokémon is still returned.
+  """
+  species: SpeciesDetail
+}
+
+type Stat {
+  name: String!
+  baseStat: Int!
+}
+
+type SpeciesDetail {
+  id: Int!
+  name: String!
+  names: [LocalizedName!]!
+  evolutionChainId: Int
+}
+
+type LocalizedName {
+  language: String!
+  name: String!
+}

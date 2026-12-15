@@ -8,6 +8,7 @@ describe('loadConfig', () => {
       cacheTtlMs: 3600000,
       cacheStaleIfErrorMs: 86400000,
       cacheMaxEntries: 500,
+      graphqlBatchSize: 10,
       rateLimit: 120,
       rateLimitWindowMs: 60000,
       corsOrigins: [],
@@ -40,7 +41,9 @@ describe('loadConfig', () => {
     ['RATE_LIMIT', '0'],
     ['RATE_LIMIT_WINDOW_MS', '0'],
     ['CACHE_TTL_MS', 'soon'],
-    ['PORT', '70000']
+    ['PORT', '70000'],
+    ['GRAPHQL_BATCH_SIZE', '0'],
+    ['GRAPHQL_BATCH_SIZE', '101']
   ])('refuses to start with %s=%s', (name, value) => {
     expect(() => loadConfig({ [name]: value })).toThrow(new RegExp(`^${name} must be`));
   });

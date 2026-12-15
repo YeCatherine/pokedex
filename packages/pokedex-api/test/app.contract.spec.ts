@@ -169,6 +169,24 @@ describe('pokedex-api HTTP contract', () => {
     expect((await api.get('/api/v2/language', {}, second)).status).toBe(429);
   });
 
+  it('answers the CORS preflight of a browser GraphQL POST for configured origins only', async () => {
+    await start({ CORS_ORIGINS: 'http://127.0.0.1:5207' });
+    const handler = app.getHttpAdapter().getInstance();
+    const preflight = (origin: string) =>
+      inject(handler, {
+        method: 'OPTIONS',
+        url: '/graphql',
+        headers: { origin, 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' }
+      });
+    const allowed = await preflight('http://127.0.0.1:5207');
+    expect(allowed.statusCode).toBe(204);
+    expect(allowed.headers['access-control-allow-origin']).toBe('http://127.0.0.1:5207');
+    expect(String(allowed.headers['access-control-allow-methods']).split(',')).toContain('POST');
+    expect(String(allowed.headers['access-control-allow-headers']).toLowerCase()).toContain('content-type');
+    const other = await preflight('http://evil.test');
+    expect(other.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
   it('sends CORS headers only for configured origins', async () => {
     const api = await start({ CORS_ORIGINS: 'http://127.0.0.1:5207' });
     const allowed = await api.get('/api/v2/language', { origin: 'http://127.0.0.1:5207' });

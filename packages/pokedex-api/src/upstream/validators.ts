@@ -30,6 +30,8 @@ const VALIDATORS: Record<Resource, (body: unknown) => boolean> = {
     isObject(v) &&
     typeof v.id === 'number' &&
     typeof v.name === 'string' &&
+    typeof v.height === 'number' &&
+    typeof v.weight === 'number' &&
     arrayOf(v.stats, (s) => isObject(s) && typeof s.base_stat === 'number' && isNamed(s.stat)) &&
     arrayOf(v.abilities, nested('ability')) &&
     arrayOf(v.types, nested('type')) &&

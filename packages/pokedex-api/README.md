@@ -14,6 +14,35 @@ A NestJS 10 adapter that sits in front of the PokeAPI REST data source. It expos
 | `GET /api/v2/language` | `language?limit=100` |
 | `GET /health` | none; this route is not rate limited |
 
+## GraphQL
+
+`POST /graphql` (JSON body `{ query, variables, operationName }`) serves a typed catalog and detail API, defined in
+[`src/graphql/schema.graphql`](src/graphql/schema.graphql):
+
+```graphql
+query Catalog($after: String) {
+  species(first: 50, after: $after) {
+    totalCount
+    edges { cursor node { id name } }
+    pageInfo { hasNextPage endCursor }
+  }
+}
+
+query Detail($name: String!) {
+  pokemon(name: $name) {
+    id name types stats { name baseStat }
+    species { names { language name } evolutionChainId }
+  }
+}
+```
+
+- **Pagination:** `species(first, after)` follows opaque cursors, or `species(first, offset)` jumps to a position. Not both; `first` is 1–100.
+- **Errors:** a failed field is `null` and listed in `errors` with `extensions.code`: `UPSTREAM_TIMEOUT`, `UPSTREAM_UNAVAILABLE`, `UPSTREAM_RATE_LIMITED`, `UPSTREAM_MALFORMED`, `BAD_USER_INPUT` or `INTERNAL_SERVER_ERROR` (no internal details). The rest of the response is still returned, so a Pokémon whose species read failed comes back with `species: null` and one error. An unknown Pokémon is `null` without an error.
+- **Batching:** nested reads (`Species.pokemon`, `Pokemon.species`) go through per-request DataLoaders: at most `GRAPHQL_BATCH_SIZE` keys per batch and at most that many upstream reads in flight per request, repeated keys read once. PokeAPI has no batch endpoint, so a batch is a bounded set of single cached reads.
+- **Query limits,** checked before anything runs: at most 5 root fields, at most 10 levels of nesting (introspection included), and at most 201 upstream reads in the worst case. That is one full page with each node's Pokémon and species. `species(first)` multiplies everything selected under it by its page size; a page size passed as a variable counts as 100.
+- **Request errors** (no query, syntax or validation errors, a query over the limits) are HTTP 400 with `errors` only. Executed operations are HTTP 200.
+- Responses are `Cache-Control: no-store`. GraphQL requests count against the same per-client rate limit as the REST routes, and upstream reads go through the same cache.
+
 ## Behaviour
 
 - **Input:** names are lower-cased and must match `[a-z0-9-]{1,64}`. Anything else gets a 400 before any upstream call is made.
@@ -26,7 +55,7 @@ A NestJS 10 adapter that sits in front of the PokeAPI REST data source. It expos
   - other non-200 statuses or an unreachable upstream → **502**
 - **Rate limiting:** each client IP gets `RATE_LIMIT` requests per `RATE_LIMIT_WINDOW_MS`. The budget is shared across all routes. Once it is used up the adapter answers **429** with `Retry-After`.
 - **Caching headers:** success responses send `Cache-Control: public, max-age=300`. Every error sends `no-store`.
-- **CORS:** only the origins listed in `CORS_ORIGINS` (comma-separated) are allowed. CORS is off when the list is empty.
+- **CORS:** only the origins listed in `CORS_ORIGINS` (comma-separated) are allowed, for GET and for the JSON POST to `/graphql` (preflights are cached 10 minutes). CORS is off when the list is empty.
 
 ## Configuration
 
@@ -37,6 +66,7 @@ A NestJS 10 adapter that sits in front of the PokeAPI REST data source. It expos
 | `CACHE_TTL_MS` / `CACHE_MAX_ENTRIES` | `3600000` / `500` |
 | `CACHE_STALE_IF_ERROR_MS` | `86400000` (24 h) |
 | `RATE_LIMIT` / `RATE_LIMIT_WINDOW_MS` | `120` / `60000` |
+| `GRAPHQL_BATCH_SIZE` | `10` (1–100) |
 | `CORS_ORIGINS` | empty (CORS off) |
 | `HOST` / `PORT` | `127.0.0.1` / `3100` |
 

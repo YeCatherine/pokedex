@@ -10,6 +10,8 @@ export interface ApiConfig {
   cacheStaleIfErrorMs: number;
   /** Maximum cached responses; least recently used entries are evicted first. */
   cacheMaxEntries: number;
+  /** GraphQL: most Pokémon/species keys per batch and upstream reads in flight per request. */
+  graphqlBatchSize: number;
   /** Requests allowed per client within rateLimitWindowMs. */
   rateLimit: number;
   rateLimitWindowMs: number;
@@ -43,6 +45,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     cacheTtlMs: int(env, 'CACHE_TTL_MS', 60 * 60 * 1000, 0),
     cacheStaleIfErrorMs: int(env, 'CACHE_STALE_IF_ERROR_MS', 24 * 60 * 60 * 1000, 0),
     cacheMaxEntries: int(env, 'CACHE_MAX_ENTRIES', 500, 0),
+    graphqlBatchSize: int(env, 'GRAPHQL_BATCH_SIZE', 10, 1, 100),
     rateLimit: int(env, 'RATE_LIMIT', 120, 1),
     rateLimitWindowMs: int(env, 'RATE_LIMIT_WINDOW_MS', 60 * 1000, 1),
     corsOrigins: (env.CORS_ORIGINS || '')

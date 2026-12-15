@@ -1,0 +1,84 @@
+/* eslint-disable */
+import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+/** Internal type. DO NOT USE DIRECTLY. */
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type CatalogPageQueryVariables = Exact<{
+  first: number;
+  after: string | null | undefined;
+}>;
+
+
+export type CatalogPageQuery = { species: { totalCount: number, edges: Array<{ node: { id: number, name: string } }>, pageInfo: { hasNextPage: boolean, endCursor: string | null } } };
+
+export type PokemonDetailQueryVariables = Exact<{
+  name: string;
+}>;
+
+
+export type PokemonDetailQuery = { pokemon: { id: number, name: string, order: number | null, height: number, weight: number, types: Array<string>, abilities: Array<string>, moves: Array<string>, stats: Array<{ name: string, baseStat: number }>, species: { id: number, name: string, evolutionChainId: number | null, names: Array<{ language: string, name: string }> } | null } | null };
+
+export class TypedDocumentString<TResult, TVariables>
+  extends String
+  implements DocumentTypeDecoration<TResult, TVariables>
+{
+  __apiType?: NonNullable<DocumentTypeDecoration<TResult, TVariables>['__apiType']>;
+  private value: string;
+  public __meta__?: Record<string, any> | undefined;
+
+  constructor(value: string, __meta__?: Record<string, any> | undefined) {
+    super(value);
+    this.value = value;
+    this.__meta__ = __meta__;
+  }
+
+  override toString(): string & DocumentTypeDecoration<TResult, TVariables> {
+    return this.value;
+  }
+}
+
+export const CatalogPageDocument = new TypedDocumentString(`
+    query CatalogPage($first: Int!, $after: String) {
+  species(first: $first, after: $after) {
+    totalCount
+    edges {
+      node {
+        id
+        name
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<CatalogPageQuery, CatalogPageQueryVariables>;
+export const PokemonDetailDocument = new TypedDocumentString(`
+    query PokemonDetail($name: String!) {
+  pokemon(name: $name) {
+    id
+    name
+    order
+    height
+    weight
+    types
+    abilities
+    moves
+    stats {
+      name
+      baseStat
+    }
+    species {
+      id
+      name
+      evolutionChainId
+      names {
+        language
+        name
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PokemonDetailQuery, PokemonDetailQueryVariables>;

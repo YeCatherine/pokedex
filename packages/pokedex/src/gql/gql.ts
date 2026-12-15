@@ -1,0 +1,38 @@
+/* eslint-disable */
+import * as types from './graphql';
+
+
+
+/**
+ * Map of all GraphQL operations in the project.
+ *
+ * This map has several performance disadvantages:
+ * 1. It is not tree-shakeable, so it will include all operations in the project.
+ * 2. It is not minifiable, so the string of a GraphQL query will be multiple times inside the bundle.
+ * 3. It does not support dead code elimination, so it will add unused operations.
+ *
+ * Therefore it is highly recommended to use the babel or swc plugin for production.
+ * Learn more about it here: https://the-guild.dev/graphql/codegen/plugins/presets/preset-client#reducing-bundle-size
+ */
+type Documents = {
+    "\n  query CatalogPage($first: Int!, $after: String) {\n    species(first: $first, after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          name\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": typeof types.CatalogPageDocument,
+    "\n  query PokemonDetail($name: String!) {\n    pokemon(name: $name) {\n      id\n      name\n      order\n      height\n      weight\n      types\n      abilities\n      moves\n      stats {\n        name\n        baseStat\n      }\n      species {\n        id\n        name\n        evolutionChainId\n        names {\n          language\n          name\n        }\n      }\n    }\n  }\n": typeof types.PokemonDetailDocument,
+};
+const documents: Documents = {
+    "\n  query CatalogPage($first: Int!, $after: String) {\n    species(first: $first, after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          name\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": types.CatalogPageDocument,
+    "\n  query PokemonDetail($name: String!) {\n    pokemon(name: $name) {\n      id\n      name\n      order\n      height\n      weight\n      types\n      abilities\n      moves\n      stats {\n        name\n        baseStat\n      }\n      species {\n        id\n        name\n        evolutionChainId\n        names {\n          language\n          name\n        }\n      }\n    }\n  }\n": types.PokemonDetailDocument,
+};
+
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query CatalogPage($first: Int!, $after: String) {\n    species(first: $first, after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          name\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n"): typeof import('./graphql').CatalogPageDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query PokemonDetail($name: String!) {\n    pokemon(name: $name) {\n      id\n      name\n      order\n      height\n      weight\n      types\n      abilities\n      moves\n      stats {\n        name\n        baseStat\n      }\n      species {\n        id\n        name\n        evolutionChainId\n        names {\n          language\n          name\n        }\n      }\n    }\n  }\n"): typeof import('./graphql').PokemonDetailDocument;
+
+
+export function graphql(source: string) {
+  return (documents as any)[source] ?? {};
+}

@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import IPokemonData from '../../Types/IPokemonData';
-import PokemonListService from '../../Services/PokemonListService';
 import {
+  Alert,
   Col,
   Container,
   ListGroup as Ul,
@@ -13,6 +12,15 @@ import EvolutionChain from '../UI/EvolutionChain';
 import { useGlobalContext } from '../../Services/Context';
 import PokemonCard from '../UI/PokemonCard';
 import Spinner from '../UI/Spinner';
+import LoadError from '../UI/LoadError';
+import { loadPokemonDetail, PokemonDetail } from '../../Services/pokedexData';
+import { DataError, toDataError } from '../../Services/DataError';
+
+type DetailState =
+  | { status: 'loading' }
+  | { status: 'error'; error: DataError }
+  | { status: 'not_found' }
+  | { status: 'ready'; detail: PokemonDetail };
 
 /**
  * Outputs the list of pokemon weight, height, order, type name, abilities,
@@ -22,39 +30,42 @@ import Spinner from '../UI/Spinner';
  */
 const PokemonPage: React.FC = (props) => {
   const params = useParams<any>();
-  const [pokemon, setPokemon] = useState<IPokemonData>();
-  const [pokemonSpecies, setPokemonSpecies] = useState<IPokemonData>();
-  const [name, setName] = useState<string>('');
+  const [state, setState] = useState<DetailState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   const { language } = useGlobalContext();
 
   useEffect(() => {
-    if (params.name) {
-      PokemonListService.get(params.name)
-        .then((response: any) => {
-          setPokemon(response.data);
-        })
-        .catch((e: any) => {
-          console.log(e);
-        });
-
-      PokemonListService.getSpecies(params.name)
-        .then((response: any) => {
-          setPokemonSpecies(response.data);
-          const translatedName = response.data.names.filter(
-            lang => lang.language.name === language);
-          setName(
-            (translatedName[0].name) ? translatedName[0].name : params.name);
-        }).catch((e: any) => {
-        console.warn(e);
-      });
+    if (!params.name) {
+      return undefined;
     }
-  }, [language, params.name]);
+    let current = true;
+    setState({ status: 'loading' });
+    loadPokemonDetail(params.name)
+      .then((detail) => current && setState(detail ? { status: 'ready', detail } : { status: 'not_found' }))
+      .catch((error) => current && setState({ status: 'error', error: toDataError(error) }));
+    return () => {
+      current = false;
+    };
+  }, [params.name, attempt]);
 
-  if (typeof pokemon === 'undefined' || typeof pokemonSpecies ===
-    'undefined') {
+  if (state.status === 'loading') {
     return (
       <h1><Spinner/>Loading...</h1>);
   }
+  if (state.status === 'error') {
+    return <LoadError title={`Couldn't load "${params.name}"`} error={state.error} onRetry={() => setAttempt(attempt + 1)}/>;
+  }
+  if (state.status === 'not_found') {
+    return (
+      <Alert variant="warning" className="not-found">
+        <h1 className="h4">{`No Pokémon called "${params.name}"`}</h1>
+        <Link to="/">Back to the list</Link>
+      </Alert>);
+  }
+
+  const { pokemon, species: pokemonSpecies, warnings } = state.detail;
+  const name = (pokemonSpecies?.names as Array<{ name: string; language?: { name: string } }> | undefined)
+    ?.find(n => n.language?.name === language)?.name || params.name;
 
   return (
     <>
@@ -62,6 +73,8 @@ const PokemonPage: React.FC = (props) => {
         <Row>
           <Col className="pokemon">
             <h1>{`My name is "${name}"`}</h1>
+            {warnings.map(warning => (
+              <Alert key={warning} variant="warning" className="partial-warning">{warning}</Alert>))}
             <PokemonCard pokemon={pokemon}/>
           </Col>
           <Col className="card card-header text-dark text-center">
@@ -94,8 +107,8 @@ const PokemonPage: React.FC = (props) => {
         </Row>
         <Row>
           <Col>
-            <EvolutionChain pokemon={pokemon}
-                            pokemonSpecies={pokemonSpecies}/>
+            {pokemonSpecies && <EvolutionChain pokemon={pokemon}
+                                               pokemonSpecies={pokemonSpecies}/>}
           </Col>
         </Row>
         <Row>
