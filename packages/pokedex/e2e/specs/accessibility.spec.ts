@@ -3,7 +3,7 @@ import { expect, test } from '../fixtures/test';
 import type { Page } from '@playwright/test';
 
 /**
- * axe-core (WCAG 2 A and AA, colour contrast included) on every page, in
+ * axe-core (WCAG 2.0, 2.1 and 2.2 A and AA, colour contrast included) on every page, in
  * both themes. Contrast is checked in the browser here because jsdom cannot
  * compute it.
  */
@@ -36,7 +36,7 @@ const PAGES: Array<{ name: string; path: string; ready: (page: Page) => Promise<
 
 for (const theme of ['dark', 'light']) {
   for (const target of PAGES) {
-    test(`${target.name} has no WCAG A/AA violations in the ${theme} theme`, async ({ page }) => {
+    test(`${target.name} has no WCAG 2.2 A/AA violations in the ${theme} theme`, async ({ page }) => {
       await page.addInitScript((mode) => localStorage.setItem('pokedex-theme', mode), theme);
       await target.setup?.(page);
       await page.goto(target.path);
@@ -44,7 +44,7 @@ for (const theme of ['dark', 'light']) {
       await expect(page.locator('html')).toHaveAttribute('data-forma-theme', theme);
       await page.addScriptTag({ path: AXE });
       const violations = await page.evaluate(async () => {
-        const result = await (window as any).axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] } });
+        const result = await (window as any).axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
         return result.violations.map((v: any) => ({
           id: v.id,
           impact: v.impact,

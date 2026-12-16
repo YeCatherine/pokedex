@@ -32,3 +32,4 @@ yarn-error.log*
 /playwright-report
 /build-e2e-remote
 /build-remote
+/test-results-matrix

@@ -8,6 +8,22 @@
 
 Which Pokédex package is canonical, and what works in each package: [docs/architecture/packages-audit.md](docs/architecture/packages-audit.md).
 
+## Demo in five minutes (offline, no PokeAPI)
+
+```bash
+nvm use && npm i -g yarn@1.22.19 && yarn install --frozen-lockfile
+yarn workspace @monorepo/pokemon-app e2e:build:current   # production build against local fixtures
+yarn workspace @monorepo/pokemon-app e2e:serve           # http://127.0.0.1:5207/pokedex/
+```
+
+Then: search "lynx", open Fernlynx, capture it, open Collection, and open
+Compare (`/pokedex/compare?names=fernlynx,cloudseal,ripplet`). Switch the theme
+in the header. Everything runs from the fixture server; no request leaves it.
+
+- CI, the same checks locally: `bash scripts/ci.sh` (also `.github/workflows/ci.yml`).
+- Architecture decisions: [docs/architecture/decisions.md](docs/architecture/decisions.md).
+- Rollback: [docs/rollback.md](docs/rollback.md).
+
 ## Getting started
 
 Pinned toolchain: **Node 24.14.1** (`.nvmrc`, LTS, supported until April 2028) and **Yarn 1.22.19** (`packageManager` in `package.json`).

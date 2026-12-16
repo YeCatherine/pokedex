@@ -7,6 +7,8 @@
 
 .compare {
   display: grid;
+  /* A wide table scrolls inside .table-scroll instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--forma-space-6);
 }
 

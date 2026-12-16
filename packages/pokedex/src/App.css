@@ -397,6 +397,12 @@ main:focus {
   border-color: var(--forma-color-focus-ring);
 }
 
+/* Keyboard focus gets the same 2px ring as every other control. */
+.select-field:has(:focus-visible),
+.search-field:has(:focus-visible) {
+  box-shadow: 0 0 0 2px var(--forma-color-focus-ring);
+}
+
 .select-field select,
 .search-field input {
   min-width: 0;
@@ -1016,6 +1022,9 @@ main:focus {
 
 /* Wide tables scroll inside their own focusable region on small screens. */
 .table-scroll {
+  /* Positioned, so absolutely placed text inside (visually-hidden labels,
+     the remove buttons' hit areas) scrolls with the table too. */
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--forma-color-border);
   border-radius: var(--forma-radius-card);
