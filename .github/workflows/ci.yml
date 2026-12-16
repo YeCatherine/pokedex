@@ -1,0 +1,25 @@
+name: CI (checks)
+
+# Lint, type checks, unit, API contract and e2e tests on every push and
+# pull request. Deployment stays in builder.yml.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: npm i -g yarn@1.22.19
+      - run: bash scripts/ci.sh

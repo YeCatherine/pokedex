@@ -57,8 +57,25 @@ export const createCompareLoader =
  * literals, so a build includes only the branch it uses (no federation
  * runtime in the local build, no local Compare chunk in the remote one).
  */
-const source: CompareSource = import.meta.env.REACT_APP_COMPARE_REMOTE_URL
+const fromBuild: CompareSource = import.meta.env.REACT_APP_COMPARE_REMOTE_URL
   ? ({ fresh }) => import('./compareRemote').then((remote) => remote.loadRemoteCompare(import.meta.env.REACT_APP_COMPARE_REMOTE_URL as string, fresh))
   : () => import('../features/compare');
+
+/**
+ * Attempts whose request has not settled yet, including ones the loader
+ * already gave up on after its timeout. A browser shares a module request
+ * between imports of the same URL, so a new attempt made while an old one
+ * still hangs waits on the same request (see useCompareModule).
+ */
+let unsettled = 0;
+const source: CompareSource = (options) => {
+  unsettled += 1;
+  return fromBuild(options).finally(() => {
+    unsettled -= 1;
+  });
+};
+
+/** Whether an earlier attempt is still waiting for its answer. */
+export const earlierAttemptPending = (): boolean => unsettled > 0;
 
 export const loadCompareModule = createCompareLoader(source, COMPARE_REMOTE_TIMEOUT_MS);

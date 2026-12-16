@@ -37,6 +37,23 @@ export const loadCompareCreature = async (name: string, signal: AbortSignal): Pr
   };
 };
 
+/** Keeps a Compare module that throws while rendering inside this page. */
+export class CompareBoundary extends React.Component<{ onError: (error: unknown) => void; children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    this.props.onError(error);
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
 const renderCreatureLink = (name: string, children: React.ReactNode) => <Link to={`/pokemon/${name}`}>{children}</Link>;
 
 /**
@@ -66,7 +83,7 @@ const ComparePage: React.FC = () => {
     [setParams]
   );
 
-  const { state, retry } = useCompareModule();
+  const { state, retry, fail } = useCompareModule();
 
   return (
     <div className="page compare-page">
@@ -88,7 +105,9 @@ const ComparePage: React.FC = () => {
         </div>
       )}
       {state.status === 'ready' && (
-        <state.module.default names={names} options={options} load={loadCompareCreature} onChange={onChange} renderCreatureLink={renderCreatureLink}/>
+        <CompareBoundary onError={fail}>
+          <state.module.default names={names} options={options} load={loadCompareCreature} onChange={onChange} renderCreatureLink={renderCreatureLink}/>
+        </CompareBoundary>
       )}
     </div>
   );

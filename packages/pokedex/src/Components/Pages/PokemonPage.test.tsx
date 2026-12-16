@@ -6,13 +6,13 @@ import { vi } from 'vitest';
 import PokemonPage from './PokemonPage';
 import { loadPokemonDetail, SPECIES_WARNING } from '../../Services/pokedexData';
 import { DataError } from '../../Services/DataError';
+import { useEvolutionChain } from '../../Hooks/useEvolutionChain';
 
 vi.mock('../../Services/pokedexData', async () => ({
   ...(await vi.importActual<typeof import('../../Services/pokedexData')>('../../Services/pokedexData')),
   loadPokemonDetail: vi.fn()
 }));
 vi.mock('../../Hooks/useEvolutionChain', () => ({ useEvolutionChain: vi.fn() }));
-import { useEvolutionChain } from '../../Hooks/useEvolutionChain';
 const evolution = useEvolutionChain as unknown as ReturnType<typeof vi.fn>;
 
 const load = loadPokemonDetail as unknown as ReturnType<typeof vi.fn>;

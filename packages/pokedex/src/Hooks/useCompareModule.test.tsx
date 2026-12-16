@@ -70,4 +70,26 @@ describe('useCompareModule', () => {
     expect(load).toHaveBeenCalledTimes(1);
     expect(result.current.state).toEqual({ status: 'loading' });
   });
+
+  test('while an earlier attempt still hangs there is no automatic retry, and Try again reloads the page', async () => {
+    const load = vi.fn().mockRejectedValueOnce(new CompareLoadError('timeout', 'slow'));
+    const reloadPage = vi.fn();
+    const { result } = renderHook(() => useCompareModule(load, 0, { pending: () => true, reloadPage }));
+    await waitFor(() => expect(result.current.state).toMatchObject({ status: 'error', error: { kind: 'timeout' } }));
+    expect(load).toHaveBeenCalledTimes(1);
+    act(() => result.current.retry());
+    expect(reloadPage).toHaveBeenCalledTimes(1);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  test('a module that breaks while rendering is reported, and Try again loads a fresh copy', async () => {
+    const load = vi.fn(async () => MODULE);
+    const { result } = renderHook(() => useCompareModule(load, 0));
+    await waitFor(() => expect(result.current.state.status).toBe('ready'));
+    act(() => result.current.fail(new Error('boom')));
+    expect(result.current.state).toMatchObject({ status: 'error', error: { kind: 'unavailable' } });
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.state.status).toBe('ready'));
+    expect(load).toHaveBeenLastCalledWith({ fresh: true });
+  });
 });
