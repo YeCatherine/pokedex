@@ -1,25 +1,16 @@
 {
-  "short_name": "Pokedex PWA",
-  "name": "Pokedex PWA",
-  "icons": [
-    {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
-    },
-    {
-      "src": "logo192.png",
-      "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "src": "logo512.png",
-      "type": "image/png",
-      "sizes": "512x512"
-    }
-  ],
-  "start_url": ".",
+  "id": "/pokedex/",
+  "name": "Pokédex",
+  "short_name": "Pokédex",
+  "description": "Explore creatures, compare their stats and keep a collection that works offline.",
+  "start_url": "/pokedex/",
+  "scope": "/pokedex/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#0D0D0C",
+  "background_color": "#0D0D0C",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

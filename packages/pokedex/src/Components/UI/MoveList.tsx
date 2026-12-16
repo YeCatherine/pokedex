@@ -25,7 +25,7 @@ const MoveList: React.FC<MoveListProps> = ({ moves }) => {
         <ul id={`${id}-list`} className="pokemon-moves plain-chips">
           {visible.map((name) => (
             <li key={name}>
-              <Link className="ui-chip ui-chip--link" to={`/move/${name}`}>{name}</Link>
+              <Link className="move-link" to={`/move/${name}`}>{name}</Link>
             </li>
           ))}
         </ul>
@@ -34,9 +34,9 @@ const MoveList: React.FC<MoveListProps> = ({ moves }) => {
       )}
       {names.length > MOVES_COLLAPSED && (
         <div className="section-more">
-          <button type="button" className="ui-button ui-button--secondary ui-button--sm" aria-expanded={expanded} aria-controls={`${id}-list`} onClick={() => setExpanded(!expanded)}>
+          <Button variant="secondary" size="sm" aria-expanded={expanded} aria-controls={`${id}-list`} onPress={() => setExpanded(!expanded)}>
             {expanded ? 'Show fewer moves' : `Show all ${names.length} moves`}
-          </button>
+          </Button>
         </div>
       )}
     </section>

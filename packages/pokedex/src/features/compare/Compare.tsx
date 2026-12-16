@@ -1,10 +1,10 @@
-import React, { useId, useState } from 'react';
+import React, { useState } from 'react';
 import { COMPARE_MAX, CompareProps } from '../../contracts/compare';
 import { useCompareData, CompareColumn } from './useCompareData';
 import { bestIndexes, listNames } from './compareModel';
 import TypeChips from '../../Components/UI/TypeChips';
 import { statLabel } from '../../Components/UI/StatTable';
-import { Button, EmptyState, Skeleton } from '../../Components/UI/kit';
+import { Button, EmptyState, IconButton, Select, Skeleton } from '../../Components/UI/kit';
 import { CloseIcon } from '../../Components/Layout/icons';
 import './compare.css';
 
@@ -21,7 +21,7 @@ const valuesOf = (columns: CompareColumn[], pick: (c: Extract<CompareColumn, { s
   columns.map((column) => (column.status === 'ready' ? pick(column.creature) : undefined));
 
 const Cell: React.FC<{ column: CompareColumn; best: boolean; children?: React.ReactNode }> = ({ column, best, children }) => {
-  if (column.status === 'loading') return <td><Skeleton width="3ch"/></td>;
+  if (column.status === 'loading') return <td><Skeleton width="3ch" height="1em"/></td>;
   if (column.status !== 'ready') return <td className="muted">–</td>;
   return (
     <td className={best ? 'is-best' : undefined}>
@@ -40,7 +40,6 @@ const Cell: React.FC<{ column: CompareColumn; best: boolean; children?: React.Re
 const Compare: React.FC<CompareProps> = ({ names, options, load, onChange, renderCreatureLink }) => {
   const { columns, retry } = useCompareData(names, load);
   const [choice, setChoice] = useState('');
-  const pickerId = useId();
   const full = names.length >= COMPARE_MAX;
   const addable = options.filter((name) => !names.includes(name));
   const selected = choice && addable.includes(choice) ? choice : '';
@@ -56,19 +55,16 @@ const Compare: React.FC<CompareProps> = ({ names, options, load, onChange, rende
         }
       }}
     >
-      <div className="compare-picker__row">
-        <label className="select-field">
-          <span className="select-field__label">Add a species</span>
-          <select value={selected} disabled={full} aria-describedby={`${pickerId}-hint`} onChange={(e) => setChoice(e.target.value)}>
-            <option value="">Choose…</option>
-            {addable.map((name) => <option key={name} value={name}>{name}</option>)}
-          </select>
-        </label>
-        <button type="submit" className="ui-button ui-button--primary ui-button--md" disabled={full || !selected}>Add</button>
-      </div>
-      <p id={`${pickerId}-hint`} className="muted compare-picker__hint">
-        {full ? `Remove one to add another (up to ${COMPARE_MAX}).` : names.length === 1 ? 'Add another species to compare.' : `Compare up to ${COMPARE_MAX} species.`}
-      </p>
+      <Select
+        className="compare-picker__select"
+        label="Add a species"
+        options={[{ value: '', label: 'Choose…' }, ...addable.map((name) => ({ value: name, label: name }))]}
+        value={selected}
+        disabled={full}
+        hint={full ? `Remove one to add another (up to ${COMPARE_MAX}).` : names.length === 1 ? 'Add another species to compare.' : `Compare up to ${COMPARE_MAX} species.`}
+        onValueChange={setChoice}
+      />
+      <Button type="submit" className="compare-picker__add" disabled={full || !selected}>Add</Button>
     </form>
   );
 
@@ -115,14 +111,13 @@ const Compare: React.FC<CompareProps> = ({ names, options, load, onChange, rende
                       <Button variant="secondary" size="sm" onPress={() => retry(column.name)}>Try again</Button>
                     </span>
                   )}
-                  <button
-                    type="button"
-                    className="icon-button compare-remove"
-                    aria-label={`Remove ${column.name} from the comparison`}
-                    onClick={() => onChange(names.filter((n) => n !== column.name))}
-                  >
-                    <CloseIcon/>
-                  </button>
+                  <IconButton
+                    variant="ghost"
+                    className="compare-remove"
+                    label={`Remove ${column.name} from the comparison`}
+                    icon={<CloseIcon/>}
+                    onPress={() => onChange(names.filter((n) => n !== column.name))}
+                  />
                 </th>
               ))}
             </tr>

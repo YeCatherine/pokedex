@@ -94,7 +94,7 @@ img {
 .stat__name,
 .stat__value,
 .nav-item,
-.ui-button {
+.forma-button {
   font-family: var(--forma-font-heading);
   font-style: italic;
   font-weight: var(--forma-font-weight-bold);
@@ -263,111 +263,24 @@ main:focus {
   }
 }
 
-/* Kit ----------------------------------------------------------------- */
+/* Forma brand layer ---------------------------------------------------
+ * Components come from @forma/ui (tokens.css + styles.css). These rules
+ * add only the Pokédex art direction on top: condensed capitals on actions
+ * (with the display type above), type chips outlined in their hue, cards
+ * with an accent edge and a lift, and framed states. Colours, radii,
+ * sizes, targets and focus rings stay Forma's.
+ */
 
-.ui-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--forma-space-2);
-  min-height: var(--forma-target-web);
-  padding: 0 var(--forma-space-4);
-  border: 1px solid transparent;
-  border-radius: var(--forma-radius-control);
-  font-size: var(--forma-font-size-lg);
+.forma-button {
   line-height: 1;
   text-decoration: none;
-  cursor: pointer;
-  transition: background var(--forma-motion-duration-fast) var(--forma-motion-easing);
 }
 
-.ui-button--lg {
-  min-height: 52px;
-  padding: 0 var(--forma-space-6);
-  font-size: var(--forma-font-size-xl);
-}
-
-.ui-button--sm {
-  padding: 0 var(--forma-space-3);
-  font-size: var(--forma-font-size-md);
-}
-
-.ui-button--primary {
-  background: var(--forma-color-accent);
-  color: var(--forma-color-text-on-accent);
-}
-
-.ui-button--primary:hover {
-  background: var(--forma-color-accent-hover);
-}
-
-.ui-button--secondary {
-  background: transparent;
+.forma-chip {
   border-color: var(--forma-color-border-strong);
-  color: var(--forma-color-text);
-}
-
-.ui-button--secondary:hover,
-.ui-button--ghost:hover {
-  background: var(--forma-color-subtle);
-}
-
-.ui-button--ghost {
-  background: transparent;
-  color: var(--forma-color-text);
-}
-
-.ui-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.ui-button--danger {
-  background: var(--forma-color-danger);
-  color: var(--forma-color-canvas);
-}
-
-.icon-button {
-  display: inline-grid;
-  place-items: center;
-  width: var(--forma-target-web);
-  height: var(--forma-target-web);
-  padding: 0;
-  border: 1px solid var(--forma-color-border);
-  border-radius: var(--forma-radius-control);
-  background: var(--forma-color-surface);
-  color: var(--forma-color-text);
-  cursor: pointer;
-}
-
-.icon-button:hover {
-  background: var(--forma-color-subtle);
-}
-
-.ui-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  padding: 2px var(--forma-space-3);
-  border: 1.5px solid var(--forma-color-border-strong);
-  border-radius: var(--forma-radius-pill);
-  background: var(--forma-color-surface);
-  color: var(--forma-color-text);
   font-size: var(--forma-font-size-sm);
   font-weight: var(--forma-font-weight-semibold);
   line-height: 1.2;
-  text-decoration: none;
-}
-
-.ui-chip--link {
-  min-height: var(--forma-target-web);
-  padding: 0 var(--forma-space-4);
-}
-
-.ui-chip--link:hover {
-  border-color: var(--forma-color-accent);
-  background: var(--forma-color-subtle);
 }
 
 .type-chips,
@@ -377,7 +290,7 @@ main:focus {
   gap: var(--forma-space-2);
 }
 
-.type-chip {
+.type-chip .forma-chip {
   border-color: var(--type-hue);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -390,69 +303,67 @@ main:focus {
   background: var(--type-hue);
 }
 
-.ui-card {
-  position: relative;
-  border: 1px solid var(--forma-color-border);
-  border-radius: var(--forma-radius-card);
-  background: var(--forma-color-surface);
+/* A move is a link (navigation), drawn like a chip with a full target. */
+.move-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--forma-target-web);
+  padding: 0 var(--forma-space-4);
+  border: 1px solid var(--forma-color-border-strong);
+  border-radius: var(--forma-radius-pill);
+  background: var(--forma-color-subtle);
+  color: var(--forma-color-text);
+  font-size: var(--forma-font-size-sm);
+  font-weight: var(--forma-font-weight-semibold);
+  text-decoration: none;
 }
 
-.ui-card--interactive {
+.move-link:hover {
+  border-color: var(--forma-color-accent);
+}
+
+.forma-card[data-interactive] {
   transition:
     border-color var(--forma-motion-duration-fast) var(--forma-motion-easing),
+    box-shadow var(--forma-motion-duration) var(--forma-motion-easing),
     transform var(--forma-motion-duration) var(--forma-motion-easing);
 }
 
-.ui-card--interactive:hover,
-.ui-card--interactive:focus-within {
+.forma-card[data-interactive]:hover,
+.forma-card[data-interactive]:focus-within {
   border-color: var(--forma-color-accent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ui-card--interactive:hover {
+  .forma-card[data-interactive]:hover {
     transform: translateY(-2px);
   }
 }
 
-.ui-skeleton {
-  display: block;
-  border-radius: var(--forma-space-1);
-  background: var(--forma-color-subtle);
-}
-
-.ui-state {
-  display: grid;
-  justify-items: center;
-  gap: var(--forma-space-3);
+.forma-state {
   max-width: 36rem;
   margin: var(--forma-space-8) auto;
   padding: var(--forma-space-8) var(--forma-space-6);
   border: 1px dashed var(--forma-color-border-strong);
   border-radius: var(--forma-radius-card);
-  text-align: center;
 }
 
-.ui-state--danger {
+.forma-state[data-kind='error'] {
   border: 1px solid var(--forma-color-danger);
   background: var(--forma-color-danger-subtle);
 }
 
-.ui-state--warning {
+.forma-state[data-tone='warning'] {
   border: 1px solid var(--forma-color-warning);
   background: var(--forma-color-warning-subtle);
 }
 
-.ui-state__title {
-  font-family: var(--forma-font-heading);
+.forma-state-title {
   font-size: var(--forma-font-size-xxl);
   font-weight: var(--forma-font-weight-bold);
 }
 
-.ui-state__description {
-  color: var(--forma-color-text-muted);
-}
-
-.ui-state__action {
+.forma-state-action {
   margin-top: var(--forma-space-2);
 }
 
@@ -633,7 +544,9 @@ main:focus {
 }
 
 .spotlight__types {
-  min-height: 28px;
+  /* Room for a row of chips before the types arrive. A Forma 0.1.1 chip is
+     its token height plus its 1px borders (34px for 32px). */
+  min-height: calc(var(--forma-component-chip-height) + 2px);
 }
 
 .spotlight__art {
@@ -720,8 +633,9 @@ main:focus {
   --card-strip: 52px;
   display: grid;
   grid-template-rows: auto 1fr;
+  position: relative;
   height: 100%;
-  padding-top: var(--card-strip);
+  padding: var(--card-strip) 0 0;
   overflow: hidden;
 }
 
@@ -733,7 +647,7 @@ main:focus {
   background: radial-gradient(circle at 50% 60%, var(--forma-color-subtle), transparent 70%);
 }
 
-.pokemon-card__media .ui-skeleton {
+.pokemon-card__media .forma-skeleton {
   width: 100%;
 }
 
@@ -769,7 +683,9 @@ main:focus {
 }
 
 .pokemon-card__types {
-  min-height: 28px;
+  /* Room for a row of chips before the types arrive. A Forma 0.1.1 chip is
+     its token height plus its 1px borders (34px for 32px). */
+  min-height: calc(var(--forma-component-chip-height) + 2px);
 }
 
 .pokemon-card__link {
@@ -1067,6 +983,13 @@ main:focus {
   color: var(--forma-color-text);
   font-weight: var(--forma-font-weight-semibold);
   text-transform: capitalize;
+}
+
+.detail-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forma-space-2);
 }
 
 .back-control {

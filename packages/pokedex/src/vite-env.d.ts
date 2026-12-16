@@ -9,6 +9,7 @@ interface ImportMetaEnv {
   readonly REACT_APP_GRAPHQL_URL?: string;
   readonly REACT_APP_COMPARE_REMOTE_URL?: string;
   readonly REACT_APP_COMPARE_REMOTE_TIMEOUT_MS?: string;
+  readonly REACT_APP_BUILD_ID?: string;
 }
 
 interface ImportMeta {

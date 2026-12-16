@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
+import { version as formaVersion } from '@forma/ui/package.json';
 
 export default defineConfig({
   base: './',
@@ -15,7 +16,9 @@ export default defineConfig({
       exposes: { './Compare': './src/features/compare/remote.ts' },
       shared: {
         react: { singleton: true, requiredVersion: '^18.2.0' },
-        'react-dom': { singleton: true, requiredVersion: '^18.2.0' }
+        'react-dom': { singleton: true, requiredVersion: '^18.2.0' },
+        // The vendored design system: the host's copy, exactly this release.
+        '@forma/ui': { singleton: true, requiredVersion: formaVersion }
       }
     })
   ],

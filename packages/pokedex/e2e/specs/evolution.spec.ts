@@ -13,7 +13,7 @@ const explorer = (page: Page) => page.getByRole('region', { name: 'Evolution' })
  */
 const listSettled = async (page: Page) => {
   await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0);
-  await expect(page.locator('main .pokemon-grid .pokemon-card__types .ui-chip').first()).toBeVisible();
+  await expect(page.locator('main .pokemon-grid .pokemon-card__types .forma-chip').first()).toBeVisible();
   await expect(page.locator('.spotlight img').first()).toBeVisible();
 };
 

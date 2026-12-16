@@ -1,13 +1,17 @@
 import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import * as jsxRuntime from 'react/jsx-runtime';
+import * as Forma from '@forma/ui';
+import { version as formaVersion } from '@forma/ui/package.json';
 import { createInstance, ModuleFederation } from '@module-federation/runtime';
 
 /**
  * The host side of Module Federation for the Compare remote, set up at
  * runtime (no build plugin in the host): one federation instance that
  * shares the host's React, ReactDOM and JSX runtime as singletons, so the
- * remote renders into the host's React tree with the host's context.
+ * remote renders into the host's React tree with the host's context, and
+ * the host's @forma/ui (the same vendored release, exact version), so the
+ * remote ships no copy of the design system.
  *
  * Only loaded in builds made with REACT_APP_COMPARE_REMOTE_URL.
  */
@@ -19,6 +23,12 @@ const reactShare = (lib: unknown) => ({
   lib: () => lib,
   shareConfig: { singleton: true, requiredVersion: `^${React.version}` }
 });
+
+const formaShare = {
+  version: formaVersion,
+  lib: () => Forma,
+  shareConfig: { singleton: true, requiredVersion: formaVersion }
+};
 
 let federation: ModuleFederation | undefined;
 let attempts = 0;
@@ -48,7 +58,7 @@ export const loadRemoteCompare = async (entry: string, fresh: boolean): Promise<
     federation = createInstance({
       name: 'pokedex',
       remotes: [remote],
-      shared: { react: reactShare(React), 'react-dom': reactShare(ReactDOM), 'react/jsx-runtime': reactShare(jsxRuntime) }
+      shared: { react: reactShare(React), 'react-dom': reactShare(ReactDOM), 'react/jsx-runtime': reactShare(jsxRuntime), '@forma/ui': formaShare }
     });
   } else if (fresh) {
     federation.registerRemotes([remote], { force: true });

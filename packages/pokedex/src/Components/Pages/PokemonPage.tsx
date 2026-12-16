@@ -6,7 +6,7 @@ import CaptureButton from '../UI/CaptureButton';
 import TypeChips from '../UI/TypeChips';
 import { formatId } from '../UI/PokemonCard';
 import LoadError from '../UI/LoadError';
-import { ButtonLink, EmptyState, Skeleton } from '../UI/kit';
+import { ButtonLink, Chip, PageState, Skeleton } from '../UI/kit';
 import { loadPokemonDetail, PokemonDetail } from '../../Services/pokedexData';
 import { DataError, toDataError } from '../../Services/DataError';
 import StatTable from '../UI/StatTable';
@@ -67,7 +67,7 @@ const PokemonPage: React.FC = () => {
   if (state.status === 'not_found') {
     return (
       <div className="page not-found">
-        <EmptyState level={1} tone="warning" title={`No Pokémon called "${params.name}"`} action={<Link to="/">Back to the list</Link>}/>
+        <PageState tone="warning" title={`No Pokémon called "${params.name}"`} action={<Link to="/">Back to the list</Link>}/>
       </div>
     );
   }
@@ -90,7 +90,7 @@ const PokemonPage: React.FC = () => {
           {evolution.status === 'ready' && <EvolutionNeighbours stages={evolution.stages} current={pokemon.name}/>}
           <div className="detail-hero__actions">
             <CaptureButton pokemon={pokemon}/>
-            <ButtonLink variant="secondary" size="sm" to={`/compare?names=${pokemon.name}`}>Compare</ButtonLink>
+            <ButtonLink variant="secondary" to={`/compare?names=${pokemon.name}`}>Compare</ButtonLink>
           </div>
         </div>
       </section>
@@ -114,7 +114,7 @@ const PokemonPage: React.FC = () => {
           <h3>Abilities</h3>
           <ul className="pokemon-abilities plain-chips">
             {pokemon.abilities.map(ability => (
-              <li key={ability.ability.name} className="ui-chip">{ability.ability.name}</li>
+              <li key={ability.ability.name}><Chip label={ability.ability.name}/></li>
             ))}
           </ul>
         </section>

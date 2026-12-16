@@ -1,7 +1,7 @@
 import { GRAPHQL_URL } from '../config';
 import IPokemonData from '../Types/IPokemonData';
 import { getIdFromURL } from './Common';
-import { DataError } from './DataError';
+import { DataError, unreachable } from './DataError';
 import { fieldError, graphqlRequest } from './graphqlClient';
 import PokemonListService from './PokemonListService';
 import type { PokemonDetailQuery } from '../gql/graphql';
@@ -39,7 +39,9 @@ const abortError = () => new DOMException('The operation was aborted.', 'AbortEr
 
 const restError = (error: any): DataError => {
   const status: number | undefined = error?.response?.status;
-  if (status === undefined) return new DataError('network', 'The Pokédex service cannot be reached');
+  // No answer. axios 0.27 reports a browser network error with the XHR as
+  // `response`, whose status is 0, so 0 means no answer too.
+  if (!status) return unreachable();
   if (status === 429) return new DataError('rate_limited', 'Too many requests');
   if (status === 504) return new DataError('timeout', 'The data source timed out');
   if (status === 400) return new DataError('bad_request', 'Bad request');

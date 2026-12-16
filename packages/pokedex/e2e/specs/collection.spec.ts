@@ -155,6 +155,6 @@ test.describe('stored data from elsewhere', () => {
     await capture(page, ['fernlynx']);
     await page.getByRole('link', { name: 'Collection' }).first().click();
     await expect(collectionNames(page)).toHaveText(['fernlynx']);
-    await expect(page.getByRole('status')).toContainText("can't be saved on this device");
+    await expect(page.getByRole('status').filter({ hasText: "can't be saved on this device" })).toBeVisible();
   });
 });

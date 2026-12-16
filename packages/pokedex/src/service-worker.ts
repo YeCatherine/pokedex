@@ -8,11 +8,27 @@
 // You can also remove this file if you'd prefer not to use a
 // service worker, and the Workbox build step will be skipped.
 
+import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { clientsClaim } from 'workbox-core';
 import { ExpirationPlugin } from 'workbox-expiration';
-import { createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
+import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
-import { StaleWhileRevalidate } from 'workbox-strategies';
+import { CacheFirst, NetworkFirst } from 'workbox-strategies';
+import { API_BASE_URL, LOGO_URL, SPRITE_BASE_URL } from './config';
+import {
+  API_CACHE,
+  API_CACHEABLE_STATUSES,
+  API_MAX_ENTRIES,
+  API_NETWORK_TIMEOUT_SECONDS,
+  isApiRequest,
+  isLogoRequest,
+  isOutdatedRuntimeCache,
+  isSpriteRequest,
+  MAX_AGE_SECONDS,
+  SPRITE_CACHE,
+  SPRITE_CACHEABLE_STATUSES,
+  SPRITE_MAX_ENTRIES
+} from './offline/cachePolicy';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -23,6 +39,9 @@ clientsClaim();
 // This variable must be present somewhere in your service worker file,
 // even if you decide not to use precaching. See https://cra.link/PWA
 precacheAndRoute(self.__WB_MANIFEST);
+// Precaches written by older Workbox versions; this release's own outdated
+// entries are removed by precacheAndRoute when it activates.
+cleanupOutdatedCaches();
 
 // Set up App Shell-style routing, so that all navigation requests
 // are fulfilled with your index.html shell. Learn more at
@@ -53,22 +72,57 @@ registerRoute(
   createHandlerBoundToURL(`${import.meta.env.BASE_URL}index.html`)
 );
 
-// An example runtime caching route for requests that aren't handled by the
-// precache, in this case same-origin .png requests like those from in public/
+// Saved data for offline browsing (rules in offline/cachePolicy.ts). The
+// app also fills these caches when a species is captured.
+const origin = self.location.origin;
 registerRoute(
-  // Add in any other file extensions or routing criteria as needed.
-  ({ url }) => url.origin === self.location.origin &&
-    url.pathname.endsWith('.png'),
-  // Customize this strategy as needed, e.g., by changing to CacheFirst.
-  new StaleWhileRevalidate({
-    cacheName: 'images',
+  ({ url, request }) => isApiRequest(url.href, request.method, API_BASE_URL, origin),
+  new NetworkFirst({
+    cacheName: API_CACHE,
+    networkTimeoutSeconds: API_NETWORK_TIMEOUT_SECONDS,
     plugins: [
-      // Ensure that once this runtime cache reaches a maximum size the
-      // least-recently used images are removed.
-      new ExpirationPlugin({ maxEntries: 50 })
+      new CacheableResponsePlugin({ statuses: API_CACHEABLE_STATUSES }),
+      new ExpirationPlugin({ maxEntries: API_MAX_ENTRIES, maxAgeSeconds: MAX_AGE_SECONDS, purgeOnQuotaError: true })
     ]
   })
 );
+registerRoute(
+  ({ url, request }) =>
+    isSpriteRequest(url.href, request.method, SPRITE_BASE_URL, origin) || isLogoRequest(url.href, request.method, LOGO_URL, origin),
+  new CacheFirst({
+    cacheName: SPRITE_CACHE,
+    plugins: [
+      new CacheableResponsePlugin({ statuses: SPRITE_CACHEABLE_STATUSES }),
+      new ExpirationPlugin({ maxEntries: SPRITE_MAX_ENTRIES, maxAgeSeconds: MAX_AGE_SECONDS, purgeOnQuotaError: true })
+    ]
+  })
+);
+
+// The header logo loads once per page, usually before this worker controls
+// it, so the route above may never see it: save it while installing.
+// Best effort; a failure here must not stop the worker installing.
+self.addEventListener('install', (event) => {
+  const logo = new URL(LOGO_URL, origin).href;
+  event.waitUntil(
+    caches
+      .open(SPRITE_CACHE)
+      .then(async (cache) => {
+        if (await cache.match(logo)) return;
+        const response = await fetch(logo, { mode: 'no-cors' });
+        if (response.ok || response.type === 'opaque') await cache.put(logo, response);
+      })
+      .catch(() => undefined)
+  );
+});
+
+// Runtime caches of other versions (see offline/cachePolicy.ts) go when this
+// release takes over. It only takes over when the person accepts it, or when
+// no page of the previous release is open.
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((names) => Promise.all(names.filter(isOutdatedRuntimeCache).map((name) => caches.delete(name))))
+  );
+});
 
 // This allows the web app to trigger skipWaiting via
 // registration.waiting.postMessage({type: 'SKIP_WAITING'})

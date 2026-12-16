@@ -26,6 +26,7 @@ yarn-error.log*
 
 # e2e
 /build-e2e
+/build-e2e-next
 /build-e2e-adapter
 /test-results
 /playwright-report

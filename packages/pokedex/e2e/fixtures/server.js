@@ -15,6 +15,17 @@
  *   POST   /__fixtures/faults  {"path": "/api/v2/pokemon/cloudseal", "status": 503}
  *   DELETE /__fixtures/faults  clears every fault
  *
+ * A browser context that carries the cookie fixture-offline=1 gets no answer
+ * at all (the connection is dropped), as if its network were down. Unlike
+ * Playwright's setOffline, this also cuts the service worker's own fetches,
+ * and it only affects that context, so parallel tests are unaffected (see
+ * e2e/fixtures/offline.ts).
+ *
+ * A context with the cookie fixture-build=next is served the app from
+ * BUILD_DIR_NEXT (default build-e2e-next) instead: the next release
+ * deployed to the same origin, for upgrade tests. Other contexts still get
+ * BUILD_DIR.
+ *
  * Usage: PORT=5207 BUILD_DIR=build-e2e node e2e/fixtures/server.js
  * Never contacts the network.
  */
@@ -26,6 +37,8 @@ const data = require('./creatures');
 const PORT = Number(process.env.PORT || 5207);
 const HOST = process.env.HOST || '127.0.0.1';
 const BUILD_DIR = path.resolve(__dirname, '../..', process.env.BUILD_DIR || 'build-e2e');
+/** The next release of the same app, for upgrade tests (see the fixture-build cookie). */
+const BUILD_DIR_NEXT = path.resolve(__dirname, '../..', process.env.BUILD_DIR_NEXT || 'build-e2e-next');
 const BASE = '/pokedex/';
 const FAULTS_ENABLED = process.env.FIXTURE_FAULTS === '1';
 const GH_PAGES = process.env.STATIC_HOST === 'gh-pages';
@@ -70,38 +83,45 @@ function api(res, segments, query) {
 }
 
 /** GitHub Pages semantics: no rewrites, 404.html for anything missing. */
-function serveBuildLikeGitHubPages(res, pathname) {
+function serveBuildLikeGitHubPages(res, pathname, dir) {
   const relative = decodeURIComponent(pathname.slice(BASE.length));
-  let file = path.join(BUILD_DIR, relative);
-  if (file.startsWith(BUILD_DIR) && fs.existsSync(file) && fs.statSync(file).isDirectory()) {
+  let file = path.join(dir, relative);
+  if (file.startsWith(dir) && fs.existsSync(file) && fs.statSync(file).isDirectory()) {
     file = path.join(file, 'index.html');
   }
-  if (file.startsWith(BUILD_DIR) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+  if (file.startsWith(dir) && fs.existsSync(file) && fs.statSync(file).isFile()) {
     return send(res, 200, MIME[path.extname(file)] || 'application/octet-stream', fs.readFileSync(file));
   }
-  const notFound = path.join(BUILD_DIR, '404.html');
+  const notFound = path.join(dir, '404.html');
   if (fs.existsSync(notFound)) {
     return send(res, 404, MIME['.html'], fs.readFileSync(notFound));
   }
   return send(res, 404, 'text/plain', 'Not Found');
 }
 
-function serveBuild(res, pathname) {
+function serveBuild(res, pathname, dir) {
   if (GH_PAGES) {
-    return serveBuildLikeGitHubPages(res, pathname);
+    return serveBuildLikeGitHubPages(res, pathname, dir);
   }
   const relative = decodeURIComponent(pathname.slice(BASE.length));
-  let file = path.join(BUILD_DIR, relative);
-  if (!file.startsWith(BUILD_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-    file = path.join(BUILD_DIR, 'index.html');
+  let file = path.join(dir, relative);
+  if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    file = path.join(dir, 'index.html');
   }
   if (!fs.existsSync(file)) {
-    return send(res, 500, 'text/plain', `No build at ${BUILD_DIR}; run "yarn e2e:build" first.`);
+    return send(res, 500, 'text/plain', `No build at ${dir}; run "yarn e2e:build" first.`);
   }
   return send(res, 200, MIME[path.extname(file)] || 'application/octet-stream', fs.readFileSync(file));
 }
 
+const OFFLINE_COOKIE = /(?:^|;\s*)fixture-offline=1(?:;|$)/;
+const NEXT_BUILD_COOKIE = /(?:^|;\s*)fixture-build=next(?:;|$)/;
+
 const server = http.createServer((req, res) => {
+  if (OFFLINE_COOKIE.test(req.headers.cookie || '')) {
+    req.socket.destroy();
+    return;
+  }
   const url = new URL(req.url, `http://${req.headers.host || HOST}`);
   const { pathname } = url;
 
@@ -136,7 +156,7 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
   if (pathname.startsWith(BASE)) {
-    return serveBuild(res, pathname);
+    return serveBuild(res, pathname, NEXT_BUILD_COOKIE.test(req.headers.cookie || '') ? BUILD_DIR_NEXT : BUILD_DIR);
   }
   return send(res, 404, 'text/plain', 'Not Found');
 });

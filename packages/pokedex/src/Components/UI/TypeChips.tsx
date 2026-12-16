@@ -46,13 +46,8 @@ interface TypeChipsProps {
 const TypeChips: React.FC<TypeChipsProps> = ({ types, className = '' }) => (
   <ul className={`type-chips ${className}`.trim()} aria-label="Types">
     {types.map((type) => (
-      <li key={type}>
-        <Chip
-          label={type}
-          className="type-chip"
-          style={{ '--type-hue': typeHue(type) } as React.CSSProperties}
-          icon={<span className="type-chip__dot" aria-hidden="true"/>}
-        />
+      <li key={type} className="type-chip" style={{ '--type-hue': typeHue(type) } as React.CSSProperties}>
+        <Chip label={type} icon={<span className="type-chip__dot"/>}/>
       </li>
     ))}
   </ul>

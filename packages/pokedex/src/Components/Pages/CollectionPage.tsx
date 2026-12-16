@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import useCollection from '../../Hooks/useCollection';
 import useCardTypes from '../../Hooks/useCardTypes';
 import PokemonGrid from '../UI/PokemonGrid';
-import { ButtonLink, EmptyState } from '../UI/kit';
+import { ButtonLink, PageState } from '../UI/kit';
 import IPokemonData from '../../Types/IPokemonData';
 
 const NOT_SAVED = "Your collection can't be saved on this device, so captures last until you close this page.";
@@ -18,8 +18,7 @@ const CollectionPage: React.FC = () => {
     return (
       <div className="page collection-page">
         {notice}
-        <EmptyState
-          level={1}
+        <PageState
           title="Nothing captured yet"
           description="Use the bookmark on any species to keep it in your collection."
           action={<ButtonLink to="/">Explore species</ButtonLink>}

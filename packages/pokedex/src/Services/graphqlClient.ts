@@ -1,5 +1,5 @@
 import type { TypedDocumentString } from '../gql/graphql';
-import { DataError, DataErrorKind } from './DataError';
+import { DataError, DataErrorKind, unreachable } from './DataError';
 
 export interface GraphQLFieldError {
   message: string;
@@ -46,7 +46,7 @@ export async function graphqlRequest<TData, TVariables>(
   } catch (error) {
     // A cancelled request is not a failure; let the caller see the abort.
     if (init.signal?.aborted) throw error;
-    throw new DataError('network', 'The Pokédex service cannot be reached');
+    throw unreachable();
   }
   if (response.status === 429) throw new DataError('rate_limited', 'Too many requests');
   let body: { data?: TData | null; errors?: GraphQLFieldError[] };

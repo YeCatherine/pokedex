@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import useCatalog from '../../Hooks/useCatalog';
 import { CompareCreature, namesFromParam } from '../../contracts/compare';
 import { loadPokemonDetail } from '../../Services/pokedexData';
-import { Button, EmptyState, Skeleton } from '../UI/kit';
+import { ErrorState, Skeleton } from '../UI/kit';
 import useCompareModule from '../../Hooks/useCompareModule';
 import type { CompareLoadErrorKind } from '../../Services/compareModule';
 
@@ -80,11 +80,10 @@ const ComparePage: React.FC = () => {
       )}
       {state.status === 'error' && (
         <div className="load-error" data-error-kind={state.error.kind}>
-          <EmptyState
-            tone="danger"
+          <ErrorState
             title={FAILURE[state.error.kind].title}
             description={FAILURE[state.error.kind].description}
-            action={<Button variant="secondary" onPress={retry}>Try again</Button>}
+            onRetry={retry}
           />
         </div>
       )}

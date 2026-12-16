@@ -49,3 +49,10 @@ export const COMPARE_REMOTE_URL: string = import.meta.env.REACT_APP_COMPARE_REMO
 /** How long one attempt to load the remote may take before it counts as failed. */
 export const COMPARE_REMOTE_TIMEOUT_MS: number =
   Number(import.meta.env.REACT_APP_COMPARE_REMOTE_TIMEOUT_MS) > 0 ? Number(import.meta.env.REACT_APP_COMPARE_REMOTE_TIMEOUT_MS) : 8000;
+
+/**
+ * Identifies the release in the footer (for example a commit hash set by
+ * the deploy), so people and support can tell which version is running,
+ * before and after an update. Empty: not shown.
+ */
+export const BUILD_ID: string = import.meta.env.REACT_APP_BUILD_ID || '';

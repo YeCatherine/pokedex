@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PokemonGrid from '../UI/PokemonGrid';
 import LoadError from '../UI/LoadError';
-import { EmptyState, Skeleton } from '../UI/kit';
+import { EmptyState, PageState, Skeleton } from '../UI/kit';
 import { loadMove } from '../../Services/pokedexData';
 import { DataError, toDataError } from '../../Services/DataError';
 
@@ -59,7 +59,7 @@ const PokemonMovePage: React.FC = () => {
   if (state.status === 'not_found') {
     return (
       <div className="page not-found">
-        <EmptyState level={1} tone="warning" title={`No move called "${params.name}"`} action={<Link to="/">Back to the list</Link>}/>
+        <PageState tone="warning" title={`No move called "${params.name}"`} action={<Link to="/">Back to the list</Link>}/>
       </div>
     );
   }

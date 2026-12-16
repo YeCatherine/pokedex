@@ -28,6 +28,13 @@ test.describe('Compare from a remote', () => {
     page.on('request', (r) => {
       if (r.url().startsWith(REMOTE_ORIGIN)) fromRemote.push(new URL(r.url()).pathname);
     });
+    // Scripts the remote served that carry their own copy of Forma's components.
+    const formaCopies: Promise<string | null>[] = [];
+    page.on('response', (r) => {
+      if (r.url().startsWith(REMOTE_ORIGIN) && r.url().endsWith('.js')) {
+        formaCopies.push(r.text().then((body) => (body.includes('forma-chip-remove') ? new URL(r.url()).pathname : null), () => null));
+      }
+    });
     await page.goto('');
     await expect(page.locator('main .pokemon-card')).toHaveCount(30);
     expect(fromRemote).toEqual([]);
@@ -37,6 +44,9 @@ test.describe('Compare from a remote', () => {
     expect(fromRemote).toContain('/remoteEntry.js');
     // React is shared as a singleton: the remote's own React and ReactDOM copies are never fetched.
     expect(fromRemote.filter((path) => /prebuild__react(_mf_2_dom)?__prebuild/.test(path))).toEqual([]);
+    // So is Forma: the remote renders the host's @forma/ui and never fetches a copy of it.
+    expect((await Promise.all(formaCopies)).filter(Boolean)).toEqual([]);
+    await expect(page.getByRole('button', { name: 'Add' })).toHaveClass(/\bforma-button\b/);
 
     // The remote's component renders inside the host's router (links) and state (URL).
     await page.getByLabel('Add a species').selectOption('cloudseal');

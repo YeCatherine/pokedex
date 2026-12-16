@@ -9,11 +9,18 @@ vi.mock('./PokemonListService', () => ({
 
 const service = PokemonListService as unknown as Record<'getAll' | 'get' | 'getSpecies', ReturnType<typeof vi.fn>>;
 const httpError = (status?: number) => Object.assign(new Error('request failed'), status ? { response: { status } } : {});
+/** What axios 0.27 really rejects with when there is no answer: the XHR as `response`, status 0. */
+const xhrNetworkError = () => Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK', response: { status: 0 } });
 
 describe('loadCatalog over REST (default)', () => {
   test('reads ids from the species URLs', async () => {
     service.getAll.mockResolvedValue({ data: { results: [{ name: 'fernlynx', url: '/api/v2/pokemon-species/1/' }] } });
     await expect(loadCatalog()).resolves.toEqual([{ id: 1, name: 'fernlynx' }]);
+  });
+
+  test('a browser network error (axios: XHR status 0) is "network", not "internal"', async () => {
+    service.getAll.mockRejectedValue(xhrNetworkError());
+    await expect(loadCatalog()).rejects.toMatchObject({ kind: 'network' });
   });
 
   test.each([
@@ -24,6 +31,19 @@ describe('loadCatalog over REST (default)', () => {
   ])('maps HTTP status %s to %s', async (status, kind) => {
     service.getAll.mockRejectedValue(httpError(status));
     await expect(loadCatalog()).rejects.toMatchObject({ kind });
+  });
+});
+
+describe('no answer while the browser is offline', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  test('is "offline" (not saved for offline use), not "network"', async () => {
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    service.get.mockRejectedValue(xhrNetworkError());
+    service.getSpecies.mockRejectedValue(xhrNetworkError());
+    await expect(loadPokemonDetail('owlumen')).rejects.toMatchObject({ kind: 'offline' });
+    service.getAll.mockRejectedValue(httpError());
+    await expect(loadCatalog()).rejects.toMatchObject({ kind: 'offline' });
   });
 });
 

@@ -1,7 +1,8 @@
 /*
  * Compare feature styles. They ship with the feature (its chunk, or the
- * remote), on top of the host's Forma tokens and kit classes
- * (ui-button, select-field, table-scroll, icon-button, visually-hidden).
+ * remote), on top of the host's Forma tokens and component styles
+ * (@forma/ui tokens.css + styles.css) and its table-scroll and
+ * visually-hidden classes.
  */
 
 .compare {
@@ -9,20 +10,37 @@
   gap: var(--forma-space-6);
 }
 
+/*
+ * Forma's Select stacks label, select and hint. The field's box is
+ * dissolved (display: contents) so Add sits on the select's row, with the
+ * hint below both.
+ */
 .compare-picker {
   display: grid;
-  gap: var(--forma-space-2);
-}
-
-.compare-picker__row {
-  display: flex;
-  flex-wrap: wrap;
+  grid-template-columns: minmax(0, 20rem) auto;
+  justify-content: start;
   align-items: center;
-  gap: var(--forma-space-3);
+  column-gap: var(--forma-space-3);
+  row-gap: var(--forma-space-1);
 }
 
-.compare-picker__hint {
-  font-size: var(--forma-font-size-sm);
+.compare-picker__select {
+  display: contents;
+}
+
+.compare-picker .forma-field-label,
+.compare-picker .forma-field-hint {
+  grid-column: 1 / -1;
+}
+
+.compare-picker .forma-select {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.compare-picker__add {
+  grid-column: 2;
+  grid-row: 2;
 }
 
 .compare-table {
@@ -78,14 +96,11 @@
   position: absolute;
   top: var(--forma-space-1);
   right: var(--forma-space-1);
-  border-color: transparent;
-  background: transparent;
   color: var(--forma-color-text-muted);
 }
 
 .compare-remove:hover {
   color: var(--forma-color-text);
-  background: var(--forma-color-subtle);
 }
 
 .compare-table tbody th,

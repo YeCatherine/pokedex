@@ -91,6 +91,8 @@ typings/
 
 # Output of 'npm pack'
 *.tgz
+# Vendored release artifacts (checksummed file: dependencies) are source.
+!packages/*/vendor/*.tgz
 
 # Yarn Integrity file
 .yarn-integrity

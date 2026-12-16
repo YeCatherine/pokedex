@@ -1,5 +1,6 @@
 /** Why loading data failed, independent of REST or GraphQL. */
 export type DataErrorKind =
+  | 'offline'
   | 'network'
   | 'unavailable'
   | 'timeout'
@@ -15,6 +16,16 @@ export class DataError extends Error {
   }
 }
 
+/**
+ * The error for a request that got no answer: 'offline' when the browser
+ * knows it has no connection (the page was not saved for offline use),
+ * otherwise 'network' (the service cannot be reached).
+ */
+export const unreachable = (): DataError =>
+  typeof navigator !== 'undefined' && navigator.onLine === false
+    ? new DataError('offline', 'Offline, and this was not saved for offline use')
+    : new DataError('network', 'The Pokédex service cannot be reached');
+
 /** Any thrown value as a DataError (unknown failures become `internal`). */
 export const toDataError = (error: unknown): DataError =>
   error instanceof DataError ? error : new DataError('internal', error instanceof Error ? error.message : String(error));
@@ -22,6 +33,7 @@ export const toDataError = (error: unknown): DataError =>
 /** Sentence shown to people for each kind of failure. */
 export const describeDataError = (kind: DataErrorKind): string =>
   ({
+    offline: "You're offline, and this page wasn't saved for offline use. Your captured species are still available; reconnect for everything else.",
     network: 'The Pokédex service cannot be reached. Check your connection and try again.',
     unavailable: 'The Pokémon data source is not responding right now. Try again in a moment.',
     timeout: 'The Pokémon data source took too long to answer. Try again in a moment.',

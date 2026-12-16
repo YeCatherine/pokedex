@@ -1,4 +1,5 @@
 import { expect, test } from '../fixtures/test';
+import { goOffline, goOnline } from '../fixtures/offline';
 
 const TYPES: Array<[RegExp, RegExp]> = [
   [/\.m?js$/, /javascript/],
@@ -31,15 +32,15 @@ test.describe('production build assets and service worker', () => {
   test.describe('with the service worker enabled', () => {
     test.use({ serviceWorkers: 'allow' });
 
-    test('reloads a deep link offline from the precached app shell', async ({ page, context }) => {
+    test('reloads a deep link offline from the precached app shell', async ({ page, context, baseURL }) => {
       await page.goto('');
       await expect(page.locator('main .pokemon-card')).toHaveCount(30);
       await page.waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, { timeout: 15000 });
 
-      await context.setOffline(true);
+      await goOffline(context, new URL(baseURL as string).origin);
       await page.goto('no/such/page');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page Not Found');
-      await context.setOffline(false);
+      await goOnline(context);
     });
   });
 });
