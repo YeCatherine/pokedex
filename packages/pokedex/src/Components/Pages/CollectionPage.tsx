@@ -1,15 +1,23 @@
-import React from 'react';
-import usePokemonCapture from '../../Hooks/usePokemonCapture';
+import React, { useMemo } from 'react';
+import useCollection from '../../Hooks/useCollection';
+import useCardTypes from '../../Hooks/useCardTypes';
 import PokemonGrid from '../UI/PokemonGrid';
 import { ButtonLink, EmptyState } from '../UI/kit';
+import IPokemonData from '../../Types/IPokemonData';
 
-/** The species the user has captured. */
+const NOT_SAVED = "Your collection can't be saved on this device, so captures last until you close this page.";
+
+/** The species the user has captured, in capture order. */
 const CollectionPage: React.FC = () => {
-  const { capturedPokemons } = usePokemonCapture();
+  const { entries, persistent } = useCollection();
+  const pokemons = useMemo(() => entries.map((entry) => ({ name: entry.name, id: entry.id, url: '' }) as unknown as IPokemonData), [entries]);
+  const types = useCardTypes(useMemo(() => entries.map((entry) => entry.name), [entries]));
+  const notice = !persistent && <p className="notice notice--warning" role="status">{NOT_SAVED}</p>;
 
-  if (!capturedPokemons.length) {
+  if (!entries.length) {
     return (
       <div className="page collection-page">
+        {notice}
         <EmptyState
           level={1}
           title="Nothing captured yet"
@@ -24,9 +32,10 @@ const CollectionPage: React.FC = () => {
     <div className="page collection-page">
       <div className="page-heading">
         <h1>Collection</h1>
-        <p className="page-heading__meta">{capturedPokemons.length === 1 ? '1 species' : `${capturedPokemons.length} species`}</p>
+        <p className="page-heading__meta">{entries.length === 1 ? '1 species' : `${entries.length} species`}</p>
       </div>
-      <PokemonGrid pokemons={capturedPokemons}/>
+      {notice}
+      <PokemonGrid pokemons={pokemons} types={types}/>
     </div>
   );
 };

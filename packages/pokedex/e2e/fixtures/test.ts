@@ -1,18 +1,24 @@
 import { expect, test as base } from '@playwright/test';
 
+export interface GuardOptions {
+  /** Origins the page may use besides the fixture server's (e.g. a Compare remote). */
+  extraOrigins: string[];
+}
+
 /**
  * `test` with an automatic network guard: any request to an origin other
- * than the fixture server is aborted and fails the test, so specs prove the
- * app works fully offline.
+ * than the fixture server (and `extraOrigins`) is aborted and fails the
+ * test, so specs prove the app works fully offline.
  */
-export const test = base.extend<{ networkGuard: string[] }>({
+export const test = base.extend<{ networkGuard: string[] } & GuardOptions>({
+  extraOrigins: [[], { option: true }],
   networkGuard: [
-    async ({ page, baseURL }, use) => {
-      const allowed = new URL(baseURL as string).origin;
+    async ({ page, baseURL, extraOrigins }, use) => {
+      const allowed = [new URL(baseURL as string).origin, ...extraOrigins];
       const blocked: string[] = [];
       await page.route('**/*', (route) => {
         const url = route.request().url();
-        if (url.startsWith('data:') || new URL(url).origin === allowed) {
+        if (url.startsWith('data:') || allowed.includes(new URL(url).origin)) {
           return route.continue();
         }
         blocked.push(url);

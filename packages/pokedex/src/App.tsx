@@ -7,6 +7,7 @@ import PokemonPage from './Components/Pages/PokemonPage';
 import PokemonMovePage from './Components/Pages/PokemonMovePage';
 import CollectionPage from './Components/Pages/CollectionPage';
 import Page404 from './Components/Pages/Page404';
+import ComparePage from './Components/Pages/ComparePage';
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
       <Routes>
         <Route path="/" element={<PokemonList/>}/>
         <Route path="/collection" element={<CollectionPage/>}/>
+        <Route path="/compare" element={<ComparePage/>}/>
         <Route path="/pokemon/:name" element={<PokemonPage/>}/>
         <Route path="/move/:name" element={<PokemonMovePage/>}/>
         <Route path="*" element={<Page404/>}/>

@@ -20,7 +20,7 @@ const PAGES: Array<{ name: string; path: string; ready: (page: Page) => Promise<
       await expect(page.getByRole('heading', { name: 'No species match "zzz"' })).toBeVisible();
     }
   },
-  { name: 'detail', path: 'pokemon/fernlynx', ready: (page) => expect(page.getByRole('heading', { name: 'Evolution chain' })).toBeVisible() },
+  { name: 'detail', path: 'pokemon/fernlynx', ready: (page) => expect(page.getByRole('heading', { name: 'Evolution' })).toBeVisible() },
   { name: 'move', path: 'move/prism-shard', ready: (page) => expect(page.locator('main .pokemon-card')).toHaveCount(3) },
   { name: 'empty collection', path: 'collection', ready: (page) => expect(page.getByRole('heading', { name: 'Nothing captured yet' })).toBeVisible() },
   {
@@ -30,6 +30,7 @@ const PAGES: Array<{ name: string; path: string; ready: (page: Page) => Promise<
       page.addInitScript(() => localStorage.setItem('capturedPokemonList', JSON.stringify([{ id: 1, name: 'fernlynx' }, { id: 27, name: 'cloudseal' }]))),
     ready: (page) => expect(page.locator('main .pokemon-card')).toHaveCount(2)
   },
+  { name: 'compare', path: 'compare?names=fernlynx,cloudseal,ripplet', ready: (page) => expect(page.locator('main tfoot td')).toHaveCount(3) },
   { name: 'not found', path: 'no/such/page', ready: (page) => expect(page.getByRole('heading', { name: 'Page Not Found' })).toBeVisible() }
 ];
 

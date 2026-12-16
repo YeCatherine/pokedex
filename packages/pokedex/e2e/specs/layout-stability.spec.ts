@@ -18,12 +18,17 @@ const ROUTES: Array<{ name: string; path: string; ready: (page: Page) => Promise
   {
     name: 'detail',
     path: 'pokemon/fernlynx',
-    ready: (page) => expect(page.getByRole('heading', { name: 'Evolution chain' })).toBeVisible()
+    ready: (page) => expect(page.getByRole('heading', { name: 'Evolution' })).toBeVisible()
   },
   {
     name: 'move',
     path: 'move/prism-shard',
     ready: (page) => expect(page.locator('main .pokemon-card')).toHaveCount(3)
+  },
+  {
+    name: 'compare',
+    path: 'compare?names=fernlynx,cloudseal,ripplet',
+    ready: (page) => expect(page.locator('main tfoot td')).toHaveText([/\d/, /\d/, /\d/])
   }
 ];
 

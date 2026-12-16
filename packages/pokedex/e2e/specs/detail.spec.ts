@@ -4,26 +4,26 @@ test.describe('creature detail', () => {
   test('shows stats, abilities, types, evolution chain and moves', async ({ page }) => {
     await page.goto('pokemon/fernlynx');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fernlynx');
-    await expect(page.locator('.pokemon-base-stats .stat__name')).toHaveText([
-      'hp',
-      'attack',
-      'defense',
-      'special-attack',
-      'special-defense',
-      'speed'
-    ]);
-    await expect(page.locator('.pokemon-base-stats .stat__value')).toHaveText(['67', '84', '31', '48', '65', '82']);
+    // A real table: caption, column headers and one row header per stat, plus the total.
+    const stats = page.getByRole('table', { name: 'Base stats of Fernlynx' });
+    await expect(stats.getByRole('columnheader')).toHaveText(['Stat', 'Value']);
+    await expect(stats.locator('tbody th[scope="row"]')).toHaveText(['HP', 'Attack', 'Defense', 'Special attack', 'Special defense', 'Speed']);
+    await expect(stats.locator('tbody .stat__value')).toHaveText(['67', '84', '31', '48', '65', '82']);
+    await expect(stats.locator('tfoot th[scope="row"]')).toHaveText('Total');
+    await expect(stats.locator('tfoot td')).toHaveText('377');
+    await expect(stats.locator('tbody .stat__bar')).toHaveCount(6);
     await expect(page.locator('.pokemon-abilities > *')).toHaveText(['canopy-cover', 'steady-footing']);
     await expect(page.locator('.pokemon-types > *')).toHaveText(['forest', 'earth']);
     // PokeAPI units: height 4 dm, weight 51 hg.
     await expect(page.locator('.pokemon-properties dd')).toHaveText(['0.4 m', '5.1 kg']);
-    await expect(page.getByRole('heading', { name: 'Evolution chain' })).toBeVisible();
-    await expect(page.locator('.evolution-chain .pokemon-name')).toHaveText([
+    await expect(page.getByRole('heading', { name: 'Evolution' })).toBeVisible();
+    await expect(page.locator('.evolution .pokemon-name')).toHaveText([
       'fernlynx',
       'thornlynx',
       'grovelynx'
     ]);
-    await expect(page.locator('.pokemon-moves a')).toHaveText(['leaf-pounce', 'stone-stomp', 'quick-dash']);
+    await expect(page.getByRole('heading', { name: 'Moves (3)' })).toBeVisible();
+    await expect(page.locator('.pokemon-moves a')).toHaveText(['leaf-pounce', 'quick-dash', 'stone-stomp']);
   });
 
   test('language switch changes the displayed name', async ({ page }) => {

@@ -48,7 +48,19 @@ export default defineConfig({
   ],
   server: { port: Number(process.env.PORT || 3001), strictPort: true },
   preview: { port: Number(process.env.PORT || 3001), strictPort: true },
-  build: { outDir: process.env.BUILD_PATH || 'build', sourcemap: process.env.GENERATE_SOURCEMAP !== 'false' },
+  build: {
+    outDir: process.env.BUILD_PATH || 'build',
+    sourcemap: process.env.GENERATE_SOURCEMAP !== 'false',
+    rollupOptions: {
+      output: {
+        // The Compare feature (a dynamic import) is its own chunk, named
+        // compare-<hash>.js and loaded on first visit to /compare: the unit
+        // measured against a remote build. Shared code stays in the main chunk.
+        chunkFileNames: (chunk) =>
+          chunk.facadeModuleId?.includes('/src/features/compare/') ? 'assets/compare-[hash].js' : 'assets/[name]-[hash].js'
+      }
+    }
+  },
   test: {
     environment: 'jsdom',
     globals: true,

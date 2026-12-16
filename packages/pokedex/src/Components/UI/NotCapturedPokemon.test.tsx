@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 import NotCapturedPokemon from './NotCapturedPokemon';
 import IPokemonData from '../../Types/IPokemonData';
+import { capture } from '../../Services/collection';
 
 vi.mock('../../config', async () => ({
   ...(await vi.importActual<typeof import('../../config')>('../../config')),
@@ -41,7 +42,7 @@ describe('NotCapturedPokemon (spotlight) with a seed', () => {
 
   test('never suggests a captured creature', async () => {
     const first = await mountSuggestion(false);
-    window.localStorage.setItem('capturedPokemonList', JSON.stringify(catalog.filter((p) => p.name !== 'ripplet')));
+    catalog.filter((p) => p.name !== 'ripplet').forEach((p) => capture(p));
     expect(await mountSuggestion(false)).toBe('ripplet');
     expect(first).not.toBe('');
   });

@@ -29,12 +29,14 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop-chromium',
-      testIgnore: /static-host\.spec\.ts/,
+      // compare-remote.spec.ts needs the remote build: playwright.remote.config.ts.
+      testIgnore: /(static-host|compare-remote)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } }
     },
     {
       name: 'mobile-chromium',
-      testIgnore: /static-host\.spec\.ts/,
+      // compare-remote.spec.ts needs the remote build: playwright.remote.config.ts.
+      testIgnore: /(static-host|compare-remote)\.spec\.ts/,
       use: { ...devices['Pixel 5'], viewport: { width: 390, height: 844 } }
     },
     {

@@ -1,0 +1,46 @@
+import React, { useId, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Button } from './kit';
+
+/** Moves shown before "Show all"; real species learn up to ~100. */
+export const MOVES_COLLAPSED = 24;
+
+interface MoveListProps {
+  moves: Array<{ move: { name: string } }>;
+}
+
+/** A creature's moves in alphabetical order, each linking to its move page. */
+const MoveList: React.FC<MoveListProps> = ({ moves }) => {
+  const [expanded, setExpanded] = useState(false);
+  const id = useId();
+  const names = Array.from(new Set(moves.map((m) => m.move.name))).sort((a, b) => a.localeCompare(b));
+  const visible = expanded ? names : names.slice(0, MOVES_COLLAPSED);
+
+  return (
+    <section className="panel" aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`}>
+        Moves <span className="section-count">({names.length})</span>
+      </h2>
+      {names.length ? (
+        <ul id={`${id}-list`} className="pokemon-moves plain-chips">
+          {visible.map((name) => (
+            <li key={name}>
+              <Link className="ui-chip ui-chip--link" to={`/move/${name}`}>{name}</Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">This species learns no moves.</p>
+      )}
+      {names.length > MOVES_COLLAPSED && (
+        <div className="section-more">
+          <button type="button" className="ui-button ui-button--secondary ui-button--sm" aria-expanded={expanded} aria-controls={`${id}-list`} onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Show fewer moves' : `Show all ${names.length} moves`}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+};
+
+export default MoveList;

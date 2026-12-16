@@ -102,6 +102,13 @@ describe('loadPokemonDetail over GraphQL', () => {
     await expect(loadPokemonDetail('nobody')).resolves.toBeNull();
   });
 
+  test('sends the abort signal with the request', async () => {
+    const fetchMock = serve({ data: { pokemon: DETAIL } });
+    const controller = new AbortController();
+    await loadPokemonDetail('cloudseal', controller.signal);
+    expect((fetchMock.mock.calls[0] as any)[1].signal).toBe(controller.signal);
+  });
+
   test.each([
     ['UPSTREAM_TIMEOUT', 'timeout'],
     ['UPSTREAM_RATE_LIMITED', 'rate_limited'],

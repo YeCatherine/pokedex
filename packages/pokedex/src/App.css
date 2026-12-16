@@ -317,6 +317,11 @@ main:focus {
   color: var(--forma-color-text);
 }
 
+.ui-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .ui-button--danger {
   background: var(--forma-color-danger);
   color: var(--forma-color-canvas);
@@ -697,16 +702,14 @@ main:focus {
   color: var(--forma-color-text-muted);
 }
 
-.pokemon-grid,
-.evolution-list {
+.pokemon-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
   gap: var(--forma-space-4);
 }
 
 @media (min-width: 768px) {
-  .pokemon-grid,
-  .evolution-list {
+  .pokemon-grid {
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: var(--forma-space-6);
   }
@@ -876,20 +879,45 @@ main:focus {
   gap: var(--forma-space-6);
 }
 
-.stat-list {
-  display: grid;
-  gap: var(--forma-space-3);
+.stat-table {
+  width: 100%;
+  border-collapse: collapse;
 }
 
-.stat {
+.stat-table th,
+.stat-table td {
+  padding: var(--forma-space-2) 0;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.stat-table thead th {
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-xs);
+  font-weight: var(--forma-font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stat-table tbody th {
+  width: 9.5rem;
+  padding-right: var(--forma-space-3);
+  font-size: var(--forma-font-size-md);
+  font-weight: var(--forma-font-weight-regular);
+}
+
+/* Value first, then the bar; the bar is decoration (aria-hidden). */
+.stat__cell {
   display: grid;
-  grid-template-columns: minmax(7.5rem, auto) 1fr 3ch;
+  grid-template-columns: 3ch 1fr;
   align-items: center;
   gap: var(--forma-space-3);
 }
 
-.stat__name {
-  font-size: var(--forma-font-size-md);
+.stat__value {
+  font-size: var(--forma-font-size-lg);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .stat__bar {
@@ -906,9 +934,9 @@ main:focus {
   background: var(--forma-color-accent);
 }
 
-.stat__value {
-  font-size: var(--forma-font-size-lg);
-  text-align: right;
+.stat-table tfoot th,
+.stat-table tfoot td {
+  border-top: 1px solid var(--forma-color-border);
 }
 
 .facts {
@@ -940,18 +968,142 @@ main:focus {
   line-height: var(--forma-font-line-height-relaxed);
 }
 
-.evolution-list {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+.evolution-stages {
+  display: grid;
+  gap: var(--forma-space-4);
 }
 
 @media (min-width: 768px) {
-  .evolution-list {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  /* Stages read left to right on wide screens. */
+  .evolution-stages {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
   }
+}
+
+.evolution-stage__label {
+  margin-bottom: var(--forma-space-2);
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.evolution-stage__members {
+  display: grid;
+  gap: var(--forma-space-3);
+}
+
+.evolution-node {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  gap: var(--forma-space-3);
+  padding: var(--forma-space-2) var(--forma-space-3);
+  border: 1px solid var(--forma-color-border);
+  border-radius: var(--forma-radius-card);
+  background: var(--forma-color-surface);
+  transition: border-color var(--forma-motion-duration, 320ms);
+}
+
+.evolution-node:hover {
+  border-color: var(--forma-color-accent);
+}
+
+.evolution-node--current {
+  border: 2px solid var(--forma-color-accent);
+  background: var(--forma-color-subtle);
+}
+
+.evolution-node__image {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.evolution-node .pokemon-name {
+  font-family: var(--forma-font-heading);
+  font-size: var(--forma-font-size-lg);
+  font-weight: var(--forma-font-weight-bold);
+  text-transform: capitalize;
+}
+
+.evolution-node__link {
+  color: var(--forma-color-text);
+  text-decoration: none;
+}
+
+/* The name link covers the whole node. */
+.evolution-node__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.evolution-node__link:focus-visible {
+  outline: none;
+}
+
+.evolution-node__link:focus-visible::after {
+  outline: 2px solid var(--forma-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.evolution-node__condition {
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+.evolution-neighbours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--forma-space-1) var(--forma-space-4);
+  color: var(--forma-color-text-muted);
+}
+
+.evolution-neighbours a {
+  color: var(--forma-color-text);
+  font-weight: var(--forma-font-weight-semibold);
+  text-transform: capitalize;
+}
+
+.back-control {
+  justify-self: start;
+  margin-bottom: calc(-1 * var(--forma-space-3));
+}
+
+.section-count {
+  color: var(--forma-color-text-muted);
+  font-weight: var(--forma-font-weight-regular);
+}
+
+.section-more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--forma-space-4);
 }
 
 .results__more {
   display: flex;
   justify-content: center;
   margin-top: var(--forma-space-2);
+}
+
+/* Wide tables scroll inside their own focusable region on small screens. */
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--forma-color-border);
+  border-radius: var(--forma-radius-card);
+  background: var(--forma-color-surface);
+}
+
+.table-scroll:focus-visible {
+  outline: 2px solid var(--forma-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.select-field:has(select:disabled) {
+  opacity: 0.6;
 }

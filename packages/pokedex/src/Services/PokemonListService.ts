@@ -12,8 +12,8 @@ const getAll = (): any => {
  *
  * @param {Number} id The name of pokemon.
  */
-const getEvolutionChain = (id: number): any => {
-  return http.get(`/evolution-chain/${id}`);
+const getEvolutionChain = (id: number, config?: { signal?: AbortSignal }): any => {
+  return http.get(`/evolution-chain/${id}`, config);
 };
 
 /**
@@ -30,8 +30,8 @@ const get = (name: string, config?: { signal?: AbortSignal }): any => {
  *
  * @param {String} name The name of pokemon.
  */
-const getSpecies = (name: string): any => {
-  return http.get(`/pokemon-species/${name}`);
+const getSpecies = (name: string, config?: { signal?: AbortSignal }): any => {
+  return http.get(`/pokemon-species/${name}`, config);
 };
 /**
  * Get List of available languages.

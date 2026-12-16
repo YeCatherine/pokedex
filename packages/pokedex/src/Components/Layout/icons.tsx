@@ -22,6 +22,19 @@ export const CollectionIcon = () => (
   </Icon>
 );
 
+export const CompareIcon = () => (
+  <Icon>
+    <rect x="3" y="4" width="7" height="16" rx="2"/>
+    <rect x="14" y="4" width="7" height="16" rx="2"/>
+  </Icon>
+);
+
+export const CloseIcon = () => (
+  <Icon>
+    <path d="M6 6l12 12M18 6L6 18"/>
+  </Icon>
+);
+
 export const ArrowRightIcon = () => (
   <Icon>
     <path d="M5 12h14M13 6l6 6-6 6"/>

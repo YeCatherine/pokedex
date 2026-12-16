@@ -4,6 +4,7 @@
   "private": true,
   "homepage": "https://yecatherine.github.io/pokedex/",
   "dependencies": {
+    "@module-federation/runtime": "2.9.7",
     "@testing-library/jest-dom": "^6.10.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^14.4.3",
@@ -55,6 +56,13 @@
     "e2e:serve": "BUILD_DIR=build-e2e node e2e/fixtures/server.js",
     "e2e:install": "playwright install chromium",
     "e2e:adapter:build": "BUILD_PATH=build-e2e-adapter GENERATE_SOURCEMAP=false REACT_APP_GRAPHQL_URL=http://127.0.0.1:${E2E_ADAPTER_PORT:-5204}/graphql REACT_APP_POKEAPI_BASE_URL=http://127.0.0.1:${E2E_ADAPTER_PORT:-5204}/api/v2/ REACT_APP_SPRITE_BASE_URL=/sprites/pokemon REACT_APP_LOGO_URL=/fixtures/logo.svg REACT_APP_RANDOM_SEED=7 vite build",
+    "build:remote": "vite build -c vite.remote.config.ts",
+    "remote:serve": "node e2e/fixtures/remote-server.js",
+    "e2e:remote:build": "BUILD_PATH=build-e2e-remote GENERATE_SOURCEMAP=false REACT_APP_COMPARE_REMOTE_URL=http://127.0.0.1:${E2E_REMOTE_PORT:-5205}/remoteEntry.js REACT_APP_COMPARE_REMOTE_TIMEOUT_MS=2000 REACT_APP_POKEAPI_BASE_URL=/api/v2/ REACT_APP_SPRITE_BASE_URL=/sprites/pokemon REACT_APP_LOGO_URL=/fixtures/logo.svg REACT_APP_RANDOM_SEED=7 vite build",
+    "e2e:remote": "yarn build:remote && yarn e2e:remote:build && playwright test -c playwright.remote.config.ts",
+    "bench:compare": "node bench/compare.bench.cjs",
+    "bench:compare:diff": "node bench/compare-diff.cjs",
+    "test:bench": "node --test bench/*.test.cjs",
     "e2e:adapter": "yarn workspace @monorepo/pokedex-api build && yarn e2e:adapter:build && playwright test -c playwright.adapter.config.ts"
   },
   "eslintConfig": {
@@ -79,6 +87,7 @@
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/client-preset": "^7.0.1",
     "@graphql-typed-document-node/core": "^3.2.0",
+    "@module-federation/vite": "1.26.1",
     "@playwright/test": "1.44.1",
     "@vitejs/plugin-react": "^5.2.0",
     "@vitest/coverage-v8": "^3.2.7",

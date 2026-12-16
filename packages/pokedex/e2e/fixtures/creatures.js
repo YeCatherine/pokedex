@@ -7,7 +7,7 @@
  * language), so the app's data model is unchanged.
  */
 
-/** [id, name, display name, types, chain id] */
+/** [id, name, display name, types, chain id, evolves from (default: the previous member of the chain), evolution detail] */
 const CREATURES = [
   [1, 'fernlynx', 'Fernlynx', ['forest', 'earth'], 1],
   [2, 'thornlynx', 'Thornlynx', ['forest', 'earth'], 1],
@@ -34,7 +34,8 @@ const CREATURES = [
   [48, 'stormgull', 'Stormgull', ['air', 'spark'], 16],
   [52, 'crystalram', 'Crystalram', ['crystal', 'earth'], 17],
   [55, 'magmole', 'Magmole', ['ember', 'earth'], 18],
-  [60, 'reefray', 'Reefray', ['water'], 19],
+  // Chain 3 branches: Ripplet evolves into Tidewhisk by level or into Reefray with an item.
+  [60, 'reefray', 'Reefray', ['water'], 3, 'ripplet', { trigger: 'use-item', item: 'tide-stone' }],
   [63, 'owlumen', 'Owlumen', ['air', 'shade'], 20],
   [70, 'petalfox', 'Petalfox', ['forest'], 21],
   [77, 'voltbug', 'Voltbug', ['spark'], 22],
@@ -140,15 +141,24 @@ function species(key) {
   };
 }
 
+const EMPTY_DETAIL = { item: null, held_item: null, min_level: null, min_happiness: null, known_move: null, time_of_day: '', location: null };
+
 function evolutionChain(chainId) {
   const members = CREATURES.filter((c) => String(c[4]) === String(chainId));
   if (!members.length) return null;
-  const link = (index) => ({
+  const parentOf = (member) => member[5] || (members[members.indexOf(member) - 1] || [])[1];
+  const detail = (member, depth) => {
+    const custom = member[6];
+    if (custom) return { ...EMPTY_DETAIL, trigger: { name: custom.trigger }, item: custom.item ? { name: custom.item } : null };
+    return { ...EMPTY_DETAIL, trigger: { name: 'level-up' }, min_level: 6 + depth * 12 };
+  };
+  const link = (member, depth) => ({
     is_baby: false,
-    species: { name: members[index][1], url: api(`pokemon-species/${members[index][0]}`) },
-    evolves_to: index + 1 < members.length ? [link(index + 1)] : []
+    species: { name: member[1], url: api(`pokemon-species/${member[0]}`) },
+    evolution_details: depth ? [detail(member, depth)] : [],
+    evolves_to: members.filter((m) => m !== member && parentOf(m) === member[1]).map((m) => link(m, depth + 1))
   });
-  return { id: Number(chainId), chain: link(0) };
+  return { id: Number(chainId), chain: link(members[0], 0) };
 }
 
 function move(name) {

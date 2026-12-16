@@ -43,10 +43,33 @@ describe('loadPokemonDetail over REST (default)', () => {
       warnings: [SPECIES_WARNING]
     });
   });
+
+  test('reads the Pokémon and its species with the abort signal', async () => {
+    service.get.mockResolvedValue({ data: { id: 27, name: 'cloudseal' } });
+    service.getSpecies.mockResolvedValue({ data: { id: 27, name: 'cloudseal' } });
+    const controller = new AbortController();
+    await loadPokemonDetail('cloudseal', controller.signal);
+    expect(service.get).toHaveBeenLastCalledWith('cloudseal', { signal: controller.signal });
+    expect(service.getSpecies).toHaveBeenLastCalledWith('cloudseal', { signal: controller.signal });
+  });
+
+  test('rejects with an AbortError once aborted, instead of a network error', async () => {
+    const controller = new AbortController();
+    service.get.mockImplementation(async () => {
+      controller.abort();
+      throw Object.assign(new Error('canceled'), { code: 'ERR_CANCELED' });
+    });
+    service.getSpecies.mockResolvedValue({ data: {} });
+    await expect(loadPokemonDetail('cloudseal', controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
+  });
 });
 
 describe('loadCardTypes over REST (default)', () => {
-  beforeEach(() => service.get.mockReset());
+  beforeEach(() => {
+    // A braced body: a function returned from beforeEach runs as a teardown,
+    // which would call the mock once more after every test.
+    service.get.mockReset();
+  });
 
   test('reads each Pokémon with the abort signal and leaves out failed reads', async () => {
     service.get.mockImplementation(async (name: string) => {

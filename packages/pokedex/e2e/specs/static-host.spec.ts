@@ -12,6 +12,7 @@ const ROUTES: Array<{ name: string; path: string; status: number; check: (page: 
   { name: 'filtered list', path: '?q=lynx&sort=name-desc', status: 200, check: (page) => expect(page.locator('main .pokemon-grid .pokemon-name')).toHaveText(['thornlynx', 'grovelynx', 'fernlynx']) },
   { name: 'detail', path: 'pokemon/cloudseal', status: 404, check: (page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('Cloudseal') },
   { name: 'move', path: 'move/tide-slap', status: 404, check: (page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('"tide-slap" move') },
+  { name: 'compare', path: 'compare?names=fernlynx,cloudseal', status: 404, check: (page) => expect(page.getByRole('table', { name: 'Comparing fernlynx and cloudseal' }).locator('tfoot td')).toHaveText([/\d/, /\d/]) },
   { name: 'collection', path: 'collection', status: 404, check: (page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing captured yet') },
   { name: 'unknown', path: 'no/such/page', status: 404, check: (page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('Page Not Found') }
 ];

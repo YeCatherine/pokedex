@@ -33,6 +33,8 @@ export const SPECIES_WARNING = 'Species details could not be loaded, so translat
 export const CATALOG_PAGE_SIZE = 100;
 const MAX_CATALOG_PAGES = 50;
 
+const abortError = () => new DOMException('The operation was aborted.', 'AbortError');
+
 // REST ----------------------------------------------------------------------
 
 const restError = (error: any): DataError => {
@@ -56,8 +58,10 @@ const restCatalog = async (): Promise<CatalogEntry[]> => {
   }
 };
 
-const restDetail = async (name: string): Promise<PokemonDetail | null> => {
-  const [pokemon, species] = await Promise.allSettled([PokemonListService.get(name), PokemonListService.getSpecies(name)]);
+const restDetail = async (name: string, signal?: AbortSignal): Promise<PokemonDetail | null> => {
+  const config = signal ? { signal } : undefined;
+  const [pokemon, species] = await Promise.allSettled([PokemonListService.get(name, config), PokemonListService.getSpecies(name, config)]);
+  if (signal?.aborted) throw abortError();
   if (pokemon.status === 'rejected') {
     if ((pokemon.reason as any)?.response?.status === 404) return null;
     throw restError(pokemon.reason);
@@ -108,8 +112,8 @@ export const toRestShapes = (pokemon: NonNullable<PokemonDetailQuery['pokemon']>
     : null
 });
 
-const graphqlDetail = async (url: string, name: string): Promise<PokemonDetail | null> => {
-  const { data, errors } = await graphqlRequest(url, POKEMON_DETAIL, { name });
+const graphqlDetail = async (url: string, name: string, signal?: AbortSignal): Promise<PokemonDetail | null> => {
+  const { data, errors } = await graphqlRequest(url, POKEMON_DETAIL, { name }, { signal });
   const pokemonError = errors.find((e) => e.path?.length === 1 && e.path[0] === 'pokemon');
   if (pokemonError || !data) throw pokemonError ? fieldError(pokemonError) : new DataError('malformed', 'No detail data');
   if (!data.pokemon) return null;
@@ -123,9 +127,13 @@ const graphqlDetail = async (url: string, name: string): Promise<PokemonDetail |
 /** Every species in Pokédex order (id and name). */
 export const loadCatalog = (): Promise<CatalogEntry[]> => (GRAPHQL_URL ? graphqlCatalog(GRAPHQL_URL) : restCatalog());
 
-/** A Pokémon with its species, or null when it does not exist. */
-export const loadPokemonDetail = (name: string): Promise<PokemonDetail | null> =>
-  GRAPHQL_URL ? graphqlDetail(GRAPHQL_URL, name) : restDetail(name);
+/**
+ * A Pokémon with its species, or null when it does not exist. With `signal`,
+ * the requests are cancelled on abort and the promise rejects with an
+ * AbortError rather than a DataError.
+ */
+export const loadPokemonDetail = (name: string, signal?: AbortSignal): Promise<PokemonDetail | null> =>
+  GRAPHQL_URL ? graphqlDetail(GRAPHQL_URL, name, signal) : restDetail(name, signal);
 
 /**
  * A move, or null when it does not exist. Moves are read over REST in both
@@ -143,8 +151,6 @@ export const loadMove = async (name: string): Promise<IPokemonData | null> => {
 
 /** Names per types request; the API takes up to 50. */
 export const CARD_TYPES_BATCH = 48;
-
-const abortError = () => new DOMException('The operation was aborted.', 'AbortError');
 
 const restCardTypes = async (names: string[], signal?: AbortSignal): Promise<Record<string, string[]>> => {
   const settled = await Promise.allSettled(names.map((name) => PokemonListService.get(name, { signal })));

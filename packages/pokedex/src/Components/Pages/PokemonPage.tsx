@@ -1,24 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import EvolutionChain from '../UI/EvolutionChain';
 import { useGlobalContext } from '../../Services/Context';
 import PokemonImage from '../UI/PokemonImage';
 import CaptureButton from '../UI/CaptureButton';
 import TypeChips from '../UI/TypeChips';
 import { formatId } from '../UI/PokemonCard';
 import LoadError from '../UI/LoadError';
-import { EmptyState, Skeleton } from '../UI/kit';
+import { ButtonLink, EmptyState, Skeleton } from '../UI/kit';
 import { loadPokemonDetail, PokemonDetail } from '../../Services/pokedexData';
 import { DataError, toDataError } from '../../Services/DataError';
+import StatTable from '../UI/StatTable';
+import MoveList from '../UI/MoveList';
+import BackButton from '../UI/BackButton';
+import EvolutionExplorer, { EvolutionNeighbours } from '../UI/EvolutionExplorer';
+import { useEvolutionChain } from '../../Hooks/useEvolutionChain';
 
 type DetailState =
   | { status: 'loading' }
   | { status: 'error'; error: DataError }
   | { status: 'not_found' }
   | { status: 'ready'; detail: PokemonDetail };
-
-/** Highest base stat in the main series; the stat bars are scaled to it. */
-const MAX_BASE_STAT = 255;
 
 /** PokeAPI height is in decimetres and weight in hectograms. */
 const metres = (decimetres: string | number) => `${(Number(decimetres) / 10).toLocaleString('en', { maximumFractionDigits: 1 })} m`;
@@ -30,6 +31,8 @@ const PokemonPage: React.FC = () => {
   const [state, setState] = useState<DetailState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const { language } = useGlobalContext();
+  const detail = state.status === 'ready' ? state.detail : undefined;
+  const evolution = useEvolutionChain(detail?.species?.evolution_chain?.url);
 
   useEffect(() => {
     if (!params.name) {
@@ -75,6 +78,7 @@ const PokemonPage: React.FC = () => {
 
   return (
     <article className="page detail-page pokemon">
+      <BackButton/>
       <section className="detail-hero">
         <div className="detail-hero__art">
           <PokemonImage pokemon={pokemon} eager decorative className="detail-hero__image pokemon-main-image"/>
@@ -83,8 +87,10 @@ const PokemonPage: React.FC = () => {
           <p className="pokemon-id detail-hero__id">{formatId(pokemon.id)}</p>
           <h1 className="detail-hero__name">{name}</h1>
           <TypeChips types={pokemon.types.map((t) => t.type.name)} className="pokemon-types"/>
+          {evolution.status === 'ready' && <EvolutionNeighbours stages={evolution.stages} current={pokemon.name}/>}
           <div className="detail-hero__actions">
             <CaptureButton pokemon={pokemon}/>
+            <ButtonLink variant="secondary" size="sm" to={`/compare?names=${pokemon.name}`}>Compare</ButtonLink>
           </div>
         </div>
       </section>
@@ -96,17 +102,7 @@ const PokemonPage: React.FC = () => {
       <div className="detail-grid">
         <section className="panel" aria-labelledby="stats-title">
           <h2 id="stats-title">Base stats</h2>
-          <ul className="pokemon-base-stats stat-list">
-            {pokemon.stats.map(st => (
-              <li key={st.stat.name} className="stat">
-                <span className="stat__name">{st.stat.name}</span>
-                <span className="stat__bar" aria-hidden="true">
-                  <span style={{ width: `${Math.min(100, (Number(st.base_stat) / MAX_BASE_STAT) * 100)}%` }}/>
-                </span>
-                <span className="stat__value">{st.base_stat}</span>
-              </li>
-            ))}
-          </ul>
+          <StatTable creature={name} stats={pokemon.stats}/>
         </section>
 
         <section className="panel" aria-labelledby="profile-title">
@@ -124,22 +120,9 @@ const PokemonPage: React.FC = () => {
         </section>
       </div>
 
-      {pokemonSpecies && <EvolutionChain pokemon={pokemon} pokemonSpecies={pokemonSpecies}/>}
+      <EvolutionExplorer evolution={evolution} current={pokemon.name}/>
 
-      <section className="panel" aria-labelledby="moves-title">
-        <h2 id="moves-title">Moves</h2>
-        {pokemon.moves.length ? (
-          <ul className="pokemon-moves plain-chips">
-            {pokemon.moves.map(move => (
-              <li key={move.move.name}>
-                <Link className="ui-chip ui-chip--link" to={`/move/${move.move.name}`}>{move.move.name}</Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">This species learns no moves.</p>
-        )}
-      </section>
+      <MoveList moves={pokemon.moves}/>
     </article>
   );
 };

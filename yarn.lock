@@ -4224,6 +4224,68 @@
   resolved "https://registry.yarnpkg.com/@miragejs/pretender-node-polyfill/-/pretender-node-polyfill-0.1.2.tgz#d26b6b7483fb70cd62189d05c95d2f67153e43f2"
   integrity sha512-M/BexG/p05C5lFfMunxo/QcgIJnMT2vDVCd00wNqK2ImZONIlEETZwWJu1QtLxtmYlSHlCFl3JNzp0tLe7OJ5g==
 
+"@module-federation/dts-plugin@2.9.7":
+  version "2.9.7"
+  resolved "https://registry.yarnpkg.com/@module-federation/dts-plugin/-/dts-plugin-2.9.7.tgz#9247f142f617451552cb0b816f59986d890fc841"
+  integrity sha512-TgiTYOz7Koxat4egesgHH3OuvTUp884PgycOZmNkr8QhDxyRcVjZ7AD6vPSLOZ4aqnxi2itwR1TKvtoLpLU+yQ==
+  dependencies:
+    "@module-federation/error-codes" "2.9.7"
+    "@module-federation/managers" "2.9.7"
+    "@module-federation/sdk" "2.9.7"
+    "@module-federation/third-party-dts-extractor" "2.9.7"
+    adm-zip "^0.6.1"
+    isomorphic-ws "5.0.0"
+    undici "7.30.1"
+    ws "8.23.1"
+
+"@module-federation/error-codes@2.9.7":
+  version "2.9.7"
+  resolved "https://registry.yarnpkg.com/@module-federation/error-codes/-/error-codes-2.9.7.tgz#6c61b42e6841ea3400bec63f301517302440290c"
+  integrity sha512-QCJzoKmS88GW18hEhNDwpAy07LIZ9QJsBJ2l+Pjv/ly/eIXofOTPO0nEFl839VUM66Hbk0JXmH42/qS1/Ll5DA==
+
+"@module-federation/managers@2.9.7":
+  version "2.9.7"
+  resolved "https://registry.yarnpkg.com/@module-federation/managers/-/managers-2.9.7.tgz#faefbe3f9d7a26fc7de42385c343667ece95b9f2"
+  integrity sha512-5XAbSWtoCyIil5Gzccl+d2Ezn0qm7ohO1fYGmTnXxse+1F/aDr2jwV6RxIvI25+KdgChL77KPHZx90ARMGl1jA==
+  dependencies:
+    "@module-federation/sdk" "2.9.7"
+
+"@module-federation/runtime-core@2.9.7":
+  version "2.9.7"
+  resolved "https://registry.yarnpkg.com/@module-federation/runtime-core/-/runtime-core-2.9.7.tgz#708e095410dcb6ea846122162dd6029fc8df6b14"
+  integrity sha512-TlJmEnxrCOHXjdzGT8DSeTEyqhua0itFpB/R/mol73uTthFGhcwcS+V2TIs+x8LU1X1DJfGfWmcRcf3Xee3HMA==
+  dependencies:
+    "@module-federation/error-codes" "2.9.7"
+    "@module-federation/sdk" "2.9.7"
+
+"@module-federation/runtime@2.9.7":
+  version "2.9.7"
+  resolved "https://registry.yarnpkg.com/@module-federation/runtime/-/runtime-2.9.7.tgz#1b909e34b7e597327212b44870e6aabbb9a125f7"
+  integrity sha512-o88m1WnpX77Cw496EssBoi9kW9tUjc5JKaBE1w2TDgluCjmvktP+ZgUMuQZycLj8n6KxuKtCAzlmIkcSa7Z6jg==
+  dependencies:
+    "@module-federation/error-codes" "2.9.7"
+    "@module-federation/runtime-core" "2.9.7"
+    "@module-federation/sdk" "2.9.7"
+
+"@module-federation/sdk@2.9.7":
+  version "2.9.7"
+  resolved "https://registry.yarnpkg.com/@module-federation/sdk/-/sdk-2.9.7.tgz#878e450c4a89b5bbffe69c0fb549cd1ee7b9f5a3"
+  integrity sha512-Geygwct9L/j2Q9lCeMA52wLDorE2VlWL6mOZ1SQ7wvcfi8Q6Hl8+QU/oiGB0qvMkGnW4iHtKoYLvl8lrQRIbew==
+
+"@module-federation/third-party-dts-extractor@2.9.7":
+  version "2.9.7"
+  resolved "https://registry.yarnpkg.com/@module-federation/third-party-dts-extractor/-/third-party-dts-extractor-2.9.7.tgz#dfd83034f334a574927caad76e31dd2c2eb3d62e"
+  integrity sha512-nXDXT1tx79L7c9aGdgAxbEJfYd641NiuZGkolzNvx/skKUra2K0ISjxfPfQkdNYkEtPsSpTSxTHc+qHF8wDDcQ==
+
+"@module-federation/vite@1.26.1":
+  version "1.26.1"
+  resolved "https://registry.yarnpkg.com/@module-federation/vite/-/vite-1.26.1.tgz#28d4540a82dae170d8ccf1f646adb9240951b097"
+  integrity sha512-n6kLBAbX0g5u8ObUIipRTotyZGSwlu1SV53grAYFRV0tfUHUyWOUUvUqKjhke4sc02WVDKEbP/9/ye+8a7ZH6A==
+  dependencies:
+    "@module-federation/dts-plugin" "2.9.7"
+    "@module-federation/runtime" "2.9.7"
+    "@module-federation/sdk" "2.9.7"
+
 "@mrmlnc/readdir-enhanced@^2.2.1":
   version "2.2.1"
   resolved "https://registry.yarnpkg.com/@mrmlnc/readdir-enhanced/-/readdir-enhanced-2.2.1.tgz#524af240d1a360527b730475ecfa1344aa540dde"
@@ -7698,6 +7760,11 @@ adjust-sourcemap-loader@^4.0.0:
   dependencies:
     loader-utils "^2.0.0"
     regex-parser "^2.2.11"
+
+adm-zip@^0.6.1:
+  version "0.6.1"
+  resolved "https://registry.yarnpkg.com/adm-zip/-/adm-zip-0.6.1.tgz#5b95da4a6e7af0663b71457c06e1517fa6ac8d5f"
+  integrity sha512-Xwrja8nx9e5o2N1my4DsKCeKpdrnACyr1wtbPxBDgGzKzKyE9kRtBFA8mWldI+RVlD7CBZNWY/wQ2+ydwOR6kQ==
 
 agent-base@6, agent-base@^6.0.2:
   version "6.0.2"
@@ -15756,6 +15823,11 @@ isomorphic-unfetch@^3.1.0:
   dependencies:
     node-fetch "^2.6.1"
     unfetch "^4.2.0"
+
+isomorphic-ws@5.0.0:
+  version "5.0.0"
+  resolved "https://registry.yarnpkg.com/isomorphic-ws/-/isomorphic-ws-5.0.0.tgz#e5529148912ecb9b451b46ed44d53dae1ce04bbf"
+  integrity sha512-muId7Zzn9ywDsyXgTIafTry2sV3nySZeUDe6YedVd1Hvuuep5AsIlqK+XefWpYTyJG5e503F2xIuT2lcU6rCSw==
 
 isstream@~0.1.2:
   version "0.1.2"
@@ -25207,6 +25279,11 @@ unc-path-regex@^0.1.2:
   resolved "https://registry.yarnpkg.com/unc-path-regex/-/unc-path-regex-0.1.2.tgz#e73dd3d7b0d7c5ed86fbac6b0ae7d8c6a69d50fa"
   integrity sha512-eXL4nmJT7oCpkZsHZUOJo8hcX3GbsiDOa0Qu9F646fi8dT3XuSVopVqAcEiVzSKKH7UoDti23wNX3qGFxcW5Qg==
 
+undici@7.30.1:
+  version "7.30.1"
+  resolved "https://registry.yarnpkg.com/undici/-/undici-7.30.1.tgz#360b3de104b94abc52729aa1a4a07e027aa71f73"
+  integrity sha512-03KrMbjIFDWQR5RNPrSw3bd1r12JpyFQl9/yxjUbJtqkjmllqC5lFjZh6ujeuJCKr8EOQvRW872Oy/az+nLYxg==
+
 unfetch@^4.2.0:
   version "4.2.0"
   resolved "https://registry.yarnpkg.com/unfetch/-/unfetch-4.2.0.tgz#7e21b0ef7d363d8d9af0fb929a5555f6ef97a3be"
@@ -26830,6 +26907,11 @@ write-pkg@^4.0.0:
     sort-keys "^2.0.0"
     type-fest "^0.4.1"
     write-json-file "^3.2.0"
+
+ws@8.23.1:
+  version "8.23.1"
+  resolved "https://registry.yarnpkg.com/ws/-/ws-8.23.1.tgz#7e32c1948f0a77872fa2fd0580970683986b5fdc"
+  integrity sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==
 
 ws@8.5.0:
   version "8.5.0"

@@ -4,6 +4,7 @@ import { MyGlobalContext } from '../../Services/Context';
 import Header from './Header';
 import Footer from './Footer';
 import BottomNav from './BottomNav';
+import ScrollMemory from './ScrollMemory';
 
 type Props = {
   className?: string;
@@ -17,6 +18,7 @@ const Layout: React.FC<Props> = ({ className = '', children }) => {
   return (
     <MyGlobalContext.Provider value={{ language, setLanguage }}>
       <Router basename={'/pokedex'}>
+        <ScrollMemory/>
         <div className={`app-shell ${className}`.trim()}>
           <a className="skip-link" href="#main">Skip to content</a>
           <Header/>

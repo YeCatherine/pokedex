@@ -37,3 +37,15 @@ export const RANDOM_SEED: number | undefined =
  * REST API above.
  */
 export const GRAPHQL_URL: string = import.meta.env.REACT_APP_GRAPHQL_URL || '';
+
+/**
+ * Where the Compare feature comes from. Unset: the chunk built with the app.
+ * Set to a Module Federation remote entry (e.g.
+ * http://127.0.0.1:5205/remoteEntry.js): the separately deployed remote,
+ * built with vite.remote.config.ts.
+ */
+export const COMPARE_REMOTE_URL: string = import.meta.env.REACT_APP_COMPARE_REMOTE_URL || '';
+
+/** How long one attempt to load the remote may take before it counts as failed. */
+export const COMPARE_REMOTE_TIMEOUT_MS: number =
+  Number(import.meta.env.REACT_APP_COMPARE_REMOTE_TIMEOUT_MS) > 0 ? Number(import.meta.env.REACT_APP_COMPARE_REMOTE_TIMEOUT_MS) : 8000;

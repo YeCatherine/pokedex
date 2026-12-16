@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import usePokemonCapture from '../../Hooks/usePokemonCapture';
+import useCollection from '../../Hooks/useCollection';
 import IPokemonData from '../../Types/IPokemonData';
 import PokemonImage from './PokemonImage';
 import { formatId, pokemonId } from './PokemonCard';
@@ -29,14 +29,14 @@ interface SpotlightProps {
  * large with a link to its details. Keeps its size while loading.
  */
 const NotCapturedPokemon: React.FC<SpotlightProps> = ({ pokemons, renderTypes }) => {
-  const { capturedPokemons } = usePokemonCapture();
+  const { entries } = useCollection();
   const [randomPokemon, setRandomPokemon] = useState<IPokemonData>();
 
   useEffect(() => {
-    const captured = new Set(capturedPokemons.map((pokemon) => pokemon.name));
+    const captured = new Set(entries.map((entry) => entry.name));
     const free = pokemons.filter((pokemon) => !captured.has(pokemon.name));
     setRandomPokemon(pickRandom(free, suggestionRandom()));
-  }, [capturedPokemons, pokemons]);
+  }, [entries, pokemons]);
 
   if (!randomPokemon) {
     return (
