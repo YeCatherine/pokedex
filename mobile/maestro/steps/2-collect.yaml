@@ -1,0 +1,44 @@
+# Catch two and compare them; both survive closing the app.
+#   run through maestro/ios/ or maestro/android/ (the app id differs):
+#   maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/2-collect.yaml
+appId: host.exp.exponent # replaced by the platform wrapper
+---
+- retry:
+    maxRetries: 3
+    commands:
+      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - extendedWaitUntil:
+          visible: 'Collection \(\d+\)'
+          timeout: 20000
+# A search lives only in memory: 2b-restart checks it is gone after the
+# process ends, while the collection and the comparison are not.
+- tapOn: 'Search by name'
+- inputText: 'lynx'
+- assertVisible: '3 of 30 shown'
+- hideKeyboard
+- runFlow:
+    when:
+      visible: 'Catch Fernlynx'
+    commands:
+      - tapOn: 'Catch Fernlynx'
+- runFlow:
+    when:
+      visible: 'Catch Thornlynx'
+    commands:
+      - tapOn: 'Catch Thornlynx'
+- assertVisible: 'Release Fernlynx'
+- assertVisible: 'Collection \(2\)'
+- openLink: ${APP_URL}/--/pokemon/fernlynx
+- runFlow:
+    when:
+      visible: 'Add to compare'
+    commands:
+      - tapOn: 'Add to compare'
+- assertVisible: 'Remove from compare'
+- openLink: ${APP_URL}/--/pokemon/thornlynx
+- runFlow:
+    when:
+      visible: 'Add to compare'
+    commands:
+      - tapOn: 'Add to compare'
+- assertVisible: 'Remove from compare'

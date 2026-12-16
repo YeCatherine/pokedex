@@ -1,0 +1,25 @@
+# Discovery: search the virtualised list, open details, deep link.
+#   run through maestro/ios/ or maestro/android/ (the app id differs):
+#   maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/1-discover.yaml
+appId: host.exp.exponent # replaced by the platform wrapper
+---
+- retry:
+    maxRetries: 3
+    commands:
+      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - extendedWaitUntil:
+          visible: 'Collection \(\d+\)'
+          timeout: 20000
+- assertVisible: '30 of 30 shown'
+- tapOn: 'Search by name'
+- inputText: 'grove'
+- assertVisible: '1 of 30 shown'
+- hideKeyboard
+- tapOn: 'Grovelynx, number 3'
+- assertVisible: 'Grovelynx #003'
+- assertVisible: 'Types: Forest, Earth'
+- assertVisible: 'Base stats'
+# Deep link straight to a creature.
+- openLink: ${APP_URL}/--/pokemon/fernlynx
+- assertVisible: 'Fernlynx #001'
+- assertVisible: 'Hp 67'

@@ -75,6 +75,55 @@ yarn workspace @monorepo/pokedex-api build
 yarn workspace @monorepo/pokedex-api start   # http://127.0.0.1:3100/api/v2/
 ```
 
+### Native app (`mobile/`, Expo)
+
+An Expo (SDK 58, Expo Router) app for iOS and Android, kept outside the Yarn
+workspaces so its React Native dependencies never touch the web app's. It
+reuses the web app's typed GraphQL queries and client, the collection
+normaliser and the comparison model (Metro watches those folders), and the
+Forma native components from `mobile/vendor/forma-ui-0.2.0.tgz`.
+
+- **Discover:** a virtualised list of every species with search; each row
+  opens the creature and has its own Catch/Release button.
+- **Details:** types, size, abilities and base stats; add to or remove from
+  the comparison (a fourth is refused with a message, not dropped).
+- **Collection and comparison** are kept on the device (AsyncStorage) and
+  survive the app being closed. A caught creature's details are saved too,
+  so the collection, its pages and the comparison open with no connection.
+- **Reduced motion:** with the system setting on, screens appear without
+  sliding.
+- Deep links: `pokedex://pokemon/<name>`, `pokedex://collection`,
+  `pokedex://compare` (in Expo Go: `exp://<host>:<port>/--/pokemon/<name>`).
+
+Run it against the offline fixtures (no PokeAPI):
+
+```bash
+yarn workspace pokedex-api build            # once
+bash mobile/scripts/serve-fixtures.sh       # fixtures :5231, GraphQL :5232
+cd mobile && npm ci && npm test             # unit tests (vitest)
+EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://127.0.0.1:5232/graphql npx expo start --port 8092
+```
+
+The Android emulator reaches the host at `10.0.2.2` by default; with
+`adb reverse tcp:5232 tcp:5232` and `adb reverse tcp:8092 tcp:8092` the
+same `127.0.0.1` URL works.
+
+End-to-end flows (Maestro, Expo Go; `ios/` and `android/` differ only in
+the app id, the steps are shared in `mobile/maestro/steps/`):
+
+```bash
+F="maestro test -e APP_URL=exp://127.0.0.1:8092"
+$F mobile/maestro/ios/4-cleanup.yaml mobile/maestro/ios/1-discover.yaml mobile/maestro/ios/2-collect.yaml
+xcrun simctl terminate booted host.exp.Exponent   # end the process (Android: adb shell am force-stop host.exp.exponent)
+$F mobile/maestro/ios/2b-restart.yaml
+# stop serve-fixtures.sh, end the process again, then:
+$F mobile/maestro/ios/3-offline.yaml
+$F mobile/maestro/ios/4-cleanup.yaml
+```
+
+Verified on the iOS simulator and the Android emulator only, not on physical
+devices.
+
 ### Offline browser tests (Pokédex)
 
 ```bash
