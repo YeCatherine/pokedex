@@ -69,7 +69,9 @@
     "e2e:adapter": "yarn workspace @monorepo/pokedex-api build && yarn e2e:adapter:build && playwright test -c playwright.adapter.config.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:visual": "playwright test -c playwright.visual.config.ts",
+    "test:visual:update": "playwright test -c playwright.visual.config.ts --update-snapshots"
   },
   "browserslist": {
     "production": [

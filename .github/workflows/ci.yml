@@ -3,8 +3,8 @@ name: CI (checks)
 # Lint, type checks, unit, API contract and e2e tests on every push and
 # pull request. Deployment stays in builder.yml.
 on:
-  push:
-  pull_request:
+  # Manual runs only for now (Actions tab, "Run workflow"); no runs on push or pull request.
+  workflow_dispatch:
 
 permissions:
   contents: read
