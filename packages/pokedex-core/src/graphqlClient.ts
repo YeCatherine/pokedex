@@ -17,7 +17,9 @@ const KIND_BY_CODE: Record<string, DataErrorKind> = {
   UPSTREAM_UNAVAILABLE: 'unavailable',
   UPSTREAM_RATE_LIMITED: 'rate_limited',
   UPSTREAM_MALFORMED: 'malformed',
-  BAD_USER_INPUT: 'bad_request'
+  BAD_USER_INPUT: 'bad_request',
+  SEARCH_UNAVAILABLE: 'unavailable',
+  SEARCH_TIMEOUT: 'timeout'
 };
 
 /** DataError for a field error reported by the API. */

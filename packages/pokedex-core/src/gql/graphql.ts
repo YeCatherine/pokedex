@@ -4,6 +4,14 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type AskQueryVariables = Exact<{
+  q: string;
+  first: number | null | undefined;
+}>;
+
+
+export type AskQuery = { search: { traceId: string, hits: Array<{ name: string, why: Array<string> }>, filter: { types: Array<string>, move: string | null, ability: string | null, sortBy: string | null, evolvesFrom: string | null, evolvesInto: string | null, evolvesWithItem: boolean, names: Array<string>, minStats: Array<{ name: string, value: number }> } } };
+
 export type CatalogPageQueryVariables = Exact<{
   first: number;
   after: string | null | undefined;
@@ -45,6 +53,31 @@ export class TypedDocumentString<TResult, TVariables>
   }
 }
 
+export const AskDocument = new TypedDocumentString(`
+    query Ask($q: String!, $first: Int) {
+  search(q: $q, first: $first) {
+    hits {
+      name
+      why
+    }
+    filter {
+      types
+      move
+      ability
+      minStats {
+        name
+        value
+      }
+      sortBy
+      evolvesFrom
+      evolvesInto
+      evolvesWithItem
+      names
+    }
+    traceId
+  }
+}
+    `) as unknown as TypedDocumentString<AskQuery, AskQueryVariables>;
 export const CatalogPageDocument = new TypedDocumentString(`
     query CatalogPage($first: Int!, $after: String) {
   species(first: $first, after: $after) {

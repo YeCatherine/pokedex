@@ -23,6 +23,48 @@ type Query {
   at that index in `errors`). Reads are batched like nested ones.
   """
   pokemons(names: [String!]!): [Pokemon]!
+
+  """
+  Natural-language search over the catalogue ("fast water creatures", "what
+  does ripplet evolve into", misspelled names), answered by the search
+  service. `q` is 1–200 characters, `first` 1–30. Fails with
+  SEARCH_UNAVAILABLE or SEARCH_TIMEOUT when the service cannot answer.
+  """
+  search(q: String!, first: Int = 10): SearchResult!
+}
+
+type SearchResult {
+  hits: [SearchHit!]!
+  "How the question was understood."
+  filter: SearchFilter!
+  "W3C trace id shared by this request's spans in the adapter and the search service."
+  traceId: String!
+}
+
+type SearchHit {
+  name: String!
+  score: Float!
+  "Why it matched, in plain words."
+  why: [String!]!
+}
+
+type SearchFilter {
+  "Words left for ranking."
+  text: String!
+  names: [String!]!
+  types: [String!]!
+  move: String
+  ability: String
+  minStats: [StatMinimum!]!
+  sortBy: String
+  evolvesFrom: String
+  evolvesInto: String
+  evolvesWithItem: Boolean!
+}
+
+type StatMinimum {
+  name: String!
+  value: Int!
 }
 
 type SpeciesConnection {

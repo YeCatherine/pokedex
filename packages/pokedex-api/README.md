@@ -58,6 +58,7 @@ query Detail($name: String!) {
 - **Rate limiting:** each client IP gets `RATE_LIMIT` requests per `RATE_LIMIT_WINDOW_MS`. The budget is shared across all routes. Once it is used up the adapter answers **429** with `Retry-After`.
 - **Read budget (GraphQL):** a request count alone would let one query that reads 200 resources upstream cost the same as one that reads one. So each client IP also has `READ_BUDGET` upstream reads per `RATE_LIMIT_WINDOW_MS`, and every query is charged its worst-case estimate (the same estimate that rejects queries above 201 reads; a list of names given as a variable counts 50). Over budget: **429** with `Retry-After`, nothing is read.
 - **Upstream budget:** the whole server sends at most `UPSTREAM_BUDGET` requests to PokeAPI per `UPSTREAM_BUDGET_WINDOW_MS`, however many clients there are. Past it, reads fail as `rate_limited` (or serve a stale copy when one exists).
+- **Search:** `search(q, first)` forwards a natural-language question to the search service (`services/search`) with a time limit and returns its hits, the filter it understood and a `traceId`. The adapter continues the caller's W3C `traceparent` (or starts a trace) and passes a child span id downstream, so the search service's spans land in the same trace. The adapter itself does not export spans yet.
 - **Not-found cache:** a 404 from PokeAPI is remembered for `NOT_FOUND_TTL_MS`, so repeated lookups of names that do not exist never reach it.
 - **Caching headers:** success responses send `Cache-Control: public, max-age=300`. Every error sends `no-store`.
 - **CORS:** only the origins listed in `CORS_ORIGINS` (comma-separated) are allowed, for GET and for the JSON POST to `/graphql` (preflights are cached 10 minutes). CORS is off when the list is empty.
@@ -75,6 +76,8 @@ query Detail($name: String!) {
 | `READ_BUDGET` | `600` |
 | `UPSTREAM_BUDGET` / `UPSTREAM_BUDGET_WINDOW_MS` | `1200` / `60000` |
 | `NOT_FOUND_TTL_MS` | `60000` (0 turns it off) |
+| `SEARCH_SERVICE_URL` | empty: the `search` field answers SEARCH_UNAVAILABLE; e.g. `http://127.0.0.1:5310` (services/search) |
+| `SEARCH_TIMEOUT_MS` | `2000` |
 | `GRAPHQL_BATCH_SIZE` | `10` (1–100) |
 | `CORS_ORIGINS` | empty (CORS off) |
 | `HOST` / `PORT` | `127.0.0.1` / `3100` |

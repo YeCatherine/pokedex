@@ -16,6 +16,13 @@ const Icon: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </svg>
 );
 
+export const AskIcon = () => (
+  <Icon>
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-4-4" />
+  </Icon>
+);
+
 export const ExploreIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="9" />

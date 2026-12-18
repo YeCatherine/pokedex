@@ -1,0 +1,36 @@
+name: Search service (tests and evals)
+
+# Manual only (Actions tab, "Run workflow"). Fails when lint, tests or the
+# retrieval evals (services/search/evals) fall below their thresholds.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/search
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+      - name: Retrieval evals (gate)
+        run: uv run python -m pokedex_search.evals --json eval-report.json
+      - name: What each part adds
+        if: always()
+        run: uv run python -m pokedex_search.evals --ablate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: search-eval-report
+          path: services/search/eval-report.json

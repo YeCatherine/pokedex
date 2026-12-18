@@ -12,7 +12,8 @@ export class GraphQLController {
   @Header('Cache-Control', 'no-store')
   async execute(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     try {
-      return await this.graphql.handle(body, req.ip ?? 'unknown');
+      const traceparent = req.headers.traceparent;
+      return await this.graphql.handle(body, req.ip ?? 'unknown', typeof traceparent === 'string' ? traceparent : undefined);
     } catch (error) {
       if (error instanceof ReadBudgetExceeded) {
         res.setHeader('Retry-After', String(error.retryAfterSeconds));

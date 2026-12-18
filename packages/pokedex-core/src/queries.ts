@@ -1,5 +1,32 @@
 import { graphql } from './gql';
 
+/** Natural-language search through pokedex-api and the search service. */
+export const ASK = graphql(`
+  query Ask($q: String!, $first: Int) {
+    search(q: $q, first: $first) {
+      hits {
+        name
+        why
+      }
+      filter {
+        types
+        move
+        ability
+        minStats {
+          name
+          value
+        }
+        sortBy
+        evolvesFrom
+        evolvesInto
+        evolvesWithItem
+        names
+      }
+      traceId
+    }
+  }
+`);
+
 /** One page of the species catalog (cursor pagination). */
 export const CATALOG_PAGE = graphql(`
   query CatalogPage($first: Int!, $after: String) {

@@ -16,6 +16,7 @@ import {
 import { API_CONFIG } from '../tokens';
 import type { ApiConfig } from '../config';
 import { PokeApiClient } from '../upstream/pokeapi.client';
+import { SearchClient } from '../search/search.client';
 import { createLoaders } from './loaders';
 import { formatError } from './errors';
 import { estimateUpstreamReads, maxDepth, maxRootFields, maxUpstreamReads } from './limits';
@@ -93,13 +94,14 @@ export class GraphQLService {
 
   constructor(
     private readonly client: PokeApiClient,
+    private readonly searchClient: SearchClient,
     @Inject(API_CONFIG) private readonly config: ApiConfig
   ) {
     this.reads = new WindowBudget(config.readBudget, config.rateLimitWindowMs);
   }
 
   /** @param client who pays: the address the request came from */
-  async handle(body: unknown, client = 'anonymous'): Promise<{ data?: unknown; errors?: unknown[] }> {
+  async handle(body: unknown, client = 'anonymous', traceparent?: string): Promise<{ data?: unknown; errors?: unknown[] }> {
     const request = readRequest(body);
     let document: DocumentNode;
     try {
@@ -116,7 +118,9 @@ export class GraphQLService {
 
     const context: GraphQLContext = {
       client: this.client,
-      loaders: createLoaders(this.client, { maxBatchSize: this.config.graphqlBatchSize })
+      loaders: createLoaders(this.client, { maxBatchSize: this.config.graphqlBatchSize }),
+      search: this.searchClient,
+      traceparent
     };
     const result = await execute({
       schema: this.schema,

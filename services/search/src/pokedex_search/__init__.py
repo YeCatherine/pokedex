@@ -1,0 +1,1 @@
+"""Pokédex search service."""

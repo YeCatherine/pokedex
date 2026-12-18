@@ -1,0 +1,142 @@
+{"id":"name-1","kind":"name","q":"Fernlynx","relevant":["fernlynx"]}
+{"id":"name-2","kind":"name","q":"Thornlynx","relevant":["thornlynx"]}
+{"id":"name-3","kind":"name","q":"Grovelynx","relevant":["grovelynx"]}
+{"id":"name-4","kind":"name","q":"Cindercub","relevant":["cindercub"]}
+{"id":"name-5","kind":"name","q":"Blazebruin","relevant":["blazebruin"]}
+{"id":"name-6","kind":"name","q":"Ripplet","relevant":["ripplet"]}
+{"id":"name-7","kind":"name","q":"Tidewhisk","relevant":["tidewhisk"]}
+{"id":"name-8","kind":"name","q":"Pebblit","relevant":["pebblit"]}
+{"id":"name-9","kind":"name","q":"Boulderox","relevant":["boulderox"]}
+{"id":"name-10","kind":"name","q":"Emberlarva","relevant":["emberlarva"]}
+{"id":"name-11","kind":"name","q":"Embermoth","relevant":["embermoth"]}
+{"id":"name-12","kind":"name","q":"Breezlet","relevant":["breezlet"]}
+{"id":"name-13","kind":"name","q":"Galewing","relevant":["galewing"]}
+{"id":"name-14","kind":"name","q":"Mossnail","relevant":["mossnail"]}
+{"id":"name-15","kind":"name","q":"Sparkit","relevant":["sparkit"]}
+{"id":"name-16","kind":"name","q":"Dunecoil","relevant":["dunecoil"]}
+{"id":"name-17","kind":"name","q":"Cloudseal","relevant":["cloudseal"]}
+{"id":"name-18","kind":"name","q":"Frostfawn","relevant":["frostfawn"]}
+{"id":"name-19","kind":"name","q":"Glimmerfin","relevant":["glimmerfin"]}
+{"id":"name-20","kind":"name","q":"Lumipuff","relevant":["lumipuff"]}
+{"id":"name-21","kind":"name","q":"Shadewisp","relevant":["shadewisp"]}
+{"id":"name-22","kind":"name","q":"Vineguard","relevant":["vineguard"]}
+{"id":"name-23","kind":"name","q":"Stormgull","relevant":["stormgull"]}
+{"id":"name-24","kind":"name","q":"Crystalram","relevant":["crystalram"]}
+{"id":"name-25","kind":"name","q":"Magmole","relevant":["magmole"]}
+{"id":"name-26","kind":"name","q":"Reefray","relevant":["reefray"]}
+{"id":"name-27","kind":"name","q":"Owlumen","relevant":["owlumen"]}
+{"id":"name-28","kind":"name","q":"Petalfox","relevant":["petalfox"]}
+{"id":"name-29","kind":"name","q":"Voltbug","relevant":["voltbug"]}
+{"id":"name-30","kind":"name","q":"Aurorafly","relevant":["aurorafly"]}
+{"id":"typo-1","kind":"typo","q":"fenrlynx","relevant":["fernlynx"]}
+{"id":"typo-2","kind":"typo","q":"thornlyx","relevant":["thornlynx"]}
+{"id":"typo-3","kind":"typo","q":"grvoelynx","relevant":["grovelynx"]}
+{"id":"typo-4","kind":"typo","q":"cindercb","relevant":["cindercub"]}
+{"id":"typo-5","kind":"typo","q":"blzaebruin","relevant":["blazebruin"]}
+{"id":"typo-6","kind":"typo","q":"ripplt","relevant":["ripplet"]}
+{"id":"typo-7","kind":"typo","q":"tiedwhisk","relevant":["tidewhisk"]}
+{"id":"typo-8","kind":"typo","q":"pebblt","relevant":["pebblit"]}
+{"id":"typo-9","kind":"typo","q":"boluderox","relevant":["boulderox"]}
+{"id":"typo-10","kind":"typo","q":"emberlara","relevant":["emberlarva"]}
+{"id":"typo-11","kind":"typo","q":"emebrmoth","relevant":["embermoth"]}
+{"id":"typo-12","kind":"typo","q":"breezlt","relevant":["breezlet"]}
+{"id":"typo-13","kind":"typo","q":"gaelwing","relevant":["galewing"]}
+{"id":"typo-14","kind":"typo","q":"mossnal","relevant":["mossnail"]}
+{"id":"typo-15","kind":"typo","q":"sprakit","relevant":["sparkit"]}
+{"id":"typo-16","kind":"typo","q":"dunecol","relevant":["dunecoil"]}
+{"id":"typo-17","kind":"typo","q":"cluodseal","relevant":["cloudseal"]}
+{"id":"typo-18","kind":"typo","q":"frostfan","relevant":["frostfawn"]}
+{"id":"typo-19","kind":"typo","q":"glmimerfin","relevant":["glimmerfin"]}
+{"id":"typo-20","kind":"typo","q":"lumipuf","relevant":["lumipuff"]}
+{"id":"typo-21","kind":"typo","q":"shdaewisp","relevant":["shadewisp"]}
+{"id":"typo-22","kind":"typo","q":"vineguad","relevant":["vineguard"]}
+{"id":"typo-23","kind":"typo","q":"stromgull","relevant":["stormgull"]}
+{"id":"typo-24","kind":"typo","q":"crystalrm","relevant":["crystalram"]}
+{"id":"typo-25","kind":"typo","q":"mamgole","relevant":["magmole"]}
+{"id":"typo-26","kind":"typo","q":"reefry","relevant":["reefray"]}
+{"id":"typo-27","kind":"typo","q":"owulmen","relevant":["owlumen"]}
+{"id":"typo-28","kind":"typo","q":"petalfx","relevant":["petalfox"]}
+{"id":"typo-29","kind":"typo","q":"votlbug","relevant":["voltbug"]}
+{"id":"typo-30","kind":"typo","q":"aurorafy","relevant":["aurorafly"]}
+{"id":"type-1","kind":"type","q":"forest type creatures","relevant":["fernlynx","thornlynx","grovelynx","mossnail","vineguard","petalfox"]}
+{"id":"type-2","kind":"type","q":"show me grass creatures","relevant":["fernlynx","thornlynx","grovelynx","mossnail","vineguard","petalfox"]}
+{"id":"type-3","kind":"type","q":"earth type creatures","relevant":["fernlynx","thornlynx","grovelynx","pebblit","boulderox","dunecoil","crystalram","magmole"]}
+{"id":"type-4","kind":"type","q":"show me rock creatures","relevant":["fernlynx","thornlynx","grovelynx","pebblit","boulderox","dunecoil","crystalram","magmole"]}
+{"id":"type-5","kind":"type","q":"ember type creatures","relevant":["cindercub","blazebruin","emberlarva","embermoth","magmole"]}
+{"id":"type-6","kind":"type","q":"show me fire creatures","relevant":["cindercub","blazebruin","emberlarva","embermoth","magmole"]}
+{"id":"type-7","kind":"type","q":"air type creatures","relevant":["emberlarva","embermoth","breezlet","galewing","stormgull","owlumen","aurorafly"]}
+{"id":"type-8","kind":"type","q":"show me flying creatures","relevant":["emberlarva","embermoth","breezlet","galewing","stormgull","owlumen","aurorafly"]}
+{"id":"type-9","kind":"type","q":"water type creatures","relevant":["ripplet","tidewhisk","cloudseal","glimmerfin","reefray"]}
+{"id":"type-10","kind":"type","q":"show me sea creatures","relevant":["ripplet","tidewhisk","cloudseal","glimmerfin","reefray"]}
+{"id":"type-11","kind":"type","q":"cloud type creatures","relevant":["cloudseal","lumipuff","aurorafly"]}
+{"id":"type-12","kind":"type","q":"show me misty creatures","relevant":["cloudseal","lumipuff","aurorafly"]}
+{"id":"type-13","kind":"type","q":"crystal type creatures","relevant":["frostfawn","glimmerfin","crystalram"]}
+{"id":"type-14","kind":"type","q":"show me ice creatures","relevant":["frostfawn","glimmerfin","crystalram"]}
+{"id":"type-15","kind":"type","q":"spark type creatures","relevant":["sparkit","stormgull","voltbug"]}
+{"id":"type-16","kind":"type","q":"show me electric creatures","relevant":["sparkit","stormgull","voltbug"]}
+{"id":"type-17","kind":"type","q":"shade type creatures","relevant":["shadewisp","owlumen"]}
+{"id":"type-18","kind":"type","q":"show me ghost creatures","relevant":["shadewisp","owlumen"]}
+{"id":"two-types-1","kind":"two-types","q":"forest and earth","relevant":["fernlynx","thornlynx","grovelynx"]}
+{"id":"two-types-2","kind":"two-types","q":"ember and air","relevant":["emberlarva","embermoth"]}
+{"id":"two-types-3","kind":"two-types","q":"cloud and water","relevant":["cloudseal"]}
+{"id":"two-types-4","kind":"two-types","q":"water and crystal","relevant":["glimmerfin"]}
+{"id":"two-types-5","kind":"two-types","q":"air and spark","relevant":["stormgull"]}
+{"id":"two-types-6","kind":"two-types","q":"crystal and earth","relevant":["crystalram"]}
+{"id":"two-types-7","kind":"two-types","q":"ember and earth","relevant":["magmole"]}
+{"id":"two-types-8","kind":"two-types","q":"air and shade","relevant":["owlumen"]}
+{"id":"two-types-9","kind":"two-types","q":"cloud and air","relevant":["aurorafly"]}
+{"id":"move-1","kind":"move","q":"creatures that know leaf-pounce","relevant":["fernlynx","thornlynx","grovelynx","mossnail","vineguard","petalfox"]}
+{"id":"effect-1","kind":"effect","q":"a move that pounces from cover with leaves","relevant":["fernlynx","thornlynx","grovelynx","mossnail","vineguard","petalfox"]}
+{"id":"paraphrase-1","kind":"paraphrase","q":"a leafy ambush","relevant":["fernlynx","thornlynx","grovelynx","mossnail","vineguard","petalfox"]}
+{"id":"move-2","kind":"move","q":"creatures that know stone-stomp","relevant":["fernlynx","thornlynx","grovelynx","pebblit","boulderox","dunecoil","crystalram","magmole"]}
+{"id":"effect-2","kind":"effect","q":"a move that stomps so loose stones fly","relevant":["fernlynx","thornlynx","grovelynx","pebblit","boulderox","dunecoil","crystalram","magmole"]}
+{"id":"paraphrase-2","kind":"paraphrase","q":"an earthquake stomp","relevant":["fernlynx","thornlynx","grovelynx","pebblit","boulderox","dunecoil","crystalram","magmole"]}
+{"id":"move-3","kind":"move","q":"creatures that know ember-dust","relevant":["cindercub","blazebruin","emberlarva","embermoth","magmole"]}
+{"id":"effect-3","kind":"effect","q":"a move that scatters glowing dust that singes","relevant":["cindercub","blazebruin","emberlarva","embermoth","magmole"]}
+{"id":"paraphrase-3","kind":"paraphrase","q":"an attack that leaves the target burned","relevant":["cindercub","blazebruin","emberlarva","embermoth","magmole"]}
+{"id":"move-4","kind":"move","q":"creatures that know gust-flick","relevant":["emberlarva","embermoth","breezlet","galewing","stormgull","owlumen","aurorafly"]}
+{"id":"effect-4","kind":"effect","q":"a move that flicks a sharp gust of wind","relevant":["emberlarva","embermoth","breezlet","galewing","stormgull","owlumen","aurorafly"]}
+{"id":"paraphrase-4","kind":"paraphrase","q":"a breezy slash","relevant":["emberlarva","embermoth","breezlet","galewing","stormgull","owlumen","aurorafly"]}
+{"id":"move-5","kind":"move","q":"creatures that know tide-slap","relevant":["ripplet","tidewhisk","cloudseal","glimmerfin","reefray"]}
+{"id":"effect-5","kind":"effect","q":"a move that slaps with a heavy wave","relevant":["ripplet","tidewhisk","cloudseal","glimmerfin","reefray"]}
+{"id":"paraphrase-5","kind":"paraphrase","q":"hits with a big wall of water","relevant":["ripplet","tidewhisk","cloudseal","glimmerfin","reefray"]}
+{"id":"move-6","kind":"move","q":"creatures that know mist-veil","relevant":["cloudseal","lumipuff","aurorafly"]}
+{"id":"effect-6","kind":"effect","q":"a move that wraps itself in a veil of mist","relevant":["cloudseal","lumipuff","aurorafly"]}
+{"id":"paraphrase-6","kind":"paraphrase","q":"makes itself harder to hit","relevant":["cloudseal","lumipuff","aurorafly"]}
+{"id":"move-7","kind":"move","q":"creatures that know prism-shard","relevant":["frostfawn","glimmerfin","crystalram"]}
+{"id":"effect-7","kind":"effect","q":"a move that fires a shard that splits light into colours","relevant":["frostfawn","glimmerfin","crystalram"]}
+{"id":"paraphrase-7","kind":"paraphrase","q":"a rainbow beam","relevant":["frostfawn","glimmerfin","crystalram"]}
+{"id":"move-8","kind":"move","q":"creatures that know static-jolt","relevant":["sparkit","stormgull","voltbug"]}
+{"id":"effect-8","kind":"effect","q":"a move that releases a jolt of static that stuns","relevant":["sparkit","stormgull","voltbug"]}
+{"id":"paraphrase-8","kind":"paraphrase","q":"zaps and paralyses the target","relevant":["sparkit","stormgull","voltbug"]}
+{"id":"move-9","kind":"move","q":"creatures that know dusk-step","relevant":["shadewisp","owlumen"]}
+{"id":"effect-9","kind":"effect","q":"a move that strikes from the shadows","relevant":["shadewisp","owlumen"]}
+{"id":"paraphrase-9","kind":"paraphrase","q":"a sneak attack out of the dark","relevant":["shadewisp","owlumen"]}
+{"id":"evolution-1","kind":"evolution","q":"what does fernlynx evolve into","relevant":["thornlynx"]}
+{"id":"evolution-2","kind":"evolution","q":"what does thornlynx evolve into","relevant":["grovelynx"]}
+{"id":"evolution-3","kind":"evolution","q":"what evolves into thornlynx","relevant":["fernlynx"]}
+{"id":"evolution-4","kind":"evolution","q":"what evolves into grovelynx","relevant":["thornlynx"]}
+{"id":"evolution-5","kind":"evolution","q":"what does cindercub evolve into","relevant":["blazebruin"]}
+{"id":"evolution-6","kind":"evolution","q":"what evolves into blazebruin","relevant":["cindercub"]}
+{"id":"evolution-7","kind":"evolution","q":"what does ripplet evolve into","relevant":["tidewhisk","reefray"]}
+{"id":"evolution-8","kind":"evolution","q":"what evolves into tidewhisk","relevant":["ripplet"]}
+{"id":"evolution-9","kind":"evolution","q":"what does pebblit evolve into","relevant":["boulderox"]}
+{"id":"evolution-10","kind":"evolution","q":"what evolves into boulderox","relevant":["pebblit"]}
+{"id":"evolution-11","kind":"evolution","q":"what does emberlarva evolve into","relevant":["embermoth"]}
+{"id":"evolution-12","kind":"evolution","q":"what evolves into embermoth","relevant":["emberlarva"]}
+{"id":"evolution-13","kind":"evolution","q":"what does breezlet evolve into","relevant":["galewing"]}
+{"id":"evolution-14","kind":"evolution","q":"what evolves into galewing","relevant":["breezlet"]}
+{"id":"evolution-15","kind":"evolution","q":"what evolves into reefray","relevant":["ripplet"]}
+{"id":"evolution-16","kind":"evolution","q":"creatures that evolve with an item","relevant":["reefray"]}
+{"id":"superlative-1","kind":"superlative","q":"the fastest creature","relevant":["reefray"]}
+{"id":"superlative-2","kind":"superlative","q":"strongest creature","relevant":["reefray"]}
+{"id":"superlative-3","kind":"superlative","q":"heaviest one","relevant":["aurorafly"]}
+{"id":"superlative-4","kind":"superlative","q":"the tallest creature","relevant":["breezlet","glimmerfin"]}
+{"id":"superlative-5","kind":"superlative","q":"toughest creature","relevant":["lumipuff"]}
+{"id":"composite-1","kind":"composite","q":"fast water creatures","relevant":["ripplet","glimmerfin","reefray"]}
+{"id":"composite-2","kind":"composite","q":"strong fire creatures","relevant":["blazebruin","embermoth"]}
+{"id":"composite-3","kind":"composite","q":"fast flying creatures","relevant":["breezlet","aurorafly"]}
+{"id":"composite-4","kind":"composite","q":"tough rock creatures","relevant":["pebblit","crystalram"]}
+{"id":"composite-5","kind":"composite","q":"strong grass creatures","relevant":["fernlynx","grovelynx"]}
+{"id":"composite-6","kind":"composite","q":"fast electric creatures","relevant":["voltbug"]}
+{"id":"composite-7","kind":"composite","q":"powerful ice creatures","relevant":["glimmerfin","crystalram"]}

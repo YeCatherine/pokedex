@@ -1,0 +1,125 @@
+"""Tokenising, everyday words for the catalogue's types, and fuzzy name matching."""
+
+from __future__ import annotations
+
+import re
+
+TYPES = ("forest", "earth", "ember", "air", "water", "cloud", "crystal", "spark", "shade")
+
+#: Everyday words people use for each type.
+TYPE_WORDS: dict[str, str] = {
+    **{t: t for t in TYPES},
+    "fire": "ember",
+    "flame": "ember",
+    "flames": "ember",
+    "burning": "ember",
+    "hot": "ember",
+    "grass": "forest",
+    "plant": "forest",
+    "plants": "forest",
+    "leafy": "forest",
+    "woods": "forest",
+    "ground": "earth",
+    "rock": "earth",
+    "rocky": "earth",
+    "stone": "earth",
+    "flying": "air",
+    "wind": "air",
+    "windy": "air",
+    "bird": "air",
+    "birds": "air",
+    "wings": "air",
+    "sea": "water",
+    "ocean": "water",
+    "aquatic": "water",
+    "swimming": "water",
+    "fog": "cloud",
+    "mist": "cloud",
+    "misty": "cloud",
+    "sky": "cloud",
+    "ice": "crystal",
+    "icy": "crystal",
+    "frozen": "crystal",
+    "gem": "crystal",
+    "electric": "spark",
+    "electricity": "spark",
+    "lightning": "spark",
+    "thunder": "spark",
+    "ghost": "shade",
+    "dark": "shade",
+    "shadow": "shade",
+    "shadows": "shade",
+    "night": "shade",
+}
+
+STOP = {
+    "a",
+    "an",
+    "the",
+    "and",
+    "or",
+    "of",
+    "with",
+    "that",
+    "which",
+    "who",
+    "what",
+    "is",
+    "are",
+    "do",
+    "does",
+    "can",
+    "i",
+    "me",
+    "show",
+    "find",
+    "list",
+    "all",
+    "any",
+    "some",
+    "creature",
+    "creatures",
+    "pokemon",
+    "type",
+    "types",
+    "one",
+    "ones",
+    "in",
+    "to",
+    "for",
+    "it",
+    "its",
+    "by",
+}
+
+_WORD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+def words(text: str) -> list[str]:
+    """Lower-case words; a hyphenated word also yields its parts."""
+    out: list[str] = []
+    for word in _WORD.findall(text.lower()):
+        out.append(word)
+        if "-" in word:
+            out.extend(word.split("-"))
+    return out
+
+
+def terms(text: str) -> list[str]:
+    """Index terms: words minus stop words, with everyday type words mapped to the catalogue's types."""
+    return [TYPE_WORDS.get(w, w) for w in words(text) if w not in STOP]
+
+
+def edit_distance(a: str, b: str, limit: int = 3) -> int:
+    """Levenshtein distance, cut off above limit."""
+    if abs(len(a) - len(b)) > limit:
+        return limit + 1
+    previous = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        current = [i]
+        for j, cb in enumerate(b, 1):
+            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (ca != cb)))
+        if min(current) > limit:
+            return limit + 1
+        previous = current
+    return previous[-1]

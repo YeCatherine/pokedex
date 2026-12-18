@@ -16,6 +16,8 @@ const port = (name: string, fallback: number): number => {
 };
 export const APP_PORT = port('E2E_APP_PORT', 5203);
 export const ADAPTER_PORT = port('E2E_ADAPTER_PORT', 5204);
+export const SEARCH_PORT = port('E2E_SEARCH_PORT', 5212);
+export const SEARCH_ORIGIN = `http://127.0.0.1:${SEARCH_PORT}`;
 export const APP_ORIGIN = `http://127.0.0.1:${APP_PORT}`;
 export const ADAPTER_ORIGIN = `http://127.0.0.1:${ADAPTER_PORT}`;
 

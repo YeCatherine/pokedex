@@ -9,11 +9,12 @@ import { PokeApiClient } from './upstream/pokeapi.client';
 import { GraphQLController } from './graphql/graphql.controller';
 import { GraphQLService } from './graphql/graphql.service';
 import { AxiosUpstreamHttp, UPSTREAM_HTTP, UpstreamHttp } from './upstream/upstream-http';
+import { FetchLike, SEARCH_FETCH, SearchClient } from './search/search.client';
 
 @Module({})
 export class AppModule {
   /** @param http transport override (tests inject a fake upstream) */
-  static forRoot(config: ApiConfig, http: UpstreamHttp = new AxiosUpstreamHttp()): DynamicModule {
+  static forRoot(config: ApiConfig, http: UpstreamHttp = new AxiosUpstreamHttp(), searchFetch: FetchLike = (url, init) => (globalThis as unknown as { fetch: FetchLike }).fetch(url, init)): DynamicModule {
     return {
       module: AppModule,
       imports: [
@@ -28,7 +29,9 @@ export class AppModule {
       providers: [
         { provide: API_CONFIG, useValue: config },
         { provide: UPSTREAM_HTTP, useValue: http },
+        { provide: SEARCH_FETCH, useValue: searchFetch },
         PokeApiClient,
+        SearchClient,
         GraphQLService,
         { provide: APP_GUARD, useClass: ThrottlerGuard },
         { provide: APP_FILTER, useClass: ApiErrorFilter }

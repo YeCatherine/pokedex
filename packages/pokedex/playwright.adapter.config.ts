@@ -1,7 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { defineConfig, devices } from '@playwright/test';
-import { ADAPTER_ORIGIN, APP_ORIGIN, APP_PORT, ADAPTER_PORT } from './e2e/fixtures/adapter-test';
+import {
+  ADAPTER_ORIGIN,
+  APP_ORIGIN,
+  APP_PORT,
+  ADAPTER_PORT,
+  SEARCH_ORIGIN,
+  SEARCH_PORT
+} from './e2e/fixtures/adapter-test';
 
 const BUILD_DIR = 'build-e2e-adapter';
 
@@ -26,6 +33,7 @@ if (existsSync(assets)) {
  *   browser -> APP_ORIGIN      fixture server: app build, sprites, logo
  *   browser -> ADAPTER_ORIGIN  pokedex-api: GraphQL catalog/detail, REST for the rest
  *   pokedex-api -> APP_ORIGIN/api/v2/  the fixture server doubles as the PokeAPI upstream
+ *   pokedex-api -> SEARCH_ORIGIN       services/search (Python, uv) for the Ask page
  *
  * `yarn e2e:adapter` builds the adapter and an app build pointed at it, then
  * runs these specs. Ports come from E2E_APP_PORT / E2E_ADAPTER_PORT (default
@@ -51,6 +59,12 @@ export default defineConfig({
   ],
   webServer: [
     {
+      command: `uv run --project ../../services/search uvicorn pokedex_search.app:app --host 127.0.0.1 --port ${SEARCH_PORT}`,
+      url: `${SEARCH_ORIGIN}/health`,
+      reuseExistingServer: false,
+      timeout: 60000
+    },
+    {
       command: 'node e2e/fixtures/server.js',
       url: `${APP_ORIGIN}/pokedex/`,
       env: { PORT: String(APP_PORT), BUILD_DIR, FIXTURE_FAULTS: '1' },
@@ -66,7 +80,9 @@ export default defineConfig({
         POKEAPI_UPSTREAM_URL: `${APP_ORIGIN}/api/v2/`,
         CORS_ORIGINS: APP_ORIGIN,
         CACHE_TTL_MS: '0',
-        RATE_LIMIT: '100000'
+        RATE_LIMIT: '100000',
+        READ_BUDGET: '100000',
+        SEARCH_SERVICE_URL: SEARCH_ORIGIN
       },
       reuseExistingServer: false,
       timeout: 30000

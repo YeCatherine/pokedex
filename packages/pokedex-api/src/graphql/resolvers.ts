@@ -1,4 +1,5 @@
 import { PokeApiClient } from '../upstream/pokeapi.client';
+import { SearchClient } from '../search/search.client';
 import { badInput } from './errors';
 import { KEY, Loaders } from './loaders';
 
@@ -8,6 +9,9 @@ type Json = Record<string, any>;
 export interface GraphQLContext {
   client: PokeApiClient;
   loaders: Loaders;
+  search: SearchClient;
+  /** The request's W3C traceparent header, if any. */
+  traceparent?: string;
 }
 
 const MAX_PAGE = 100;
@@ -69,6 +73,14 @@ export const resolvers = {
       const key = args.name.toLowerCase();
       if (!KEY.test(key)) throw badInput('`name` must be a numeric id or a lowercase name (a-z, 0-9, -)');
       return pokemonByName(ctx, key);
+    },
+
+    search(_: unknown, args: { q: string; first?: number | null }, ctx: GraphQLContext) {
+      const q = args.q.trim();
+      const first = args.first ?? 10;
+      if (q.length < 1 || q.length > 200) throw badInput('`q` must be 1 to 200 characters');
+      if (!Number.isInteger(first) || first < 1 || first > 30) throw badInput('`first` must be from 1 to 30');
+      return ctx.search.search(q, first, ctx.traceparent);
     },
 
     pokemons(_: unknown, args: { names: string[] }, ctx: GraphQLContext) {

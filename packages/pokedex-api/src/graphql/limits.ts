@@ -49,7 +49,7 @@ export const MAX_DEPTH = 10;
 export const MAX_UPSTREAM_READS = 201;
 
 /** Fields that each cost one upstream read per resolved parent. */
-const READS = new Set(['Query.species', 'Query.pokemon', 'Query.pokemons', 'Species.pokemon', 'Pokemon.species']);
+const READS = new Set(['Query.species', 'Query.pokemon', 'Query.pokemons', 'Query.search', 'Species.pokemon', 'Pokemon.species']);
 /** Mirrors MAX_NAMES in resolvers.ts. */
 const MAX_NAMES = 50;
 const DEFAULT_PAGE = 20;

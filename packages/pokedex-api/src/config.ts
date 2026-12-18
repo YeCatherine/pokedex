@@ -32,6 +32,9 @@ export interface ApiConfig {
   upstreamBudgetWindowMs: number;
   /** How long an upstream 404 is remembered; 0 disables it. */
   notFoundTtlMs: number;
+  /** Base URL of the search service (services/search); empty turns `search` off. */
+  searchServiceUrl: string;
+  searchTimeoutMs: number;
   /** Allowed CORS origins; empty list disables CORS. */
   corsOrigins: string[];
   port: number;
@@ -71,6 +74,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     upstreamBudget: int(env, 'UPSTREAM_BUDGET', 1200, 1),
     upstreamBudgetWindowMs: int(env, 'UPSTREAM_BUDGET_WINDOW_MS', 60 * 1000, 1),
     notFoundTtlMs: int(env, 'NOT_FOUND_TTL_MS', 60 * 1000, 0),
+    searchServiceUrl: (env.SEARCH_SERVICE_URL || '').replace(/\/+$/, ''),
+    searchTimeoutMs: int(env, 'SEARCH_TIMEOUT_MS', 2000, 1),
     corsOrigins: (env.CORS_ORIGINS || '')
       .split(',')
       .map((o) => o.trim())

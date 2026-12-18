@@ -1047,3 +1047,44 @@ main:focus {
 .select-field:has(select:disabled) {
   opacity: 0.6;
 }
+
+/* Ask the Pokédex */
+.ask-form {
+  display: grid;
+  gap: var(--forma-space-2);
+  max-width: 40rem;
+}
+.ask-form label {
+  font-weight: 600;
+}
+.ask-form__row {
+  display: flex;
+  gap: var(--forma-space-2);
+}
+.ask-form__row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--forma-space-3);
+  font: inherit;
+}
+.ask-form__row button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.ask-form__hint,
+.ask-understood,
+.ask-results__why {
+  color: var(--forma-color-text-muted, inherit);
+}
+.ask-status {
+  min-height: 1.5em;
+}
+.ask-results {
+  display: grid;
+  gap: var(--forma-space-2);
+  padding-left: 1.5rem;
+}
+.ask-results a {
+  font-weight: 600;
+}

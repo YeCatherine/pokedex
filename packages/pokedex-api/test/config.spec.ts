@@ -17,6 +17,8 @@ describe('loadConfig', () => {
       upstreamBudget: 1200,
       upstreamBudgetWindowMs: 60000,
       notFoundTtlMs: 60000,
+      searchServiceUrl: '',
+      searchTimeoutMs: 2000,
       corsOrigins: [],
       port: 3100,
       host: '127.0.0.1'
