@@ -1,10 +1,10 @@
 import React from 'react';
 import PokemonCard from './PokemonCard';
 import { Skeleton } from './kit';
-import IPokemonData from '../../Types/IPokemonData';
+import type { PokemonSummary } from '../../Types/IPokemonSimpleComponent';
 
 interface PokemonGridProps {
-  pokemons: IPokemonData[];
+  pokemons: PokemonSummary[];
   /** Types per name, for the cards that have them. */
   types?: Record<string, string[]>;
   /** Shows placeholder cards of the same size while loading. */

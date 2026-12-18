@@ -1,9 +1,13 @@
+import type { AxiosResponse } from 'axios';
 import http from '../http-common';
+import IPokemonData from '../Types/IPokemonData';
+
+type NamedResource = { name: string; url: string };
 
 /**
  * Retrieves the Get request from "/pokemon?limit= ".
  */
-const getAll = (): any => {
+const getAll = (): Promise<AxiosResponse<{ results: NamedResource[] }>> => {
   return http.get('/pokemon-species?limit=1200');
 };
 
@@ -12,7 +16,7 @@ const getAll = (): any => {
  *
  * @param {Number} id The name of pokemon.
  */
-const getEvolutionChain = (id: number, config?: { signal?: AbortSignal }): any => {
+const getEvolutionChain = (id: number, config?: { signal?: AbortSignal }): Promise<AxiosResponse<{ chain?: unknown }>> => {
   return http.get(`/evolution-chain/${id}`, config);
 };
 
@@ -21,7 +25,7 @@ const getEvolutionChain = (id: number, config?: { signal?: AbortSignal }): any =
  *
  * @param {String} name The name of pokemon.
  */
-const get = (name: string, config?: { signal?: AbortSignal }): any => {
+const get = (name: string, config?: { signal?: AbortSignal }): Promise<AxiosResponse<IPokemonData>> => {
   return http.get(`/pokemon/${name}`, config);
 };
 
@@ -30,13 +34,13 @@ const get = (name: string, config?: { signal?: AbortSignal }): any => {
  *
  * @param {String} name The name of pokemon.
  */
-const getSpecies = (name: string, config?: { signal?: AbortSignal }): any => {
+const getSpecies = (name: string, config?: { signal?: AbortSignal }): Promise<AxiosResponse<IPokemonData>> => {
   return http.get(`/pokemon-species/${name}`, config);
 };
 /**
  * Get List of available languages.
  */
-const getLanguages = () => {
+const getLanguages = (): Promise<AxiosResponse<{ results: NamedResource[] }>> => {
   return http.get('/language');
 };
 /**
@@ -44,7 +48,7 @@ const getLanguages = () => {
  *
  * @param {String} name The name of pokemon.
  */
-const getMove = (name: string): any => {
+const getMove = (name: string): Promise<AxiosResponse<IPokemonData>> => {
   return http.get(`/move/${name}`);
 };
 

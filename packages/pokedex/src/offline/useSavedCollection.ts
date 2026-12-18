@@ -27,5 +27,7 @@ export default function useSavedCollection(): void {
   useEffect(() => {
     if (!online) return;
     entries.forEach((entry) => void saveCaptureForOffline(entry));
+    // Keyed on the entry names: entries is a new array on every store update.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, online]);
 }

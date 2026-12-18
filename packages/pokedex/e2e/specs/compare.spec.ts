@@ -1,6 +1,6 @@
 import { expect, test } from '../fixtures/test';
 import type { Page } from '@playwright/test';
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const fixtures = require('../fixtures/creatures');
 
 const STATS = ['HP', 'Attack', 'Defense', 'Special attack', 'Special defense', 'Speed'];

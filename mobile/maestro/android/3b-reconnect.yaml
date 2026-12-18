@@ -1,0 +1,4 @@
+# Expo Go on the Android emulator; steps in ../steps/3b-reconnect.yaml.
+appId: host.exp.exponent
+---
+- runFlow: ../steps/3b-reconnect.yaml

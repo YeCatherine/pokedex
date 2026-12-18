@@ -24,7 +24,7 @@ export default interface IPokemonData {
   /**
    * Unique pokemon id.
    */
-  id?: any | null,
+  id?: number | null,
   /**
    * Pokemon name.
    */

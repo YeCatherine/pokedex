@@ -118,8 +118,16 @@ xcrun simctl terminate booted host.exp.Exponent   # end the process (Android: ad
 $F mobile/maestro/ios/2b-restart.yaml
 # stop serve-fixtures.sh, end the process again, then:
 $F mobile/maestro/ios/3-offline.yaml
-$F mobile/maestro/ios/4-cleanup.yaml
+# start serve-fixtures.sh again (the app stays open), then:
+$F mobile/maestro/ios/3b-reconnect.yaml
+# upgrade: restart Metro with "version": "1.0.1" in app.json, end the process, then:
+$F mobile/maestro/ios/5-upgrade.yaml
+$F mobile/maestro/ios/4-cleanup.yaml   # and set the version back
 ```
+
+"Upgrade" is a new JavaScript bundle (1.0.0 → 1.0.1, shown as "Version …"
+under the collection) opening over the data 1.0.0 kept, in Expo Go; installing
+a newer native binary over an older one was not tried.
 
 Verified on the iOS simulator and the Android emulator only, not on physical
 devices.

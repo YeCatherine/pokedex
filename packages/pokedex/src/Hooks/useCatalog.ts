@@ -33,6 +33,9 @@ export default function useCatalog(): Catalog {
     return () => {
       current = false;
     };
+    // Runs once per attempt: a stored list is checked when it runs, and
+    // re-running when that list changes would refetch what was just saved.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt]);
 
   return {

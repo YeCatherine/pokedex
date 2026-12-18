@@ -36,6 +36,8 @@ export default function useCardTypes(names: string[], delayMs = CARD_TYPES_DELAY
       clearTimeout(timer);
       controller.abort();
     };
+    // Keyed on the joined names (a new array each render); delayMs is fixed per caller.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   return types;

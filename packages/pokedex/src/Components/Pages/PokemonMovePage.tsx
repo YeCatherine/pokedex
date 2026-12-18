@@ -95,7 +95,7 @@ const PokemonMovePage: React.FC = () => {
         {!move ? (
           <PokemonGrid pokemons={[]} loading placeholders={4}/>
         ) : learners.length ? (
-          <PokemonGrid pokemons={learners as any}/>
+          <PokemonGrid pokemons={learners}/>
         ) : (
           <EmptyState title="No species learn this move"/>
         )}

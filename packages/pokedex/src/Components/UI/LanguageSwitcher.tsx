@@ -9,7 +9,7 @@ const LanguageSwitcher: React.FC<{ className?: string }> = ({ className = '' }) 
 
   useEffect(() => {
     PokemonListService.getLanguages()
-      .then((response: any) => {
+      .then((response) => {
         setLanguageList(response.data.results.map((entry: { name: string }) => entry.name));
       })
       .catch((e: unknown) => {

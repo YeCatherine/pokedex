@@ -5,6 +5,7 @@ import CaptureButton from './CaptureButton';
 import TypeChips from './TypeChips';
 import { Card } from './kit';
 import IPokemonData from '../../Types/IPokemonData';
+import type { PokemonSummary } from '../../Types/IPokemonSimpleComponent';
 import { getIdFromURL } from '../../Services/Common';
 
 /** "#007" style number, or empty when the id is unknown. */
@@ -14,7 +15,7 @@ export const pokemonId = (pokemon: Pick<IPokemonData, 'id' | 'url'>): number | u
   typeof pokemon.id === 'number' ? pokemon.id : getIdFromURL(pokemon.url);
 
 interface PokemonCardProps {
-  pokemon: IPokemonData;
+  pokemon: PokemonSummary;
   /** Types, when known; the card keeps its size without them. */
   types?: string[];
   /** Heading level of the name inside the page outline. */

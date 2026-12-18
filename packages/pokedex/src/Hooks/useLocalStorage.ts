@@ -58,7 +58,9 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, SetValue<T>] {
    */
   useEffect(() => {
     setStoredValue(readValue());
-  }, []);
+    // readValue is rebuilt every render; it only depends on the key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   /**
    * Handles the change of storage.
@@ -73,7 +75,9 @@ function useLocalStorage<T>(key: string, initialValue: T): [T, SetValue<T>] {
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('local-storage', handleStorageChange);
     };
-  }, []);
+    // readValue is rebuilt every render; it only depends on the key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   return [storedValue, setValue];
 }

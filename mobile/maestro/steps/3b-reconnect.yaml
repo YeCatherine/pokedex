@@ -1,0 +1,37 @@
+# The service runs again while the app stays open (after 3-offline): the
+# list loads live again ("Try again" if the screen is still offline).
+#   run through maestro/ios/ or maestro/android/ (the app id differs):
+#   start serve-fixtures.sh again, then:
+#   maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/3b-reconnect.yaml
+appId: host.exp.exponent # replaced by the platform wrapper
+---
+# Back to the list, which is still showing its offline state (a link to
+# the start screen does not leave the open screen).
+- repeat:
+    times: 4
+    while:
+      notVisible: 'Collection \(\d+\)'
+    commands:
+      - runFlow:
+          when:
+            platform: Android
+          commands:
+            - back
+      - runFlow:
+          when:
+            platform: iOS
+          commands:
+            # The header's back button.
+            - tapOn:
+                point: '12%,9%'
+- assertVisible: 'Collection \(2\)'
+- runFlow:
+    when:
+      visible: 'Try again'
+    commands:
+      - tapOn: 'Try again'
+- extendedWaitUntil:
+    visible: '30 of 30 shown'
+    timeout: 15000
+- assertNotVisible: 'Offline: showing the list saved.*'
+- assertVisible: 'Compare \(2\)'

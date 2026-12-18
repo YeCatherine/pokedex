@@ -37,8 +37,12 @@ const abortError = () => new DOMException('The operation was aborted.', 'AbortEr
 
 // REST ----------------------------------------------------------------------
 
-const restError = (error: any): DataError => {
-  const status: number | undefined = error?.response?.status;
+/** The HTTP status axios attached to a failed request, if any. */
+const httpStatus = (error: unknown): number | undefined =>
+  (error as { response?: { status?: number } } | null | undefined)?.response?.status;
+
+const restError = (error: unknown): DataError => {
+  const status = httpStatus(error);
   // No answer. axios 0.27 reports a browser network error with the XHR as
   // `response`, whose status is 0, so 0 means no answer too.
   if (!status) return unreachable();
@@ -65,7 +69,7 @@ const restDetail = async (name: string, signal?: AbortSignal): Promise<PokemonDe
   const [pokemon, species] = await Promise.allSettled([PokemonListService.get(name, config), PokemonListService.getSpecies(name, config)]);
   if (signal?.aborted) throw abortError();
   if (pokemon.status === 'rejected') {
-    if ((pokemon.reason as any)?.response?.status === 404) return null;
+    if (httpStatus(pokemon.reason) === 404) return null;
     throw restError(pokemon.reason);
   }
   const speciesOk = species.status === 'fulfilled';
@@ -146,7 +150,7 @@ export const loadMove = async (name: string): Promise<IPokemonData | null> => {
     const response = await PokemonListService.getMove(name);
     return response.data;
   } catch (error) {
-    if ((error as any)?.response?.status === 404) return null;
+    if (httpStatus(error) === 404) return null;
     throw restError(error);
   }
 };

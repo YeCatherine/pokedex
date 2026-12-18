@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { titleCase } from "../src/api";
 import { useStore } from "../src/store";
+import { APP_VERSION } from "../src/version";
 
 /** Caught creatures, from the device: works offline and after a restart. */
 export default function Collection() {
@@ -63,6 +64,7 @@ export default function Collection() {
           );
         })
       )}
+      <FormaText variant="caption">{`Version ${APP_VERSION}`}</FormaText>
     </ScrollView>
   );
 }
