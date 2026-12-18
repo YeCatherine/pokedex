@@ -1,4 +1,4 @@
-import { graphql } from '../gql';
+import { graphql } from './gql';
 
 /** One page of the species catalog (cursor pagination). */
 export const CATALOG_PAGE = graphql(`

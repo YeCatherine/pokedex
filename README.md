@@ -8,6 +8,65 @@
 
 Which Pokédex package is canonical, and what works in each package: [docs/architecture/packages-audit.md](docs/architecture/packages-audit.md).
 
+## Pokédex in one page
+
+**Problem.** A catalogue app that people keep on their phone has to stay
+usable on a bad network, keep what they collected through every release
+(including a rollback), and stay polite to the free public API it reads.
+
+**Architecture.**
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    W[Web app / PWA<br/>packages/pokedex]
+    M[React Native app<br/>mobile/]
+    C[Compare remote<br/>module federation]
+  end
+  Core[@pokedex/core<br/>rules, typed GraphQL client, queries]
+  API[pokedex-api<br/>NestJS: REST + GraphQL<br/>cache, budgets, validation]
+  P[(PokeAPI)]
+  W --> Core
+  M --> Core
+  W -. optional .-> C
+  W -->|GraphQL or REST| API
+  M -->|GraphQL| API
+  API -->|budgeted reads| P
+```
+
+- **Offline:** a service worker answers data network-first and artwork
+  cache-first; captured species live in their own cache that browsing cannot
+  evict. The collection itself is in localStorage (web) or AsyncStorage
+  (native) and is never overwritten by a build that cannot read it.
+- **Upstream safety:** the API rejects queries that could cost more than 201
+  upstream reads, charges each client the estimated cost of every query, caps
+  upstream traffic for the whole server and remembers 404s briefly.
+- **Releases:** deployed by hand with `.github/workflows/pages.yml`;
+  a rollback is the same workflow run on the last good commit
+  ([docs/rollback.md](docs/rollback.md)), rehearsed by an e2e test.
+
+**Results (measured in this repo).**
+
+| Check | Result |
+|---|---|
+| Unit tests | web 139, `@pokedex/core` 10, native 8, API 138 (all passing) |
+| Browser tests (Playwright, offline fixtures, production build) | 194 passing, desktop and mobile Chromium |
+| Browser matrix | Chromium, WebKit, Firefox × 4 widths × dark/light: 24/24, three runs |
+| Accessibility | axe WCAG 2.0/2.1/2.2 A and AA: 8 pages × 2 themes × desktop/mobile, plus scripted keyboard, reflow and reduced-motion checks |
+| Layout stability | worst CLS 0.018 across pages (mobile list was 0.21 before the fix) |
+| CSS shipped | 35 kB (197 kB before Bootstrap was removed) |
+| Native app | Maestro flows on the iOS simulator and the Android emulator (not on physical devices) |
+
+**Known limitations.**
+
+- Screen-reader checks (VoiceOver, NVDA, TalkBack) have not been run by a person.
+- The native app is verified on the iOS simulator and the Android emulator only.
+- The Pages workflow has not run on GitHub yet; its steps were run locally.
+- Builds that read from GraphQL show an offline notice instead of saved data
+  (Cache Storage cannot key POST requests).
+- One commit in the history (`8594172`) does not build on its own: a file move
+  was split across two commits.
+
 ## Demo in five minutes (offline, no PokeAPI)
 
 ```bash

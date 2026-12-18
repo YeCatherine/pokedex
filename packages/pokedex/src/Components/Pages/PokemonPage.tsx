@@ -8,7 +8,7 @@ import { formatId } from '../UI/PokemonCard';
 import LoadError from '../UI/LoadError';
 import { ButtonLink, Chip, PageState, Skeleton } from '../UI/kit';
 import { loadPokemonDetail, PokemonDetail } from '../../Services/pokedexData';
-import { DataError, toDataError } from '../../Services/DataError';
+import { DataError, toDataError } from '@pokedex/core';
 import StatTable from '../UI/StatTable';
 import MoveList from '../UI/MoveList';
 import BackButton from '../UI/BackButton';

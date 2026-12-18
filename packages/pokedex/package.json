@@ -4,6 +4,7 @@
   "private": true,
   "homepage": "https://yecatherine.github.io/pokedex/",
   "dependencies": {
+    "@pokedex/core": "0.1.0",
     "@forma/ui": "file:vendor/forma-ui-0.1.1.tgz",
     "@module-federation/runtime": "2.9.7",
     "@testing-library/jest-dom": "^6.10.0",

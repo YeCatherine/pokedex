@@ -1,13 +1,11 @@
 import { Platform } from "react-native";
 import {
-  graphqlRequest,
-  fieldError,
-} from "../../packages/pokedex/src/Services/graphqlClient";
-import {
   CATALOG_PAGE,
+  fieldError,
+  graphqlRequest,
   POKEMON_DETAIL,
-} from "../../packages/pokedex/src/Services/queries";
-import type { CatalogPageQuery } from "../../packages/pokedex/src/gql/graphql";
+  type CatalogPageQuery,
+} from "@pokedex/core";
 
 /** pokedex-api's GraphQL endpoint; the Android emulator reaches the host at 10.0.2.2. */
 export const GRAPHQL_URL = (

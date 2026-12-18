@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 import PokemonPage from './PokemonPage';
 import { loadPokemonDetail, SPECIES_WARNING } from '../../Services/pokedexData';
-import { DataError } from '../../Services/DataError';
+import { DataError } from '@pokedex/core';
 import { useEvolutionChain } from '../../Hooks/useEvolutionChain';
 
 vi.mock('../../Services/pokedexData', async () => ({

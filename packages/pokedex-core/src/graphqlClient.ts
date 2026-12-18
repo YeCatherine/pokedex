@@ -1,5 +1,5 @@
-import type { TypedDocumentString } from '../gql/graphql';
-import { DataError, DataErrorKind, unreachable } from './DataError';
+import type { TypedDocumentString } from './gql/graphql';
+import { DataError, DataErrorKind, unreachable } from './dataError';
 
 export interface GraphQLFieldError {
   message: string;

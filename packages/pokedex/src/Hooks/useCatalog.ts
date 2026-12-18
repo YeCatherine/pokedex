@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import useLocalStorage from './useLocalStorage';
 import IPokemonData from '../Types/IPokemonData';
 import { loadCatalog } from '../Services/pokedexData';
-import { DataError, toDataError } from '../Services/DataError';
+import { DataError, toDataError } from '@pokedex/core';
 
 export interface Catalog {
   pokemons: IPokemonData[];

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button, PageState } from './kit';
-import { DataError, describeDataError } from '../../Services/DataError';
+import { DataError, describeDataError } from '@pokedex/core';
 
 interface LoadErrorProps {
   title: string;

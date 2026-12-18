@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
 import PokemonList, { PAGE_SIZE } from './PokemonList';
 import { loadCardTypes, loadCatalog } from '../../Services/pokedexData';
-import { DataError } from '../../Services/DataError';
+import { DataError } from '@pokedex/core';
 
 vi.mock('../../Services/pokedexData', async () => ({
   ...(await vi.importActual<typeof import('../../Services/pokedexData')>('../../Services/pokedexData')),

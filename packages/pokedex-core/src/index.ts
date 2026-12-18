@@ -1,0 +1,12 @@
+/**
+ * @pokedex/core: the Pokédex logic every client shares (web app, Compare
+ * remote, React Native app). Platform-free: no DOM, no React, no storage,
+ * no runtime dependencies. Each app keeps its own UI and storage.
+ */
+export * from './collection';
+export * from './compare';
+export * from './dataError';
+export * from './graphqlClient';
+export * from './queries';
+export * from './url';
+export * from './gql/graphql';

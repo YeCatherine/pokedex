@@ -1,4 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
+import { COMPARE_MAX, normaliseNames } from '@pokedex/core';
+
+export { COMPARE_MAX, normaliseNames };
 
 /**
  * The contract between the host app and the Compare feature. The feature
@@ -14,9 +17,6 @@ import type { ComponentType, ReactNode } from 'react';
  * checks the major before mounting a remote.
  */
 export const COMPARE_CONTRACT_VERSION = '1.0.0';
-
-/** Most creatures compared at once. */
-export const COMPARE_MAX = 3;
 
 /** One creature, in the shape the feature needs (not the PokeAPI shape). */
 export interface CompareCreature {
@@ -66,20 +66,6 @@ export const isCompatibleVersion = (version: unknown): boolean =>
   typeof version === 'string' &&
   majorOf(version) !== undefined &&
   majorOf(version) === majorOf(COMPARE_CONTRACT_VERSION);
-
-/** Selection rules: the host normalises names with these before passing them in. */
-const NAME = /^[a-z0-9-]{1,64}$/;
-
-/** Lower-cases, drops invalid and repeated names, keeps the first COMPARE_MAX. */
-export const normaliseNames = (raw: Array<string | null | undefined>): string[] => {
-  const names: string[] = [];
-  for (const value of raw) {
-    const name = (value ?? '').trim().toLowerCase();
-    if (NAME.test(name) && !names.includes(name)) names.push(name);
-    if (names.length === COMPARE_MAX) break;
-  }
-  return names;
-};
 
 /** `?names=a,b` -> ['a', 'b'] (normalised). */
 export const namesFromParam = (param: string | null): string[] => normaliseNames((param ?? '').split(','));

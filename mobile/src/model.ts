@@ -1,10 +1,10 @@
-import { normalise } from "../../packages/pokedex/src/Services/collection";
-import type { CollectionEntry } from "../../packages/pokedex/src/Services/collection";
 import {
+  bestIndexes,
   COMPARE_MAX,
+  normalise,
   normaliseNames,
-} from "../../packages/pokedex/src/contracts/compare";
-import { bestIndexes } from "../../packages/pokedex/src/features/compare/compareModel";
+  type CollectionEntry,
+} from "@pokedex/core";
 import type { Detail } from "./api";
 
 export { bestIndexes, COMPARE_MAX, normalise, normaliseNames };

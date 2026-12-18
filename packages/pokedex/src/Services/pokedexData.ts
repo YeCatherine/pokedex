@@ -1,11 +1,11 @@
 import { GRAPHQL_URL } from '../config';
 import IPokemonData from '../Types/IPokemonData';
 import { getIdFromURL } from './Common';
-import { DataError, unreachable } from './DataError';
-import { fieldError, graphqlRequest } from './graphqlClient';
+import { DataError, unreachable } from '@pokedex/core';
+import { fieldError, graphqlRequest } from '@pokedex/core';
 import PokemonListService from './PokemonListService';
-import type { PokemonDetailQuery } from '../gql/graphql';
-import { CARD_TYPES, CATALOG_PAGE, POKEMON_DETAIL } from './queries';
+import type { PokemonDetailQuery } from '@pokedex/core';
+import { CARD_TYPES, CATALOG_PAGE, POKEMON_DETAIL } from '@pokedex/core';
 
 /**
  * Data access for the catalog and detail pages. With REACT_APP_GRAPHQL_URL

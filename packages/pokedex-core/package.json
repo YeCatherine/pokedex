@@ -1,0 +1,14 @@
+{
+  "name": "@pokedex/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Platform-free Pokédex logic shared by the web app and the React Native app: collection and compare rules, the typed GraphQL client and queries.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "sideEffects": false,
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "format:check": "prettier --check src"
+  }
+}

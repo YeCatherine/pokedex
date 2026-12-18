@@ -4,7 +4,7 @@ import PokemonGrid from '../UI/PokemonGrid';
 import LoadError from '../UI/LoadError';
 import { EmptyState, PageState, Skeleton } from '../UI/kit';
 import { loadMove } from '../../Services/pokedexData';
-import { DataError, toDataError } from '../../Services/DataError';
+import { DataError, toDataError } from '@pokedex/core';
 
 type Named = { name: string } | null | undefined;
 
