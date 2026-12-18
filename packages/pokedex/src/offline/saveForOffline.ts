@@ -15,7 +15,13 @@ export interface SaveEnv {
 const browserEnv = (): SaveEnv | undefined =>
   typeof window === 'undefined' || !('caches' in window)
     ? undefined
-    : { caches: window.caches, fetch: window.fetch.bind(window), origin: window.location.origin, apiBase: API_BASE_URL, spriteBase: SPRITE_BASE_URL };
+    : {
+        caches: window.caches,
+        fetch: window.fetch.bind(window),
+        origin: window.location.origin,
+        apiBase: API_BASE_URL,
+        spriteBase: SPRITE_BASE_URL
+      };
 
 /**
  * Saves what a captured species' card and detail page read (its records,
@@ -27,12 +33,17 @@ const browserEnv = (): SaveEnv | undefined =>
  * network or no Cache Storage only means "not saved yet", and the next
  * visit to the collection tries again.
  */
-export const saveForOffline = async (pokemon: { name: string; id?: number }, env: SaveEnv | undefined = browserEnv()): Promise<boolean> => {
+export const saveForOffline = async (
+  pokemon: { name: string; id?: number },
+  env: SaveEnv | undefined = browserEnv()
+): Promise<boolean> => {
   try {
     if (!env?.caches) return false;
     const [api, sprites] = await Promise.all([env.caches.open(API_CACHE), env.caches.open(SPRITE_CACHE)]);
     const { data, artwork } = speciesUrls(pokemon.name, pokemon.id, env.apiBase, env.spriteBase, env.origin);
-    const saved = await Promise.all([...data, ...artwork].map((url) => (url.endsWith('.png') ? sprites : api).match(url)));
+    const saved = await Promise.all(
+      [...data, ...artwork].map((url) => (url.endsWith('.png') ? sprites : api).match(url))
+    );
     if (artwork.length && saved.every(Boolean)) return true;
 
     /** Fetches url and keeps the answer when it is a real one; returns it, or null. */
@@ -66,7 +77,9 @@ export const saveForOffline = async (pokemon: { name: string; id?: number }, env
       }
     }
     // As an <img> loads it: cross-origin artwork comes back opaque, which is still usable.
-    await Promise.all(Array.from(ids).map((id) => keep(sprites, artworkUrl(id, env.spriteBase, env.origin), { mode: 'no-cors' })));
+    await Promise.all(
+      Array.from(ids).map((id) => keep(sprites, artworkUrl(id, env.spriteBase, env.origin), { mode: 'no-cors' }))
+    );
     return record !== null && speciesRecord !== null;
   } catch {
     return false;

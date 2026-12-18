@@ -7,7 +7,14 @@ test.describe('creature detail', () => {
     // A real table: caption, column headers and one row header per stat, plus the total.
     const stats = page.getByRole('table', { name: 'Base stats of Fernlynx' });
     await expect(stats.getByRole('columnheader')).toHaveText(['Stat', 'Value']);
-    await expect(stats.locator('tbody th[scope="row"]')).toHaveText(['HP', 'Attack', 'Defense', 'Special attack', 'Special defense', 'Speed']);
+    await expect(stats.locator('tbody th[scope="row"]')).toHaveText([
+      'HP',
+      'Attack',
+      'Defense',
+      'Special attack',
+      'Special defense',
+      'Speed'
+    ]);
     await expect(stats.locator('tbody .stat__value')).toHaveText(['67', '84', '31', '48', '65', '82']);
     await expect(stats.locator('tfoot th[scope="row"]')).toHaveText('Total');
     await expect(stats.locator('tfoot td')).toHaveText('377');
@@ -17,11 +24,7 @@ test.describe('creature detail', () => {
     // PokeAPI units: height 4 dm, weight 51 hg.
     await expect(page.locator('.pokemon-properties dd')).toHaveText(['0.4 m', '5.1 kg']);
     await expect(page.getByRole('heading', { name: 'Evolution' })).toBeVisible();
-    await expect(page.locator('.evolution .pokemon-name')).toHaveText([
-      'fernlynx',
-      'thornlynx',
-      'grovelynx'
-    ]);
+    await expect(page.locator('.evolution .pokemon-name')).toHaveText(['fernlynx', 'thornlynx', 'grovelynx']);
     await expect(page.getByRole('heading', { name: 'Moves (3)' })).toBeVisible();
     await expect(page.locator('.pokemon-moves a')).toHaveText(['leaf-pounce', 'quick-dash', 'stone-stomp']);
   });

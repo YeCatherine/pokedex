@@ -14,7 +14,10 @@ describe('loadCompareCreature (the host side of the Compare contract)', () => {
         height: '13',
         weight: '337',
         types: [{ type: { name: 'ice' } }, { type: { name: 'water' } }],
-        stats: [{ stat: { name: 'hp' }, base_stat: '80' }, { stat: { name: 'attack' }, base_stat: 55 }]
+        stats: [
+          { stat: { name: 'hp' }, base_stat: '80' },
+          { stat: { name: 'attack' }, base_stat: 55 }
+        ]
       },
       species: null,
       warnings: []
@@ -24,7 +27,10 @@ describe('loadCompareCreature (the host side of the Compare contract)', () => {
       name: 'cloudseal',
       id: 27,
       types: ['ice', 'water'],
-      stats: [{ name: 'hp', value: 80 }, { name: 'attack', value: 55 }],
+      stats: [
+        { name: 'hp', value: 80 },
+        { name: 'attack', value: 55 }
+      ],
       height: 13,
       weight: 337
     });

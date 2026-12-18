@@ -3,9 +3,7 @@ import type { CompareModule } from '../contracts/compare';
 import { CompareLoadError, earlierAttemptPending, loadCompareModule } from '../Services/compareModule';
 
 export type CompareModuleState =
-  | { status: 'loading' }
-  | { status: 'ready'; module: CompareModule }
-  | { status: 'error'; error: CompareLoadError };
+  { status: 'loading' } | { status: 'ready'; module: CompareModule } | { status: 'error'; error: CompareLoadError };
 
 /** Pause before the one automatic retry of a failed load. */
 export const AUTO_RETRY_DELAY_MS = 1000;
@@ -41,9 +39,14 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 function useCompareModule(
   load = loadCompareModule,
   retryDelayMs = AUTO_RETRY_DELAY_MS,
-  { pending = earlierAttemptPending, reloadPage = () => window.location.reload() }: { pending?: () => boolean; reloadPage?: () => void } = {}
+  {
+    pending = earlierAttemptPending,
+    reloadPage = () => window.location.reload()
+  }: { pending?: () => boolean; reloadPage?: () => void } = {}
 ) {
-  const [state, setState] = useState<CompareModuleState>(() => (loaded ? { status: 'ready', module: loaded } : { status: 'loading' }));
+  const [state, setState] = useState<CompareModuleState>(() =>
+    loaded ? { status: 'ready', module: loaded } : { status: 'loading' }
+  );
   const [round, setRound] = useState(0);
   const pendingRef = useRef(pending);
   pendingRef.current = pending;
@@ -95,7 +98,10 @@ function useCompareModule(
   const fail = useCallback((error: unknown) => {
     loaded = undefined;
     lastFailed = true;
-    setState({ status: 'error', error: new CompareLoadError('unavailable', `Compare stopped working: ${String(error)}`) });
+    setState({
+      status: 'error',
+      error: new CompareLoadError('unavailable', `Compare stopped working: ${String(error)}`)
+    });
   }, []);
   return { state, retry, fail };
 }

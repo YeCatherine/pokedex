@@ -1,4 +1,11 @@
-import { applyUpdate, getWaitingWorker, offerUpdate, reloadWhenControllerChanges, resetUpdatesForTests, subscribeUpdate } from './updates';
+import {
+  applyUpdate,
+  getWaitingWorker,
+  offerUpdate,
+  reloadWhenControllerChanges,
+  resetUpdatesForTests,
+  subscribeUpdate
+} from './updates';
 
 /** A ServiceWorkerContainer with a controller that tests can change. */
 const fakeContainer = (controlled: boolean) => {

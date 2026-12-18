@@ -3,7 +3,10 @@ import { checkCompareModule, CompareLoadError, createCompareLoader } from './com
 import { COMPARE_CONTRACT_VERSION, isCompatibleVersion } from '../contracts/compare';
 
 const Component = () => null;
-const module = (version: unknown = COMPARE_CONTRACT_VERSION) => ({ default: Component, COMPARE_CONTRACT_VERSION: version });
+const module = (version: unknown = COMPARE_CONTRACT_VERSION) => ({
+  default: Component,
+  COMPARE_CONTRACT_VERSION: version
+});
 
 describe('contract versions', () => {
   test('the same major is compatible, another major or a malformed version is not', () => {
@@ -20,7 +23,9 @@ describe('contract versions', () => {
   test('a module without a compatible version or a component is refused as incompatible', () => {
     expect(checkCompareModule(module())).toMatchObject({ default: Component });
     expect(() => checkCompareModule(module('2.0.0'))).toThrow(expect.objectContaining({ kind: 'incompatible' }));
-    expect(() => checkCompareModule({ COMPARE_CONTRACT_VERSION })).toThrow(expect.objectContaining({ kind: 'incompatible' }));
+    expect(() => checkCompareModule({ COMPARE_CONTRACT_VERSION })).toThrow(
+      expect.objectContaining({ kind: 'incompatible' })
+    );
     expect(() => checkCompareModule(null)).toThrow(expect.objectContaining({ kind: 'incompatible' }));
   });
 });
@@ -38,7 +43,11 @@ describe('createCompareLoader', () => {
     const load = createCompareLoader(async () => {
       throw new TypeError('Failed to fetch dynamically imported module');
     }, 1000);
-    await expect(load({ fresh: false })).rejects.toMatchObject({ name: 'CompareLoadError', kind: 'unavailable', message: expect.stringContaining('Failed to fetch') });
+    await expect(load({ fresh: false })).rejects.toMatchObject({
+      name: 'CompareLoadError',
+      kind: 'unavailable',
+      message: expect.stringContaining('Failed to fetch')
+    });
   });
 
   test('a source that hangs times out', async () => {
@@ -52,7 +61,11 @@ describe('createCompareLoader', () => {
   });
 
   test('a module of another major version is incompatible, not unavailable', async () => {
-    await expect(createCompareLoader(async () => module('9.0.0'), 1000)({ fresh: false })).rejects.toBeInstanceOf(CompareLoadError);
-    await expect(createCompareLoader(async () => module('9.0.0'), 1000)({ fresh: false })).rejects.toMatchObject({ kind: 'incompatible' });
+    await expect(createCompareLoader(async () => module('9.0.0'), 1000)({ fresh: false })).rejects.toBeInstanceOf(
+      CompareLoadError
+    );
+    await expect(createCompareLoader(async () => module('9.0.0'), 1000)({ fresh: false })).rejects.toMatchObject({
+      kind: 'incompatible'
+    });
   });
 });

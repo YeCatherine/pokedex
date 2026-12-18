@@ -10,9 +10,16 @@ const NOT_SAVED = "Your collection can't be saved on this device, so captures la
 /** The species the user has captured, in capture order. */
 const CollectionPage: React.FC = () => {
   const { entries, persistent } = useCollection();
-  const pokemons = useMemo(() => entries.map((entry) => ({ name: entry.name, id: entry.id, url: '' }) as unknown as IPokemonData), [entries]);
+  const pokemons = useMemo(
+    () => entries.map((entry) => ({ name: entry.name, id: entry.id, url: '' }) as unknown as IPokemonData),
+    [entries]
+  );
   const types = useCardTypes(useMemo(() => entries.map((entry) => entry.name), [entries]));
-  const notice = !persistent && <p className="notice notice--warning" role="status">{NOT_SAVED}</p>;
+  const notice = !persistent && (
+    <p className="notice notice--warning" role="status">
+      {NOT_SAVED}
+    </p>
+  );
 
   if (!entries.length) {
     return (
@@ -34,7 +41,7 @@ const CollectionPage: React.FC = () => {
         <p className="page-heading__meta">{entries.length === 1 ? '1 species' : `${entries.length} species`}</p>
       </div>
       {notice}
-      <PokemonGrid pokemons={pokemons} types={types}/>
+      <PokemonGrid pokemons={pokemons} types={types} />
     </div>
   );
 };

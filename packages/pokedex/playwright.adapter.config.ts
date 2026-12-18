@@ -14,7 +14,9 @@ const assets = join(__dirname, BUILD_DIR, 'assets');
 if (existsSync(assets)) {
   const bundles = readdirSync(assets).filter((file) => file.endsWith('.js'));
   if (!bundles.some((file) => readFileSync(join(assets, file), 'utf8').includes(`${ADAPTER_ORIGIN}/graphql`))) {
-    throw new Error(`${BUILD_DIR} was not built for ${ADAPTER_ORIGIN}; run "E2E_ADAPTER_PORT=${ADAPTER_PORT} yarn e2e:adapter:build" first.`);
+    throw new Error(
+      `${BUILD_DIR} was not built for ${ADAPTER_ORIGIN}; run "E2E_ADAPTER_PORT=${ADAPTER_PORT} yarn e2e:adapter:build" first.`
+    );
   }
 }
 

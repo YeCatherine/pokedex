@@ -74,7 +74,11 @@ const expectSavedDetail = async (page: Page, name: string) => {
 
 const originOf = (baseURL: string | undefined) => new URL(baseURL as string).origin;
 
-test('captured species stay browsable offline: collection, reload, details, new page', async ({ page, context, baseURL }) => {
+test('captured species stay browsable offline: collection, reload, details, new page', async ({
+  page,
+  context,
+  baseURL
+}) => {
   await captureFromCards(page);
   await savedForOffline(page);
 
@@ -95,14 +99,25 @@ test('captured species stay browsable offline: collection, reload, details, new 
   await goOnline(context);
 });
 
-test('an unsaved page offline says it needs a connection, and recovers when it returns', async ({ page, context, baseURL }) => {
+test('an unsaved page offline says it needs a connection, and recovers when it returns', async ({
+  page,
+  context,
+  baseURL
+}) => {
   // Start where no creature data is read, so nothing about owlumen is cached.
   await page.goto('collection');
   await expect(page.getByRole('heading', { name: 'Nothing captured yet' })).toBeVisible();
   await controlled(page);
   await goOffline(context, originOf(baseURL));
   // Really offline: the service worker cannot reach the network either.
-  expect(await page.evaluate(() => fetch('/api/v2/pokemon/owlumen').then(() => 'answered', () => 'failed'))).toBe('failed');
+  expect(
+    await page.evaluate(() =>
+      fetch('/api/v2/pokemon/owlumen').then(
+        () => 'answered',
+        () => 'failed'
+      )
+    )
+  ).toBe('failed');
   await page.goto('pokemon/owlumen');
   const failure = page.locator('.load-error');
   await expect(failure).toHaveAttribute('data-error-kind', 'offline');
@@ -117,7 +132,11 @@ test('an unsaved page offline says it needs a connection, and recovers when it r
 test('the saved collection is still there offline after the browser restarts', async ({ baseURL }, testInfo) => {
   const profile = testInfo.outputPath('profile');
   const launch = () =>
-    chromium.launchPersistentContext(profile, { baseURL, serviceWorkers: 'allow', viewport: { width: 1280, height: 800 } });
+    chromium.launchPersistentContext(profile, {
+      baseURL,
+      serviceWorkers: 'allow',
+      viewport: { width: 1280, height: 800 }
+    });
 
   let browser: BrowserContext = await launch();
   await captureFromCards(browser.pages()[0] ?? (await browser.newPage()));

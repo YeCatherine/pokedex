@@ -7,7 +7,11 @@ const pngSize = (buffer: Buffer) => {
 };
 
 test.describe('installable app', () => {
-  test('the manifest describes the app under /pokedex/ with icons of the declared sizes', async ({ page, request, baseURL }) => {
+  test('the manifest describes the app under /pokedex/ with icons of the declared sizes', async ({
+    page,
+    request,
+    baseURL
+  }) => {
     await page.goto('');
     const href = await page.locator('link[rel="manifest"]').getAttribute('href');
     const manifestUrl = new URL(href!, page.url()).href;
@@ -18,7 +22,9 @@ test.describe('installable app', () => {
     expect(new URL(manifest.scope, manifestUrl).pathname).toBe(base);
     expect(new URL(manifest.id, manifestUrl).pathname).toBe(base);
     // The theme colour matches the page's, so the installed window frame does too.
-    expect(manifest.theme_color.toLowerCase()).toBe((await page.locator('meta[name="theme-color"]').getAttribute('content'))!.toLowerCase());
+    expect(manifest.theme_color.toLowerCase()).toBe(
+      (await page.locator('meta[name="theme-color"]').getAttribute('content'))!.toLowerCase()
+    );
 
     const sizes: string[] = [];
     for (const icon of manifest.icons) {

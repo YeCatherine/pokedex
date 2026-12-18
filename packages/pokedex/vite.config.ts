@@ -57,7 +57,9 @@ export default defineConfig({
         // compare-<hash>.js and loaded on first visit to /compare: the unit
         // measured against a remote build. Shared code stays in the main chunk.
         chunkFileNames: (chunk) =>
-          chunk.facadeModuleId?.includes('/src/features/compare/') ? 'assets/compare-[hash].js' : 'assets/[name]-[hash].js'
+          chunk.facadeModuleId?.includes('/src/features/compare/')
+            ? 'assets/compare-[hash].js'
+            : 'assets/[name]-[hash].js'
       }
     }
   },

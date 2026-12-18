@@ -9,7 +9,12 @@ import type { Page } from '@playwright/test';
  */
 const AXE = path.join(path.dirname(require.resolve('axe-core/package.json')), 'axe.min.js');
 
-const PAGES: Array<{ name: string; path: string; ready: (page: Page) => Promise<void>; setup?: (page: Page) => Promise<void> }> = [
+const PAGES: Array<{
+  name: string;
+  path: string;
+  ready: (page: Page) => Promise<void>;
+  setup?: (page: Page) => Promise<void>;
+}> = [
   { name: 'explore', path: './', ready: (page) => expect(page.locator('main .pokemon-card')).toHaveCount(30) },
   {
     name: 'explore, no results',
@@ -20,18 +25,46 @@ const PAGES: Array<{ name: string; path: string; ready: (page: Page) => Promise<
       await expect(page.getByRole('heading', { name: 'No species match "zzz"' })).toBeVisible();
     }
   },
-  { name: 'detail', path: 'pokemon/fernlynx', ready: (page) => expect(page.getByRole('heading', { name: 'Evolution' })).toBeVisible() },
-  { name: 'move', path: 'move/prism-shard', ready: (page) => expect(page.locator('main .pokemon-card')).toHaveCount(3) },
-  { name: 'empty collection', path: 'collection', ready: (page) => expect(page.getByRole('heading', { name: 'Nothing captured yet' })).toBeVisible() },
+  {
+    name: 'detail',
+    path: 'pokemon/fernlynx',
+    ready: (page) => expect(page.getByRole('heading', { name: 'Evolution' })).toBeVisible()
+  },
+  {
+    name: 'move',
+    path: 'move/prism-shard',
+    ready: (page) => expect(page.locator('main .pokemon-card')).toHaveCount(3)
+  },
+  {
+    name: 'empty collection',
+    path: 'collection',
+    ready: (page) => expect(page.getByRole('heading', { name: 'Nothing captured yet' })).toBeVisible()
+  },
   {
     name: 'collection',
     path: 'collection',
     setup: (page) =>
-      page.addInitScript(() => localStorage.setItem('capturedPokemonList', JSON.stringify([{ id: 1, name: 'fernlynx' }, { id: 27, name: 'cloudseal' }]))),
+      page.addInitScript(() =>
+        localStorage.setItem(
+          'capturedPokemonList',
+          JSON.stringify([
+            { id: 1, name: 'fernlynx' },
+            { id: 27, name: 'cloudseal' }
+          ])
+        )
+      ),
     ready: (page) => expect(page.locator('main .pokemon-card')).toHaveCount(2)
   },
-  { name: 'compare', path: 'compare?names=fernlynx,cloudseal,ripplet', ready: (page) => expect(page.locator('main tfoot td')).toHaveCount(3) },
-  { name: 'not found', path: 'no/such/page', ready: (page) => expect(page.getByRole('heading', { name: 'Page Not Found' })).toBeVisible() }
+  {
+    name: 'compare',
+    path: 'compare?names=fernlynx,cloudseal,ripplet',
+    ready: (page) => expect(page.locator('main tfoot td')).toHaveCount(3)
+  },
+  {
+    name: 'not found',
+    path: 'no/such/page',
+    ready: (page) => expect(page.getByRole('heading', { name: 'Page Not Found' })).toBeVisible()
+  }
 ];
 
 for (const theme of ['dark', 'light']) {
@@ -44,7 +77,9 @@ for (const theme of ['dark', 'light']) {
       await expect(page.locator('html')).toHaveAttribute('data-forma-theme', theme);
       await page.addScriptTag({ path: AXE });
       const violations = await page.evaluate(async () => {
-        const result = await (window as any).axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
+        const result = await (window as any).axe.run(document, {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }
+        });
         return result.violations.map((v: any) => ({
           id: v.id,
           impact: v.impact,

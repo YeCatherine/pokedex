@@ -38,7 +38,8 @@ export const describeDetail = (detail: EvolutionDetail): string => {
   const parts: string[] = [];
   const trigger = detail.trigger?.name;
   if (trigger === 'use-item' && detail.item) parts.push(`Use ${words(detail.item.name)}`);
-  else if (trigger === 'trade') parts.push(detail.held_item ? `Trade holding ${words(detail.held_item.name)}` : 'Trade');
+  else if (trigger === 'trade')
+    parts.push(detail.held_item ? `Trade holding ${words(detail.held_item.name)}` : 'Trade');
   else if (typeof detail.min_level === 'number') parts.push(`Level ${detail.min_level}`);
   else if (trigger === 'level-up') parts.push('Level up');
   else if (trigger) parts.push(words(trigger).replace(/^./, (c) => c.toUpperCase()));
@@ -57,7 +58,9 @@ export const describeDetail = (detail: EvolutionDetail): string => {
 export const flattenChain = (root: ChainLink | null | undefined): EvolutionStage[] => {
   const stages: EvolutionStage[] = [];
   const seen = new Set<string>();
-  const queue: Array<{ link: ChainLink; depth: number; from: string | undefined }> = root ? [{ link: root, depth: 0, from: undefined }] : [];
+  const queue: Array<{ link: ChainLink; depth: number; from: string | undefined }> = root
+    ? [{ link: root, depth: 0, from: undefined }]
+    : [];
   while (queue.length) {
     const { link, depth, from } = queue.shift()!;
     if (!link.species || seen.has(link.species.name)) continue;
@@ -83,7 +86,10 @@ export const byDepth = (stages: EvolutionStage[]): EvolutionStage[][] =>
   }, []);
 
 /** What `name` evolves from and into. */
-export const neighbours = (stages: EvolutionStage[], name: string): { from?: EvolutionStage; into: EvolutionStage[] } => {
+export const neighbours = (
+  stages: EvolutionStage[],
+  name: string
+): { from?: EvolutionStage; into: EvolutionStage[] } => {
   const self = stages.find((s) => s.name === name);
   return {
     from: self?.from ? stages.find((s) => s.name === self.from) : undefined,

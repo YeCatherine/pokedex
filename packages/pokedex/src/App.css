@@ -504,7 +504,11 @@ main:focus {
   border-radius: var(--forma-radius-card);
   background:
     radial-gradient(circle at 75% 40%, color-mix(in srgb, var(--forma-color-accent) 22%, transparent), transparent 60%),
-    linear-gradient(135deg, var(--forma-color-surface-raised), color-mix(in srgb, var(--forma-color-accent-subtle) 70%, var(--forma-color-surface)));
+    linear-gradient(
+      135deg,
+      var(--forma-color-surface-raised),
+      color-mix(in srgb, var(--forma-color-accent-subtle) 70%, var(--forma-color-surface))
+    );
 }
 
 .spotlight__number {
@@ -745,7 +749,11 @@ main:focus {
   overflow: hidden;
   border: 1px solid var(--forma-color-border);
   border-radius: var(--forma-radius-card);
-  background: linear-gradient(135deg, var(--forma-color-surface-raised), color-mix(in srgb, var(--forma-color-accent-subtle) 60%, var(--forma-color-surface)));
+  background: linear-gradient(
+    135deg,
+    var(--forma-color-surface-raised),
+    color-mix(in srgb, var(--forma-color-accent-subtle) 60%, var(--forma-color-surface))
+  );
 }
 
 .detail-hero__art {

@@ -87,7 +87,8 @@ registerRoute(
 );
 registerRoute(
   ({ url, request }) =>
-    isSpriteRequest(url.href, request.method, SPRITE_BASE_URL, origin) || isLogoRequest(url.href, request.method, LOGO_URL, origin),
+    isSpriteRequest(url.href, request.method, SPRITE_BASE_URL, origin) ||
+    isLogoRequest(url.href, request.method, LOGO_URL, origin),
   new CacheFirst({
     cacheName: SPRITE_CACHE,
     plugins: [

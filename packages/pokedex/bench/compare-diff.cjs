@@ -54,7 +54,12 @@ const verdict = (sa, sb) => {
 
 /** Both results come from one interleaved session that measured both labels. */
 const interleaved = (a, b) =>
-  [a, b].every((r) => Array.isArray(r.settings.measuredWith) && r.settings.measuredWith.includes(a.label) && r.settings.measuredWith.includes(b.label));
+  [a, b].every(
+    (r) =>
+      Array.isArray(r.settings.measuredWith) &&
+      r.settings.measuredWith.includes(a.label) &&
+      r.settings.measuredWith.includes(b.label)
+  );
 
 /** Settings that differ, as "key: a ≠ b". */
 const mismatches = (a, b) =>
@@ -129,7 +134,9 @@ if (require.main === module) {
   const problems = [
     ...mismatches(a, b).map((m) => `settings differ, ${m}`),
     ...[a, b].flatMap((result) => leaks(result).map((url) => `${result.label} leaked a request to ${url}`)),
-    ...[a, b].flatMap((result) => unsized(result).map((url) => `${result.label} could not size ${url} (serve it with Timing-Allow-Origin)`))
+    ...[a, b].flatMap((result) =>
+      unsized(result).map((url) => `${result.label} could not size ${url} (serve it with Timing-Allow-Origin)`)
+    )
   ];
   if (problems.length) {
     process.stderr.write(`Not comparable:\n${problems.map((p) => `  - ${p}`).join('\n')}\n`);

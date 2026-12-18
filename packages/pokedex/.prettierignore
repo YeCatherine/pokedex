@@ -1,0 +1,10 @@
+build*/
+coverage/
+docs/
+public/
+vendor/
+src/gql/
+test-results/
+playwright-report/
+e2e/**/__screenshots__/
+*.tgz

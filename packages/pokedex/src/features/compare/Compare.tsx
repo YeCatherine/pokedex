@@ -15,13 +15,29 @@ const kilograms = (hg: number) => `${(hg / 10).toLocaleString('en', { maximumFra
 /** Stat order of the rows: the first loaded creature's, falling back to PokeAPI's. */
 const DEFAULT_STATS = ['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed'];
 
-type Row = { key: string; label: string; values: Array<number | undefined>; render: (value: number) => React.ReactNode };
+type Row = {
+  key: string;
+  label: string;
+  values: Array<number | undefined>;
+  render: (value: number) => React.ReactNode;
+};
 
-const valuesOf = (columns: CompareColumn[], pick: (c: Extract<CompareColumn, { status: 'ready' }>['creature']) => number | undefined) =>
-  columns.map((column) => (column.status === 'ready' ? pick(column.creature) : undefined));
+const valuesOf = (
+  columns: CompareColumn[],
+  pick: (c: Extract<CompareColumn, { status: 'ready' }>['creature']) => number | undefined
+) => columns.map((column) => (column.status === 'ready' ? pick(column.creature) : undefined));
 
-const Cell: React.FC<{ column: CompareColumn; best: boolean; children?: React.ReactNode }> = ({ column, best, children }) => {
-  if (column.status === 'loading') return <td><Skeleton width="3ch" height="1em"/></td>;
+const Cell: React.FC<{ column: CompareColumn; best: boolean; children?: React.ReactNode }> = ({
+  column,
+  best,
+  children
+}) => {
+  if (column.status === 'loading')
+    return (
+      <td>
+        <Skeleton width="3ch" height="1em" />
+      </td>
+    );
   if (column.status !== 'ready') return <td className="muted">–</td>;
   return (
     <td className={best ? 'is-best' : undefined}>
@@ -61,17 +77,28 @@ const Compare: React.FC<CompareProps> = ({ names, options, load, onChange, rende
         options={[{ value: '', label: 'Choose…' }, ...addable.map((name) => ({ value: name, label: name }))]}
         value={selected}
         disabled={full}
-        hint={full ? `Remove one to add another (up to ${COMPARE_MAX}).` : names.length === 1 ? 'Add another species to compare.' : `Compare up to ${COMPARE_MAX} species.`}
+        hint={
+          full
+            ? `Remove one to add another (up to ${COMPARE_MAX}).`
+            : names.length === 1
+              ? 'Add another species to compare.'
+              : `Compare up to ${COMPARE_MAX} species.`
+        }
         onValueChange={setChoice}
       />
-      <Button type="submit" className="compare-picker__add" disabled={full || !selected}>Add</Button>
+      <Button type="submit" className="compare-picker__add" disabled={full || !selected}>
+        Add
+      </Button>
     </form>
   );
 
   if (!names.length) {
     return (
       <div className="compare">
-        <EmptyState title="Pick species to compare" description={`Choose up to ${COMPARE_MAX} species to see their stats side by side.`}/>
+        <EmptyState
+          title="Pick species to compare"
+          description={`Choose up to ${COMPARE_MAX} species to see their stats side by side.`}
+        />
         {picker}
       </div>
     );
@@ -100,22 +127,26 @@ const Compare: React.FC<CompareProps> = ({ names, options, load, onChange, rende
           <caption>Comparing {listNames(names)}</caption>
           <thead>
             <tr>
-              <td/>
+              <td />
               {columns.map((column) => (
                 <th key={column.name} scope="col">
-                  <span className="compare-name">{column.status === 'ready' ? renderCreatureLink(column.name, column.name) : column.name}</span>
+                  <span className="compare-name">
+                    {column.status === 'ready' ? renderCreatureLink(column.name, column.name) : column.name}
+                  </span>
                   {column.status === 'missing' && <span className="compare-status">Not found</span>}
                   {column.status === 'error' && (
                     <span className="compare-status">
                       Couldn&apos;t load.{' '}
-                      <Button variant="secondary" size="sm" onPress={() => retry(column.name)}>Try again</Button>
+                      <Button variant="secondary" size="sm" onPress={() => retry(column.name)}>
+                        Try again
+                      </Button>
                     </span>
                   )}
                   <IconButton
                     variant="ghost"
                     className="compare-remove"
                     label={`Remove ${column.name} from the comparison`}
-                    icon={<CloseIcon/>}
+                    icon={<CloseIcon />}
                     onPress={() => onChange(names.filter((n) => n !== column.name))}
                   />
                 </th>
@@ -127,7 +158,7 @@ const Compare: React.FC<CompareProps> = ({ names, options, load, onChange, rende
               <th scope="row">Types</th>
               {columns.map((column) => (
                 <Cell key={column.name} column={column} best={false}>
-                  {column.status === 'ready' && <TypeChips types={column.creature.types}/>}
+                  {column.status === 'ready' && <TypeChips types={column.creature.types} />}
                 </Cell>
               ))}
             </tr>

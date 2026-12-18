@@ -33,7 +33,11 @@ describe('PokemonList', () => {
       { id: 1, name: 'fernlynx' },
       { id: 2, name: 'thornlynx' }
     ]);
-    render(<MemoryRouter><PokemonList/></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <PokemonList />
+      </MemoryRouter>
+    );
     expect(await screen.findByRole('heading', { name: "Couldn't load the Pokédex" })).toBeInTheDocument();
     expect(screen.getByText(/took too long/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -48,7 +52,11 @@ describe('PokemonList', () => {
       { id: 2, name: 'thornlynx' },
       { id: 27, name: 'cloudseal' }
     ]);
-    render(<MemoryRouter><PokemonList/></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <PokemonList />
+      </MemoryRouter>
+    );
     await screen.findByRole('link', { name: 'cloudseal' });
     const search = screen.getByRole('searchbox', { name: 'Search species' });
     await userEvent.type(search, 'LYNX');
@@ -81,7 +89,15 @@ describe('PokemonList', () => {
       render(
         <MemoryRouter initialEntries={[url]}>
           <Routes>
-            <Route path="/" element={<><PokemonList/><LocationProbe/></>}/>
+            <Route
+              path="/"
+              element={
+                <>
+                  <PokemonList />
+                  <LocationProbe />
+                </>
+              }
+            />
           </Routes>
         </MemoryRouter>
       );
@@ -129,7 +145,9 @@ describe('PokemonList', () => {
     type Pending = { names: string[]; signal: AbortSignal; resolve: (types: Record<string, string[]>) => void };
     let pending: Pending[];
     const chipsOf = (name: string) =>
-      Array.from(screen.getByRole('link', { name }).closest('article')!.querySelectorAll('.type-chip')).map((chip) => chip.textContent);
+      Array.from(screen.getByRole('link', { name }).closest('article')!.querySelectorAll('.type-chip')).map(
+        (chip) => chip.textContent
+      );
 
     beforeEach(() => {
       pending = [];
@@ -139,8 +157,15 @@ describe('PokemonList', () => {
     });
 
     test('loads the types of the visible cards and shows them', async () => {
-      load.mockResolvedValue([{ id: 1, name: 'fernlynx' }, { id: 27, name: 'cloudseal' }]);
-      render(<MemoryRouter><PokemonList/></MemoryRouter>);
+      load.mockResolvedValue([
+        { id: 1, name: 'fernlynx' },
+        { id: 27, name: 'cloudseal' }
+      ]);
+      render(
+        <MemoryRouter>
+          <PokemonList />
+        </MemoryRouter>
+      );
       await screen.findByRole('link', { name: 'cloudseal' });
       await waitFor(() => expect(pending).toHaveLength(2)); // the grid and the spotlight
       const grid = pending.find((p) => p.names.length === 2)!;
@@ -151,8 +176,16 @@ describe('PokemonList', () => {
     });
 
     test('cancels the request for an old search and never shows its late answer', async () => {
-      load.mockResolvedValue([{ id: 1, name: 'fernlynx' }, { id: 2, name: 'thornlynx' }, { id: 27, name: 'cloudseal' }]);
-      render(<MemoryRouter><PokemonList/></MemoryRouter>);
+      load.mockResolvedValue([
+        { id: 1, name: 'fernlynx' },
+        { id: 2, name: 'thornlynx' },
+        { id: 27, name: 'cloudseal' }
+      ]);
+      render(
+        <MemoryRouter>
+          <PokemonList />
+        </MemoryRouter>
+      );
       await screen.findByRole('link', { name: 'cloudseal' });
       // Wait for both initial requests (grid and spotlight); typing changes only the grid's.
       await waitFor(() => expect(pending).toHaveLength(2));
@@ -173,7 +206,11 @@ describe('PokemonList', () => {
 
     test('cancels on unmount', async () => {
       load.mockResolvedValue([{ id: 1, name: 'fernlynx' }]);
-      const { unmount } = render(<MemoryRouter><PokemonList/></MemoryRouter>);
+      const { unmount } = render(
+        <MemoryRouter>
+          <PokemonList />
+        </MemoryRouter>
+      );
       await screen.findByRole('link', { name: 'fernlynx' });
       await waitFor(() => expect(pending.length).toBeGreaterThan(0));
       expect(pending.some((p) => p.signal.aborted)).toBe(false);
@@ -184,7 +221,11 @@ describe('PokemonList', () => {
 
   test('shows a page of cards at a time', async () => {
     load.mockResolvedValue(Array.from({ length: PAGE_SIZE + 5 }, (_, i) => ({ id: i + 1, name: `creature-${i + 1}` })));
-    render(<MemoryRouter><PokemonList/></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <PokemonList />
+      </MemoryRouter>
+    );
     await screen.findByRole('link', { name: 'creature-1' });
     expect(gridNames()).toHaveLength(PAGE_SIZE);
     await userEvent.click(screen.getByRole('button', { name: `Show more (5 left)` }));
@@ -192,4 +233,3 @@ describe('PokemonList', () => {
     expect(screen.queryByRole('button', { name: /Show more/ })).not.toBeInTheDocument();
   });
 });
-

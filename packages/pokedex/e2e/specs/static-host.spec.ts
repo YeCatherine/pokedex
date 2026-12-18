@@ -8,13 +8,53 @@ import type { Page } from '@playwright/test';
  * is involved (blocked), so this is a first visit.
  */
 const ROUTES: Array<{ name: string; path: string; status: number; check: (page: Page) => Promise<void> }> = [
-  { name: 'list', path: '', status: 200, check: (page) => expect(page.locator('main .pokemon-grid .pokemon-card')).toHaveCount(30) },
-  { name: 'filtered list', path: '?q=lynx&sort=name-desc', status: 200, check: (page) => expect(page.locator('main .pokemon-grid .pokemon-name')).toHaveText(['thornlynx', 'grovelynx', 'fernlynx']) },
-  { name: 'detail', path: 'pokemon/cloudseal', status: 404, check: (page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('Cloudseal') },
-  { name: 'move', path: 'move/tide-slap', status: 404, check: (page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('"tide-slap" move') },
-  { name: 'compare', path: 'compare?names=fernlynx,cloudseal', status: 404, check: (page) => expect(page.getByRole('table', { name: 'Comparing fernlynx and cloudseal' }).locator('tfoot td')).toHaveText([/\d/, /\d/]) },
-  { name: 'collection', path: 'collection', status: 404, check: (page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing captured yet') },
-  { name: 'unknown', path: 'no/such/page', status: 404, check: (page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('Page Not Found') }
+  {
+    name: 'list',
+    path: '',
+    status: 200,
+    check: (page) => expect(page.locator('main .pokemon-grid .pokemon-card')).toHaveCount(30)
+  },
+  {
+    name: 'filtered list',
+    path: '?q=lynx&sort=name-desc',
+    status: 200,
+    check: (page) =>
+      expect(page.locator('main .pokemon-grid .pokemon-name')).toHaveText(['thornlynx', 'grovelynx', 'fernlynx'])
+  },
+  {
+    name: 'detail',
+    path: 'pokemon/cloudseal',
+    status: 404,
+    check: (page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('Cloudseal')
+  },
+  {
+    name: 'move',
+    path: 'move/tide-slap',
+    status: 404,
+    check: (page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('"tide-slap" move')
+  },
+  {
+    name: 'compare',
+    path: 'compare?names=fernlynx,cloudseal',
+    status: 404,
+    check: (page) =>
+      expect(page.getByRole('table', { name: 'Comparing fernlynx and cloudseal' }).locator('tfoot td')).toHaveText([
+        /\d/,
+        /\d/
+      ])
+  },
+  {
+    name: 'collection',
+    path: 'collection',
+    status: 404,
+    check: (page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing captured yet')
+  },
+  {
+    name: 'unknown',
+    path: 'no/such/page',
+    status: 404,
+    check: (page) => expect(page.getByRole('heading', { level: 1 })).toHaveText('Page Not Found')
+  }
 ];
 
 test.describe('first visit on a static host without SPA fallback (GitHub Pages semantics)', () => {
@@ -23,7 +63,8 @@ test.describe('first visit on a static host without SPA fallback (GitHub Pages s
       const failed: string[] = [];
       page.on('response', (res) => {
         // Only the document itself may be a 404; every asset must exist.
-        if (res.status() >= 400 && res.request().resourceType() !== 'document') failed.push(`${res.status()} ${res.url()}`);
+        if (res.status() >= 400 && res.request().resourceType() !== 'document')
+          failed.push(`${res.status()} ${res.url()}`);
       });
       const response = await page.goto(route.path);
       expect(response!.status()).toBe(route.status);

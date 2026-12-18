@@ -58,7 +58,12 @@ export const loadRemoteCompare = async (entry: string, fresh: boolean): Promise<
     federation = createInstance({
       name: 'pokedex',
       remotes: [remote],
-      shared: { react: reactShare(React), 'react-dom': reactShare(ReactDOM), 'react/jsx-runtime': reactShare(jsxRuntime), '@forma/ui': formaShare }
+      shared: {
+        react: reactShare(React),
+        'react-dom': reactShare(ReactDOM),
+        'react/jsx-runtime': reactShare(jsxRuntime),
+        '@forma/ui': formaShare
+      }
     });
   } else if (fresh) {
     federation.registerRemotes([remote], { force: true });

@@ -21,7 +21,7 @@ describe('theme', () => {
   });
 
   test('the toggle switches the theme on <html> and remembers it', async () => {
-    render(<ThemeToggle/>);
+    render(<ThemeToggle />);
     await userEvent.click(screen.getByRole('button', { name: 'Switch to light theme' }));
     expect(html).toHaveAttribute('data-forma-brand', 'pokedex');
     expect(html).toHaveAttribute('data-forma-theme', 'light');

@@ -1,7 +1,10 @@
 import { expect, test } from '../fixtures/test';
 
 const chips = (page, name: string) =>
-  page.locator('main .pokemon-grid .pokemon-card').filter({ has: page.getByRole('link', { name, exact: true }) }).locator('.type-chip');
+  page
+    .locator('main .pokemon-grid .pokemon-card')
+    .filter({ has: page.getByRole('link', { name, exact: true }) })
+    .locator('.type-chip');
 
 test.describe('card types', () => {
   test('cards and the spotlight show their types', async ({ page }) => {
@@ -32,7 +35,9 @@ test.describe('card types', () => {
       const response = await route.fetch();
       const body = await response.json();
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      await route.fulfill({ response, json: { ...body, types: [{ slot: 1, type: { name: 'stale-type', url: '' } }] } }).catch(() => {});
+      await route
+        .fulfill({ response, json: { ...body, types: [{ slot: 1, type: { name: 'stale-type', url: '' } }] } })
+        .catch(() => {});
     });
 
     await page.goto('./');

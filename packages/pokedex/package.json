@@ -67,7 +67,9 @@
     "bench:compare:diff": "node bench/compare-diff.cjs",
     "test:bench": "node --test bench/*.test.cjs",
     "e2e:adapter": "yarn workspace @monorepo/pokedex-api build && yarn e2e:adapter:build && playwright test -c playwright.adapter.config.ts",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "browserslist": {
     "production": [

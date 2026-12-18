@@ -27,14 +27,23 @@ describe('cache policy', () => {
 
   test('artwork: GETs under the sprite base only', () => {
     expect(isSpriteRequest(`${PROD_SPRITES}/other/official-artwork/1.png`, 'GET', PROD_SPRITES, ORIGIN)).toBe(true);
-    expect(isSpriteRequest('https://raw.githubusercontent.com/PokeAPI/media/master/logo/pokeapi.svg', 'GET', PROD_SPRITES, ORIGIN)).toBe(false);
+    expect(
+      isSpriteRequest(
+        'https://raw.githubusercontent.com/PokeAPI/media/master/logo/pokeapi.svg',
+        'GET',
+        PROD_SPRITES,
+        ORIGIN
+      )
+    ).toBe(false);
     expect(isSpriteRequest(`${ORIGIN}/sprites/pokemon/7.png`, 'GET', '/sprites/pokemon', ORIGIN)).toBe(true);
   });
 
   test('logo: exactly the configured logo URL', () => {
     const logo = 'https://raw.githubusercontent.com/PokeAPI/media/master/logo/pokeapi.svg?sanitize=true';
     expect(isLogoRequest(logo, 'GET', logo, ORIGIN)).toBe(true);
-    expect(isLogoRequest('https://raw.githubusercontent.com/PokeAPI/media/master/logo/other.svg', 'GET', logo, ORIGIN)).toBe(false);
+    expect(
+      isLogoRequest('https://raw.githubusercontent.com/PokeAPI/media/master/logo/other.svg', 'GET', logo, ORIGIN)
+    ).toBe(false);
     expect(isLogoRequest(`${ORIGIN}/fixtures/logo.svg`, 'GET', '/fixtures/logo.svg', ORIGIN)).toBe(true);
   });
 
@@ -115,7 +124,10 @@ describe('saveForOffline', () => {
       `${PROD_API}pokemon/fernlynx`
     ]);
     // Cross-origin artwork is fetched as an <img> would (no-cors) and kept although opaque.
-    expect(keys(SPRITE_CACHE)).toEqual([`${PROD_SPRITES}/other/official-artwork/1.png`, `${PROD_SPRITES}/other/official-artwork/2.png`]);
+    expect(keys(SPRITE_CACHE)).toEqual([
+      `${PROD_SPRITES}/other/official-artwork/1.png`,
+      `${PROD_SPRITES}/other/official-artwork/2.png`
+    ]);
     expect(fetched.filter((f) => f.url.endsWith('.png')).every((f) => f.mode === 'no-cors')).toBe(true);
   });
 
@@ -142,6 +154,8 @@ describe('saveForOffline', () => {
   test('never throws: no network or no Cache Storage is just "not saved"', async () => {
     const { env } = fakeEnv({});
     await expect(saveForOffline({ name: 'fernlynx', id: 1 }, env)).resolves.toBe(false);
-    await expect(saveForOffline({ name: 'fernlynx', id: 1 }, { ...env, caches: undefined as unknown as CacheStorage })).resolves.toBe(false);
+    await expect(
+      saveForOffline({ name: 'fernlynx', id: 1 }, { ...env, caches: undefined as unknown as CacheStorage })
+    ).resolves.toBe(false);
   });
 });

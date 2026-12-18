@@ -68,7 +68,9 @@ function api(res, segments, query) {
   const [resource, key] = segments;
   switch (resource) {
     case 'pokemon-species':
-      return key ? json(res, data.species(key)) : json(res, data.speciesList(Number(query.get('limit') || 20), Number(query.get('offset') || 0)));
+      return key
+        ? json(res, data.species(key))
+        : json(res, data.speciesList(Number(query.get('limit') || 20), Number(query.get('offset') || 0)));
     case 'pokemon':
       return json(res, key && data.pokemon(key));
     case 'move':

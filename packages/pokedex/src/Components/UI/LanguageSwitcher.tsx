@@ -22,7 +22,9 @@ const LanguageSwitcher: React.FC<{ className?: string }> = ({ className = '' }) 
       <span className="visually-hidden">Language</span>
       <select name="languages" value={language} onChange={(event) => setLanguage(event.target.value)}>
         {languageList.map((entry) => (
-          <option key={entry} value={entry}>{entry}</option>
+          <option key={entry} value={entry}>
+            {entry}
+          </option>
         ))}
       </select>
     </label>

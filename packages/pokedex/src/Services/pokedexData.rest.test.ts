@@ -8,9 +8,11 @@ vi.mock('./PokemonListService', () => ({
 }));
 
 const service = PokemonListService as unknown as Record<'getAll' | 'get' | 'getSpecies', ReturnType<typeof vi.fn>>;
-const httpError = (status?: number) => Object.assign(new Error('request failed'), status ? { response: { status } } : {});
+const httpError = (status?: number) =>
+  Object.assign(new Error('request failed'), status ? { response: { status } } : {});
 /** What axios 0.27 really rejects with when there is no answer: the XHR as `response`, status 0. */
-const xhrNetworkError = () => Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK', response: { status: 0 } });
+const xhrNetworkError = () =>
+  Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK', response: { status: 0 } });
 
 describe('loadCatalog over REST (default)', () => {
   test('reads ids from the species URLs', async () => {
@@ -117,4 +119,3 @@ describe('loadCardTypes over REST (default)', () => {
     await expect(loadCardTypes(['fernlynx'], controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
   });
 });
-

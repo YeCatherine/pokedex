@@ -30,7 +30,11 @@ describe('useCompareModule', () => {
   });
 
   test('after two failures it reports the error; Try again loads a fresh copy', async () => {
-    const load = vi.fn().mockRejectedValueOnce(down()).mockRejectedValueOnce(new CompareLoadError('timeout', 'slow')).mockResolvedValueOnce(MODULE);
+    const load = vi
+      .fn()
+      .mockRejectedValueOnce(down())
+      .mockRejectedValueOnce(new CompareLoadError('timeout', 'slow'))
+      .mockResolvedValueOnce(MODULE);
     const { result } = renderHook(() => useCompareModule(load, 0));
     await waitFor(() => expect(result.current.state).toMatchObject({ status: 'error', error: { kind: 'timeout' } }));
     expect(load).toHaveBeenCalledTimes(2);
@@ -42,7 +46,9 @@ describe('useCompareModule', () => {
   test('does not retry an incompatible module on its own', async () => {
     const load = vi.fn().mockRejectedValue(new CompareLoadError('incompatible', 'v2'));
     const { result } = renderHook(() => useCompareModule(load, 0));
-    await waitFor(() => expect(result.current.state).toMatchObject({ status: 'error', error: { kind: 'incompatible' } }));
+    await waitFor(() =>
+      expect(result.current.state).toMatchObject({ status: 'error', error: { kind: 'incompatible' } })
+    );
     expect(load).toHaveBeenCalledTimes(1);
   });
 
@@ -51,13 +57,18 @@ describe('useCompareModule', () => {
     let answerFirst: (module: CompareModule) => void = () => undefined;
     const first = vi.fn(() => new Promise<CompareModule>((resolve) => (answerFirst = resolve)));
     const second = vi.fn(async () => NEWER);
-    const { result, rerender, unmount } = renderHook(({ load }) => useCompareModule(load, 0), { initialProps: { load: first } });
+    const { result, rerender, unmount } = renderHook(({ load }) => useCompareModule(load, 0), {
+      initialProps: { load: first }
+    });
     rerender({ load: second });
     await waitFor(() => expect(result.current.state).toEqual({ status: 'ready', module: NEWER }));
     await act(async () => answerFirst(MODULE));
     expect(result.current.state).toEqual({ status: 'ready', module: NEWER });
     unmount();
-    expect(renderHook(() => useCompareModule(first, 0)).result.current.state).toEqual({ status: 'ready', module: NEWER });
+    expect(renderHook(() => useCompareModule(first, 0)).result.current.state).toEqual({
+      status: 'ready',
+      module: NEWER
+    });
   });
 
   test('an answer after the page has gone is ignored, and is not retried', async () => {

@@ -22,8 +22,10 @@ type DetailState =
   | { status: 'ready'; detail: PokemonDetail };
 
 /** PokeAPI height is in decimetres and weight in hectograms. */
-const metres = (decimetres: string | number) => `${(Number(decimetres) / 10).toLocaleString('en', { maximumFractionDigits: 1 })} m`;
-const kilograms = (hectograms: string | number) => `${(Number(hectograms) / 10).toLocaleString('en', { maximumFractionDigits: 1 })} kg`;
+const metres = (decimetres: string | number) =>
+  `${(Number(decimetres) / 10).toLocaleString('en', { maximumFractionDigits: 1 })} m`;
+const kilograms = (hectograms: string | number) =>
+  `${(Number(hectograms) / 10).toLocaleString('en', { maximumFractionDigits: 1 })} kg`;
 
 /** One creature: artwork, number, name, types, stats, profile, evolution and moves. */
 const PokemonPage: React.FC = () => {
@@ -52,77 +54,99 @@ const PokemonPage: React.FC = () => {
     return (
       <div className="page detail-page" aria-busy="true">
         <section className="detail-hero detail-hero--loading">
-          <div className="detail-hero__art"><Skeleton height="100%" radius="var(--forma-radius-card)"/></div>
+          <div className="detail-hero__art">
+            <Skeleton height="100%" radius="var(--forma-radius-card)" />
+          </div>
           <div className="detail-hero__text">
-            <Skeleton width="4rem" height="1.5rem"/>
-            <Skeleton width="60%" height="3.5rem"/>
+            <Skeleton width="4rem" height="1.5rem" />
+            <Skeleton width="60%" height="3.5rem" />
           </div>
         </section>
       </div>
     );
   }
   if (state.status === 'error') {
-    return <LoadError title={`Couldn't load "${params.name}"`} error={state.error} onRetry={() => setAttempt(attempt + 1)}/>;
+    return (
+      <LoadError title={`Couldn't load "${params.name}"`} error={state.error} onRetry={() => setAttempt(attempt + 1)} />
+    );
   }
   if (state.status === 'not_found') {
     return (
       <div className="page not-found">
-        <PageState tone="warning" title={`No Pokémon called "${params.name}"`} action={<Link to="/">Back to the list</Link>}/>
+        <PageState
+          tone="warning"
+          title={`No Pokémon called "${params.name}"`}
+          action={<Link to="/">Back to the list</Link>}
+        />
       </div>
     );
   }
 
   const { pokemon, species: pokemonSpecies, warnings } = state.detail;
-  const name = (pokemonSpecies?.names as Array<{ name: string; language?: { name: string } }> | undefined)
-    ?.find(n => n.language?.name === language)?.name || params.name;
+  const name =
+    (pokemonSpecies?.names as Array<{ name: string; language?: { name: string } }> | undefined)?.find(
+      (n) => n.language?.name === language
+    )?.name || params.name;
 
   return (
     <article className="page detail-page pokemon">
-      <BackButton/>
+      <BackButton />
       <section className="detail-hero">
         <div className="detail-hero__art">
-          <PokemonImage pokemon={pokemon} eager decorative className="detail-hero__image pokemon-main-image"/>
+          <PokemonImage pokemon={pokemon} eager decorative className="detail-hero__image pokemon-main-image" />
         </div>
         <div className="detail-hero__text">
           <p className="pokemon-id detail-hero__id">{formatId(pokemon.id)}</p>
           <h1 className="detail-hero__name">{name}</h1>
-          <TypeChips types={pokemon.types.map((t) => t.type.name)} className="pokemon-types"/>
-          {evolution.status === 'ready' && <EvolutionNeighbours stages={evolution.stages} current={pokemon.name}/>}
+          <TypeChips types={pokemon.types.map((t) => t.type.name)} className="pokemon-types" />
+          {evolution.status === 'ready' && <EvolutionNeighbours stages={evolution.stages} current={pokemon.name} />}
           <div className="detail-hero__actions">
-            <CaptureButton pokemon={pokemon}/>
-            <ButtonLink variant="secondary" to={`/compare?names=${pokemon.name}`}>Compare</ButtonLink>
+            <CaptureButton pokemon={pokemon} />
+            <ButtonLink variant="secondary" to={`/compare?names=${pokemon.name}`}>
+              Compare
+            </ButtonLink>
           </div>
         </div>
       </section>
 
-      {warnings.map(warning => (
-        <p key={warning} className="notice notice--warning partial-warning" role="status">{warning}</p>
+      {warnings.map((warning) => (
+        <p key={warning} className="notice notice--warning partial-warning" role="status">
+          {warning}
+        </p>
       ))}
 
       <div className="detail-grid">
         <section className="panel" aria-labelledby="stats-title">
           <h2 id="stats-title">Base stats</h2>
-          <StatTable creature={name} stats={pokemon.stats}/>
+          <StatTable creature={name} stats={pokemon.stats} />
         </section>
 
         <section className="panel" aria-labelledby="profile-title">
           <h2 id="profile-title">Profile</h2>
           <dl className="pokemon-properties facts">
-            <div><dt>Height</dt><dd>{metres(pokemon.height)}</dd></div>
-            <div><dt>Weight</dt><dd>{kilograms(pokemon.weight)}</dd></div>
+            <div>
+              <dt>Height</dt>
+              <dd>{metres(pokemon.height)}</dd>
+            </div>
+            <div>
+              <dt>Weight</dt>
+              <dd>{kilograms(pokemon.weight)}</dd>
+            </div>
           </dl>
           <h3>Abilities</h3>
           <ul className="pokemon-abilities plain-chips">
-            {pokemon.abilities.map(ability => (
-              <li key={ability.ability.name}><Chip label={ability.ability.name}/></li>
+            {pokemon.abilities.map((ability) => (
+              <li key={ability.ability.name}>
+                <Chip label={ability.ability.name} />
+              </li>
             ))}
           </ul>
         </section>
       </div>
 
-      <EvolutionExplorer evolution={evolution} current={pokemon.name}/>
+      <EvolutionExplorer evolution={evolution} current={pokemon.name} />
 
-      <MoveList moves={pokemon.moves}/>
+      <MoveList moves={pokemon.moves} />
     </article>
   );
 };

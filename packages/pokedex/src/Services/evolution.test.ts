@@ -1,6 +1,11 @@
 import { byDepth, ChainLink, describeDetail, flattenChain, neighbours } from './evolution';
 
-const link = (name: string, id: number, evolvesTo: ChainLink[] = [], details: ChainLink['evolution_details'] = []): ChainLink => ({
+const link = (
+  name: string,
+  id: number,
+  evolvesTo: ChainLink[] = [],
+  details: ChainLink['evolution_details'] = []
+): ChainLink => ({
   species: { name, url: `/api/v2/pokemon-species/${id}/` },
   evolution_details: details,
   evolves_to: evolvesTo
@@ -8,11 +13,21 @@ const link = (name: string, id: number, evolvesTo: ChainLink[] = [], details: Ch
 
 // A branching chain like PokeAPI's Wurmple: two second stages, each with its own third stage.
 const CHAIN = link('larva', 1, [
-  link('cocoon-a', 2, [link('moth-a', 4, [], [{ trigger: { name: 'level-up' }, min_level: 10 }])], [{ trigger: { name: 'level-up' }, min_level: 7 }]),
-  link('cocoon-b', 3, [link('moth-b', 5, [], [{ trigger: { name: 'level-up' }, min_level: 10 }])], [
-    { trigger: { name: 'level-up' }, min_level: 7 },
-    { trigger: { name: 'use-item' }, item: { name: 'moon-stone' } }
-  ])
+  link(
+    'cocoon-a',
+    2,
+    [link('moth-a', 4, [], [{ trigger: { name: 'level-up' }, min_level: 10 }])],
+    [{ trigger: { name: 'level-up' }, min_level: 7 }]
+  ),
+  link(
+    'cocoon-b',
+    3,
+    [link('moth-b', 5, [], [{ trigger: { name: 'level-up' }, min_level: 10 }])],
+    [
+      { trigger: { name: 'level-up' }, min_level: 7 },
+      { trigger: { name: 'use-item' }, item: { name: 'moon-stone' } }
+    ]
+  )
 ]);
 
 describe('evolution chain', () => {
@@ -46,8 +61,12 @@ describe('evolution chain', () => {
     expect(describeDetail({ trigger: { name: 'level-up' }, min_level: 16 })).toBe('Level 16');
     expect(describeDetail({ trigger: { name: 'use-item' }, item: { name: 'water-stone' } })).toBe('Use water stone');
     expect(describeDetail({ trigger: { name: 'trade' } })).toBe('Trade');
-    expect(describeDetail({ trigger: { name: 'trade' }, held_item: { name: 'metal-coat' } })).toBe('Trade holding metal coat');
-    expect(describeDetail({ trigger: { name: 'level-up' }, min_happiness: 220, time_of_day: 'day' })).toBe('Level up with high friendship at day');
+    expect(describeDetail({ trigger: { name: 'trade' }, held_item: { name: 'metal-coat' } })).toBe(
+      'Trade holding metal coat'
+    );
+    expect(describeDetail({ trigger: { name: 'level-up' }, min_happiness: 220, time_of_day: 'day' })).toBe(
+      'Level up with high friendship at day'
+    );
     expect(describeDetail({ trigger: { name: 'shed' } })).toBe('Shed');
     expect(describeDetail({})).toBe('');
   });

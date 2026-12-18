@@ -49,7 +49,11 @@ test.beforeEach(async ({ page }) => {
           value: entry.value,
           sources: (entry.sources || []).map((s: any) => {
             const node = s.node as Element | null;
-            return node ? `${node.nodeName.toLowerCase()}.${String(node.className || '').split(' ').join('.')}` : '?';
+            return node
+              ? `${node.nodeName.toLowerCase()}.${String(node.className || '')
+                  .split(' ')
+                  .join('.')}`
+              : '?';
           })
         });
       }

@@ -17,14 +17,18 @@ test.describe('production build assets and service worker', () => {
     expect(sw.status()).toBe(200);
     const fromPrecache = [...(await sw.text()).matchAll(/["']?url["']?:\s*["']([^"']+)["']/g)].map((m) => m[1]);
     expect(fromHtml.length, 'assets referenced by index.html').toBeGreaterThan(3);
-    expect(fromPrecache.filter((url) => /index\.html$/.test(url)), 'app shell in the precache manifest').toHaveLength(1);
+    expect(
+      fromPrecache.filter((url) => /index\.html$/.test(url)),
+      'app shell in the precache manifest'
+    ).toHaveLength(1);
 
     const problems: string[] = [];
     for (const url of new Set([...fromHtml, ...fromPrecache])) {
       const res = await request.get(url);
       const type = res.headers()['content-type'] || '';
       const expected = TYPES.find(([ext]) => ext.test(new URL(url, 'http://x/').pathname));
-      if (res.status() !== 200 || (expected && !expected[1].test(type))) problems.push(`${res.status()} ${type} ${url}`);
+      if (res.status() !== 200 || (expected && !expected[1].test(type)))
+        problems.push(`${res.status()} ${type} ${url}`);
     }
     expect(problems).toEqual([]);
   });

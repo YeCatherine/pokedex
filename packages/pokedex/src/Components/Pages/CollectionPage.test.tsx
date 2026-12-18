@@ -4,7 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import CollectionPage from './CollectionPage';
 
-const renderPage = () => render(<MemoryRouter><CollectionPage/></MemoryRouter>);
+const renderPage = () =>
+  render(
+    <MemoryRouter>
+      <CollectionPage />
+    </MemoryRouter>
+  );
 
 describe('CollectionPage', () => {
   beforeEach(() => window.localStorage.clear());
@@ -16,7 +21,13 @@ describe('CollectionPage', () => {
   });
 
   test('lists captured species and releases one', async () => {
-    window.localStorage.setItem('capturedPokemonList', JSON.stringify([{ id: 1, name: 'fernlynx' }, { id: 27, name: 'cloudseal' }]));
+    window.localStorage.setItem(
+      'capturedPokemonList',
+      JSON.stringify([
+        { id: 1, name: 'fernlynx' },
+        { id: 27, name: 'cloudseal' }
+      ])
+    );
     renderPage();
     expect(screen.getByRole('heading', { level: 1, name: 'Collection' })).toBeInTheDocument();
     expect(screen.getByText('2 species')).toBeInTheDocument();

@@ -1,5 +1,12 @@
 import { afterEach, vi } from 'vitest';
-import { CARD_TYPES_BATCH, CATALOG_PAGE_SIZE, loadCardTypes, loadCatalog, loadPokemonDetail, SPECIES_WARNING } from './pokedexData';
+import {
+  CARD_TYPES_BATCH,
+  CATALOG_PAGE_SIZE,
+  loadCardTypes,
+  loadCatalog,
+  loadPokemonDetail,
+  SPECIES_WARNING
+} from './pokedexData';
 
 vi.mock('../config', async () => ({
   ...(await vi.importActual<typeof import('../config')>('../config')),
@@ -14,7 +21,8 @@ const serve = (...bodies: unknown[]) => {
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 };
-const variablesOf = (fetchMock: ReturnType<typeof serve>) => fetchMock.mock.calls.map((call: any) => JSON.parse(call[1].body).variables);
+const variablesOf = (fetchMock: ReturnType<typeof serve>) =>
+  fetchMock.mock.calls.map((call: any) => JSON.parse(call[1].body).variables);
 
 const page = (offset: number) => {
   const slice = NAMES.slice(offset, offset + CATALOG_PAGE_SIZE);
@@ -61,7 +69,10 @@ describe('loadCatalog over GraphQL', () => {
   });
 
   test('fails with the kind reported by the API', async () => {
-    serve({ data: null, errors: [{ message: 'Upstream is unreachable', path: ['species'], extensions: { code: 'UPSTREAM_UNAVAILABLE' } }] });
+    serve({
+      data: null,
+      errors: [{ message: 'Upstream is unreachable', path: ['species'], extensions: { code: 'UPSTREAM_UNAVAILABLE' } }]
+    });
     await expect(loadCatalog()).rejects.toMatchObject({ kind: 'unavailable' });
   });
 });
@@ -126,7 +137,9 @@ describe('loadCardTypes over GraphQL', () => {
       errors: [{ message: 'down', path: ['pokemons', 1], extensions: { code: 'UPSTREAM_UNAVAILABLE' } }]
     });
     const controller = new AbortController();
-    await expect(loadCardTypes(['fernlynx', 'cloudseal'], controller.signal)).resolves.toEqual({ fernlynx: ['forest', 'earth'] });
+    await expect(loadCardTypes(['fernlynx', 'cloudseal'], controller.signal)).resolves.toEqual({
+      fernlynx: ['forest', 'earth']
+    });
     expect(variablesOf(fetchMock)).toEqual([{ names: ['fernlynx', 'cloudseal'] }]);
     expect((fetchMock.mock.calls[0] as any)[1].signal).toBe(controller.signal);
   });
@@ -145,11 +158,13 @@ describe('loadCardTypes over GraphQL', () => {
 
   test('passes an abort through instead of reporting a network error', async () => {
     const controller = new AbortController();
-    vi.stubGlobal('fetch', vi.fn(async () => {
-      controller.abort();
-      throw new DOMException('The operation was aborted.', 'AbortError');
-    }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        controller.abort();
+        throw new DOMException('The operation was aborted.', 'AbortError');
+      })
+    );
     await expect(loadCardTypes(['fernlynx'], controller.signal)).rejects.toMatchObject({ name: 'AbortError' });
   });
 });
-

@@ -26,7 +26,10 @@ const POKEMON = {
   types: [{ type: { name: 'ice' } }],
   abilities: [{ ability: { name: 'thick-fur' } }],
   moves: [{ move: { name: 'tide-slap' } }],
-  stats: [{ stat: { name: 'hp' }, base_stat: '80' }, { stat: { name: 'special-attack' }, base_stat: '45' }]
+  stats: [
+    { stat: { name: 'hp' }, base_stat: '80' },
+    { stat: { name: 'special-attack' }, base_stat: '45' }
+  ]
 };
 const SPECIES = {
   id: 27,
@@ -43,7 +46,7 @@ const renderAt = (name: string) =>
   render(
     <MemoryRouter initialEntries={[`/pokemon/${name}`]}>
       <Routes>
-        <Route path="/pokemon/:name" element={<PokemonPage/>}/>
+        <Route path="/pokemon/:name" element={<PokemonPage />} />
       </Routes>
     </MemoryRouter>
   );
@@ -68,9 +71,21 @@ describe('PokemonPage', () => {
     load.mockResolvedValue({ pokemon: POKEMON, species: SPECIES, warnings: [] });
     renderAt('cloudseal');
     const table = await screen.findByRole('table', { name: 'Base stats of Cloudseal' });
-    expect(within(table).getAllByRole('columnheader').map((th) => th.textContent)).toEqual(['Stat', 'Value']);
-    expect(within(table).getAllByRole('rowheader').map((th) => th.textContent)).toEqual(['HP', 'Special attack', 'Total']);
-    expect(within(table).getAllByRole('rowheader').every((th) => th.getAttribute('scope') === 'row')).toBe(true);
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((th) => th.textContent)
+    ).toEqual(['Stat', 'Value']);
+    expect(
+      within(table)
+        .getAllByRole('rowheader')
+        .map((th) => th.textContent)
+    ).toEqual(['HP', 'Special attack', 'Total']);
+    expect(
+      within(table)
+        .getAllByRole('rowheader')
+        .every((th) => th.getAttribute('scope') === 'row')
+    ).toBe(true);
     expect(within(table).getByRole('row', { name: 'Total 125' })).toBeInTheDocument();
   });
 

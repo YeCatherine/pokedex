@@ -24,7 +24,9 @@ test.describe('app through pokedex-api', () => {
       if (body?.query?.includes('query CardTypes')) cardTypeRequests.push(body.variables.names);
     });
     await page.goto('');
-    const fernlynx = page.locator('main .pokemon-grid .pokemon-card').filter({ has: page.getByRole('link', { name: 'fernlynx', exact: true }) });
+    const fernlynx = page
+      .locator('main .pokemon-grid .pokemon-card')
+      .filter({ has: page.getByRole('link', { name: 'fernlynx', exact: true }) });
     await expect(fernlynx.locator('.type-chip')).toHaveText(['forest', 'earth']);
     // One request for the 30 cards, one for the spotlight; no per-card REST reads.
     expect(cardTypeRequests.map((names) => names.length).sort((a, b) => a - b)).toEqual([1, 30]);

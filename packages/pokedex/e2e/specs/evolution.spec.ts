@@ -64,7 +64,10 @@ test.describe('evolution explorer', () => {
 
   test('walks a chain and back through the history stack', async ({ page }) => {
     await page.goto('pokemon/fernlynx');
-    for (const [link, name] of [['thornlynx', 'Thornlynx'], ['grovelynx', 'Grovelynx']]) {
+    for (const [link, name] of [
+      ['thornlynx', 'Thornlynx'],
+      ['grovelynx', 'Grovelynx']
+    ]) {
       await explorer(page).getByRole('link', { name: link }).click();
       await expect(h1(page)).toHaveText(name);
     }

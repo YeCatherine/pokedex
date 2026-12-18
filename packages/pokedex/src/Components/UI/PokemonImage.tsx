@@ -19,12 +19,9 @@ export const artworkSources = (pokemon: IPokemonSimpleComponent['pokemon']): str
  * size while the image loads, and each failed source falls back to the next.
  * `decorative` gives it an empty alt where the name is already next to it.
  */
-const PokemonImage: React.FC<IPokemonSimpleComponent & { className?: string; eager?: boolean; decorative?: boolean }> = ({
-  pokemon,
-  className = 'pokemon-main-image',
-  eager = false,
-  decorative = false
-}) => {
+const PokemonImage: React.FC<
+  IPokemonSimpleComponent & { className?: string; eager?: boolean; decorative?: boolean }
+> = ({ pokemon, className = 'pokemon-main-image', eager = false, decorative = false }) => {
   const sources = artworkSources(pokemon);
   const [index, setIndex] = useState(0);
   useEffect(() => setIndex(0), [pokemon.id, pokemon.url]);

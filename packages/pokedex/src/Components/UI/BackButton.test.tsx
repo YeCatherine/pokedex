@@ -9,7 +9,9 @@ const ListPage = () => {
   return (
     <>
       <h1>List</h1>
-      <button type="button" onClick={() => navigate('/pokemon/x')}>open</button>
+      <button type="button" onClick={() => navigate('/pokemon/x')}>
+        open
+      </button>
     </>
   );
 };
@@ -19,8 +21,16 @@ describe('BackButton', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <Routes>
-          <Route path="/" element={<ListPage/>}/>
-          <Route path="/pokemon/:name" element={<><h1>Detail</h1><BackButton/></>}/>
+          <Route path="/" element={<ListPage />} />
+          <Route
+            path="/pokemon/:name"
+            element={
+              <>
+                <h1>Detail</h1>
+                <BackButton />
+              </>
+            }
+          />
         </Routes>
       </MemoryRouter>
     );
@@ -34,7 +44,7 @@ describe('BackButton', () => {
   test('links to Explore on the first page of a visit', () => {
     render(
       <MemoryRouter initialEntries={['/pokemon/x']}>
-        <BackButton/>
+        <BackButton />
       </MemoryRouter>
     );
     expect(screen.getByRole('link', { name: 'Back to Explore' })).toHaveAttribute('href', '/');

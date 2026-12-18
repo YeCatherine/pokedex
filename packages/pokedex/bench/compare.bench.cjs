@@ -69,8 +69,14 @@ const targetsFrom = (args) => {
   const chunk = byLabel(args.chunk);
   return (args.target || []).map((value) => {
     const [label, origin] = Object.entries(byLabel([value]))[0];
-    if (!label || !/^https?:\/\/[^/]+$/.test(origin)) throw new Error(`--target must be label=http://host:port, got "${value}"`);
-    return { label, origin, allowed: [origin, ...(allow[label] ? allow[label].split(',') : [])], chunk: chunk[label] || DEFAULT_CHUNK };
+    if (!label || !/^https?:\/\/[^/]+$/.test(origin))
+      throw new Error(`--target must be label=http://host:port, got "${value}"`);
+    return {
+      label,
+      origin,
+      allowed: [origin, ...(allow[label] ? allow[label].split(',') : [])],
+      chunk: chunk[label] || DEFAULT_CHUNK
+    };
   });
 };
 
@@ -92,7 +98,10 @@ const spread = (values) => {
 
 /** Median and spread of every metric over the kept runs. */
 const summarise = (runs) => ({
-  median: { ...Object.fromEntries(METRIC_KEYS.map((k) => [k, median(runs.map((r) => r[k]))])), featureBytes: runs[0] ? runs[0].featureBytes : null },
+  median: {
+    ...Object.fromEntries(METRIC_KEYS.map((k) => [k, median(runs.map((r) => r[k]))])),
+    featureBytes: runs[0] ? runs[0].featureBytes : null
+  },
   spread: Object.fromEntries(METRIC_KEYS.map((k) => [k, spread(runs.map((r) => r[k]))]))
 });
 
@@ -101,7 +110,11 @@ module.exports = { parseArgs, targetsFrom, roundOrder, median, spread, summarise
 // Browser side ----------------------------------------------------------------
 
 const newPage = async (browser, target, leaked) => {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 1,
+    serviceWorkers: 'block'
+  });
   const page = await context.newPage();
   await page.route('**/*', (route) => {
     const url = route.request().url();
@@ -112,22 +125,34 @@ const newPage = async (browser, target, leaked) => {
   await page.addInitScript(() => {
     window.__lcp = 0;
     window.__cls = 0;
-    new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lcp = e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true });
-    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) window.__lcp = e.startTime;
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
+    }).observe({ type: 'layout-shift', buffered: true });
   });
   return { context, page };
 };
 
 /** performance.now() at which `selector` matches `count` elements with a digit in their text. */
 const waitTime = (page, selector, count) =>
-  page.evaluate(([sel, n]) => new Promise((resolve) => {
-    const done = () => [...document.querySelectorAll(sel)].filter((el) => /\d/.test(el.textContent || '')).length >= n;
-    if (done()) return resolve(performance.now());
-    const observer = new MutationObserver(() => {
-      if (done()) { observer.disconnect(); resolve(performance.now()); }
-    });
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-  }), [selector, count]);
+  page.evaluate(
+    ([sel, n]) =>
+      new Promise((resolve) => {
+        const done = () =>
+          [...document.querySelectorAll(sel)].filter((el) => /\d/.test(el.textContent || '')).length >= n;
+        if (done()) return resolve(performance.now());
+        const observer = new MutationObserver(() => {
+          if (done()) {
+            observer.disconnect();
+            resolve(performance.now());
+          }
+        });
+        observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      }),
+    [selector, count]
+  );
 
 const measure = async (browser, target) => {
   const leaked = [];
@@ -139,20 +164,28 @@ const measure = async (browser, target) => {
     await page.goto(`${target.origin}/pokedex/compare?names=${NAMES.join(',')}`);
     run.tableReadyMs = +(await waitTime(page, 'main tfoot td', 3)).toFixed(1);
     await page.waitForTimeout(300);
-    Object.assign(run, await page.evaluate((pattern) => {
-      const scripts = performance.getEntriesByType('resource').filter((e) => e.initiatorType === 'script' || /\.m?js(\?|$)/.test(e.name));
-      const feature = scripts.filter((e) => new RegExp(pattern).test(e.name));
-      return {
-        featureScriptMs: feature.length ? +Math.max(...feature.map((e) => e.responseEnd)).toFixed(1) : null,
-        featureBytes: { encoded: feature.reduce((s, e) => s + e.encodedBodySize, 0), decoded: feature.reduce((s, e) => s + e.decodedBodySize, 0) },
-        routeJsBytes: scripts.reduce((s, e) => s + e.encodedBodySize, 0),
-        // Cross-origin files served without Timing-Allow-Origin report size 0: their bytes are missing above.
-        unsized: scripts.filter((e) => e.decodedBodySize === 0).map((e) => e.name),
-        fcp: +((performance.getEntriesByName('first-contentful-paint')[0] || {}).startTime || 0).toFixed(1),
-        lcp: +window.__lcp.toFixed(1),
-        cls: +window.__cls.toFixed(4)
-      };
-    }, target.chunk));
+    Object.assign(
+      run,
+      await page.evaluate((pattern) => {
+        const scripts = performance
+          .getEntriesByType('resource')
+          .filter((e) => e.initiatorType === 'script' || /\.m?js(\?|$)/.test(e.name));
+        const feature = scripts.filter((e) => new RegExp(pattern).test(e.name));
+        return {
+          featureScriptMs: feature.length ? +Math.max(...feature.map((e) => e.responseEnd)).toFixed(1) : null,
+          featureBytes: {
+            encoded: feature.reduce((s, e) => s + e.encodedBodySize, 0),
+            decoded: feature.reduce((s, e) => s + e.decodedBodySize, 0)
+          },
+          routeJsBytes: scripts.reduce((s, e) => s + e.encodedBodySize, 0),
+          // Cross-origin files served without Timing-Allow-Origin report size 0: their bytes are missing above.
+          unsized: scripts.filter((e) => e.decodedBodySize === 0).map((e) => e.name),
+          fcp: +((performance.getEntriesByName('first-contentful-paint')[0] || {}).startTime || 0).toFixed(1),
+          lcp: +window.__lcp.toFixed(1),
+          cls: +window.__cls.toFixed(4)
+        };
+      }, target.chunk)
+    );
     await context.close();
   }
 
@@ -213,7 +246,13 @@ const main = async () => {
   for (const target of targets) {
     const result = {
       label: target.label,
-      settings: { ...settings, origin: target.origin, allowed: target.allowed, featureScript: target.chunk, measuredWith: targets.map((t) => t.label) },
+      settings: {
+        ...settings,
+        origin: target.origin,
+        allowed: target.allowed,
+        featureScript: target.chunk,
+        measuredWith: targets.map((t) => t.label)
+      },
       runs: kept[target.label],
       ...summarise(kept[target.label])
     };

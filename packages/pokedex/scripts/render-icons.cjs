@@ -23,7 +23,9 @@ const OUTPUTS = [
   for (const { source, file, size, transparent } of OUTPUTS) {
     const page = await browser.newPage({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
     const svg = fs.readFileSync(path.join(DIR, source), 'utf8');
-    await page.setContent(`<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`);
+    await page.setContent(
+      `<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`
+    );
     await page.screenshot({ path: path.join(DIR, file), omitBackground: transparent });
     await page.close();
     console.log(`${file} ${size}x${size}`);

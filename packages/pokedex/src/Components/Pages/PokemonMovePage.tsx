@@ -46,7 +46,10 @@ const PokemonMovePage: React.FC = () => {
     let current = true;
     setState({ status: 'loading' });
     loadMove(params.name)
-      .then((move) => current && setState(move ? { status: 'ready', move: move as unknown as Move } : { status: 'not_found' }))
+      .then(
+        (move) =>
+          current && setState(move ? { status: 'ready', move: move as unknown as Move } : { status: 'not_found' })
+      )
       .catch((error) => current && setState({ status: 'error', error: toDataError(error) }));
     return () => {
       current = false;
@@ -54,12 +57,18 @@ const PokemonMovePage: React.FC = () => {
   }, [params.name, attempt]);
 
   if (state.status === 'error') {
-    return <LoadError title={`Couldn't load "${params.name}"`} error={state.error} onRetry={() => setAttempt(attempt + 1)}/>;
+    return (
+      <LoadError title={`Couldn't load "${params.name}"`} error={state.error} onRetry={() => setAttempt(attempt + 1)} />
+    );
   }
   if (state.status === 'not_found') {
     return (
       <div className="page not-found">
-        <PageState tone="warning" title={`No move called "${params.name}"`} action={<Link to="/">Back to the list</Link>}/>
+        <PageState
+          tone="warning"
+          title={`No move called "${params.name}"`}
+          action={<Link to="/">Back to the list</Link>}
+        />
       </div>
     );
   }
@@ -78,26 +87,34 @@ const PokemonMovePage: React.FC = () => {
         <section className="panel">
           {effect && <p className="move-effect">{effect}</p>}
           <dl className="facts move-facts">
-            <div><dt>Power</dt><dd className="move-power">{move.power ?? '—'}</dd></div>
+            <div>
+              <dt>Power</dt>
+              <dd className="move-power">{move.power ?? '—'}</dd>
+            </div>
             {FACTS.map(([key, label]) => (
-              <div key={key}><dt>{label}</dt><dd>{(move[key] as Named)?.name ?? '—'}</dd></div>
+              <div key={key}>
+                <dt>{label}</dt>
+                <dd>{(move[key] as Named)?.name ?? '—'}</dd>
+              </div>
             ))}
           </dl>
         </section>
       ) : (
         <section className="panel" aria-busy="true">
-          <Skeleton height="1.25rem"/>
-          <Skeleton width="60%" height="1.25rem"/>
+          <Skeleton height="1.25rem" />
+          <Skeleton width="60%" height="1.25rem" />
         </section>
       )}
       <section aria-labelledby="learners-title">
-        <h2 id="learners-title" className="section-title">Learned by</h2>
+        <h2 id="learners-title" className="section-title">
+          Learned by
+        </h2>
         {!move ? (
-          <PokemonGrid pokemons={[]} loading placeholders={4}/>
+          <PokemonGrid pokemons={[]} loading placeholders={4} />
         ) : learners.length ? (
-          <PokemonGrid pokemons={learners}/>
+          <PokemonGrid pokemons={learners} />
         ) : (
-          <EmptyState title="No species learn this move"/>
+          <EmptyState title="No species learn this move" />
         )}
       </section>
     </article>

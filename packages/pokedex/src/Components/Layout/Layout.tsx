@@ -24,16 +24,20 @@ const Layout: React.FC<Props> = ({ className = '', children }) => {
   return (
     <MyGlobalContext.Provider value={{ language, setLanguage }}>
       <ToastProvider>
-        <UpdatePrompt/>
+        <UpdatePrompt />
         <Router basename={'/pokedex'}>
-          <ScrollMemory/>
+          <ScrollMemory />
           <div className={`app-shell ${className}`.trim()}>
-            <a className="skip-link" href="#main">Skip to content</a>
-            <Header/>
-            <OfflineBanner message={OFFLINE_MESSAGE}/>
-            <main id="main" tabIndex={-1}>{children}</main>
-            <Footer/>
-            <BottomNav/>
+            <a className="skip-link" href="#main">
+              Skip to content
+            </a>
+            <Header />
+            <OfflineBanner message={OFFLINE_MESSAGE} />
+            <main id="main" tabIndex={-1}>
+              {children}
+            </main>
+            <Footer />
+            <BottomNav />
           </div>
         </Router>
       </ToastProvider>

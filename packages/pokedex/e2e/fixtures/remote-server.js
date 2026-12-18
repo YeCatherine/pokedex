@@ -41,7 +41,8 @@ const send = (res, status, type, body) => {
 
 const serveFile = (req, res, pathname) => {
   const file = path.join(ROOT, path.normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, ''));
-  if (!file.startsWith(ROOT) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, 'text/plain', 'Not found');
+  if (!file.startsWith(ROOT) || !fs.existsSync(file) || !fs.statSync(file).isFile())
+    return send(res, 404, 'text/plain', 'Not found');
   return send(res, 200, MIME[path.extname(file)] || 'application/octet-stream', fs.readFileSync(file));
 };
 
@@ -60,7 +61,8 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  if (FAULTS_ENABLED && pathname === '/__remote/requests') return send(res, 200, 'application/json', JSON.stringify(requests));
+  if (FAULTS_ENABLED && pathname === '/__remote/requests')
+    return send(res, 200, 'application/json', JSON.stringify(requests));
 
   requests.push(pathname);
   if (mode.mode === 'down') return req.socket.destroy();

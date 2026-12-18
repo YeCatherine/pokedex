@@ -6,7 +6,9 @@ import { useEvolutionChain } from './useEvolutionChain';
 vi.mock('../Services/PokemonListService', () => ({ default: { getEvolutionChain: vi.fn() } }));
 const get = PokemonListService.getEvolutionChain as unknown as ReturnType<typeof vi.fn>;
 
-const chain = (name: string) => ({ data: { chain: { species: { name, url: '/api/v2/pokemon-species/1/' }, evolves_to: [] } } });
+const chain = (name: string) => ({
+  data: { chain: { species: { name, url: '/api/v2/pokemon-species/1/' }, evolves_to: [] } }
+});
 
 describe('useEvolutionChain', () => {
   beforeEach(() => {
@@ -24,8 +26,12 @@ describe('useEvolutionChain', () => {
 
   test('cancels the previous request, so a late answer never shows another chain', async () => {
     const pending: Array<{ resolve: (v: unknown) => void; signal: AbortSignal }> = [];
-    get.mockImplementation((_id: number, { signal }: { signal: AbortSignal }) => new Promise((resolve) => pending.push({ resolve, signal })));
-    const { result, rerender } = renderHook(({ url }) => useEvolutionChain(url), { initialProps: { url: '/api/v2/evolution-chain/1/' } });
+    get.mockImplementation(
+      (_id: number, { signal }: { signal: AbortSignal }) => new Promise((resolve) => pending.push({ resolve, signal }))
+    );
+    const { result, rerender } = renderHook(({ url }) => useEvolutionChain(url), {
+      initialProps: { url: '/api/v2/evolution-chain/1/' }
+    });
     rerender({ url: '/api/v2/evolution-chain/3/' });
     expect(pending[0].signal.aborted).toBe(true);
     await act(async () => pending[1].resolve(chain('ripplet')));

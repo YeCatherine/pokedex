@@ -11,7 +11,10 @@ import { COMPARE_REMOTE_TIMEOUT_MS } from '../config';
 export type CompareLoadErrorKind = 'unavailable' | 'timeout' | 'incompatible';
 
 export class CompareLoadError extends Error {
-  constructor(readonly kind: CompareLoadErrorKind, message: string) {
+  constructor(
+    readonly kind: CompareLoadErrorKind,
+    message: string
+  ) {
     super(message);
     this.name = 'CompareLoadError';
   }
@@ -25,7 +28,10 @@ export const checkCompareModule = (value: unknown): CompareModule => {
   const module = value as Partial<CompareModule> | null;
   const version = module?.COMPARE_CONTRACT_VERSION;
   if (!isCompatibleVersion(version)) {
-    throw new CompareLoadError('incompatible', `Compare implements contract ${String(version)}, this app needs a compatible version`);
+    throw new CompareLoadError(
+      'incompatible',
+      `Compare implements contract ${String(version)}, this app needs a compatible version`
+    );
   }
   if (typeof module?.default !== 'function' && typeof module?.default !== 'object') {
     throw new CompareLoadError('incompatible', 'Compare module has no component');
@@ -42,10 +48,16 @@ export const createCompareLoader =
   (options: { fresh: boolean }): Promise<CompareModule> => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new CompareLoadError('timeout', `Compare did not load within ${timeoutMs} ms`)), timeoutMs);
+      timer = setTimeout(
+        () => reject(new CompareLoadError('timeout', `Compare did not load within ${timeoutMs} ms`)),
+        timeoutMs
+      );
     });
     const load = source(options).catch((error: unknown) => {
-      throw new CompareLoadError('unavailable', `Compare could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+      throw new CompareLoadError(
+        'unavailable',
+        `Compare could not be loaded: ${error instanceof Error ? error.message : String(error)}`
+      );
     });
     return Promise.race([load, timeout])
       .finally(() => clearTimeout(timer))
@@ -58,7 +70,10 @@ export const createCompareLoader =
  * runtime in the local build, no local Compare chunk in the remote one).
  */
 const fromBuild: CompareSource = import.meta.env.REACT_APP_COMPARE_REMOTE_URL
-  ? ({ fresh }) => import('./compareRemote').then((remote) => remote.loadRemoteCompare(import.meta.env.REACT_APP_COMPARE_REMOTE_URL as string, fresh))
+  ? ({ fresh }) =>
+      import('./compareRemote').then((remote) =>
+        remote.loadRemoteCompare(import.meta.env.REACT_APP_COMPARE_REMOTE_URL as string, fresh)
+      )
   : () => import('../features/compare');
 
 /**

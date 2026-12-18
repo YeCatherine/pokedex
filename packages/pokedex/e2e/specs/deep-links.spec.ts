@@ -61,7 +61,9 @@ const ROUTES = [
 
 test.describe('production build deep links', () => {
   for (const route of ROUTES) {
-    test(`${route.name} survives a direct load and a reload with every asset served correctly`, async ({ page }, testInfo) => {
+    test(`${route.name} survives a direct load and a reload with every asset served correctly`, async ({
+      page
+    }, testInfo) => {
       const entries = await recordNetwork(page, async () => {
         await page.goto(route.path);
         await route.check(page);
@@ -75,7 +77,9 @@ test.describe('production build deep links', () => {
 
       const failed = entries.filter((e) => e.status >= 400);
       expect(failed, 'responses with an error status').toEqual([]);
-      const wrongType = entries.filter((e) => EXPECTED_CONTENT[e.type] && !EXPECTED_CONTENT[e.type].test(e.contentType));
+      const wrongType = entries.filter(
+        (e) => EXPECTED_CONTENT[e.type] && !EXPECTED_CONTENT[e.type].test(e.contentType)
+      );
       expect(wrongType, 'assets served with the wrong content type (e.g. the SPA fallback)').toEqual([]);
       expect(entries.filter((e) => e.type === 'document').map((e) => e.status)).toEqual([200, 200]);
     });

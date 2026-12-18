@@ -8,16 +8,35 @@ import type { EvolutionState } from '../../Hooks/useEvolutionChain';
 
 const creatureLink = (name: string) => `/pokemon/${name}`;
 
-const EvolutionNode: React.FC<{ stage: EvolutionStage; current: boolean; showFrom: boolean }> = ({ stage, current, showFrom }) => (
-  <div className={`evolution-node${current ? ' evolution-node--current' : ''}`} aria-current={current ? 'page' : undefined}>
-    <PokemonImage pokemon={{ name: stage.name, id: stage.id, url: '' } as never} decorative className="evolution-node__image"/>
+const EvolutionNode: React.FC<{ stage: EvolutionStage; current: boolean; showFrom: boolean }> = ({
+  stage,
+  current,
+  showFrom
+}) => (
+  <div
+    className={`evolution-node${current ? ' evolution-node--current' : ''}`}
+    aria-current={current ? 'page' : undefined}
+  >
+    <PokemonImage
+      pokemon={{ name: stage.name, id: stage.id, url: '' } as never}
+      decorative
+      className="evolution-node__image"
+    />
     <div className="evolution-node__text">
       <p className="pokemon-id">{formatId(stage.id)}</p>
       <p className="pokemon-name">
-        {current ? stage.name : <Link className="evolution-node__link" to={creatureLink(stage.name)}>{stage.name}</Link>}
+        {current ? (
+          stage.name
+        ) : (
+          <Link className="evolution-node__link" to={creatureLink(stage.name)}>
+            {stage.name}
+          </Link>
+        )}
       </p>
       {stage.condition && (
-        <p className="evolution-node__condition">{showFrom && stage.from ? `${stage.condition} from ${stage.from}` : stage.condition}</p>
+        <p className="evolution-node__condition">
+          {showFrom && stage.from ? `${stage.condition} from ${stage.from}` : stage.condition}
+        </p>
       )}
     </div>
   </div>
@@ -36,14 +55,18 @@ interface ExplorerProps {
 const EvolutionExplorer: React.FC<ExplorerProps> = ({ evolution, current }) => {
   if (evolution.status === 'loading') {
     // Nothing to show yet; marks the page as still loading for scroll restoration.
-    return <div className="evolution-pending" aria-busy="true" hidden/>;
+    return <div className="evolution-pending" aria-busy="true" hidden />;
   }
   if (evolution.status === 'error') {
     return (
       <section className="panel evolution" aria-labelledby="evolution-title">
         <h2 id="evolution-title">Evolution</h2>
-        <p className="muted" role="status">The evolution chain could not be loaded.</p>
-        <Button variant="secondary" size="sm" onPress={evolution.retry}>Try again</Button>
+        <p className="muted" role="status">
+          The evolution chain could not be loaded.
+        </p>
+        <Button variant="secondary" size="sm" onPress={evolution.retry}>
+          Try again
+        </Button>
       </section>
     );
   }
@@ -64,7 +87,7 @@ const EvolutionExplorer: React.FC<ExplorerProps> = ({ evolution, current }) => {
               <ul className="evolution-stage__members">
                 {row.map((stage) => (
                   <li key={stage.name}>
-                    <EvolutionNode stage={stage} current={stage.name === current} showFrom={showFrom}/>
+                    <EvolutionNode stage={stage} current={stage.name === current} showFrom={showFrom} />
                   </li>
                 ))}
               </ul>

@@ -9,7 +9,8 @@ import type { PokemonSummary } from '../../Types/IPokemonSimpleComponent';
 import { getIdFromURL } from '../../Services/Common';
 
 /** "#007" style number, or empty when the id is unknown. */
-export const formatId = (id?: number): string => (typeof id === 'number' && !Number.isNaN(id) ? `#${String(id).padStart(3, '0')}` : '');
+export const formatId = (id?: number): string =>
+  typeof id === 'number' && !Number.isNaN(id) ? `#${String(id).padStart(3, '0')}` : '';
 
 export const pokemonId = (pokemon: Pick<IPokemonData, 'id' | 'url'>): number | undefined =>
   typeof pokemon.id === 'number' ? pokemon.id : getIdFromURL(pokemon.url);
@@ -31,16 +32,18 @@ const PokemonCard: React.FC<PokemonCardProps> = ({ pokemon, types, headingLevel 
   return (
     <Card as="article" interactive className="pokemon-card">
       <div className="pokemon-card__media">
-        <PokemonImage pokemon={pokemon} decorative/>
+        <PokemonImage pokemon={pokemon} decorative />
       </div>
       <div className="pokemon-card__body">
         <p className="pokemon-id">{formatId(pokemonId(pokemon))}</p>
         <Heading className="pokemon-name">
-          <Link className="pokemon-card__link" to={`/pokemon/${pokemon.name}`}>{pokemon.name}</Link>
+          <Link className="pokemon-card__link" to={`/pokemon/${pokemon.name}`}>
+            {pokemon.name}
+          </Link>
         </Heading>
-        <div className="pokemon-card__types">{types && <TypeChips types={types}/>}</div>
+        <div className="pokemon-card__types">{types && <TypeChips types={types} />}</div>
       </div>
-      <CaptureButton pokemon={pokemon}/>
+      <CaptureButton pokemon={pokemon} />
     </Card>
   );
 };

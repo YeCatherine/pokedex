@@ -41,11 +41,13 @@ const StatTable: React.FC<StatTableProps> = ({ creature, stats }) => {
       <tbody>
         {stats.map((s) => (
           <tr key={s.stat.name} className="stat">
-            <th scope="row" className="stat__name">{statLabel(s.stat.name)}</th>
+            <th scope="row" className="stat__name">
+              {statLabel(s.stat.name)}
+            </th>
             <td className="stat__cell">
               <span className="stat__value">{s.base_stat}</span>
               <span className="stat__bar" aria-hidden="true">
-                <span style={{ width: `${Math.min(100, (Number(s.base_stat) / MAX_BASE_STAT) * 100)}%` }}/>
+                <span style={{ width: `${Math.min(100, (Number(s.base_stat) / MAX_BASE_STAT) * 100)}%` }} />
               </span>
             </td>
           </tr>
@@ -53,7 +55,9 @@ const StatTable: React.FC<StatTableProps> = ({ creature, stats }) => {
       </tbody>
       <tfoot>
         <tr>
-          <th scope="row" className="stat__name">Total</th>
+          <th scope="row" className="stat__name">
+            Total
+          </th>
           <td className="stat__cell">
             <span className="stat__value">{total}</span>
           </td>

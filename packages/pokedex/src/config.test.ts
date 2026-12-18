@@ -19,9 +19,7 @@ describe('config', () => {
       REACT_APP_RANDOM_SEED: ''
     });
     expect(config.API_BASE_URL).toBe('https://pokeapi.co/api/v2/');
-    expect(config.SPRITE_BASE_URL).toBe(
-      'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
-    );
+    expect(config.SPRITE_BASE_URL).toBe('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon');
     expect(config.RANDOM_SEED).toBeUndefined();
   });
 

@@ -92,7 +92,10 @@ const moveDef = (name) => (name === SHARED_MOVE[0] ? SHARED_MOVE : Object.values
 const movesOf = ([, , , types]) => [...new Set(types.map((t) => MOVES[t][0]).concat(SHARED_MOVE[0]))];
 
 function speciesList(limit, offset = 0) {
-  const results = CREATURES.slice(offset, offset + limit).map(([id, name]) => ({ name, url: api(`pokemon-species/${id}`) }));
+  const results = CREATURES.slice(offset, offset + limit).map(([id, name]) => ({
+    name,
+    url: api(`pokemon-species/${id}`)
+  }));
   return { count: CREATURES.length, next: null, previous: null, results };
 }
 
@@ -141,7 +144,15 @@ function species(key) {
   };
 }
 
-const EMPTY_DETAIL = { item: null, held_item: null, min_level: null, min_happiness: null, known_move: null, time_of_day: '', location: null };
+const EMPTY_DETAIL = {
+  item: null,
+  held_item: null,
+  min_level: null,
+  min_happiness: null,
+  known_move: null,
+  time_of_day: '',
+  location: null
+};
 
 function evolutionChain(chainId) {
   const members = CREATURES.filter((c) => String(c[4]) === String(chainId));
@@ -149,7 +160,8 @@ function evolutionChain(chainId) {
   const parentOf = (member) => member[5] || (members[members.indexOf(member) - 1] || [])[1];
   const detail = (member, depth) => {
     const custom = member[6];
-    if (custom) return { ...EMPTY_DETAIL, trigger: { name: custom.trigger }, item: custom.item ? { name: custom.item } : null };
+    if (custom)
+      return { ...EMPTY_DETAIL, trigger: { name: custom.trigger }, item: custom.item ? { name: custom.item } : null };
     return { ...EMPTY_DETAIL, trigger: { name: 'level-up' }, min_level: 6 + depth * 12 };
   };
   const link = (member, depth) => ({

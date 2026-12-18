@@ -5,10 +5,13 @@ import type { Page, TestInfo } from '@playwright/test';
 /** The main journeys, once per theme, with a screenshot of every step. */
 const shot = async (page: Page, info: TestInfo, theme: string, step: string) => {
   const dir = process.env.MATRIX_SHOTS;
-  if (dir) await page.screenshot({ path: path.join(dir, `${info.project.name}-${theme}-${step}.png`), fullPage: false });
+  if (dir)
+    await page.screenshot({ path: path.join(dir, `${info.project.name}-${theme}-${step}.png`), fullPage: false });
 };
 const noSidewaysScroll = async (page: Page) =>
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  ).toBeLessThanOrEqual(1);
 
 for (const theme of ['dark', 'light']) {
   test(`explore, search, detail, capture, collection and compare in the ${theme} theme`, async ({ page }, info) => {
@@ -29,7 +32,10 @@ for (const theme of ['dark', 'light']) {
     await noSidewaysScroll(page);
     await shot(page, info, theme, '3-detail');
 
-    await page.getByRole('button', { name: /Capture fernlynx/i }).first().click();
+    await page
+      .getByRole('button', { name: /Capture fernlynx/i })
+      .first()
+      .click();
     await page.goto('collection');
     await expect(page.locator('main .pokemon-card')).toHaveCount(1);
     await shot(page, info, theme, '4-collection');

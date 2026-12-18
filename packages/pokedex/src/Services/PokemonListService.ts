@@ -16,7 +16,10 @@ const getAll = (): Promise<AxiosResponse<{ results: NamedResource[] }>> => {
  *
  * @param {Number} id The name of pokemon.
  */
-const getEvolutionChain = (id: number, config?: { signal?: AbortSignal }): Promise<AxiosResponse<{ chain?: unknown }>> => {
+const getEvolutionChain = (
+  id: number,
+  config?: { signal?: AbortSignal }
+): Promise<AxiosResponse<{ chain?: unknown }>> => {
   return http.get(`/evolution-chain/${id}`, config);
 };
 

@@ -39,11 +39,32 @@ type ButtonLinkProps = Pick<LinkProps, 'to'> & {
 };
 
 /** A router link styled as a Forma Button (same classes and data attributes). */
-export const ButtonLink: React.FC<ButtonLinkProps> = ({ variant = 'primary', size = 'md', iconStart, iconEnd, className, to, children }) => (
-  <Link to={to} className={['forma-button', 'forma-focusable', className].filter(Boolean).join(' ')} data-variant={variant} data-size={size}>
-    {iconStart && <span className="forma-button-icon" aria-hidden="true">{iconStart}</span>}
+export const ButtonLink: React.FC<ButtonLinkProps> = ({
+  variant = 'primary',
+  size = 'md',
+  iconStart,
+  iconEnd,
+  className,
+  to,
+  children
+}) => (
+  <Link
+    to={to}
+    className={['forma-button', 'forma-focusable', className].filter(Boolean).join(' ')}
+    data-variant={variant}
+    data-size={size}
+  >
+    {iconStart && (
+      <span className="forma-button-icon" aria-hidden="true">
+        {iconStart}
+      </span>
+    )}
     <span className="forma-button-label">{children}</span>
-    {iconEnd && <span className="forma-button-icon" aria-hidden="true">{iconEnd}</span>}
+    {iconEnd && (
+      <span className="forma-button-icon" aria-hidden="true">
+        {iconEnd}
+      </span>
+    )}
   </Link>
 );
 
@@ -70,4 +91,6 @@ export const PageState: React.FC<PageStateProps> = ({ title, description, action
 );
 
 /** Visually hidden text for screen readers. */
-export const VisuallyHidden: React.FC<{ children: React.ReactNode }> = ({ children }) => <span className="visually-hidden">{children}</span>;
+export const VisuallyHidden: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <span className="visually-hidden">{children}</span>
+);

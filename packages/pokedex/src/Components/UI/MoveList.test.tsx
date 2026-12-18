@@ -8,7 +8,7 @@ const moves = (names: string[]) => names.map((name) => ({ move: { name } }));
 const renderList = (names: string[]) =>
   render(
     <MemoryRouter>
-      <MoveList moves={moves(names)}/>
+      <MoveList moves={moves(names)} />
     </MemoryRouter>
   );
 

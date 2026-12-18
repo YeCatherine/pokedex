@@ -38,7 +38,10 @@ export const applyUpdate = (): void => {
  * already had one. The first install also changes the controller (the
  * worker claims open pages), and must not reload.
  */
-export const reloadWhenControllerChanges = (container: ServiceWorkerContainer, reload: () => void = () => window.location.reload()): void => {
+export const reloadWhenControllerChanges = (
+  container: ServiceWorkerContainer,
+  reload: () => void = () => window.location.reload()
+): void => {
   let controlled = !!container.controller;
   let reloading = false;
   container.addEventListener('controllerchange', () => {

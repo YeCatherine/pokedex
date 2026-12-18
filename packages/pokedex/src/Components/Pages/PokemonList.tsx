@@ -24,7 +24,7 @@ export const matchesQuery = (pokemon: IPokemonData, query: string): boolean => {
 /** Types under the spotlight's name. */
 const SpotlightTypes: React.FC<{ name: string }> = ({ name }) => {
   const types = useCardTypes(useMemo(() => [name], [name]))[name];
-  return types ? <TypeChips types={types}/> : null;
+  return types ? <TypeChips types={types} /> : null;
 };
 
 /** Explore: the spotlight, then every species with search and sort (both in the URL). */
@@ -43,14 +43,16 @@ const PokemonList: React.FC = () => {
   const remaining = results.length - visible.length;
 
   if (error) {
-    return <LoadError title="Couldn't load the Pokédex" error={error} onRetry={retry}/>;
+    return <LoadError title="Couldn't load the Pokédex" error={error} onRetry={retry} />;
   }
 
   return (
     <div className="page explore-page">
       <h1 className="visually-hidden">Explore species</h1>
       {/* While searching, results come first (on a phone the hero would fill the screen). */}
-      {!query.trim() && <NotCapturedPokemon pokemons={pokemons} renderTypes={(pokemon) => <SpotlightTypes name={pokemon.name}/>}/>}
+      {!query.trim() && (
+        <NotCapturedPokemon pokemons={pokemons} renderTypes={(pokemon) => <SpotlightTypes name={pokemon.name} />} />
+      )}
       <section className="results" aria-labelledby="results-title">
         <div className="toolbar">
           <h2 id="results-title" className="toolbar__title">
@@ -58,29 +60,48 @@ const PokemonList: React.FC = () => {
           </h2>
           <label className="search-field">
             <VisuallyHidden>Search species</VisuallyHidden>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <circle cx="11" cy="11" r="7"/>
-              <path d="M20 20l-3.5-3.5"/>
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
             </svg>
-            <input type="search" placeholder="Search species…" value={query} onChange={(e) => setQuery(e.target.value)}/>
+            <input
+              type="search"
+              placeholder="Search species…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
           </label>
           <label className="select-field">
             <span className="select-field__label">Sort</span>
             <select value={sort} onChange={(e) => setSort(e.target.value as SortId)}>
               {(Object.keys(SORTS) as SortId[]).map((value) => (
-                <option key={value} value={value}>{SORTS[value].label}</option>
+                <option key={value} value={value}>
+                  {SORTS[value].label}
+                </option>
               ))}
             </select>
           </label>
         </div>
         {loading ? (
-          <PokemonGrid pokemons={[]} loading/>
+          <PokemonGrid pokemons={[]} loading />
         ) : results.length ? (
           <>
-            <PokemonGrid pokemons={visible} types={types}/>
+            <PokemonGrid pokemons={visible} types={types} />
             {remaining > 0 && (
               <div className="results__more">
-                <Button variant="secondary" onPress={() => setPages(pages + 1)}>{`Show more (${remaining} left)`}</Button>
+                <Button
+                  variant="secondary"
+                  onPress={() => setPages(pages + 1)}
+                >{`Show more (${remaining} left)`}</Button>
               </div>
             )}
           </>
@@ -88,7 +109,11 @@ const PokemonList: React.FC = () => {
           <EmptyState
             title={`No species match "${query.trim()}"`}
             description="Check the spelling, or search by number."
-            action={<Button variant="secondary" onPress={() => setQuery('')}>Clear search</Button>}
+            action={
+              <Button variant="secondary" onPress={() => setQuery('')}>
+                Clear search
+              </Button>
+            }
           />
         )}
       </section>

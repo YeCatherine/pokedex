@@ -4,7 +4,8 @@ import type { BrowserContext, Page } from '@playwright/test';
 const KEY = 'pokedex-collection';
 const LEGACY_KEY = 'capturedPokemonList';
 
-const captureButton = (page: Page, name: string) => page.locator('main .pokemon-grid').getByRole('button', { name: `Capture ${name}` });
+const captureButton = (page: Page, name: string) =>
+  page.locator('main .pokemon-grid').getByRole('button', { name: `Capture ${name}` });
 const collectionNames = (page: Page) => page.locator('main .pokemon-grid .pokemon-name');
 const stored = (page: Page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null'), KEY);
 
@@ -20,7 +21,9 @@ const capture = async (page: Page, names: string[]) => {
 const guard = async (context: BrowserContext, origin: string) => {
   await context.route('**/*', (route) => {
     const url = route.request().url();
-    return url.startsWith('data:') || new URL(url).origin === origin ? route.continue() : route.abort('blockedbyclient');
+    return url.startsWith('data:') || new URL(url).origin === origin
+      ? route.continue()
+      : route.abort('blockedbyclient');
   });
 };
 
@@ -114,19 +117,25 @@ test.describe('stored data from elsewhere', () => {
     await page.addInitScript((key) => {
       if (sessionStorage.getItem('seeded')) return;
       sessionStorage.setItem('seeded', '1');
-      localStorage.setItem(key, JSON.stringify([
-        { name: 'fernlynx', url: '/api/v2/pokemon-species/1/' },
-        { id: 27, name: 'cloudseal', stats: [], moves: [] },
-        { name: 'fernlynx', url: '/api/v2/pokemon-species/1/' },
-        { nonsense: true }
-      ]));
+      localStorage.setItem(
+        key,
+        JSON.stringify([
+          { name: 'fernlynx', url: '/api/v2/pokemon-species/1/' },
+          { id: 27, name: 'cloudseal', stats: [], moves: [] },
+          { name: 'fernlynx', url: '/api/v2/pokemon-species/1/' },
+          { nonsense: true }
+        ])
+      );
     }, LEGACY_KEY);
     await page.goto('collection');
     await expect(collectionNames(page)).toHaveText(['fernlynx', 'cloudseal']);
     await page.reload();
     await expect(collectionNames(page)).toHaveText(['fernlynx', 'cloudseal']);
     expect(await page.evaluate((key) => localStorage.getItem(key), LEGACY_KEY)).toBeNull();
-    expect((await stored(page)).entries.map((e: { name: string; id: number }) => [e.name, e.id])).toEqual([['fernlynx', 1], ['cloudseal', 27]]);
+    expect((await stored(page)).entries.map((e: { name: string; id: number }) => [e.name, e.id])).toEqual([
+      ['fernlynx', 1],
+      ['cloudseal', 27]
+    ]);
   });
 
   test('unreadable stored data does not break the app', async ({ page }) => {

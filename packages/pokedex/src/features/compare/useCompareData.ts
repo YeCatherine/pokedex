@@ -12,7 +12,10 @@ export type CompareColumn =
  * has its request aborted, and an answer that arrives after that is
  * ignored, so the table only ever shows the current selection.
  */
-export function useCompareData(names: string[], load: CompareProps['load']): { columns: CompareColumn[]; retry: (name: string) => void } {
+export function useCompareData(
+  names: string[],
+  load: CompareProps['load']
+): { columns: CompareColumn[]; retry: (name: string) => void } {
   const [results, setResults] = useState<Record<string, CompareColumn>>({});
   const requests = useRef(new Map<string, AbortController>());
 
@@ -25,7 +28,10 @@ export function useCompareData(names: string[], load: CompareProps['load']): { c
       load(name, controller.signal)
         .then((creature) => {
           if (controller.signal.aborted) return;
-          setResults((current) => ({ ...current, [name]: creature ? { name, status: 'ready', creature } : { name, status: 'missing' } }));
+          setResults((current) => ({
+            ...current,
+            [name]: creature ? { name, status: 'ready', creature } : { name, status: 'missing' }
+          }));
         })
         .catch(() => {
           if (controller.signal.aborted) return;

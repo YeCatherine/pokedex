@@ -15,7 +15,13 @@ const LoadError: React.FC<LoadErrorProps> = ({ title, error, onRetry }) => (
       tone="danger"
       title={title}
       description={describeDataError(error.kind)}
-      action={onRetry && <Button variant="secondary" onPress={onRetry}>Try again</Button>}
+      action={
+        onRetry && (
+          <Button variant="secondary" onPress={onRetry}>
+            Try again
+          </Button>
+        )
+      }
     />
   </div>
 );

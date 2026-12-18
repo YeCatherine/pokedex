@@ -19,10 +19,12 @@ const PokemonGrid: React.FC<PokemonGridProps> = ({ pokemons, types, loading = fa
       <ul className="pokemon-grid" aria-busy="true" aria-label="Loading species">
         {Array.from({ length: placeholders }, (_, i) => (
           <li key={i} className="pokemon-card pokemon-card--placeholder forma-card">
-            <div className="pokemon-card__media"><Skeleton height="100%"/></div>
+            <div className="pokemon-card__media">
+              <Skeleton height="100%" />
+            </div>
             <div className="pokemon-card__body">
-              <Skeleton width="3rem" height="1em"/>
-              <Skeleton width="70%" height="1.5rem"/>
+              <Skeleton width="3rem" height="1em" />
+              <Skeleton width="70%" height="1.5rem" />
             </div>
           </li>
         ))}
@@ -33,7 +35,7 @@ const PokemonGrid: React.FC<PokemonGridProps> = ({ pokemons, types, loading = fa
     <ul className="pokemon-grid">
       {pokemons.map((pokemon) => (
         <li key={pokemon.name}>
-          <PokemonCard pokemon={pokemon} types={types?.[pokemon.name]}/>
+          <PokemonCard pokemon={pokemon} types={types?.[pokemon.name]} />
         </li>
       ))}
     </ul>

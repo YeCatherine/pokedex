@@ -13,12 +13,12 @@ function App() {
   return (
     <Layout>
       <Routes>
-        <Route path="/" element={<PokemonList/>}/>
-        <Route path="/collection" element={<CollectionPage/>}/>
-        <Route path="/compare" element={<ComparePage/>}/>
-        <Route path="/pokemon/:name" element={<PokemonPage/>}/>
-        <Route path="/move/:name" element={<PokemonMovePage/>}/>
-        <Route path="*" element={<Page404/>}/>
+        <Route path="/" element={<PokemonList />} />
+        <Route path="/collection" element={<CollectionPage />} />
+        <Route path="/compare" element={<ComparePage />} />
+        <Route path="/pokemon/:name" element={<PokemonPage />} />
+        <Route path="/move/:name" element={<PokemonMovePage />} />
+        <Route path="*" element={<Page404 />} />
       </Routes>
     </Layout>
   );

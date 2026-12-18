@@ -11,7 +11,11 @@ const Broken = () => {
 
 vi.mock('../../Hooks/useCatalog', () => ({ default: () => ({ pokemons: [] }) }));
 vi.mock('../../Hooks/useCompareModule', () => ({
-  default: () => ({ state: { status: 'ready', module: { default: Broken, COMPARE_CONTRACT_VERSION } }, retry: vi.fn(), fail })
+  default: () => ({
+    state: { status: 'ready', module: { default: Broken, COMPARE_CONTRACT_VERSION } },
+    retry: vi.fn(),
+    fail
+  })
 }));
 
 describe('ComparePage with a Compare module that throws while rendering', () => {
@@ -19,7 +23,7 @@ describe('ComparePage with a Compare module that throws while rendering', () => 
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     render(
       <MemoryRouter initialEntries={['/compare?names=ripplet']}>
-        <ComparePage/>
+        <ComparePage />
       </MemoryRouter>
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Compare' })).toBeTruthy();

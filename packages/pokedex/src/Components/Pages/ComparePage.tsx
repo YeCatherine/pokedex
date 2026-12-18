@@ -18,7 +18,8 @@ const FAILURE: Record<CompareLoadErrorKind, { title: string; description: string
   },
   incompatible: {
     title: 'Compare needs an update',
-    description: 'The Compare feature that was loaded does not match this version of the Pokédex. Everything else still works.'
+    description:
+      'The Compare feature that was loaded does not match this version of the Pokédex. Everything else still works.'
   }
 };
 
@@ -38,7 +39,10 @@ export const loadCompareCreature = async (name: string, signal: AbortSignal): Pr
 };
 
 /** Keeps a Compare module that throws while rendering inside this page. */
-export class CompareBoundary extends React.Component<{ onError: (error: unknown) => void; children: React.ReactNode }, { failed: boolean }> {
+export class CompareBoundary extends React.Component<
+  { onError: (error: unknown) => void; children: React.ReactNode },
+  { failed: boolean }
+> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -92,7 +96,7 @@ const ComparePage: React.FC = () => {
       </div>
       {state.status === 'loading' && (
         <div aria-busy="true" aria-label="Loading Compare">
-          <Skeleton height="16rem" radius="var(--forma-radius-card)"/>
+          <Skeleton height="16rem" radius="var(--forma-radius-card)" />
         </div>
       )}
       {state.status === 'error' && (
@@ -106,7 +110,13 @@ const ComparePage: React.FC = () => {
       )}
       {state.status === 'ready' && (
         <CompareBoundary onError={fail}>
-          <state.module.default names={names} options={options} load={loadCompareCreature} onChange={onChange} renderCreatureLink={renderCreatureLink}/>
+          <state.module.default
+            names={names}
+            options={options}
+            load={loadCompareCreature}
+            onChange={onChange}
+            renderCreatureLink={renderCreatureLink}
+          />
         </CompareBoundary>
       )}
     </div>

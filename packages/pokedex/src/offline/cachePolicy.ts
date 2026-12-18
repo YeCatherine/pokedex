@@ -56,7 +56,13 @@ export const isOutdatedRuntimeCache = (name: string): boolean =>
   name.startsWith(RUNTIME_CACHE_PREFIX) && name !== API_CACHE && name !== SPRITE_CACHE;
 
 /** Absolute URLs of what a species' card and detail page read, before the evolution chain is known. */
-export const speciesUrls = (name: string, id: number | undefined, apiBase: string, spriteBase: string, origin: string) => {
+export const speciesUrls = (
+  name: string,
+  id: number | undefined,
+  apiBase: string,
+  spriteBase: string,
+  origin: string
+) => {
   const api = prefixOf(apiBase, origin);
   return {
     data: [`${api}pokemon/${name}`, `${api}pokemon-species/${name}`],

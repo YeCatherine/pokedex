@@ -7,7 +7,10 @@ import type { Locator, Page } from '@playwright/test';
  * compared with what the browser computes, in both themes.
  */
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const tokens = require('@forma/ui/tokens.json') as { version: string; themes: Record<string, Record<string, Record<string, string>>> };
+const tokens = require('@forma/ui/tokens.json') as {
+  version: string;
+  themes: Record<string, Record<string, Record<string, string>>>;
+};
 
 type Mode = 'dark' | 'light';
 const pokedex = (mode: Mode) => tokens.themes.pokedex[mode];

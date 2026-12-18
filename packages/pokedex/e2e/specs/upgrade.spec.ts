@@ -39,11 +39,16 @@ const precachedScripts = (page: Page) =>
   page.evaluate(async () => {
     const names = (await caches.keys()).filter((name) => name.startsWith('workbox-precache'));
     const urls: string[] = [];
-    for (const name of names) urls.push(...(await (await caches.open(name)).keys()).map((r) => new URL(r.url).pathname));
+    for (const name of names)
+      urls.push(...(await (await caches.open(name)).keys()).map((r) => new URL(r.url).pathname));
     return urls.filter((url) => /\/assets\/index-[^/]+\.js$/.test(url));
   });
 const pageScript = (page: Page) =>
-  page.evaluate(() => new URL((document.querySelector('script[type="module"][src*="/assets/index-"]') as HTMLScriptElement).src).pathname);
+  page.evaluate(
+    () =>
+      new URL((document.querySelector('script[type="module"][src*="/assets/index-"]') as HTMLScriptElement).src)
+        .pathname
+  );
 
 /** Release 1 in use: captures saved for offline, plus a cache an older release left behind. */
 const useFirstRelease = async (page: Page) => {
@@ -51,18 +56,31 @@ const useFirstRelease = async (page: Page) => {
   await expect(page.locator('main .pokemon-card')).toHaveCount(30);
   await controlled(page);
   await expect(page.locator('.app-footer')).toContainText('Build e2e-1');
-  for (const name of SAVED) await page.getByRole('button', { name: `Capture ${name}` }).first().click();
+  for (const name of SAVED)
+    await page
+      .getByRole('button', { name: `Capture ${name}` })
+      .first()
+      .click();
   await expect
-    .poll(() => page.evaluate(async (names) => {
-      const missing = [];
-      for (const n of names) if (!(await caches.match(`${location.origin}/api/v2/pokemon-species/${n}`))) missing.push(n);
-      return missing;
-    }, SAVED), { timeout: 15000 })
+    .poll(
+      () =>
+        page.evaluate(async (names) => {
+          const missing = [];
+          for (const n of names)
+            if (!(await caches.match(`${location.origin}/api/v2/pokemon-species/${n}`))) missing.push(n);
+          return missing;
+        }, SAVED),
+      { timeout: 15000 }
+    )
     .toEqual([]);
   await page.evaluate(async (name) => (await caches.open(name)).put('/stale', new Response('old')), OUTDATED_CACHE);
 };
 
-test('a new release is offered, not forced; accepting reloads once into it with the collection intact', async ({ page, context, baseURL }) => {
+test('a new release is offered, not forced; accepting reloads once into it with the collection intact', async ({
+  page,
+  context,
+  baseURL
+}) => {
   const origin = new URL(baseURL as string).origin;
   await useFirstRelease(page);
   const firstScript = await pageScript(page);

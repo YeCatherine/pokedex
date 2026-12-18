@@ -17,7 +17,8 @@ export const SORTS = {
 export type SortId = keyof typeof SORTS;
 export const DEFAULT_SORT: SortId = 'number';
 
-const isSort = (value: string | null): value is SortId => value !== null && Object.prototype.hasOwnProperty.call(SORTS, value);
+const isSort = (value: string | null): value is SortId =>
+  value !== null && Object.prototype.hasOwnProperty.call(SORTS, value);
 
 export interface DiscoveryFilters {
   query: string;

@@ -4,10 +4,7 @@ import { getIdFromURL } from '../Services/Common';
 import { EvolutionStage, flattenChain } from '../Services/evolution';
 
 export type EvolutionState =
-  | { status: 'none' }
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; stages: EvolutionStage[] };
+  { status: 'none' } | { status: 'loading' } | { status: 'error' } | { status: 'ready'; stages: EvolutionStage[] };
 
 /**
  * Loads the species' evolution chain. A newer species cancels the request
@@ -27,7 +24,8 @@ export function useEvolutionChain(chainUrl: string | undefined): EvolutionState 
     setState({ status: 'loading' });
     PokemonListService.getEvolutionChain(chainId, { signal: controller.signal })
       .then((response: { data?: { chain?: unknown } }) => {
-        if (!controller.signal.aborted) setState({ status: 'ready', stages: flattenChain(response.data?.chain as never) });
+        if (!controller.signal.aborted)
+          setState({ status: 'ready', stages: flattenChain(response.data?.chain as never) });
       })
       .catch(() => {
         if (!controller.signal.aborted) setState({ status: 'error' });

@@ -56,7 +56,10 @@ test.describe('creature list', () => {
 
   test('a click anywhere on a card opens the detail page', async ({ page }) => {
     await page.goto('./');
-    await page.locator('main .pokemon-grid .pokemon-card').filter({ hasText: 'cloudseal' }).click({ position: { x: 40, y: 80 } });
+    await page
+      .locator('main .pokemon-grid .pokemon-card')
+      .filter({ hasText: 'cloudseal' })
+      .click({ position: { x: 40, y: 80 } });
     await expect(page).toHaveURL(/\/pokedex\/pokemon\/cloudseal$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cloudseal');
   });
@@ -76,7 +79,10 @@ test.describe('filters in the URL', () => {
     await expect(search(page)).toHaveValue('lynx');
     await page.reload();
     await expect(cardNames(page)).toHaveText(['thornlynx', 'grovelynx', 'fernlynx']);
-    await page.locator('main .pokemon-grid .pokemon-card').filter({ hasText: 'grovelynx' }).click({ position: { x: 40, y: 80 } });
+    await page
+      .locator('main .pokemon-grid .pokemon-card')
+      .filter({ hasText: 'grovelynx' })
+      .click({ position: { x: 40, y: 80 } });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Grovelynx');
     await page.goBack();
     await expect(page).toHaveURL(/\?q=lynx&sort=name-desc$/);

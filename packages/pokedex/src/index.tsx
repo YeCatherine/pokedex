@@ -10,7 +10,7 @@ import { offerUpdate, reloadWhenControllerChanges } from './pwa/updates';
 
 ReactDOM.render(
   <React.StrictMode>
-    <App/>
+    <App />
   </React.StrictMode>,
   document.getElementById('root')
 );

@@ -9,14 +9,14 @@ const Header: React.FC = () => (
   <header className="app-header">
     <div className="app-header__inner">
       <Link to="/" className="brand">
-        <img alt="Pokédex home" className="class-logo" src={LOGO_URL} width={160} height={40}/>
+        <img alt="Pokédex home" className="class-logo" src={LOGO_URL} width={160} height={40} />
       </Link>
       <nav aria-label="Main" className="app-header__nav">
-        <NavItems className="nav-list"/>
+        <NavItems className="nav-list" />
       </nav>
       <div className="app-header__tools">
-        <LanguageSwitcher/>
-        <ThemeToggle/>
+        <LanguageSwitcher />
+        <ThemeToggle />
       </div>
     </div>
   </header>

@@ -27,7 +27,9 @@ const assets = join(__dirname, BUILD_DIR, 'assets');
 if (existsSync(assets)) {
   const bundles = readdirSync(assets).filter((file) => file.endsWith('.js'));
   if (!bundles.some((file) => readFileSync(join(assets, file), 'utf8').includes(`${REMOTE_ORIGIN}/remoteEntry.js`))) {
-    throw new Error(`${BUILD_DIR} was not built for ${REMOTE_ORIGIN}; run "E2E_REMOTE_PORT=${REMOTE_PORT} yarn e2e:remote:build" first.`);
+    throw new Error(
+      `${BUILD_DIR} was not built for ${REMOTE_ORIGIN}; run "E2E_REMOTE_PORT=${REMOTE_PORT} yarn e2e:remote:build" first.`
+    );
   }
 }
 

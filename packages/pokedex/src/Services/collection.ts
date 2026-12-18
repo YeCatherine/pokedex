@@ -36,7 +36,12 @@ export const normalise = (raw: unknown): CollectionEntry[] => {
     const { name, id, url, capturedAt } = item as Record<string, unknown>;
     if (typeof name !== 'string' || !NAME.test(name) || seen.has(name)) continue;
     seen.add(name);
-    const numericId = typeof id === 'number' && Number.isInteger(id) && id > 0 ? id : typeof url === 'string' ? getIdFromURL(url) : undefined;
+    const numericId =
+      typeof id === 'number' && Number.isInteger(id) && id > 0
+        ? id
+        : typeof url === 'string'
+          ? getIdFromURL(url)
+          : undefined;
     entries.push({
       name,
       ...(typeof numericId === 'number' && !Number.isNaN(numericId) ? { id: numericId } : {}),
@@ -136,7 +141,7 @@ export const capture = (pokemon: { name: string; id?: number }, now: () => Date 
 export const release = (name: string) => update((entries) => entries.filter((entry) => entry.name !== name));
 
 export const toggleCapture = (pokemon: { name: string; id?: number }) =>
-  (isCaptured(pokemon.name) ? release(pokemon.name) : capture(pokemon));
+  isCaptured(pokemon.name) ? release(pokemon.name) : capture(pokemon);
 
 /** Notifies on changes in this tab and in other tabs. */
 export const subscribe = (listener: () => void): (() => void) => {

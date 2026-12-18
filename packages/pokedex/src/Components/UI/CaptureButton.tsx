@@ -20,9 +20,20 @@ const CaptureButton: React.FC<IPokemonSimpleComponent> = ({ pokemon }) => {
       label={`Capture ${pokemon.name}`}
       title={captured ? `Release ${pokemon.name}` : `Capture ${pokemon.name}`}
       onPress={() => toggle({ name: pokemon.name, id: typeof id === 'number' && !Number.isNaN(id) ? id : undefined })}
-      icon={<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" strokeWidth="2" strokeLinejoin="round" stroke="currentColor" fill={captured ? 'currentColor' : 'none'}>
-        <path d="M6 3h12v18l-6-4.5L6 21z"/>
-      </svg>}
+      icon={
+        <svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          stroke="currentColor"
+          fill={captured ? 'currentColor' : 'none'}
+        >
+          <path d="M6 3h12v18l-6-4.5L6 21z" />
+        </svg>
+      }
     />
   );
 };

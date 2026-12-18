@@ -17,7 +17,7 @@ const catalog = names.map((name, i) => ({ id: i + 1, name }) as IPokemonData);
 const mountSuggestion = async (strict: boolean, pokemons = catalog): Promise<string> => {
   const tree = (
     <MemoryRouter>
-      <NotCapturedPokemon pokemons={pokemons}/>
+      <NotCapturedPokemon pokemons={pokemons} />
     </MemoryRouter>
   );
   const { unmount } = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
@@ -48,7 +48,11 @@ describe('NotCapturedPokemon (spotlight) with a seed', () => {
   });
 
   test('keeps its place with a placeholder while the catalog loads', () => {
-    render(<MemoryRouter><NotCapturedPokemon pokemons={[]}/></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <NotCapturedPokemon pokemons={[]} />
+      </MemoryRouter>
+    );
     expect(screen.getByLabelText('Spotlight')).toHaveAttribute('aria-busy', 'true');
   });
 });

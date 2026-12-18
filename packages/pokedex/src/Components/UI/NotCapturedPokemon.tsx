@@ -42,9 +42,9 @@ const NotCapturedPokemon: React.FC<SpotlightProps> = ({ pokemons, renderTypes })
     return (
       <section className="spotlight spotlight--loading" aria-busy="true" aria-label="Spotlight">
         <div className="spotlight__text">
-          <Skeleton width="6rem" height="2rem"/>
-          <Skeleton width="70%" height="4rem"/>
-          <Skeleton width="10rem" height="3rem" radius="var(--forma-radius-control)"/>
+          <Skeleton width="6rem" height="2rem" />
+          <Skeleton width="70%" height="4rem" />
+          <Skeleton width="10rem" height="3rem" radius="var(--forma-radius-control)" />
         </div>
       </section>
     );
@@ -53,18 +53,22 @@ const NotCapturedPokemon: React.FC<SpotlightProps> = ({ pokemons, renderTypes })
   const number = formatId(pokemonId(randomPokemon));
   return (
     <section className="spotlight" aria-labelledby="spotlight-name">
-      <span className="spotlight__number" aria-hidden="true">{number.slice(1)}</span>
+      <span className="spotlight__number" aria-hidden="true">
+        {number.slice(1)}
+      </span>
       <div className="spotlight__text">
         <p className="spotlight__eyebrow">Not captured yet</p>
         <p className="pokemon-id spotlight__id">{number}</p>
-        <h2 id="spotlight-name" className="spotlight__name pokemon-name">{randomPokemon.name}</h2>
+        <h2 id="spotlight-name" className="spotlight__name pokemon-name">
+          {randomPokemon.name}
+        </h2>
         <div className="spotlight__types">{renderTypes?.(randomPokemon)}</div>
-        <ButtonLink to={`/pokemon/${randomPokemon.name}`} size="lg" iconEnd={<ArrowRightIcon/>}>
+        <ButtonLink to={`/pokemon/${randomPokemon.name}`} size="lg" iconEnd={<ArrowRightIcon />}>
           View details
         </ButtonLink>
       </div>
       <div className="spotlight__art">
-        <PokemonImage pokemon={randomPokemon} eager decorative className="spotlight__image"/>
+        <PokemonImage pokemon={randomPokemon} eager decorative className="spotlight__image" />
       </div>
     </section>
   );

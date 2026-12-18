@@ -1,16 +1,12 @@
 /** Why loading data failed, independent of REST or GraphQL. */
 export type DataErrorKind =
-  | 'offline'
-  | 'network'
-  | 'unavailable'
-  | 'timeout'
-  | 'rate_limited'
-  | 'malformed'
-  | 'bad_request'
-  | 'internal';
+  'offline' | 'network' | 'unavailable' | 'timeout' | 'rate_limited' | 'malformed' | 'bad_request' | 'internal';
 
 export class DataError extends Error {
-  constructor(readonly kind: DataErrorKind, message: string) {
+  constructor(
+    readonly kind: DataErrorKind,
+    message: string
+  ) {
     super(message);
     this.name = 'DataError';
   }
@@ -28,12 +24,15 @@ export const unreachable = (): DataError =>
 
 /** Any thrown value as a DataError (unknown failures become `internal`). */
 export const toDataError = (error: unknown): DataError =>
-  error instanceof DataError ? error : new DataError('internal', error instanceof Error ? error.message : String(error));
+  error instanceof DataError
+    ? error
+    : new DataError('internal', error instanceof Error ? error.message : String(error));
 
 /** Sentence shown to people for each kind of failure. */
 export const describeDataError = (kind: DataErrorKind): string =>
   ({
-    offline: "You're offline, and this page wasn't saved for offline use. Your captured species are still available; reconnect for everything else.",
+    offline:
+      "You're offline, and this page wasn't saved for offline use. Your captured species are still available; reconnect for everything else.",
     network: 'The Pokédex service cannot be reached. Check your connection and try again.',
     unavailable: 'The Pokémon data source is not responding right now. Try again in a moment.',
     timeout: 'The Pokémon data source took too long to answer. Try again in a moment.',

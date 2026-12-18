@@ -48,7 +48,9 @@ export const COMPARE_REMOTE_URL: string = import.meta.env.REACT_APP_COMPARE_REMO
 
 /** How long one attempt to load the remote may take before it counts as failed. */
 export const COMPARE_REMOTE_TIMEOUT_MS: number =
-  Number(import.meta.env.REACT_APP_COMPARE_REMOTE_TIMEOUT_MS) > 0 ? Number(import.meta.env.REACT_APP_COMPARE_REMOTE_TIMEOUT_MS) : 8000;
+  Number(import.meta.env.REACT_APP_COMPARE_REMOTE_TIMEOUT_MS) > 0
+    ? Number(import.meta.env.REACT_APP_COMPARE_REMOTE_TIMEOUT_MS)
+    : 8000;
 
 /**
  * Identifies the release in the footer (for example a commit hash set by

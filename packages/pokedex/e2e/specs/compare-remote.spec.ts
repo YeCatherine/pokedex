@@ -14,7 +14,8 @@ const setRemote = async (request: APIRequestContext, mode: Mode, delayMs = 0) =>
   const res = await request.post(`${REMOTE_ORIGIN}/__remote/mode`, { data: { mode, delayMs } });
   expect(res.ok()).toBe(true);
 };
-const remoteRequests = async (request: APIRequestContext): Promise<string[]> => (await request.get(`${REMOTE_ORIGIN}/__remote/requests`)).json();
+const remoteRequests = async (request: APIRequestContext): Promise<string[]> =>
+  (await request.get(`${REMOTE_ORIGIN}/__remote/requests`)).json();
 
 const table = (page: Page) => page.getByRole('table', { name: /^Comparing/ });
 const failure = (page: Page) => page.locator('.compare-page .load-error');
@@ -32,7 +33,12 @@ test.describe('Compare from a remote', () => {
     const formaCopies: Promise<string | null>[] = [];
     page.on('response', (r) => {
       if (r.url().startsWith(REMOTE_ORIGIN) && r.url().endsWith('.js')) {
-        formaCopies.push(r.text().then((body) => (body.includes('forma-chip-remove') ? new URL(r.url()).pathname : null), () => null));
+        formaCopies.push(
+          r.text().then(
+            (body) => (body.includes('forma-chip-remove') ? new URL(r.url()).pathname : null),
+            () => null
+          )
+        );
       }
     });
     await page.goto('');
@@ -56,7 +62,10 @@ test.describe('Compare from a remote', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cloudseal');
   });
 
-  test('when the remote is down: retried once, then explained; the catalog keeps working', async ({ page, request }) => {
+  test('when the remote is down: retried once, then explained; the catalog keeps working', async ({
+    page,
+    request
+  }) => {
     await setRemote(request, 'down');
     await page.goto('compare?names=fernlynx,cloudseal');
     await expect(failure(page)).toHaveAttribute('data-error-kind', 'unavailable');

@@ -63,7 +63,9 @@ const majorOf = (version: string): number | undefined => {
 
 /** A module implementing `version` can be mounted by this host: same major version. */
 export const isCompatibleVersion = (version: unknown): boolean =>
-  typeof version === 'string' && majorOf(version) !== undefined && majorOf(version) === majorOf(COMPARE_CONTRACT_VERSION);
+  typeof version === 'string' &&
+  majorOf(version) !== undefined &&
+  majorOf(version) === majorOf(COMPARE_CONTRACT_VERSION);
 
 /** Selection rules: the host normalises names with these before passing them in. */
 const NAME = /^[a-z0-9-]{1,64}$/;
@@ -81,4 +83,3 @@ export const normaliseNames = (raw: Array<string | null | undefined>): string[] 
 
 /** `?names=a,b` -> ['a', 'b'] (normalised). */
 export const namesFromParam = (param: string | null): string[] => normaliseNames((param ?? '').split(','));
-

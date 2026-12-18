@@ -9,13 +9,28 @@ import { COMPARE_CONTRACT_VERSION, CompareCreature, namesFromParam, normaliseNam
 const creature = (name: string, attack: number): CompareCreature => ({
   name,
   types: ['water'],
-  stats: [{ name: 'hp', value: 50 }, { name: 'attack', value: attack }],
+  stats: [
+    { name: 'hp', value: 50 },
+    { name: 'attack', value: attack }
+  ],
   height: 10,
   weight: 100
 });
 
-const renderCompare = (names: string[], load: (name: string, signal: AbortSignal) => Promise<CompareCreature | null>, onChange = vi.fn()) =>
-  render(<Compare names={names} options={['a', 'b', 'c', 'd']} load={load} onChange={onChange} renderCreatureLink={(name, children) => <a href={`/pokemon/${name}`}>{children}</a>}/>);
+const renderCompare = (
+  names: string[],
+  load: (name: string, signal: AbortSignal) => Promise<CompareCreature | null>,
+  onChange = vi.fn()
+) =>
+  render(
+    <Compare
+      names={names}
+      options={['a', 'b', 'c', 'd']}
+      load={load}
+      onChange={onChange}
+      renderCreatureLink={(name, children) => <a href={`/pokemon/${name}`}>{children}</a>}
+    />
+  );
 
 describe('compare selection rules (host side of the contract)', () => {
   test('normalises names: lower case, unique, valid, at most three', () => {
@@ -46,17 +61,30 @@ describe('Compare', () => {
     renderCompare(['a', 'b'], async (name) => creature(name, name === 'a' ? 80 : 60));
     const table = await screen.findByRole('table', { name: 'Comparing a and b' });
     const attack = await within(table).findByRole('row', { name: /^Attack/ });
-    await waitFor(() => expect(within(attack).getAllByRole('cell').map((c) => c.textContent)).toEqual(['80(highest)', '60']));
+    await waitFor(() =>
+      expect(
+        within(attack)
+          .getAllByRole('cell')
+          .map((c) => c.textContent)
+      ).toEqual(['80(highest)', '60'])
+    );
     // A tie between all of them marks nothing.
     const hp = within(table).getByRole('row', { name: /^HP/ });
     expect(within(hp).queryByText('(highest)')).toBeNull();
   });
 
   test('aborts a removed creature, and its late answer never overwrites a newer one', async () => {
-    const calls: Array<{ name: string; resolve: (c: CompareCreature) => void; reject: (e: Error) => void; signal: AbortSignal }> = [];
+    const calls: Array<{
+      name: string;
+      resolve: (c: CompareCreature) => void;
+      reject: (e: Error) => void;
+      signal: AbortSignal;
+    }> = [];
     const load = (name: string, signal: AbortSignal) =>
       new Promise<CompareCreature>((resolve, reject) => calls.push({ name, resolve, reject, signal }));
-    const view = (names: string[]) => <Compare names={names} options={[]} load={load} onChange={vi.fn()} renderCreatureLink={(_n, c) => c}/>;
+    const view = (names: string[]) => (
+      <Compare names={names} options={[]} load={load} onChange={vi.fn()} renderCreatureLink={(_n, c) => c} />
+    );
     const { rerender } = render(view(['a', 'b']));
     rerender(view(['a']));
     const firstB = calls.find((c) => c.name === 'b')!;
@@ -77,7 +105,9 @@ describe('Compare', () => {
   test('a late success of an earlier request for the same creature is ignored too', async () => {
     const calls: Array<{ name: string; resolve: (c: CompareCreature) => void }> = [];
     const load = (name: string) => new Promise<CompareCreature>((resolve) => calls.push({ name, resolve }));
-    const view = (names: string[]) => <Compare names={names} options={[]} load={load} onChange={vi.fn()} renderCreatureLink={(_n, c) => c}/>;
+    const view = (names: string[]) => (
+      <Compare names={names} options={[]} load={load} onChange={vi.fn()} renderCreatureLink={(_n, c) => c} />
+    );
     const { rerender } = render(view(['b']));
     rerender(view([]));
     rerender(view(['b']));
@@ -104,7 +134,15 @@ describe('Compare', () => {
     await userEvent.selectOptions(screen.getByLabelText('Add a species'), 'c');
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
     expect(onChange).toHaveBeenLastCalledWith(['a', 'c']);
-    rerender(<Compare names={['a', 'b', 'c']} options={['a', 'b', 'c', 'd']} load={async (n) => creature(n, 1)} onChange={onChange} renderCreatureLink={(_n, c) => c}/>);
+    rerender(
+      <Compare
+        names={['a', 'b', 'c']}
+        options={['a', 'b', 'c', 'd']}
+        load={async (n) => creature(n, 1)}
+        onChange={onChange}
+        renderCreatureLink={(_n, c) => c}
+      />
+    );
     expect(screen.getByLabelText('Add a species')).toBeDisabled();
     expect(screen.getByText('Remove one to add another (up to 3).')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Remove b from the comparison' }));

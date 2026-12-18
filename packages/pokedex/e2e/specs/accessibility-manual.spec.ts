@@ -61,13 +61,17 @@ test('a creature opens from the keyboard and Back returns to the list', async ({
 });
 
 for (const width of [320, 640]) {
-  test(`content reflows without horizontal scrolling at ${width} CSS px (${width === 320 ? '400' : '200'} % zoom)`, async ({ page }) => {
+  test(`content reflows without horizontal scrolling at ${width} CSS px (${width === 320 ? '400' : '200'} % zoom)`, async ({
+    page
+  }) => {
     await page.setViewportSize({ width, height: 640 });
     for (const path of ['./', 'pokemon/fernlynx', 'compare?names=fernlynx,cloudseal', 'collection']) {
       await page.goto(path);
       await page.waitForLoadState('load');
       await page.waitForTimeout(300);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
       expect(overflow, `${path} scrolls sideways by ${overflow}px`).toBeLessThanOrEqual(1);
     }
   });
@@ -82,8 +86,12 @@ test('with reduced motion requested, nothing animates for longer than a frame', 
       [...document.querySelectorAll<HTMLElement>('body *')]
         .map((el) => {
           const s = getComputedStyle(el);
-          const longest = (list: string) => Math.max(...list.split(',').map((v) => (v.trim().endsWith('ms') ? parseFloat(v) : parseFloat(v) * 1000)));
-          const anim = s.animationName !== 'none' ? longest(s.animationDuration) * (s.animationIterationCount === 'infinite' ? 1000 : 1) : 0;
+          const longest = (list: string) =>
+            Math.max(...list.split(',').map((v) => (v.trim().endsWith('ms') ? parseFloat(v) : parseFloat(v) * 1000)));
+          const anim =
+            s.animationName !== 'none'
+              ? longest(s.animationDuration) * (s.animationIterationCount === 'infinite' ? 1000 : 1)
+              : 0;
           return { el: el.className.toString().slice(0, 40), anim, transition: longest(s.transitionDuration) };
         })
         .filter((x) => x.anim > 20 || x.transition > 20)

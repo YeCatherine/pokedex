@@ -1,5 +1,15 @@
 import { vi } from 'vitest';
-import { capture, COLLECTION_KEY, getCollection, isCaptured, LEGACY_KEY, normalise, release, subscribe, toggleCapture } from './collection';
+import {
+  capture,
+  COLLECTION_KEY,
+  getCollection,
+  isCaptured,
+  LEGACY_KEY,
+  normalise,
+  release,
+  subscribe,
+  toggleCapture
+} from './collection';
 
 const stored = () => JSON.parse(localStorage.getItem(COLLECTION_KEY) || 'null');
 const names = () => getCollection().entries.map((e) => e.name);
@@ -37,20 +47,26 @@ describe('collection store', () => {
     capture({ name: 'fernlynx', id: 1 });
     expect(names()).toEqual(['fernlynx']); // this tab's cached view
     // Another tab writes; this tab misses the storage event.
-    localStorage.setItem(COLLECTION_KEY, JSON.stringify({ version: 1, entries: [...stored().entries, { name: 'cloudseal', id: 27, capturedAt: '' }] }));
+    localStorage.setItem(
+      COLLECTION_KEY,
+      JSON.stringify({ version: 1, entries: [...stored().entries, { name: 'cloudseal', id: 27, capturedAt: '' }] })
+    );
     capture({ name: 'ripplet', id: 7 });
     expect(stored().entries.map((e: { name: string }) => e.name)).toEqual(['fernlynx', 'cloudseal', 'ripplet']);
   });
 
   test('moves a collection from the previous version over once, without duplicates or junk', () => {
-    localStorage.setItem(LEGACY_KEY, JSON.stringify([
-      { name: 'fernlynx', url: '/api/v2/pokemon-species/1/', stats: [{}] },
-      { id: 27, name: 'cloudseal' },
-      { name: 'fernlynx' },
-      { name: 'Bad Name' },
-      null,
-      'thornlynx'
-    ]));
+    localStorage.setItem(
+      LEGACY_KEY,
+      JSON.stringify([
+        { name: 'fernlynx', url: '/api/v2/pokemon-species/1/', stats: [{}] },
+        { id: 27, name: 'cloudseal' },
+        { name: 'fernlynx' },
+        { name: 'Bad Name' },
+        null,
+        'thornlynx'
+      ])
+    );
     expect(getCollection().entries).toEqual([
       { name: 'fernlynx', id: 1, capturedAt: '' },
       { name: 'cloudseal', id: 27, capturedAt: '' }
@@ -60,8 +76,14 @@ describe('collection store', () => {
   });
 
   test('reads stored duplicates and malformed entries as one clean list', () => {
-    localStorage.setItem(COLLECTION_KEY, JSON.stringify({ version: 1, entries: [{ name: 'a' }, { name: 'a', id: 3 }, { name: 'b', id: -1 }, { id: 4 }] }));
-    expect(getCollection().entries).toEqual([{ name: 'a', capturedAt: '' }, { name: 'b', capturedAt: '' }]);
+    localStorage.setItem(
+      COLLECTION_KEY,
+      JSON.stringify({ version: 1, entries: [{ name: 'a' }, { name: 'a', id: 3 }, { name: 'b', id: -1 }, { id: 4 }] })
+    );
+    expect(getCollection().entries).toEqual([
+      { name: 'a', capturedAt: '' },
+      { name: 'b', capturedAt: '' }
+    ]);
   });
 
   test('treats unreadable or unknown data as empty and overwrites it on the next capture', () => {
@@ -84,7 +106,10 @@ describe('collection store', () => {
     capture({ name: 'fernlynx', id: 1 });
     capture({ name: 'cloudseal', id: 27 });
     capture({ name: 'fernlynx', id: 1 });
-    expect(getCollection()).toEqual({ entries: [expect.objectContaining({ name: 'fernlynx' }), expect.objectContaining({ name: 'cloudseal' })], persistent: false });
+    expect(getCollection()).toEqual({
+      entries: [expect.objectContaining({ name: 'fernlynx' }), expect.objectContaining({ name: 'cloudseal' })],
+      persistent: false
+    });
     expect(localStorage.getItem(COLLECTION_KEY)).toBeNull();
   });
 
@@ -105,7 +130,12 @@ describe('collection store', () => {
   });
 
   test('normalise keeps the first of each name and only valid ids', () => {
-    expect(normalise([{ name: 'a', id: 2.5 }, { name: 'a', id: 1 }])).toEqual([{ name: 'a', capturedAt: '' }]);
+    expect(
+      normalise([
+        { name: 'a', id: 2.5 },
+        { name: 'a', id: 1 }
+      ])
+    ).toEqual([{ name: 'a', capturedAt: '' }]);
     expect(normalise('nope')).toEqual([]);
   });
 });
