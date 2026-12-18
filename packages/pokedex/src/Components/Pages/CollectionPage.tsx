@@ -6,10 +6,12 @@ import { ButtonLink, PageState } from '../UI/kit';
 import IPokemonData from '../../Types/IPokemonData';
 
 const NOT_SAVED = "Your collection can't be saved on this device, so captures last until you close this page.";
+const LOCKED =
+  'This device has a collection saved by a newer version of the app. It is kept as it is; captures made here last until you close this page.';
 
 /** The species the user has captured, in capture order. */
 const CollectionPage: React.FC = () => {
-  const { entries, persistent } = useCollection();
+  const { entries, persistent, locked } = useCollection();
   const pokemons = useMemo(
     () => entries.map((entry) => ({ name: entry.name, id: entry.id, url: '' }) as unknown as IPokemonData),
     [entries]
@@ -17,7 +19,7 @@ const CollectionPage: React.FC = () => {
   const types = useCardTypes(useMemo(() => entries.map((entry) => entry.name), [entries]));
   const notice = !persistent && (
     <p className="notice notice--warning" role="status">
-      {NOT_SAVED}
+      {locked ? LOCKED : NOT_SAVED}
     </p>
   );
 

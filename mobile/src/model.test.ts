@@ -4,6 +4,7 @@ import {
   compareRows,
   EMPTY,
   readSaved,
+  readStoredValue,
   search,
   stackAnimation,
   toggleCaught,
@@ -41,6 +42,17 @@ describe("what the device keeps", () => {
     ]) {
       expect(readSaved(raw).collection, String(raw)).toEqual([]);
     }
+  });
+
+  it("locks writing over a value it cannot read instead of treating it as empty", () => {
+    for (const raw of ['{"version":2,"collection":[{"name":"x"}]}', "{", "[]", '"x"']) {
+      expect(readStoredValue(raw), raw).toEqual({ saved: EMPTY, locked: true });
+    }
+    for (const raw of [null, ""]) {
+      expect(readStoredValue(raw), String(raw)).toEqual({ saved: EMPTY, locked: false });
+    }
+    const ok = JSON.stringify(toggleCaught(EMPTY, { name: "fernlynx", id: 1 }));
+    expect(readStoredValue(ok).locked).toBe(false);
   });
 
   it("drops malformed and repeated entries with the web rules", () => {

@@ -7,7 +7,7 @@ import { APP_VERSION } from "../src/version";
 
 /** Caught creatures, from the device: works offline and after a restart. */
 export default function Collection() {
-  const { saved, persistent, catchToggle } = useStore();
+  const { saved, persistent, locked, catchToggle } = useStore();
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
@@ -15,8 +15,9 @@ export default function Collection() {
     >
       {!persistent && (
         <FormaText accessibilityRole="alert">
-          This device would not save your collection: it lasts until the app
-          closes.
+          {locked
+            ? "This device has a collection saved by a newer version of the app. It is kept as it is; what you catch here lasts until the app closes."
+            : "This device would not save your collection: it lasts until the app closes."}
         </FormaText>
       )}
       {saved.collection.length === 0 ? (

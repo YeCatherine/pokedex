@@ -1,11 +1,15 @@
 import {
   ASTVisitor,
+  DocumentNode,
   FieldNode,
+  FragmentDefinitionNode,
   getNamedType,
   GraphQLError,
   GraphQLObjectType,
   isObjectType,
+  GraphQLSchema,
   Kind,
+  OperationDefinitionNode,
   SelectionSetNode,
   ValidationContext
 } from 'graphql';
@@ -75,6 +79,68 @@ export const maxDepth = (context: ValidationContext): ASTVisitor => {
   };
 };
 
+type FragmentLookup = (name: string) => FragmentDefinitionNode | undefined | null;
+
+const pageSize = (field: FieldNode): number => {
+  const arg = field.arguments?.find((a) => a.name.value === 'first');
+  if (!arg) return DEFAULT_PAGE;
+  return arg.value.kind === Kind.INT ? Math.min(Number(arg.value.value), MAX_PAGE) : MAX_PAGE;
+};
+
+/** Names in a literal list; a list passed as a variable counts as the maximum. */
+const nameCount = (field: FieldNode): number => {
+  const arg = field.arguments?.find((a) => a.name.value === 'names');
+  return arg?.value.kind === Kind.LIST ? Math.min(arg.value.values.length, MAX_NAMES) : MAX_NAMES;
+};
+
+const cost = (
+  selections: Selections,
+  parent: GraphQLObjectType,
+  multiplier: number,
+  seen: Set<string>,
+  fragment: FragmentLookup
+): number =>
+  selections.reduce((total, selection) => {
+    if (selection.kind === 'InlineFragment') {
+      return total + cost(selection.selectionSet.selections, parent, multiplier, seen, fragment);
+    }
+    if (selection.kind === 'FragmentSpread') {
+      const definition = fragment(selection.name.value);
+      if (!definition || seen.has(definition.name.value)) return total;
+      return total + cost(definition.selectionSet.selections, parent, multiplier, new Set(seen).add(definition.name.value), fragment);
+    }
+    const definition = parent.getFields()[selection.name.value];
+    if (!definition) return total;
+    const coordinate = `${parent.name}.${selection.name.value}`;
+    const fanOut = coordinate === 'Query.pokemons' ? nameCount(selection) : 1;
+    const own = READS.has(coordinate) ? multiplier * fanOut : 0;
+    const type = getNamedType(definition.type);
+    if (!selection.selectionSet || !isObjectType(type)) return total + own;
+    const inner = coordinate === 'Query.species' ? multiplier * pageSize(selection) : multiplier * fanOut;
+    return total + own + cost(selection.selectionSet.selections, type, inner, seen, fragment);
+  }, 0);
+
+/** Worst-case upstream reads of one operation (see maxUpstreamReads). */
+export const operationReads = (schema: GraphQLSchema, node: OperationDefinitionNode, fragment: FragmentLookup): number => {
+  const root = schema.getRootType(node.operation);
+  return root ? cost(node.selectionSet.selections, root, 1, new Set(), fragment) : 0;
+};
+
+/**
+ * Worst-case upstream reads of the operation a request runs: the named one,
+ * or the only one. This is what the per-client read budget is charged.
+ */
+export const estimateUpstreamReads = (schema: GraphQLSchema, document: DocumentNode, operationName?: string): number => {
+  const fragments = new Map<string, FragmentDefinitionNode>();
+  const operations: OperationDefinitionNode[] = [];
+  for (const definition of document.definitions) {
+    if (definition.kind === Kind.FRAGMENT_DEFINITION) fragments.set(definition.name.value, definition);
+    if (definition.kind === Kind.OPERATION_DEFINITION) operations.push(definition);
+  }
+  const chosen = operationName ? operations.filter((o) => o.name?.value === operationName) : operations;
+  return chosen.reduce((most, node) => Math.max(most, operationReads(schema, node, (name) => fragments.get(name))), 0);
+};
+
 /**
  * Validation rule: estimate the upstream reads an operation can cause and
  * reject it above MAX_UPSTREAM_READS. `species(first)` multiplies what is
@@ -82,45 +148,13 @@ export const maxDepth = (context: ValidationContext): ASTVisitor => {
  * of names. A size or list given as a variable counts as the maximum,
  * since validation runs before variables are known.
  */
-export const maxUpstreamReads = (context: ValidationContext): ASTVisitor => {
-  const pageSize = (field: FieldNode): number => {
-    const arg = field.arguments?.find((a) => a.name.value === 'first');
-    if (!arg) return DEFAULT_PAGE;
-    return arg.value.kind === Kind.INT ? Math.min(Number(arg.value.value), MAX_PAGE) : MAX_PAGE;
-  };
-  /** Names in a literal list; a list passed as a variable counts as the maximum. */
-  const nameCount = (field: FieldNode): number => {
-    const arg = field.arguments?.find((a) => a.name.value === 'names');
-    return arg?.value.kind === Kind.LIST ? Math.min(arg.value.values.length, MAX_NAMES) : MAX_NAMES;
-  };
-  const cost = (selections: Selections, parent: GraphQLObjectType, multiplier: number, seen: Set<string>): number =>
-    selections.reduce((total, selection) => {
-      if (selection.kind === 'InlineFragment') return total + cost(selection.selectionSet.selections, parent, multiplier, seen);
-      if (selection.kind === 'FragmentSpread') {
-        const fragment = context.getFragment(selection.name.value);
-        if (!fragment || seen.has(fragment.name.value)) return total;
-        return total + cost(fragment.selectionSet.selections, parent, multiplier, new Set(seen).add(fragment.name.value));
-      }
-      const definition = parent.getFields()[selection.name.value];
-      if (!definition) return total;
-      const coordinate = `${parent.name}.${selection.name.value}`;
-      const fanOut = coordinate === 'Query.pokemons' ? nameCount(selection) : 1;
-      const own = READS.has(coordinate) ? multiplier * fanOut : 0;
-      const type = getNamedType(definition.type);
-      if (!selection.selectionSet || !isObjectType(type)) return total + own;
-      const inner = coordinate === 'Query.species' ? multiplier * pageSize(selection) : multiplier * fanOut;
-      return total + own + cost(selection.selectionSet.selections, type, inner, seen);
-    }, 0);
-  return {
-    OperationDefinition(node) {
-      const root = context.getSchema().getRootType(node.operation);
-      if (!root) return;
-      const reads = cost(node.selectionSet.selections, root, 1, new Set());
-      if (reads > MAX_UPSTREAM_READS) {
-        context.reportError(
-          new GraphQLError(`Query could cause up to ${reads} upstream reads; the limit is ${MAX_UPSTREAM_READS}`, { nodes: [node] })
-        );
-      }
+export const maxUpstreamReads = (context: ValidationContext): ASTVisitor => ({
+  OperationDefinition(node) {
+    const reads = operationReads(context.getSchema(), node, (name) => context.getFragment(name));
+    if (reads > MAX_UPSTREAM_READS) {
+      context.reportError(
+        new GraphQLError(`Query could cause up to ${reads} upstream reads; the limit is ${MAX_UPSTREAM_READS}`, { nodes: [node] })
+      );
     }
-  };
-};
+  }
+});

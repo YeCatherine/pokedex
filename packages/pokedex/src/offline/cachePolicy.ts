@@ -8,8 +8,12 @@
  *   limit, so a reachable network always wins and a dead one falls back to
  *   the last good answer.
  * - Artwork (and the header logo): GET requests under the sprite base.
- *   Cache first: a sprite URL never changes content. Cross-origin <img>
- *   loads are opaque (status 0), so those are kept too; nothing else is.
+ *   Cache first: a sprite URL never changes content. Only real (200)
+ *   answers are kept: an opaque cross-origin answer can count megabytes
+ *   against the storage quota, and a full quota purges the cache.
+ * - Saved species: what a captured species needs, kept in their own cache
+ *   with no size or age limit, so browsing can never evict them. Both
+ *   routes read it when their own cache has nothing.
  * - GraphQL is POST, which Cache Storage cannot key, so builds that read
  *   from GraphQL show the offline state instead of saved data.
  *
@@ -23,6 +27,8 @@ export const RUNTIME_CACHE_PREFIX = 'pokedex-';
 
 export const API_CACHE = `${RUNTIME_CACHE_PREFIX}api-v${RUNTIME_CACHE_VERSION}`;
 export const SPRITE_CACHE = `${RUNTIME_CACHE_PREFIX}sprites-v${RUNTIME_CACHE_VERSION}`;
+/** Captured species only: never expires, never purged on quota errors. */
+export const SAVED_CACHE = `${RUNTIME_CACHE_PREFIX}saved-v${RUNTIME_CACHE_VERSION}`;
 
 /** Seconds to wait for the network before answering from the cache. */
 export const API_NETWORK_TIMEOUT_SECONDS = 4;
@@ -30,9 +36,9 @@ export const API_MAX_ENTRIES = 400;
 export const SPRITE_MAX_ENTRIES = 300;
 export const MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
-/** Status codes worth keeping: real answers only, plus opaque cross-origin images. */
+/** Status codes worth keeping: real answers only. */
 export const API_CACHEABLE_STATUSES = [200];
-export const SPRITE_CACHEABLE_STATUSES = [0, 200];
+export const SPRITE_CACHEABLE_STATUSES = [200];
 
 const prefixOf = (base: string, origin: string): string => {
   const href = new URL(base, origin).href;
@@ -53,7 +59,28 @@ export const isLogoRequest = (url: string, method: string, logoUrl: string, orig
 
 /** True for a runtime cache this app made under another version: deleted when a release activates. */
 export const isOutdatedRuntimeCache = (name: string): boolean =>
-  name.startsWith(RUNTIME_CACHE_PREFIX) && name !== API_CACHE && name !== SPRITE_CACHE;
+  name.startsWith(RUNTIME_CACHE_PREFIX) && name !== API_CACHE && name !== SPRITE_CACHE && name !== SAVED_CACHE;
+
+/**
+ * Workbox plugin: when a route's own cache has no answer (evicted, purged,
+ * or never cached there), answer from the saved-species cache.
+ */
+export const savedFallback = (open: (name: string) => Promise<Cache>) => ({
+  cachedResponseWillBeUsed: async ({
+    cachedResponse,
+    request
+  }: {
+    cachedResponse?: Response | null;
+    request: Request;
+  }): Promise<Response | null> => {
+    if (cachedResponse) return cachedResponse;
+    try {
+      return (await (await open(SAVED_CACHE)).match(request.url)) ?? null;
+    } catch {
+      return null;
+    }
+  }
+});
 
 /** Absolute URLs of what a species' card and detail page read, before the evolution chain is known. */
 export const speciesUrls = (

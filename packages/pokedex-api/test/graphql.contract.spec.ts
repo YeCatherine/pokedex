@@ -355,6 +355,48 @@ describe('POST /graphql', () => {
     });
   });
 
+  describe('read budget: a query is charged what it can cost upstream, not one request', () => {
+    const MANY = /* GraphQL */ `
+      query Many($names: [String!]!) {
+        pokemons(names: $names) { name }
+      }
+    `;
+
+    it('charges each query its worst-case upstream reads (a list of names counts 50)', async () => {
+      await start({ READ_BUDGET: '120', RATE_LIMIT_WINDOW_MS: '60000' });
+      expect((await gql(MANY, { names: ['fernlynx'] })).status).toBe(200);
+      expect((await gql(MANY, { names: ['thornlynx'] })).status).toBe(200);
+      const limited = await gql(MANY, { names: ['embermoth'] });
+      expect([limited.status, limited.headers['cache-control']]).toEqual([429, 'no-store']);
+      expect(Number(limited.headers['retry-after'])).toBeGreaterThan(0);
+      expect(limited.body.errors?.[0].message).toMatch(/read budget/i);
+      // A cheap query still fits in what is left.
+      expect((await gql(CATALOG, { first: 1 })).status).toBe(200);
+    });
+
+    it('keeps a separate read budget for each client', async () => {
+      await start({ READ_BUDGET: '60', RATE_LIMIT_WINDOW_MS: '60000' });
+      expect((await gql(MANY, { names: ['fernlynx'] }, '10.0.0.1')).status).toBe(200);
+      expect((await gql(MANY, { names: ['fernlynx'] }, '10.0.0.1')).status).toBe(429);
+      expect((await gql(MANY, { names: ['fernlynx'] }, '10.0.0.2')).status).toBe(200);
+    });
+  });
+
+  it('caps upstream reads across all clients, so one server can never flood PokeAPI', async () => {
+    await start({ UPSTREAM_BUDGET: '3', UPSTREAM_BUDGET_WINDOW_MS: '60000' });
+    const res = await gql(`{ pokemons(names: ["fernlynx", "thornlynx", "embermoth", "cinderwing", "ripplet"]) { name } }`);
+    expect(fake.calls.length).toBeLessThanOrEqual(3);
+    expect(res.body.errors?.map((e) => e.extensions?.code)).toContain('UPSTREAM_RATE_LIMITED');
+  });
+
+  it('remembers briefly that a name does not exist, so repeats do not reach PokeAPI', async () => {
+    await start();
+    const query = `{ pokemons(names: ["nosuchthing"]) { name } }`;
+    await gql(query);
+    await gql(query, undefined, '10.0.0.3');
+    expect(fake.calls.filter((url) => url.endsWith('/nosuchthing'))).toHaveLength(1);
+  });
+
   it('counts GraphQL requests in the per-client rate-limit budget', async () => {
     await start({ RATE_LIMIT: '2', RATE_LIMIT_WINDOW_MS: '60000' });
     expect((await gql(CATALOG, { first: 1 })).status).toBe(200);

@@ -7,6 +7,7 @@ import {
   LEGACY_KEY,
   normalise,
   release,
+  resetCollectionForTests,
   subscribe,
   toggleCapture
 } from './collection';
@@ -86,17 +87,31 @@ describe('collection store', () => {
     ]);
   });
 
-  test('treats unreadable or unknown data as empty and overwrites it on the next capture', () => {
-    localStorage.setItem(COLLECTION_KEY, '{not json');
-    expect(names()).toEqual([]);
+  test.each([
+    ['a newer version', JSON.stringify({ version: 2, entries: [{ name: 'x', capturedAt: '' }] })],
+    ['unparseable JSON', '{not json'],
+    ['not an object', '"x"']
+  ])('never overwrites data it cannot read (%s): captures stay in memory', (_, raw) => {
+    localStorage.setItem(COLLECTION_KEY, raw);
+    expect(getCollection()).toEqual({ entries: [], persistent: false, locked: true });
     capture({ name: 'fernlynx', id: 1 });
-    expect(stored().entries.map((e: { name: string }) => e.name)).toEqual(['fernlynx']);
-    localStorage.setItem(COLLECTION_KEY, JSON.stringify({ version: 2, entries: [{ name: 'x' }] }));
-    window.dispatchEvent(new StorageEvent('storage', { key: COLLECTION_KEY }));
-    const unsubscribe = subscribe(() => undefined);
-    window.dispatchEvent(new StorageEvent('storage', { key: COLLECTION_KEY }));
+    capture({ name: 'cloudseal', id: 27 });
+    release('cloudseal');
+    expect(localStorage.getItem(COLLECTION_KEY)).toBe(raw);
+    expect(getCollection()).toEqual({
+      entries: [expect.objectContaining({ name: 'fernlynx' })],
+      persistent: false,
+      locked: true
+    });
+  });
+
+  test('a rollback keeps the newer collection for when the newer version returns', () => {
+    const newer = JSON.stringify({ version: 2, entries: [{ name: 'x', capturedAt: '' }], tags: ['favourites'] });
+    localStorage.setItem(COLLECTION_KEY, newer);
+    capture({ name: 'fernlynx', id: 1 });
+    resetCollectionForTests(); // a reload of the old build
+    expect(localStorage.getItem(COLLECTION_KEY)).toBe(newer);
     expect(names()).toEqual([]);
-    unsubscribe();
   });
 
   test('keeps captures in memory and says so when storage refuses writes', () => {
@@ -108,7 +123,8 @@ describe('collection store', () => {
     capture({ name: 'fernlynx', id: 1 });
     expect(getCollection()).toEqual({
       entries: [expect.objectContaining({ name: 'fernlynx' }), expect.objectContaining({ name: 'cloudseal' })],
-      persistent: false
+      persistent: false,
+      locked: false
     });
     expect(localStorage.getItem(COLLECTION_KEY)).toBeNull();
   });

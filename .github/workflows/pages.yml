@@ -1,0 +1,66 @@
+name: Deploy to GitHub Pages
+
+# Manual only (Actions tab, "Run workflow"). To roll back, run it with
+# `ref` set to the last good commit (see docs/rollback.md).
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, tag or branch to build and deploy
+        required: true
+        default: main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+
+      - run: npm i -g yarn@1.22.19
+
+      - name: Install
+        run: yarn install --frozen-lockfile
+
+      - name: Check the app (lint, unit tests)
+        working-directory: packages/pokedex
+        run: |
+          yarn lint
+          yarn test:unit
+
+      - name: Build (type check, then vite build into packages/pokedex/build)
+        working-directory: packages/pokedex
+        env:
+          REACT_APP_BUILD_ID: ${{ github.sha }}
+        run: yarn build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/pokedex/build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

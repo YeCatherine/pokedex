@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
+import { WindowBudget } from '../budget';
 import {
   buildSchema,
   execute,
@@ -17,7 +18,7 @@ import type { ApiConfig } from '../config';
 import { PokeApiClient } from '../upstream/pokeapi.client';
 import { createLoaders } from './loaders';
 import { formatError } from './errors';
-import { maxDepth, maxRootFields, maxUpstreamReads } from './limits';
+import { estimateUpstreamReads, maxDepth, maxRootFields, maxUpstreamReads } from './limits';
 import { GraphQLContext, resolvers } from './resolvers';
 
 /** The SDL shipped next to this file (copied to dist/ by the build). */
@@ -47,6 +48,25 @@ const requestError = (errors: readonly GraphQLError[] | string): BadRequestExcep
     errors: typeof errors === 'string' ? [{ message: errors }] : errors.map((e) => ({ message: e.message, locations: e.locations }))
   });
 
+/** A client spent its read budget; carries the seconds until it refills. */
+export class ReadBudgetExceeded extends HttpException {
+  constructor(
+    readonly reads: number,
+    readonly retryAfterSeconds: number
+  ) {
+    super(
+      {
+        errors: [
+          {
+            message: `Read budget exceeded: this query can cost up to ${reads} upstream reads. Try again in ${retryAfterSeconds}s or ask for fewer names or a smaller page.`
+          }
+        ]
+      },
+      HttpStatus.TOO_MANY_REQUESTS
+    );
+  }
+}
+
 const readRequest = (body: unknown): GraphQLRequest => {
   const request = (body ?? {}) as Record<string, unknown>;
   if (typeof request.query !== 'string' || !request.query.trim()) throw requestError('Send a JSON body with a `query` string');
@@ -68,12 +88,18 @@ export class GraphQLService {
 
   private readonly schema = buildExecutableSchema();
 
+  /** Per-client budget of upstream reads, charged each query's worst-case estimate. */
+  private readonly reads: WindowBudget;
+
   constructor(
     private readonly client: PokeApiClient,
     @Inject(API_CONFIG) private readonly config: ApiConfig
-  ) {}
+  ) {
+    this.reads = new WindowBudget(config.readBudget, config.rateLimitWindowMs);
+  }
 
-  async handle(body: unknown): Promise<{ data?: unknown; errors?: unknown[] }> {
+  /** @param client who pays: the address the request came from */
+  async handle(body: unknown, client = 'anonymous'): Promise<{ data?: unknown; errors?: unknown[] }> {
     const request = readRequest(body);
     let document: DocumentNode;
     try {
@@ -83,6 +109,10 @@ export class GraphQLService {
     }
     const invalid = validate(this.schema, document, [...specifiedRules, maxRootFields, maxDepth, maxUpstreamReads]);
     if (invalid.length) throw requestError(invalid);
+
+    const cost = estimateUpstreamReads(this.schema, document, request.operationName);
+    const spend = this.reads.take(client, cost);
+    if (!spend.ok) throw new ReadBudgetExceeded(cost, spend.retryAfterSeconds);
 
     const context: GraphQLContext = {
       client: this.client,

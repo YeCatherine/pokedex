@@ -1,5 +1,6 @@
-import { Body, Controller, Header, HttpCode, Post } from '@nestjs/common';
-import { GraphQLService } from './graphql.service';
+import { Body, Controller, Header, HttpCode, Post, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { GraphQLService, ReadBudgetExceeded } from './graphql.service';
 
 /** POST /graphql — catalog and detail queries (see schema.graphql). */
 @Controller('graphql')
@@ -9,7 +10,15 @@ export class GraphQLController {
   @Post()
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
-  execute(@Body() body: unknown) {
-    return this.graphql.handle(body);
+  async execute(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    try {
+      return await this.graphql.handle(body, req.ip ?? 'unknown');
+    } catch (error) {
+      if (error instanceof ReadBudgetExceeded) {
+        res.setHeader('Retry-After', String(error.retryAfterSeconds));
+        res.setHeader('Cache-Control', 'no-store');
+      }
+      throw error;
+    }
   }
 }

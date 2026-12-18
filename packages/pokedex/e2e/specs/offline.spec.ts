@@ -99,6 +99,31 @@ test('captured species stay browsable offline: collection, reload, details, new 
   await goOnline(context);
 });
 
+test('browsing can never evict saved species: they survive the browsing caches being emptied', async ({
+  page,
+  context,
+  baseURL
+}) => {
+  await captureFromCards(page);
+  await savedForOffline(page);
+  // What heavy browsing or a quota purge does to the size-limited caches.
+  const emptied = await page.evaluate(async () => {
+    const names = (await caches.keys()).filter((n) => /^pokedex-(api|sprites)-/.test(n));
+    for (const name of names) {
+      const cache = await caches.open(name);
+      for (const request of await cache.keys()) await cache.delete(request);
+    }
+    return names;
+  });
+  expect(emptied.length).toBeGreaterThan(0);
+
+  await goOffline(context, originOf(baseURL));
+  await page.goto('collection');
+  await expectSavedCollection(page);
+  await expectSavedDetail(page, 'fernlynx');
+  await goOnline(context);
+});
+
 test('an unsaved page offline says it needs a connection, and recovers when it returns', async ({
   page,
   context,

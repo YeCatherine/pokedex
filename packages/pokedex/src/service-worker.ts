@@ -24,6 +24,8 @@ import {
   isOutdatedRuntimeCache,
   isSpriteRequest,
   MAX_AGE_SECONDS,
+  SAVED_CACHE,
+  savedFallback,
   SPRITE_CACHE,
   SPRITE_CACHEABLE_STATUSES,
   SPRITE_MAX_ENTRIES
@@ -72,8 +74,9 @@ registerRoute(
 );
 
 // Saved data for offline browsing (rules in offline/cachePolicy.ts). The
-// app also fills these caches when a species is captured.
+// app saves captured species into SAVED_CACHE, which both routes fall back to.
 const origin = self.location.origin;
+const fromSaved = savedFallback((name) => caches.open(name));
 registerRoute(
   ({ url, request }) => isApiRequest(url.href, request.method, API_BASE_URL, origin),
   new NetworkFirst({
@@ -81,6 +84,7 @@ registerRoute(
     networkTimeoutSeconds: API_NETWORK_TIMEOUT_SECONDS,
     plugins: [
       new CacheableResponsePlugin({ statuses: API_CACHEABLE_STATUSES }),
+      fromSaved,
       new ExpirationPlugin({ maxEntries: API_MAX_ENTRIES, maxAgeSeconds: MAX_AGE_SECONDS, purgeOnQuotaError: true })
     ]
   })
@@ -93,6 +97,7 @@ registerRoute(
     cacheName: SPRITE_CACHE,
     plugins: [
       new CacheableResponsePlugin({ statuses: SPRITE_CACHEABLE_STATUSES }),
+      fromSaved,
       new ExpirationPlugin({ maxEntries: SPRITE_MAX_ENTRIES, maxAgeSeconds: MAX_AGE_SECONDS, purgeOnQuotaError: true })
     ]
   })
@@ -105,11 +110,11 @@ self.addEventListener('install', (event) => {
   const logo = new URL(LOGO_URL, origin).href;
   event.waitUntil(
     caches
-      .open(SPRITE_CACHE)
+      .open(SAVED_CACHE)
       .then(async (cache) => {
         if (await cache.match(logo)) return;
-        const response = await fetch(logo, { mode: 'no-cors' });
-        if (response.ok || response.type === 'opaque') await cache.put(logo, response);
+        const response = await fetch(logo, { mode: 'cors' });
+        if (response.status === 200) await cache.put(logo, response);
       })
       .catch(() => undefined)
   );

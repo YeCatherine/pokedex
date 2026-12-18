@@ -208,8 +208,20 @@ describe('PokeApiClient', () => {
       now += 5000;
       answer = { status: 404, data: 'Not Found' };
       expect((await failure(client.fetch('pokemon', 'pokemon/1'))).kind).toBe('not_found');
+      now += 60_000; // past NOT_FOUND_TTL_MS, so the 404 is no longer remembered
       answer = { status: 200, data: { id: 1 } };
       expect((await failure(client.fetch('pokemon', 'pokemon/1'))).kind).toBe('malformed');
+    });
+
+    it('remembers a 404 for NOT_FOUND_TTL_MS, then asks again', async () => {
+      const fake = new FakeUpstream();
+      const client = new PokeApiClient(config({ NOT_FOUND_TTL_MS: '30000' }), fake);
+      expect((await failure(client.fetch('pokemon', 'pokemon/missing'))).kind).toBe('not_found');
+      expect((await failure(client.fetch('pokemon', 'pokemon/missing'))).kind).toBe('not_found');
+      expect(fake.calls).toHaveLength(1);
+      now += 30_000;
+      await failure(client.fetch('pokemon', 'pokemon/missing'));
+      expect(fake.calls).toHaveLength(2);
     });
   });
 });

@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { API_CONFIG } from '../tokens';
 import type { ApiConfig } from '../config';
+import { WindowBudget } from '../budget';
 import { TtlCache } from './ttl-cache';
 import { isValidResource, Resource } from './validators';
 import { UPSTREAM_HTTP, UpstreamHttp, UpstreamResponse, UpstreamTimeoutError } from './upstream-http';
@@ -42,6 +43,12 @@ export type UpstreamRead = { data: unknown; stale: false } | { data: unknown; st
 export class PokeApiClient {
   private readonly cache: TtlCache<unknown>;
 
+  /** Paths the upstream recently answered 404 for. */
+  private readonly notFound: TtlCache<true>;
+
+  /** Server-wide cap on upstream requests, so no mix of clients can get this server banned upstream. */
+  private readonly upstreamBudget: WindowBudget;
+
   private readonly inFlight = new Map<string, Promise<unknown>>();
 
   /** path -> time until which a failed upstream is not asked again while a stale copy exists. */
@@ -52,6 +59,8 @@ export class PokeApiClient {
     @Inject(UPSTREAM_HTTP) private readonly http: UpstreamHttp
   ) {
     this.cache = new TtlCache(config.cacheTtlMs, config.cacheMaxEntries, Date.now, config.cacheStaleIfErrorMs);
+    this.notFound = new TtlCache(config.notFoundTtlMs, Math.max(config.cacheMaxEntries, 1), () => Date.now());
+    this.upstreamBudget = new WindowBudget(config.upstreamBudget, config.upstreamBudgetWindowMs, () => Date.now());
   }
 
   /** @param path upstream path relative to the base URL, e.g. `pokemon/1` */
@@ -63,6 +72,7 @@ export class PokeApiClient {
   async read(resource: Resource, path: string): Promise<UpstreamRead> {
     const cached = this.cache.get(path);
     if (cached !== undefined) return { data: cached, stale: false };
+    if (this.notFound.get(path)) throw new UpstreamError('not_found', `No ${resource} at ${path}`);
 
     const copy = this.cache.getStaleEntry(path);
     const asStale = (): UpstreamRead => ({ data: copy!.value, stale: true, ageSeconds: Math.floor(copy!.ageMs / 1000) });
@@ -124,6 +134,10 @@ export class PokeApiClient {
 
   private async load(resource: Resource, path: string): Promise<unknown> {
     const url = `${this.config.upstreamBaseUrl}${path}`;
+    const spend = this.upstreamBudget.take('upstream', 1);
+    if (!spend.ok) {
+      throw new UpstreamError('rate_limited', 'This server has used its upstream budget for now', String(spend.retryAfterSeconds));
+    }
     let response: UpstreamResponse;
     try {
       response = await this.http.get(url, this.config.upstreamTimeoutMs);
@@ -134,7 +148,10 @@ export class PokeApiClient {
       throw new UpstreamError('unavailable', 'Upstream is unreachable');
     }
 
-    if (response.status === 404) throw new UpstreamError('not_found', `No ${resource} at ${path}`);
+    if (response.status === 404) {
+      this.notFound.set(path, true);
+      throw new UpstreamError('not_found', `No ${resource} at ${path}`);
+    }
     if (response.status === 429) {
       throw new UpstreamError('rate_limited', 'Upstream rate limit reached', response.retryAfter);
     }

@@ -20,8 +20,14 @@ interface Stored {
 
 export interface CollectionSnapshot {
   entries: readonly CollectionEntry[];
-  /** False once a write failed: captures then last only this visit. */
+  /** False once a write failed or writing is locked: captures then last only this visit. */
   persistent: boolean;
+  /**
+   * True when storage holds a value this version cannot read (a newer
+   * version's format, or damage). It is never overwritten, so rolling back
+   * and forward again loses nothing.
+   */
+  locked: boolean;
 }
 
 const NAME = /^[a-z0-9-]{1,64}$/;
@@ -59,34 +65,54 @@ const storage = (): Storage | undefined => {
   }
 };
 
+interface Read {
+  entries: CollectionEntry[];
+  /** The stored value exists but this version cannot read it: never write over it. */
+  locked: boolean;
+}
+
 /**
  * Reads the stored collection. A collection saved by the previous version
  * (an array of whole Pokémon under LEGACY_KEY) is moved over once.
- * Anything unreadable counts as empty rather than breaking the app.
+ * A value this version cannot read (another format version, or damage)
+ * shows as empty and locks writing, instead of being overwritten.
  */
-const readStored = (): CollectionEntry[] => {
+const readStored = (): Read => {
   const store = storage();
-  if (!store) return [];
+  if (!store) return { entries: [], locked: false };
+  let raw: string | null = null;
   try {
-    const raw = store.getItem(COLLECTION_KEY);
-    if (raw !== null) {
-      const parsed = JSON.parse(raw) as Partial<Stored>;
-      return normalise(parsed?.version === 1 ? parsed.entries : undefined);
+    raw = store.getItem(COLLECTION_KEY);
+  } catch {
+    return { entries: [], locked: false }; // storage blocked: nothing to protect
+  }
+  if (raw !== null) {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && (parsed as Partial<Stored>).version === 1) {
+        return { entries: normalise((parsed as Partial<Stored>).entries), locked: false };
+      }
+    } catch {
+      // Unparseable: fall through to locked.
     }
+    return { entries: [], locked: true };
+  }
+  try {
     const legacy = store.getItem(LEGACY_KEY);
     if (legacy !== null) {
       const entries = normalise(JSON.parse(legacy));
       if (write(entries)) store.removeItem(LEGACY_KEY);
-      return entries;
+      return { entries, locked: false };
     }
   } catch {
-    // Unparseable JSON: treat as empty; the next capture overwrites it.
+    // A damaged legacy value is left where it is.
   }
-  return [];
+  return { entries: [], locked: false };
 };
 
-/** In-memory copy for when storage refuses writes. */
+/** In-memory copy for when storage refuses writes or writing is locked. */
 let memory: CollectionEntry[] | undefined;
+let memoryLocked = false;
 let snapshot: CollectionSnapshot | undefined;
 
 const write = (entries: CollectionEntry[]): boolean => {
@@ -109,7 +135,12 @@ const changed = () => {
 /** Current collection; the same object until something changes (for useSyncExternalStore). */
 export const getCollection = (): CollectionSnapshot => {
   if (!snapshot) {
-    snapshot = memory ? { entries: memory, persistent: false } : { entries: readStored(), persistent: true };
+    if (memory) {
+      snapshot = { entries: memory, persistent: false, locked: memoryLocked };
+    } else {
+      const read = readStored();
+      snapshot = { entries: read.entries, persistent: !read.locked, locked: read.locked };
+    }
   }
   return snapshot;
 };
@@ -120,9 +151,13 @@ export const getCollection = (): CollectionSnapshot => {
  * so a name can never be stored twice.
  */
 const update = (change: (entries: CollectionEntry[]) => CollectionEntry[]) => {
-  const base = memory ?? readStored();
+  const read = memory ? undefined : readStored();
+  const base = memory ?? read?.entries ?? [];
   const next = normalise(change([...base]));
-  if (memory || !write(next)) {
+  if (read?.locked) {
+    memoryLocked = true;
+    memory = next;
+  } else if (memory || !write(next)) {
     memory = next;
   }
   changed();
@@ -162,5 +197,6 @@ export const subscribe = (listener: () => void): (() => void) => {
 /** Test helper: forget cached state between tests. */
 export const resetCollectionForTests = () => {
   memory = undefined;
+  memoryLocked = false;
   snapshot = undefined;
 };

@@ -10,7 +10,7 @@ import {
 import type { ReactNode } from "react";
 import { loadDetail } from "./api";
 import type { Detail } from "./api";
-import { EMPTY, readSaved, toggleCaught, toggleCompare } from "./model";
+import { EMPTY, readStoredValue, toggleCaught, toggleCompare } from "./model";
 import type { Saved } from "./model";
 
 const KEY = "pokedex.native.v1";
@@ -20,6 +20,8 @@ type Store = {
   ready: boolean;
   /** False when the device refused to store: changes last until the app closes. */
   persistent: boolean;
+  /** The device holds data this version cannot read (e.g. a newer version's); it is kept untouched. */
+  locked: boolean;
   update: (change: (s: Saved) => Saved) => void;
   catchToggle: (p: { name: string; id?: number }) => void;
   compareToggle: (name: string) => boolean;
@@ -32,14 +34,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState<Saved>(EMPTY);
   const [ready, setReady] = useState(false);
   const [persistent, setPersistent] = useState(true);
+  const [locked, setLocked] = useState(false);
   const current = useRef(saved);
+  // Until the stored value has been read (or if it cannot be), never write.
+  const writable = useRef(false);
 
   useEffect(() => {
     AsyncStorage.getItem(KEY)
       .then((raw) => {
-        current.current = readSaved(raw);
-        setSaved(current.current);
+        const read = readStoredValue(raw);
+        current.current = read.saved;
+        setSaved(read.saved);
+        writable.current = !read.locked;
+        if (read.locked) {
+          setLocked(true);
+          setPersistent(false);
+        }
       })
+      // Could not read what is there: do not write over it either.
       .catch(() => setPersistent(false))
       .finally(() => setReady(true));
   }, []);
@@ -49,6 +61,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (next === current.current) return;
     current.current = next;
     setSaved(next);
+    if (!writable.current) return;
     AsyncStorage.setItem(KEY, JSON.stringify(next)).then(
       () => setPersistent(true),
       () => setPersistent(false)
@@ -89,6 +102,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         saved,
         ready,
         persistent,
+        locked,
         update,
         catchToggle,
         compareToggle,

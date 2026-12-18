@@ -22,6 +22,16 @@ export interface ApiConfig {
   /** Requests allowed per client within rateLimitWindowMs. */
   rateLimit: number;
   rateLimitWindowMs: number;
+  /**
+   * Upstream reads a client's GraphQL queries may cost within
+   * rateLimitWindowMs, each query charged its worst-case estimate.
+   */
+  readBudget: number;
+  /** Upstream requests this whole server may send within upstreamBudgetWindowMs. */
+  upstreamBudget: number;
+  upstreamBudgetWindowMs: number;
+  /** How long an upstream 404 is remembered; 0 disables it. */
+  notFoundTtlMs: number;
   /** Allowed CORS origins; empty list disables CORS. */
   corsOrigins: string[];
   port: number;
@@ -57,6 +67,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     graphqlBatchSize: int(env, 'GRAPHQL_BATCH_SIZE', 10, 1, 100),
     rateLimit: int(env, 'RATE_LIMIT', 120, 1),
     rateLimitWindowMs: int(env, 'RATE_LIMIT_WINDOW_MS', 60 * 1000, 1),
+    readBudget: int(env, 'READ_BUDGET', 600, 1),
+    upstreamBudget: int(env, 'UPSTREAM_BUDGET', 1200, 1),
+    upstreamBudgetWindowMs: int(env, 'UPSTREAM_BUDGET_WINDOW_MS', 60 * 1000, 1),
+    notFoundTtlMs: int(env, 'NOT_FOUND_TTL_MS', 60 * 1000, 0),
     corsOrigins: (env.CORS_ORIGINS || '')
       .split(',')
       .map((o) => o.trim())

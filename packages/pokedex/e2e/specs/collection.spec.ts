@@ -138,19 +138,29 @@ test.describe('stored data from elsewhere', () => {
     ]);
   });
 
-  test('unreadable stored data does not break the app', async ({ page }) => {
-    await page.addInitScript((key) => {
-      if (!sessionStorage.getItem('seeded')) {
-        sessionStorage.setItem('seeded', '1');
-        localStorage.setItem(key, '{not json');
-      }
-    }, KEY);
-    await page.goto('collection');
-    await expect(page.getByRole('heading', { name: 'Nothing captured yet' })).toBeVisible();
-    await page.goto('');
-    await capture(page, ['fernlynx']);
-    expect((await stored(page)).entries.map((e: { name: string }) => e.name)).toEqual(['fernlynx']);
-  });
+  for (const [label, raw] of [
+    ['a newer version', JSON.stringify({ version: 2, entries: [{ name: 'cloudseal', capturedAt: '' }] })],
+    ['damaged data', '{not json']
+  ]) {
+    test(`a collection it cannot read (${label}) is kept, never overwritten`, async ({ page }) => {
+      await page.addInitScript(
+        ([key, value]) => {
+          if (!sessionStorage.getItem('seeded')) {
+            sessionStorage.setItem('seeded', '1');
+            localStorage.setItem(key, value);
+          }
+        },
+        [KEY, raw]
+      );
+      await page.goto('collection');
+      await expect(page.getByRole('heading', { name: 'Nothing captured yet' })).toBeVisible();
+      await expect(page.getByRole('status').filter({ hasText: 'saved by a newer version' })).toBeVisible();
+      await page.goto('');
+      await capture(page, ['fernlynx']);
+      await page.reload();
+      expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe(raw);
+    });
+  }
 
   test('when storage refuses writes, captures last the visit and the page says so', async ({ page }) => {
     await page.addInitScript(() => {

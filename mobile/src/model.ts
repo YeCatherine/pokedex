@@ -27,6 +27,32 @@ export const EMPTY: Saved = {
   details: {},
 };
 
+/**
+ * Reads a stored value. One this version cannot read (a newer format, or
+ * damage) comes back empty and locked: the app must not write over it, so
+ * rolling back and forward again loses nothing.
+ */
+export function readStoredValue(raw: string | null): {
+  saved: Saved;
+  locked: boolean;
+} {
+  if (raw === null || raw === "") return { saved: EMPTY, locked: false };
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      !Array.isArray(parsed) &&
+      (parsed as Partial<Saved>).version === 1
+    ) {
+      return { saved: readSaved(raw), locked: false };
+    }
+  } catch {
+    // Unparseable: locked below.
+  }
+  return { saved: EMPTY, locked: true };
+}
+
 /** Reads a stored value with the web's rules; anything unreadable is empty. */
 export function readSaved(raw: string | null): Saved {
   try {

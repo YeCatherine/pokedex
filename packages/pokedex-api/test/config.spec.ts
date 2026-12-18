@@ -13,6 +13,10 @@ describe('loadConfig', () => {
       graphqlBatchSize: 10,
       rateLimit: 120,
       rateLimitWindowMs: 60000,
+      readBudget: 600,
+      upstreamBudget: 1200,
+      upstreamBudgetWindowMs: 60000,
+      notFoundTtlMs: 60000,
       corsOrigins: [],
       port: 3100,
       host: '127.0.0.1'
