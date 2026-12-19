@@ -1,0 +1,1028 @@
+{
+  "summary": {
+    "when": "2026-12-19T03:33:53+00:00",
+    "model": "ollama:qwen3:1.7b",
+    "index": "fixtures",
+    "queries": 45,
+    "status": {
+      "ok": 45
+    },
+    "grounded_rate": 1.0,
+    "retrieval_r5": 1.0,
+    "answer_cites_expected": 0.933,
+    "answer_first_is_expected": 0.933,
+    "latency_ms": {
+      "p50": 427.9,
+      "p95": 581.2
+    },
+    "tokens_mean": {
+      "input": 290.0,
+      "output": 29.1
+    }
+  },
+  "rows": [
+    {
+      "q": "small green cat with leaf ears",
+      "expected": "fernlynx",
+      "retrieved_top5": [
+        "fernlynx",
+        "grovelynx",
+        "thornlynx",
+        "mossnail",
+        "vineguard"
+      ],
+      "status": "ok",
+      "answer": "Fernlynx",
+      "cited": [
+        "fernlynx"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 4493.79,
+      "input_tokens": 295,
+      "output_tokens": 22
+    },
+    {
+      "q": "cat with thorns on its coat",
+      "expected": "thornlynx",
+      "retrieved_top5": [
+        "thornlynx",
+        "grovelynx",
+        "fernlynx",
+        "lumipuff",
+        "cindercub"
+      ],
+      "status": "ok",
+      "answer": "Thornlynx",
+      "cited": [
+        "thornlynx"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 373.54,
+      "input_tokens": 301,
+      "output_tokens": 23
+    },
+    {
+      "q": "big green cat with a mane of leaves",
+      "expected": "grovelynx",
+      "retrieved_top5": [
+        "grovelynx",
+        "fernlynx",
+        "thornlynx",
+        "vineguard",
+        "mossnail"
+      ],
+      "status": "ok",
+      "answer": "Grovelynx",
+      "cited": [
+        "grovelynx"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 358.33,
+      "input_tokens": 297,
+      "output_tokens": 23
+    },
+    {
+      "q": "red bear cub with a glowing nose",
+      "expected": "cindercub",
+      "retrieved_top5": [
+        "cindercub",
+        "blazebruin",
+        "embermoth",
+        "magmole",
+        "emberlarva"
+      ],
+      "status": "ok",
+      "answer": "Emberlarva",
+      "cited": [
+        "emberlarva",
+        "embermoth"
+      ],
+      "cites_expected": false,
+      "first_cited_is_expected": false,
+      "latency_ms": 417.58,
+      "input_tokens": 295,
+      "output_tokens": 27
+    },
+    {
+      "q": "bear that walks upright with flames on its shoulders",
+      "expected": "blazebruin",
+      "retrieved_top5": [
+        "blazebruin",
+        "cindercub",
+        "lumipuff",
+        "embermoth",
+        "ripplet"
+      ],
+      "status": "ok",
+      "answer": "Blazebruin",
+      "cited": [
+        "blazebruin",
+        "embermoth"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 566.81,
+      "input_tokens": 299,
+      "output_tokens": 35
+    },
+    {
+      "q": "tiny blue fish in a pond",
+      "expected": "ripplet",
+      "retrieved_top5": [
+        "ripplet",
+        "glimmerfin",
+        "tidewhisk",
+        "galewing",
+        "reefray"
+      ],
+      "status": "ok",
+      "answer": "Ripplet",
+      "cited": [
+        "ripplet",
+        "glimmerfin",
+        "tidewhisk",
+        "galewing",
+        "reefray"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 581.93,
+      "input_tokens": 290,
+      "output_tokens": 43
+    },
+    {
+      "q": "blue catfish with silver whiskers",
+      "expected": "tidewhisk",
+      "retrieved_top5": [
+        "tidewhisk",
+        "frostfawn",
+        "glimmerfin",
+        "crystalram",
+        "ripplet"
+      ],
+      "status": "ok",
+      "answer": "Tidewhisk",
+      "cited": [
+        "tidewhisk",
+        "ripplet"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 427.93,
+      "input_tokens": 286,
+      "output_tokens": 28
+    },
+    {
+      "q": "round brown stone with eyes",
+      "expected": "pebblit",
+      "retrieved_top5": [
+        "pebblit",
+        "boulderox",
+        "dunecoil",
+        "lumipuff",
+        "crystalram"
+      ],
+      "status": "ok",
+      "answer": "Pebblit",
+      "cited": [
+        "pebblit",
+        "dunecoil",
+        "boulderox",
+        "lumipuff",
+        "crystalram"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 555.87,
+      "input_tokens": 290,
+      "output_tokens": 45
+    },
+    {
+      "q": "huge ox with rock horns",
+      "expected": "boulderox",
+      "retrieved_top5": [
+        "boulderox",
+        "crystalram",
+        "magmole",
+        "pebblit",
+        "frostfawn"
+      ],
+      "status": "ok",
+      "answer": "Boulder Ox",
+      "cited": [
+        "boulderox"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 386.2,
+      "input_tokens": 277,
+      "output_tokens": 21
+    },
+    {
+      "q": "red wriggling larva",
+      "expected": "emberlarva",
+      "retrieved_top5": [
+        "emberlarva",
+        "magmole",
+        "cindercub",
+        "embermoth",
+        "blazebruin"
+      ],
+      "status": "ok",
+      "answer": "Emberlarva",
+      "cited": [
+        "emberlarva",
+        "embermoth"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 418.02,
+      "input_tokens": 294,
+      "output_tokens": 27
+    },
+    {
+      "q": "moth that leaves glowing sparks",
+      "expected": "embermoth",
+      "retrieved_top5": [
+        "embermoth",
+        "owlumen",
+        "voltbug",
+        "cindercub",
+        "grovelynx"
+      ],
+      "status": "ok",
+      "answer": "Embermoth",
+      "cited": [
+        "embermoth"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 419.03,
+      "input_tokens": 287,
+      "output_tokens": 25
+    },
+    {
+      "q": "fluffy pale blue bird",
+      "expected": "breezlet",
+      "retrieved_top5": [
+        "breezlet",
+        "galewing",
+        "frostfawn",
+        "voltbug",
+        "glimmerfin"
+      ],
+      "status": "ok",
+      "answer": "Breezlet",
+      "cited": [
+        "breezlet"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 427.11,
+      "input_tokens": 283,
+      "output_tokens": 23
+    },
+    {
+      "q": "blue bird that dives through storms",
+      "expected": "galewing",
+      "retrieved_top5": [
+        "galewing",
+        "breezlet",
+        "magmole",
+        "frostfawn",
+        "stormgull"
+      ],
+      "status": "ok",
+      "answer": "Galewing",
+      "cited": [
+        "galewing",
+        "frostfawn"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 503.72,
+      "input_tokens": 285,
+      "output_tokens": 27
+    },
+    {
+      "q": "snail with moss on its shell",
+      "expected": "mossnail",
+      "retrieved_top5": [
+        "mossnail",
+        "cindercub",
+        "ripplet",
+        "lumipuff",
+        "grovelynx"
+      ],
+      "status": "ok",
+      "answer": "Mossnail",
+      "cited": [
+        "mossnail"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 512.12,
+      "input_tokens": 297,
+      "output_tokens": 29
+    },
+    {
+      "q": "yellow fox with zigzag stripes",
+      "expected": "sparkit",
+      "retrieved_top5": [
+        "sparkit",
+        "petalfox",
+        "voltbug",
+        "stormgull",
+        "frostfawn"
+      ],
+      "status": "ok",
+      "answer": "Sparkit",
+      "cited": [
+        "sparkit",
+        "petalfox",
+        "voltbug",
+        "stormgull",
+        "frostfawn"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 484.69,
+      "input_tokens": 284,
+      "output_tokens": 39
+    },
+    {
+      "q": "sand serpent hiding in dunes",
+      "expected": "dunecoil",
+      "retrieved_top5": [
+        "dunecoil",
+        "emberlarva",
+        "mossnail",
+        "owlumen",
+        "sparkit"
+      ],
+      "status": "ok",
+      "answer": "Dune Serpent",
+      "cited": [
+        "dunecoil"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 461.78,
+      "input_tokens": 295,
+      "output_tokens": 23
+    },
+    {
+      "q": "white seal with fluffy neck",
+      "expected": "cloudseal",
+      "retrieved_top5": [
+        "cloudseal",
+        "lumipuff",
+        "aurorafly",
+        "breezlet",
+        "stormgull"
+      ],
+      "status": "ok",
+      "answer": "Cloudseal",
+      "cited": [
+        "cloudseal",
+        "lumipuff",
+        "aurorafly",
+        "breezlet",
+        "stormgull"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 536.26,
+      "input_tokens": 298,
+      "output_tokens": 44
+    },
+    {
+      "q": "deer with crystal antlers",
+      "expected": "frostfawn",
+      "retrieved_top5": [
+        "frostfawn",
+        "crystalram",
+        "glimmerfin",
+        "petalfox",
+        "fernlynx"
+      ],
+      "status": "ok",
+      "answer": "Frostfawn",
+      "cited": [
+        "frostfawn",
+        "crystalram",
+        "glimmerfin",
+        "petalfox",
+        "fernlynx"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 540.52,
+      "input_tokens": 280,
+      "output_tokens": 45
+    },
+    {
+      "q": "fish with crystal fins",
+      "expected": "glimmerfin",
+      "retrieved_top5": [
+        "glimmerfin",
+        "ripplet",
+        "tidewhisk",
+        "crystalram",
+        "reefray"
+      ],
+      "status": "ok",
+      "answer": "Glimmerfin",
+      "cited": [
+        "glimmerfin"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 371.42,
+      "input_tokens": 286,
+      "output_tokens": 23
+    },
+    {
+      "q": "glowing white puffball",
+      "expected": "lumipuff",
+      "retrieved_top5": [
+        "lumipuff",
+        "stormgull",
+        "aurorafly",
+        "owlumen",
+        "cloudseal"
+      ],
+      "status": "ok",
+      "answer": "Lumipuff",
+      "cited": [
+        "lumipuff"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 351.6,
+      "input_tokens": 291,
+      "output_tokens": 23
+    },
+    {
+      "q": "purple shadow in a cave",
+      "expected": "shadewisp",
+      "retrieved_top5": [
+        "shadewisp",
+        "owlumen",
+        "embermoth",
+        "blazebruin",
+        "pebblit"
+      ],
+      "status": "ok",
+      "answer": "Shadewisp",
+      "cited": [
+        "shadewisp"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 346.02,
+      "input_tokens": 294,
+      "output_tokens": 23
+    },
+    {
+      "q": "guardian made of vines with a leaf shield",
+      "expected": "vineguard",
+      "retrieved_top5": [
+        "vineguard",
+        "fernlynx",
+        "tidewhisk",
+        "magmole",
+        "shadewisp"
+      ],
+      "status": "ok",
+      "answer": "Vineguard",
+      "cited": [
+        "vineguard",
+        "fernlynx",
+        "tidewhisk",
+        "magmole",
+        "shadewisp"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 570.42,
+      "input_tokens": 291,
+      "output_tokens": 44
+    },
+    {
+      "q": "white gull with yellow wings",
+      "expected": "stormgull",
+      "retrieved_top5": [
+        "stormgull",
+        "voltbug",
+        "aurorafly",
+        "lumipuff",
+        "galewing"
+      ],
+      "status": "ok",
+      "answer": "Stormgull",
+      "cited": [
+        "stormgull",
+        "galewing"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 370.07,
+      "input_tokens": 289,
+      "output_tokens": 26
+    },
+    {
+      "q": "ram with crystal horns",
+      "expected": "crystalram",
+      "retrieved_top5": [
+        "crystalram",
+        "boulderox",
+        "glimmerfin",
+        "frostfawn",
+        "thornlynx"
+      ],
+      "status": "ok",
+      "answer": "Crystalram",
+      "cited": [
+        "crystalram",
+        "boulderox",
+        "glimmerfin",
+        "frostfawn",
+        "thornlynx"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 473.49,
+      "input_tokens": 283,
+      "output_tokens": 43
+    },
+    {
+      "q": "red mole that digs through rock",
+      "expected": "magmole",
+      "retrieved_top5": [
+        "magmole",
+        "cindercub",
+        "embermoth",
+        "blazebruin",
+        "emberlarva"
+      ],
+      "status": "ok",
+      "answer": "Magmole",
+      "cited": [
+        "magmole"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 445.13,
+      "input_tokens": 294,
+      "output_tokens": 27
+    },
+    {
+      "q": "flat ray with pink spots",
+      "expected": "reefray",
+      "retrieved_top5": [
+        "reefray",
+        "petalfox",
+        "lumipuff",
+        "boulderox",
+        "fernlynx"
+      ],
+      "status": "ok",
+      "answer": "Reefray",
+      "cited": [
+        "reefray"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 349.86,
+      "input_tokens": 288,
+      "output_tokens": 21
+    },
+    {
+      "q": "purple owl with glowing eyes",
+      "expected": "owlumen",
+      "retrieved_top5": [
+        "owlumen",
+        "shadewisp",
+        "embermoth",
+        "cindercub",
+        "dunecoil"
+      ],
+      "status": "ok",
+      "answer": "Owlumen",
+      "cited": [
+        "owlumen",
+        "shadewisp",
+        "embermoth",
+        "cindercub",
+        "dunecoil"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 537.33,
+      "input_tokens": 293,
+      "output_tokens": 42
+    },
+    {
+      "q": "pink fox with a petal tail",
+      "expected": "petalfox",
+      "retrieved_top5": [
+        "petalfox",
+        "thornlynx",
+        "fernlynx",
+        "reefray",
+        "sparkit"
+      ],
+      "status": "ok",
+      "answer": "Petalfox",
+      "cited": [
+        "petalfox"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 344.3,
+      "input_tokens": 292,
+      "output_tokens": 21
+    },
+    {
+      "q": "yellow beetle that sparks",
+      "expected": "voltbug",
+      "retrieved_top5": [
+        "voltbug",
+        "sparkit",
+        "embermoth",
+        "stormgull",
+        "mossnail"
+      ],
+      "status": "ok",
+      "answer": "Voltbug",
+      "cited": [
+        "voltbug",
+        "sparkit",
+        "embermoth",
+        "stormgull",
+        "mossnail"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 538.59,
+      "input_tokens": 288,
+      "output_tokens": 38
+    },
+    {
+      "q": "white butterfly with shimmering wings",
+      "expected": "aurorafly",
+      "retrieved_top5": [
+        "aurorafly",
+        "stormgull",
+        "lumipuff",
+        "glimmerfin",
+        "galewing"
+      ],
+      "status": "ok",
+      "answer": "Aurorafly",
+      "cited": [
+        "aurorafly",
+        "glimmerfin"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 434.63,
+      "input_tokens": 292,
+      "output_tokens": 30
+    },
+    {
+      "q": "golden fox kit",
+      "expected": "sparkit",
+      "retrieved_top5": [
+        "sparkit",
+        "petalfox",
+        "frostfawn",
+        "boulderox",
+        "thornlynx"
+      ],
+      "status": "ok",
+      "answer": "Sparkit",
+      "cited": [
+        "sparkit",
+        "petalfox",
+        "frostfawn",
+        "boulderox",
+        "thornlynx"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 509.47,
+      "input_tokens": 283,
+      "output_tokens": 41
+    },
+    {
+      "q": "crimson moth",
+      "expected": "embermoth",
+      "retrieved_top5": [
+        "embermoth",
+        "mossnail",
+        "frostfawn",
+        "galewing",
+        "crystalram"
+      ],
+      "status": "ok",
+      "answer": "Embermoth",
+      "cited": [
+        "embermoth",
+        "frostfawn",
+        "galewing",
+        "crystalram"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 499.71,
+      "input_tokens": 272,
+      "output_tokens": 36
+    },
+    {
+      "q": "violet owl",
+      "expected": "owlumen",
+      "retrieved_top5": [
+        "owlumen",
+        "fernlynx",
+        "lumipuff",
+        "grovelynx",
+        "mossnail"
+      ],
+      "status": "ok",
+      "answer": "Owlumen",
+      "cited": [
+        "owlumen"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 353.3,
+      "input_tokens": 290,
+      "output_tokens": 20
+    },
+    {
+      "q": "ivory seal",
+      "expected": "cloudseal",
+      "retrieved_top5": [
+        "cloudseal",
+        "dunecoil",
+        "petalfox",
+        "mossnail",
+        "cindercub"
+      ],
+      "status": "ok",
+      "answer": "Ivory Seal",
+      "cited": [
+        "cloudseal"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 399.09,
+      "input_tokens": 292,
+      "output_tokens": 22
+    },
+    {
+      "q": "rose coloured fox",
+      "expected": "petalfox",
+      "retrieved_top5": [
+        "petalfox",
+        "sparkit",
+        "glimmerfin",
+        "cindercub",
+        "boulderox"
+      ],
+      "status": "ok",
+      "answer": "Petalfox",
+      "cited": [
+        "petalfox"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 453.21,
+      "input_tokens": 286,
+      "output_tokens": 26
+    },
+    {
+      "q": "teal fish with fins that scatter light",
+      "expected": "glimmerfin",
+      "retrieved_top5": [
+        "glimmerfin",
+        "ripplet",
+        "tidewhisk",
+        "reefray",
+        "cloudseal"
+      ],
+      "status": "ok",
+      "answer": "Glimmerfin",
+      "cited": [
+        "glimmerfin"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 429.25,
+      "input_tokens": 296,
+      "output_tokens": 23
+    },
+    {
+      "q": "snake under the sand",
+      "expected": "dunecoil",
+      "retrieved_top5": [
+        "dunecoil",
+        "cloudseal",
+        "tidewhisk",
+        "fernlynx",
+        "reefray"
+      ],
+      "status": "ok",
+      "answer": "Dunecoil",
+      "cited": [
+        "dunecoil"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 379.52,
+      "input_tokens": 299,
+      "output_tokens": 23
+    },
+    {
+      "q": "insect with a battery shell",
+      "expected": "voltbug",
+      "retrieved_top5": [
+        "voltbug",
+        "mossnail",
+        "aurorafly",
+        "embermoth",
+        "thornlynx"
+      ],
+      "status": "ok",
+      "answer": "Voltbug",
+      "cited": [
+        "voltbug",
+        "embermoth"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 372.53,
+      "input_tokens": 291,
+      "output_tokens": 24
+    },
+    {
+      "q": "bird with pointed wings",
+      "expected": "galewing",
+      "retrieved_top5": [
+        "galewing",
+        "breezlet",
+        "stormgull",
+        "embermoth",
+        "aurorafly"
+      ],
+      "status": "ok",
+      "answer": "Galewing",
+      "cited": [
+        "galewing"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 361.42,
+      "input_tokens": 290,
+      "output_tokens": 21
+    },
+    {
+      "q": "creature that floats on the wind",
+      "expected": "lumipuff",
+      "retrieved_top5": [
+        "galewing",
+        "lumipuff",
+        "breezlet",
+        "cindercub",
+        "stormgull"
+      ],
+      "status": "ok",
+      "answer": "Lumipuff",
+      "cited": [
+        "lumipuff"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 393.18,
+      "input_tokens": 294,
+      "output_tokens": 23
+    },
+    {
+      "q": "bear made of fire",
+      "expected": "blazebruin",
+      "retrieved_top5": [
+        "cindercub",
+        "blazebruin",
+        "emberlarva",
+        "embermoth",
+        "crystalram"
+      ],
+      "status": "ok",
+      "answer": "Ember Bear",
+      "cited": [
+        "cindercub"
+      ],
+      "cites_expected": false,
+      "first_cited_is_expected": false,
+      "latency_ms": 383.49,
+      "input_tokens": 290,
+      "output_tokens": 22
+    },
+    {
+      "q": "catfish",
+      "expected": "tidewhisk",
+      "retrieved_top5": [
+        "tidewhisk",
+        "glimmerfin",
+        "ripplet",
+        "grovelynx",
+        "reefray"
+      ],
+      "status": "ok",
+      "answer": "Reefray",
+      "cited": [
+        "reefray"
+      ],
+      "cites_expected": false,
+      "first_cited_is_expected": false,
+      "latency_ms": 353.82,
+      "input_tokens": 293,
+      "output_tokens": 21
+    },
+    {
+      "q": "mole with claws",
+      "expected": "magmole",
+      "retrieved_top5": [
+        "magmole",
+        "fernlynx",
+        "frostfawn",
+        "embermoth",
+        "thornlynx"
+      ],
+      "status": "ok",
+      "answer": "Magmole",
+      "cited": [
+        "magmole",
+        "frostfawn",
+        "embermoth",
+        "thornlynx"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 515.59,
+      "input_tokens": 283,
+      "output_tokens": 37
+    },
+    {
+      "q": "owl that sees in the dark",
+      "expected": "owlumen",
+      "retrieved_top5": [
+        "owlumen",
+        "shadewisp",
+        "embermoth",
+        "fernlynx",
+        "dunecoil"
+      ],
+      "status": "ok",
+      "answer": "Owlumen",
+      "cited": [
+        "owlumen",
+        "shadewisp",
+        "embermoth",
+        "fernlynx",
+        "dunecoil"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 581.25,
+      "input_tokens": 295,
+      "output_tokens": 41
+    },
+    {
+      "q": "a beetle",
+      "expected": "voltbug",
+      "retrieved_top5": [
+        "voltbug",
+        "thornlynx",
+        "cindercub",
+        "sparkit",
+        "magmole"
+      ],
+      "status": "ok",
+      "answer": "Voltbug",
+      "cited": [
+        "voltbug"
+      ],
+      "cites_expected": true,
+      "first_cited_is_expected": true,
+      "latency_ms": 372.63,
+      "input_tokens": 284,
+      "output_tokens": 19
+    }
+  ]
+}

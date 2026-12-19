@@ -16,12 +16,14 @@ import * as types from './graphql';
  */
 type Documents = {
     "\n  query Ask($q: String!, $first: Int) {\n    search(q: $q, first: $first) {\n      hits {\n        name\n        why\n      }\n      filter {\n        types\n        move\n        ability\n        minStats {\n          name\n          value\n        }\n        sortBy\n        evolvesFrom\n        evolvesInto\n        evolvesWithItem\n        names\n      }\n      traceId\n    }\n  }\n": typeof types.AskDocument,
+    "\n  query Describe($q: String!, $first: Int) {\n    describe(q: $q, first: $first, answer: true) {\n      hits {\n        id\n        name\n        description\n      }\n      answer {\n        text\n        cited\n        model\n        inputTokens\n        outputTokens\n        latencyMs\n      }\n      answerStatus\n      source\n      traceId\n    }\n  }\n": typeof types.DescribeDocument,
     "\n  query CatalogPage($first: Int!, $after: String) {\n    species(first: $first, after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          name\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": typeof types.CatalogPageDocument,
     "\n  query PokemonDetail($name: String!) {\n    pokemon(name: $name) {\n      id\n      name\n      order\n      height\n      weight\n      types\n      abilities\n      moves\n      stats {\n        name\n        baseStat\n      }\n      species {\n        id\n        name\n        evolutionChainId\n        names {\n          language\n          name\n        }\n      }\n    }\n  }\n": typeof types.PokemonDetailDocument,
     "\n  query CardTypes($names: [String!]!) {\n    pokemons(names: $names) {\n      name\n      types\n    }\n  }\n": typeof types.CardTypesDocument,
 };
 const documents: Documents = {
     "\n  query Ask($q: String!, $first: Int) {\n    search(q: $q, first: $first) {\n      hits {\n        name\n        why\n      }\n      filter {\n        types\n        move\n        ability\n        minStats {\n          name\n          value\n        }\n        sortBy\n        evolvesFrom\n        evolvesInto\n        evolvesWithItem\n        names\n      }\n      traceId\n    }\n  }\n": types.AskDocument,
+    "\n  query Describe($q: String!, $first: Int) {\n    describe(q: $q, first: $first, answer: true) {\n      hits {\n        id\n        name\n        description\n      }\n      answer {\n        text\n        cited\n        model\n        inputTokens\n        outputTokens\n        latencyMs\n      }\n      answerStatus\n      source\n      traceId\n    }\n  }\n": types.DescribeDocument,
     "\n  query CatalogPage($first: Int!, $after: String) {\n    species(first: $first, after: $after) {\n      totalCount\n      edges {\n        node {\n          id\n          name\n        }\n      }\n      pageInfo {\n        hasNextPage\n        endCursor\n      }\n    }\n  }\n": types.CatalogPageDocument,
     "\n  query PokemonDetail($name: String!) {\n    pokemon(name: $name) {\n      id\n      name\n      order\n      height\n      weight\n      types\n      abilities\n      moves\n      stats {\n        name\n        baseStat\n      }\n      species {\n        id\n        name\n        evolutionChainId\n        names {\n          language\n          name\n        }\n      }\n    }\n  }\n": types.PokemonDetailDocument,
     "\n  query CardTypes($names: [String!]!) {\n    pokemons(names: $names) {\n      name\n      types\n    }\n  }\n": types.CardTypesDocument,
@@ -31,6 +33,10 @@ const documents: Documents = {
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query Ask($q: String!, $first: Int) {\n    search(q: $q, first: $first) {\n      hits {\n        name\n        why\n      }\n      filter {\n        types\n        move\n        ability\n        minStats {\n          name\n          value\n        }\n        sortBy\n        evolvesFrom\n        evolvesInto\n        evolvesWithItem\n        names\n      }\n      traceId\n    }\n  }\n"): typeof import('./graphql').AskDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query Describe($q: String!, $first: Int) {\n    describe(q: $q, first: $first, answer: true) {\n      hits {\n        id\n        name\n        description\n      }\n      answer {\n        text\n        cited\n        model\n        inputTokens\n        outputTokens\n        latencyMs\n      }\n      answerStatus\n      source\n      traceId\n    }\n  }\n"): typeof import('./graphql').DescribeDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

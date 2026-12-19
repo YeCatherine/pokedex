@@ -57,6 +57,46 @@ flowchart LR
 | CSS shipped | 35 kB (197 kB before Bootstrap was removed) |
 | Native app | Maestro flows on the iOS simulator and the Android emulator (not on physical devices) |
 
+**Describe it: find a creature by its looks, on the device.** The
+Describe page searches a visual index (PokeAPI colour, shape, habitat,
+genus and size for all 1025 species, 132 KiB) with word matching that
+knows synonyms ("golden" → yellow) and typos, and explains every result.
+An optional in-browser model (Transformers.js, all-MiniLM-L6-v2 q8,
+about 23 MB, in a Web Worker) adds ranking by meaning. Nothing downloads
+until the user taps "Download model"; after that the model, its runtime
+and the embeddings are cached, so it works offline, and "Remove model"
+deletes all of it. The worker is not in the service worker's precache.
+
+| Measure (Chromium, this Mac, WebAssembly) | Result |
+|---|---|
+| Fixture evals, word match (135 queries) | recall@1 0.88, recall@5 1.00 |
+| First install: download, load, embed 1025 descriptions | 18.5 s |
+| Reload from cache / offline reload and a query | 0.8 s / 1.0 s |
+| Query, submit to merged results (p50 / p95) | 63 / 78 ms |
+| Real catalogue recall@5 (20 questions), words only / words + meaning | 90% / 90% |
+
+**Written answer (server RAG).** With the GraphQL API configured, "Get a
+written answer" asks `describe` in pokedex-api, which calls the Python
+service: BM25 + vector retrieval over the same descriptions, then a local
+model (Ollama, OpenAI-compatible) answers in one or two sentences with JSON
+whose citations are an enum of the retrieved names. The service checks the
+answer again and drops it if it cites or names a species it was not shown;
+the matches are always returned. Spans `describe.retrieve` and
+`describe.generate` record tokens, never the question text.
+
+| Measure (qwen3:1.7b via Ollama, 45 hand-written fixture queries) | Result |
+|---|---|
+| Answers that passed the grounding check | 100% |
+| Answer cites the expected species (first) | 93% (93%) |
+| Answer latency p50 / p95 | 428 / 581 ms |
+| Mean tokens in / out | 290 / 29 |
+
+Details: [services/search/evals/results/describe-rag.md](services/search/evals/results/describe-rag.md).
+
+Meaning does not raise recall on the real catalogue yet: its index holds
+structured fields only (flavour texts are game text and are not committed).
+Details: [services/search/evals/results/browser-model.md](services/search/evals/results/browser-model.md).
+
 **Known limitations.**
 
 - Screen-reader checks (VoiceOver, NVDA, TalkBack) have not been run by a person.

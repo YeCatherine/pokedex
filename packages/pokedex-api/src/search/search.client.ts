@@ -32,6 +32,22 @@ export interface SearchAnswer {
   traceId: string;
 }
 
+export interface DescribeAnswer {
+  hits: Array<{ id: number; name: string; score: number; description: string }>;
+  answer: {
+    text: string;
+    cited: string[];
+    provider: string;
+    model: string;
+    inputTokens: number;
+    outputTokens: number;
+    latencyMs: number;
+  } | null;
+  answerStatus: string;
+  source: string;
+  traceId: string;
+}
+
 const unavailable = (message: string, code = 'SEARCH_UNAVAILABLE') => new GraphQLError(message, { extensions: { code } });
 
 type Json = Record<string, any>;
@@ -44,7 +60,8 @@ export class SearchClient {
     @Inject(SEARCH_FETCH) private readonly fetchFn: FetchLike
   ) {}
 
-  async search(q: string, first: number, incomingTraceparent?: unknown): Promise<SearchAnswer> {
+  /** POSTs to the search service as a child span of the caller; throws SEARCH_* GraphQL errors. */
+  private async post(path: string, payload: unknown, incomingTraceparent?: unknown): Promise<{ body: Json; traceId: string }> {
     if (!this.config.searchServiceUrl) throw unavailable('Search is not configured on this server');
     const trace = childOf(incomingTraceparent);
     const controller = new AbortController();
@@ -52,10 +69,10 @@ export class SearchClient {
     let status: number;
     let body: Json;
     try {
-      const res = await this.fetchFn(`${this.config.searchServiceUrl}/search`, {
+      const res = await this.fetchFn(`${this.config.searchServiceUrl}${path}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', traceparent: trace.traceparent },
-        body: JSON.stringify({ q, k: first }),
+        body: JSON.stringify(payload),
         signal: controller.signal
       });
       status = res.status;
@@ -67,9 +84,13 @@ export class SearchClient {
     } finally {
       clearTimeout(timer);
     }
-    if (status !== 200 || !Array.isArray(body?.hits) || typeof body?.parsed !== 'object') {
-      throw unavailable(`Search answered ${status}`);
-    }
+    if (status !== 200 || !Array.isArray(body?.hits)) throw unavailable(`Search answered ${status}`);
+    return { body, traceId: typeof body.trace_id === 'string' ? body.trace_id : trace.traceId };
+  }
+
+  async search(q: string, first: number, incomingTraceparent?: unknown): Promise<SearchAnswer> {
+    const { body, traceId } = await this.post('/search', { q, k: first }, incomingTraceparent);
+    if (typeof body.parsed !== 'object' || !body.parsed) throw unavailable('Search answered without a filter');
     const p: Json = body.parsed;
     return {
       hits: body.hits.map((h: Json) => ({ name: String(h.name), score: Number(h.score), why: (h.why ?? []).map(String) })),
@@ -85,7 +106,30 @@ export class SearchClient {
         evolvesInto: p.evolves_into ?? null,
         evolvesWithItem: Boolean(p.evolves_with_item)
       },
-      traceId: typeof body.trace_id === 'string' ? body.trace_id : trace.traceId
+      traceId
+    };
+  }
+
+  /** Describe it: visual retrieval plus an optional grounded answer from the service's local model. */
+  async describe(q: string, first: number, answer: boolean, incomingTraceparent?: unknown): Promise<DescribeAnswer> {
+    const { body, traceId } = await this.post('/describe', { q, k: first, answer }, incomingTraceparent);
+    const a: Json | null = body.answer ?? null;
+    return {
+      hits: body.hits.map((h: Json) => ({ id: Number(h.id), name: String(h.name), score: Number(h.score), description: String(h.description) })),
+      answer: a
+        ? {
+            text: String(a.text),
+            cited: (a.cited ?? []).map(String),
+            provider: String(a.provider),
+            model: String(a.model),
+            inputTokens: Number(a.input_tokens),
+            outputTokens: Number(a.output_tokens),
+            latencyMs: Number(a.latency_ms)
+          }
+        : null,
+      answerStatus: String(body.answer_status ?? 'off'),
+      source: String(body.source ?? ''),
+      traceId
     };
   }
 }

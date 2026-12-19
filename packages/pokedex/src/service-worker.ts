@@ -14,6 +14,7 @@ import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from
 import { registerRoute } from 'workbox-routing';
 import { CacheFirst, NetworkFirst } from 'workbox-strategies';
 import { API_BASE_URL, LOGO_URL, SPRITE_BASE_URL } from './config';
+import { MODEL_RUNTIME_CACHE } from './features/describe/semantic/protocol';
 import {
   API_CACHE,
   API_CACHEABLE_STATUSES,
@@ -101,6 +102,17 @@ registerRoute(
       new ExpirationPlugin({ maxEntries: SPRITE_MAX_ENTRIES, maxAgeSeconds: MAX_AGE_SECONDS, purgeOnQuotaError: true })
     ]
   })
+);
+
+// The in-browser model's worker and ONNX Runtime wasm (Describe page, opt-in):
+// cached on first use, so the installed model also works offline. They are not
+// precached, so users who never opt in never download them.
+registerRoute(
+  ({ url, request }) =>
+    request.method === 'GET' &&
+    url.origin === origin &&
+    /\/assets\/(semantic\.worker-[^/]+\.js|ort-wasm[^/]*\.(wasm|mjs))$/.test(url.pathname),
+  new CacheFirst({ cacheName: MODEL_RUNTIME_CACHE, plugins: [new CacheableResponsePlugin({ statuses: [200] })] })
 );
 
 // The header logo loads once per page, usually before this worker controls

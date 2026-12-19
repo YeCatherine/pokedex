@@ -1,0 +1,135 @@
+{"q":"small green cat with leaf ears","expected":"fernlynx","source":"hand"}
+{"q":"cat with thorns on its coat","expected":"thornlynx","source":"hand"}
+{"q":"big green cat with a mane of leaves","expected":"grovelynx","source":"hand"}
+{"q":"red bear cub with a glowing nose","expected":"cindercub","source":"hand"}
+{"q":"bear that walks upright with flames on its shoulders","expected":"blazebruin","source":"hand"}
+{"q":"tiny blue fish in a pond","expected":"ripplet","source":"hand"}
+{"q":"blue catfish with silver whiskers","expected":"tidewhisk","source":"hand"}
+{"q":"round brown stone with eyes","expected":"pebblit","source":"hand"}
+{"q":"huge ox with rock horns","expected":"boulderox","source":"hand"}
+{"q":"red wriggling larva","expected":"emberlarva","source":"hand"}
+{"q":"moth that leaves glowing sparks","expected":"embermoth","source":"hand"}
+{"q":"fluffy pale blue bird","expected":"breezlet","source":"hand"}
+{"q":"blue bird that dives through storms","expected":"galewing","source":"hand"}
+{"q":"snail with moss on its shell","expected":"mossnail","source":"hand"}
+{"q":"yellow fox with zigzag stripes","expected":"sparkit","source":"hand"}
+{"q":"sand serpent hiding in dunes","expected":"dunecoil","source":"hand"}
+{"q":"white seal with fluffy neck","expected":"cloudseal","source":"hand"}
+{"q":"deer with crystal antlers","expected":"frostfawn","source":"hand"}
+{"q":"fish with crystal fins","expected":"glimmerfin","source":"hand"}
+{"q":"glowing white puffball","expected":"lumipuff","source":"hand"}
+{"q":"purple shadow in a cave","expected":"shadewisp","source":"hand"}
+{"q":"guardian made of vines with a leaf shield","expected":"vineguard","source":"hand"}
+{"q":"white gull with yellow wings","expected":"stormgull","source":"hand"}
+{"q":"ram with crystal horns","expected":"crystalram","source":"hand"}
+{"q":"red mole that digs through rock","expected":"magmole","source":"hand"}
+{"q":"flat ray with pink spots","expected":"reefray","source":"hand"}
+{"q":"purple owl with glowing eyes","expected":"owlumen","source":"hand"}
+{"q":"pink fox with a petal tail","expected":"petalfox","source":"hand"}
+{"q":"yellow beetle that sparks","expected":"voltbug","source":"hand"}
+{"q":"white butterfly with shimmering wings","expected":"aurorafly","source":"hand"}
+{"q":"golden fox kit","expected":"sparkit","source":"hand"}
+{"q":"crimson moth","expected":"embermoth","source":"hand"}
+{"q":"violet owl","expected":"owlumen","source":"hand"}
+{"q":"ivory seal","expected":"cloudseal","source":"hand"}
+{"q":"rose coloured fox","expected":"petalfox","source":"hand"}
+{"q":"teal fish with fins that scatter light","expected":"glimmerfin","source":"hand"}
+{"q":"snake under the sand","expected":"dunecoil","source":"hand"}
+{"q":"insect with a battery shell","expected":"voltbug","source":"hand"}
+{"q":"bird with pointed wings","expected":"galewing","source":"hand"}
+{"q":"creature that floats on the wind","expected":"lumipuff","source":"hand"}
+{"q":"bear made of fire","expected":"blazebruin","source":"hand"}
+{"q":"catfish","expected":"tidewhisk","source":"hand"}
+{"q":"mole with claws","expected":"magmole","source":"hand"}
+{"q":"owl that sees in the dark","expected":"owlumen","source":"hand"}
+{"q":"a beetle","expected":"voltbug","source":"hand"}
+{"q":"green cat","expected":"fernlynx","source":"template"}
+{"q":"gren cat","expected":"fernlynx","source":"typo"}
+{"q":"green leaf-shaped ears mossy","expected":"fernlynx","source":"fragment"}
+{"q":"green cat","expected":"thornlynx","source":"template"}
+{"q":"gren cat","expected":"thornlynx","source":"typo"}
+{"q":"coat bristles soft thorns","expected":"thornlynx","source":"fragment"}
+{"q":"green cat","expected":"grovelynx","source":"template"}
+{"q":"gren cat","expected":"grovelynx","source":"typo"}
+{"q":"green mane leaves bark-brown","expected":"grovelynx","source":"fragment"}
+{"q":"red bear","expected":"cindercub","source":"template"}
+{"q":"red bear","expected":"cindercub","source":"typo"}
+{"q":"glowing ember nose smoky","expected":"cindercub","source":"fragment"}
+{"q":"red bear","expected":"blazebruin","source":"template"}
+{"q":"red bear","expected":"blazebruin","source":"typo"}
+{"q":"bear walks upright flames","expected":"blazebruin","source":"fragment"}
+{"q":"blue fish","expected":"ripplet","source":"template"}
+{"q":"blue fish","expected":"ripplet","source":"typo"}
+{"q":"blue fish round fins","expected":"ripplet","source":"fragment"}
+{"q":"blue catfish","expected":"tidewhisk","source":"template"}
+{"q":"blue cafish","expected":"tidewhisk","source":"typo"}
+{"q":"blue catfish silver whiskers","expected":"tidewhisk","source":"fragment"}
+{"q":"brown pebble","expected":"pebblit","source":"template"}
+{"q":"brwn peble","expected":"pebblit","source":"typo"}
+{"q":"round brown stone bright","expected":"pebblit","source":"fragment"}
+{"q":"brown ox","expected":"boulderox","source":"template"}
+{"q":"brwn ox","expected":"boulderox","source":"typo"}
+{"q":"brown boulder-like horns back","expected":"boulderox","source":"fragment"}
+{"q":"red larva","expected":"emberlarva","source":"template"}
+{"q":"red lava","expected":"emberlarva","source":"typo"}
+{"q":"larva warm orange glow","expected":"emberlarva","source":"fragment"}
+{"q":"red moth","expected":"embermoth","source":"template"}
+{"q":"red moth","expected":"embermoth","source":"typo"}
+{"q":"dusty wings leave trail","expected":"embermoth","source":"fragment"}
+{"q":"blue bird","expected":"breezlet","source":"template"}
+{"q":"blue bird","expected":"breezlet","source":"typo"}
+{"q":"pale blue bird fluffy","expected":"breezlet","source":"fragment"}
+{"q":"blue bird","expected":"galewing","source":"template"}
+{"q":"blue bird","expected":"galewing","source":"typo"}
+{"q":"blue bird long pointed","expected":"galewing","source":"fragment"}
+{"q":"green snail","expected":"mossnail","source":"template"}
+{"q":"gren snil","expected":"mossnail","source":"typo"}
+{"q":"green snail spiral shell","expected":"mossnail","source":"fragment"}
+{"q":"yellow kit","expected":"sparkit","source":"template"}
+{"q":"yelow kit","expected":"sparkit","source":"typo"}
+{"q":"yellow zigzag stripes cheeks","expected":"sparkit","source":"fragment"}
+{"q":"brown serpent","expected":"dunecoil","source":"template"}
+{"q":"brwn sepent","expected":"dunecoil","source":"typo"}
+{"q":"sandy-brown serpent coils under","expected":"dunecoil","source":"fragment"}
+{"q":"white seal","expected":"cloudseal","source":"template"}
+{"q":"whte seal","expected":"cloudseal","source":"typo"}
+{"q":"white seal cloud-like puff","expected":"cloudseal","source":"fragment"}
+{"q":"blue deer","expected":"frostfawn","source":"template"}
+{"q":"blue deer","expected":"frostfawn","source":"typo"}
+{"q":"light blue fawn crystal","expected":"frostfawn","source":"fragment"}
+{"q":"blue fish","expected":"glimmerfin","source":"template"}
+{"q":"blue fish","expected":"glimmerfin","source":"typo"}
+{"q":"blue fish crystal fins","expected":"glimmerfin","source":"fragment"}
+{"q":"white puff","expected":"lumipuff","source":"template"}
+{"q":"whte puff","expected":"lumipuff","source":"typo"}
+{"q":"white puffball glows softly","expected":"lumipuff","source":"fragment"}
+{"q":"purple wisp","expected":"shadewisp","source":"template"}
+{"q":"puple wisp","expected":"shadewisp","source":"typo"}
+{"q":"purple shadow pale eyes","expected":"shadewisp","source":"fragment"}
+{"q":"green guard","expected":"vineguard","source":"template"}
+{"q":"gren gurd","expected":"vineguard","source":"typo"}
+{"q":"green guardian woven vines","expected":"vineguard","source":"fragment"}
+{"q":"white gull","expected":"stormgull","source":"template"}
+{"q":"whte gull","expected":"stormgull","source":"typo"}
+{"q":"gull yellow-tipped wings crackle","expected":"stormgull","source":"fragment"}
+{"q":"blue ram","expected":"crystalram","source":"template"}
+{"q":"blue ram","expected":"crystalram","source":"typo"}
+{"q":"blue curling crystal horns","expected":"crystalram","source":"fragment"}
+{"q":"red mole","expected":"magmole","source":"template"}
+{"q":"red mole","expected":"magmole","source":"typo"}
+{"q":"digging claws tunnels warm","expected":"magmole","source":"fragment"}
+{"q":"blue ray","expected":"reefray","source":"template"}
+{"q":"blue ray","expected":"reefray","source":"typo"}
+{"q":"blue coral-pink spots glides","expected":"reefray","source":"fragment"}
+{"q":"purple owl","expected":"owlumen","source":"template"}
+{"q":"puple owl","expected":"owlumen","source":"typo"}
+{"q":"glowing ring-shaped eyes sees","expected":"owlumen","source":"fragment"}
+{"q":"pink fox","expected":"petalfox","source":"template"}
+{"q":"pink fox","expected":"petalfox","source":"typo"}
+{"q":"tail flower petals smells","expected":"petalfox","source":"fragment"}
+{"q":"yellow beetle","expected":"voltbug","source":"template"}
+{"q":"yelow betle","expected":"voltbug","source":"typo"}
+{"q":"beetle buzzing wings battery-shaped","expected":"voltbug","source":"fragment"}
+{"q":"white fly","expected":"aurorafly","source":"template"}
+{"q":"whte fly","expected":"aurorafly","source":"typo"}
+{"q":"butterfly translucent wings shimmer","expected":"aurorafly","source":"fragment"}

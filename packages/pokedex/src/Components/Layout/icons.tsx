@@ -23,6 +23,13 @@ export const AskIcon = () => (
   </Icon>
 );
 
+export const DescribeIcon = () => (
+  <Icon>
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-4-4M8.5 9.5c.8-1.3 2-2 3.5-2M8 13h6" />
+  </Icon>
+);
+
 export const ExploreIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="9" />
@@ -55,6 +62,12 @@ export const CloseIcon = () => (
 export const ArrowRightIcon = () => (
   <Icon>
     <path d="M5 12h14M13 6l6 6-6 6" />
+  </Icon>
+);
+
+export const ShuffleIcon = () => (
+  <Icon>
+    <path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 3.8-3.6M14 9.6C15 8 16.2 7 17 7h3M17 4l3 3-3 3M17 14l3 3-3 3" />
   </Icon>
 );
 

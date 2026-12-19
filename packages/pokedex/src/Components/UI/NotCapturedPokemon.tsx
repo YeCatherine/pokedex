@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import useCollection from '../../Hooks/useCollection';
 import IPokemonData from '../../Types/IPokemonData';
 import PokemonImage from './PokemonImage';
 import { formatId, pokemonId } from './PokemonCard';
-import { ButtonLink, Skeleton } from './kit';
-import { ArrowRightIcon } from '../Layout/icons';
+import { Button, ButtonLink, Skeleton, VisuallyHidden } from './kit';
+import { ArrowRightIcon, ShuffleIcon } from '../Layout/icons';
 import { RANDOM_SEED } from '../../config';
 import { createSeededRandom, pickRandom } from '../../Services/Random';
 
@@ -31,12 +31,29 @@ interface SpotlightProps {
 const NotCapturedPokemon: React.FC<SpotlightProps> = ({ pokemons, renderTypes }) => {
   const { entries } = useCollection();
   const [randomPokemon, setRandomPokemon] = useState<IPokemonData>();
+  const [announcement, setAnnouncement] = useState('');
+  /** "Show another" keeps one generator per spotlight, so a seed gives a repeatable sequence. */
+  const anotherRandom = useRef(typeof RANDOM_SEED === 'number' ? createSeededRandom(RANDOM_SEED + 1) : Math.random);
+
+  const free = useMemo(() => {
+    const captured = new Set(entries.map((entry) => entry.name));
+    return pokemons.filter((pokemon) => !captured.has(pokemon.name));
+  }, [entries, pokemons]);
 
   useEffect(() => {
-    const captured = new Set(entries.map((entry) => entry.name));
-    const free = pokemons.filter((pokemon) => !captured.has(pokemon.name));
     setRandomPokemon(pickRandom(free, suggestionRandom()));
-  }, [entries, pokemons]);
+  }, [free]);
+
+  /** Another species not captured yet, never the one already shown. */
+  const showAnother = () => {
+    const next = pickRandom(
+      free.filter((pokemon) => pokemon.name !== randomPokemon?.name),
+      anotherRandom.current
+    );
+    if (!next) return;
+    setRandomPokemon(next);
+    setAnnouncement(`Now showing ${next.name}`);
+  };
 
   if (!randomPokemon) {
     return (
@@ -63,9 +80,19 @@ const NotCapturedPokemon: React.FC<SpotlightProps> = ({ pokemons, renderTypes })
           {randomPokemon.name}
         </h2>
         <div className="spotlight__types">{renderTypes?.(randomPokemon)}</div>
-        <ButtonLink to={`/pokemon/${randomPokemon.name}`} size="lg" iconEnd={<ArrowRightIcon />}>
-          View details
-        </ButtonLink>
+        <div className="spotlight__actions">
+          <ButtonLink to={`/pokemon/${randomPokemon.name}`} size="lg" iconEnd={<ArrowRightIcon />}>
+            View details
+          </ButtonLink>
+          {free.length > 1 && (
+            <Button variant="secondary" size="lg" iconStart={<ShuffleIcon />} onPress={showAnother}>
+              Show another
+            </Button>
+          )}
+        </div>
+        <VisuallyHidden>
+          <span aria-live="polite">{announcement}</span>
+        </VisuallyHidden>
       </div>
       <div className="spotlight__art">
         <PokemonImage pokemon={randomPokemon} eager decorative className="spotlight__image" />

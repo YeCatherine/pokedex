@@ -131,8 +131,9 @@ describe('Compare', () => {
   test('adds through the picker until full, and removes', async () => {
     const onChange = vi.fn();
     const { rerender } = renderCompare(['a'], async (name) => creature(name, 1), onChange);
-    await userEvent.selectOptions(screen.getByLabelText('Add a species'), 'c');
-    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+    const user = userEvent.setup();
+    await user.type(screen.getByRole('combobox', { name: 'Add a species' }), 'c');
+    await user.keyboard('{Enter}');
     expect(onChange).toHaveBeenLastCalledWith(['a', 'c']);
     rerender(
       <Compare
@@ -143,7 +144,9 @@ describe('Compare', () => {
         renderCreatureLink={(_n, c) => c}
       />
     );
-    expect(screen.getByLabelText('Add a species')).toBeDisabled();
+    expect(screen.getByRole('combobox', { name: 'Add a species' })).toBeDisabled();
+    // Full: no empty slot is left to click.
+    expect(screen.queryByRole('button', { name: 'Add a species' })).not.toBeInTheDocument();
     expect(screen.getByText('Remove one to add another (up to 3).')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Remove b from the comparison' }));
     expect(onChange).toHaveBeenLastCalledWith(['a', 'c']);
@@ -152,5 +155,24 @@ describe('Compare', () => {
   test('explains an empty comparison', () => {
     renderCompare([], async () => null);
     expect(screen.getByRole('heading', { name: 'Pick species to compare' })).toBeInTheDocument();
+  });
+
+  test('an empty slot opens the picker on the species list', async () => {
+    const user = userEvent.setup();
+    renderCompare(['a'], async (name) => creature(name, 1));
+    // One filled place, two empty ones.
+    expect(screen.getByRole('list', { name: '1 of 3 places used' })).toBeInTheDocument();
+    const empty = screen.getAllByRole('button', { name: 'Add a species' });
+    expect(empty).toHaveLength(2);
+    await user.click(empty[0]);
+    const field = screen.getByRole('combobox', { name: 'Add a species' });
+    expect(field).toHaveFocus();
+    expect(field).toHaveAttribute('aria-expanded', 'true');
+    // Already-picked species are not offered.
+    expect(
+      within(screen.getByRole('listbox'))
+        .getAllByRole('option')
+        .map((o) => o.textContent)
+    ).toEqual(['b', 'c', 'd']);
   });
 });

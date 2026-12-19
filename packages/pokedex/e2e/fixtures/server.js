@@ -5,6 +5,7 @@
  *   /api/v2/...          PokeAPI-shaped JSON built from ./creatures.js
  *   /sprites/pokemon/... generated SVG artwork (served for the .png paths the app requests)
  *   /fixtures/logo.svg   header logo
+ *   /fixtures/visual-index.json  "describe it" index of the fixture catalogue
  *   /pokedex/...         the production build in BUILD_DIR, with SPA fallback
  *
  * With STATIC_HOST=gh-pages there is no SPA fallback; the build is served the
@@ -33,6 +34,14 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const data = require('./creatures');
+const { entryFrom } = require('../../scripts/visualIndex.cjs');
+
+/** The "describe it" index of the fixture catalogue, built the same way as the real one. */
+const visualIndex = () => ({
+  version: 1,
+  source: 'fixtures',
+  entries: data.CREATURES.map(([, name]) => entryFrom(data.species(name), data.pokemon(name))).filter(Boolean)
+});
 
 const PORT = Number(process.env.PORT || 5207);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -152,6 +161,9 @@ const server = http.createServer((req, res) => {
   }
   if (pathname === '/fixtures/logo.svg') {
     return send(res, 200, 'image/svg+xml', data.logo());
+  }
+  if (pathname === '/fixtures/visual-index.json') {
+    return send(res, 200, MIME['.json'], JSON.stringify(visualIndex()));
   }
   if (pathname === '/' || pathname === '/pokedex') {
     res.writeHead(302, { Location: BASE });

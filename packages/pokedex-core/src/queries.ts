@@ -27,6 +27,30 @@ export const ASK = graphql(`
   }
 `);
 
+/** Describe it on the server: visual retrieval plus a grounded answer from the service's local model. */
+export const DESCRIBE = graphql(`
+  query Describe($q: String!, $first: Int) {
+    describe(q: $q, first: $first, answer: true) {
+      hits {
+        id
+        name
+        description
+      }
+      answer {
+        text
+        cited
+        model
+        inputTokens
+        outputTokens
+        latencyMs
+      }
+      answerStatus
+      source
+      traceId
+    }
+  }
+`);
+
 /** One page of the species catalog (cursor pagination). */
 export const CATALOG_PAGE = graphql(`
   query CatalogPage($first: Int!, $after: String) {

@@ -52,12 +52,13 @@ test.describe('Compare from a remote', () => {
     expect(fromRemote.filter((path) => /prebuild__react(_mf_2_dom)?__prebuild/.test(path))).toEqual([]);
     // So is Forma: the remote renders the host's @forma/ui and never fetches a copy of it.
     expect((await Promise.all(formaCopies)).filter(Boolean)).toEqual([]);
-    await expect(page.getByRole('button', { name: 'Add' })).toHaveClass(/\bforma-button\b/);
-
     // The remote's component renders inside the host's router (links) and state (URL).
-    await page.getByLabel('Add a species').selectOption('cloudseal');
-    await page.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('combobox', { name: 'Add a species' }).fill('cloudseal');
+    await page.getByRole('option', { name: 'cloudseal' }).click();
     await expect(page).toHaveURL(/compare\?names=cloudseal$/);
+    await expect(page.getByRole('button', { name: 'Remove cloudseal from the comparison' })).toHaveClass(
+      /\bforma-icon-button\b/
+    );
     await table(page).getByRole('link', { name: 'cloudseal' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cloudseal');
   });

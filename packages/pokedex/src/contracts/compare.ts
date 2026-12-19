@@ -16,7 +16,7 @@ export { COMPARE_MAX, normaliseNames };
  * changing the meaning of anything here is a major bump, and the host
  * checks the major before mounting a remote.
  */
-export const COMPARE_CONTRACT_VERSION = '1.0.0';
+export const COMPARE_CONTRACT_VERSION = '1.1.0';
 
 /** One creature, in the shape the feature needs (not the PokeAPI shape). */
 export interface CompareCreature {
@@ -44,6 +44,11 @@ export interface CompareProps {
   onChange: (names: string[]) => void;
   /** A link to the creature's page, rendered by the host's router. */
   renderCreatureLink: (name: string, children: ReactNode) => ReactNode;
+  /**
+   * Since 1.1.0, optional: URL of a small picture of the species (about 96 px),
+   * shown in the picker and the slots. Without it the feature shows a neutral mark.
+   */
+  imageFor?: (name: string) => string | undefined;
 }
 
 /**

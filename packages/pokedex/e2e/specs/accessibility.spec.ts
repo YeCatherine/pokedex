@@ -17,6 +17,11 @@ const PAGES: Array<{
 }> = [
   { name: 'explore', path: './', ready: (page) => expect(page.locator('main .pokemon-card')).toHaveCount(30) },
   {
+    name: 'describe, with results',
+    path: 'describe?q=yellow%20fox',
+    ready: (page) => expect(page.getByRole('list', { name: 'Matches' }).getByRole('listitem').first()).toBeVisible()
+  },
+  {
     name: 'explore, no results',
     path: './',
     ready: async (page) => {

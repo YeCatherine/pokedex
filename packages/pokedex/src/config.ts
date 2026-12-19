@@ -41,6 +41,9 @@ export const GRAPHQL_URL: string = import.meta.env.REACT_APP_GRAPHQL_URL || '';
 /** Built for the desktop app (desktop/): Ask runs on the engine inside the app, no service worker. */
 export const DESKTOP: boolean = import.meta.env.REACT_APP_DESKTOP === '1';
 
+/** Whether Describe it can ask the server for a written answer (web builds with the GraphQL API). */
+export const DESCRIBE_ANSWER_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL);
+
 /** Whether Ask can answer: through the API on the web, built in on desktop. */
 export const ASK_AVAILABLE: boolean = DESKTOP || Boolean(GRAPHQL_URL);
 
@@ -64,3 +67,7 @@ export const COMPARE_REMOTE_TIMEOUT_MS: number =
  * before and after an update. Empty: not shown.
  */
 export const BUILD_ID: string = import.meta.env.REACT_APP_BUILD_ID || '';
+
+/** The "describe it" visual index (see scripts/build-visual-index.mjs); fixtures serve their own. */
+export const VISUAL_INDEX_URL: string =
+  import.meta.env.REACT_APP_VISUAL_INDEX_URL || `${import.meta.env.BASE_URL}visual-index.json`;

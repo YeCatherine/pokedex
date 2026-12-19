@@ -83,6 +83,14 @@ export const resolvers = {
       return ctx.search.search(q, first, ctx.traceparent);
     },
 
+    describe(_: unknown, args: { q: string; first?: number | null; answer?: boolean | null }, ctx: GraphQLContext) {
+      const q = args.q.trim();
+      const first = args.first ?? 10;
+      if (q.length < 1 || q.length > 200) throw badInput('`q` must be 1 to 200 characters');
+      if (!Number.isInteger(first) || first < 1 || first > 30) throw badInput('`first` must be from 1 to 30');
+      return ctx.search.describe(q, first, args.answer ?? true, ctx.traceparent);
+    },
+
     pokemons(_: unknown, args: { names: string[] }, ctx: GraphQLContext) {
       if (args.names.length > MAX_NAMES) throw badInput(`\`names\` takes at most ${MAX_NAMES} names`);
       const keys = args.names.map((name) => name.toLowerCase());

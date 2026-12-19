@@ -127,6 +127,212 @@ function pokemon(key) {
   };
 }
 
+/**
+ * Visual features per creature, in PokeAPI's species fields (color, shape,
+ * habitat, genera, flavor_text_entries): what "describe it" search reads.
+ * Values use PokeAPI's own vocabularies; the creatures and texts are original.
+ */
+const VISUALS = {
+  fernlynx: [
+    'green',
+    'quadruped',
+    'forest',
+    'Leaf Cat',
+    'A small green cat with leaf-shaped ears and a mossy tail that hides it in the undergrowth.'
+  ],
+  thornlynx: [
+    'green',
+    'quadruped',
+    'forest',
+    'Thorn Cat',
+    'Its green coat bristles with soft thorns, and its long tail ends in a bramble tuft.'
+  ],
+  grovelynx: [
+    'green',
+    'quadruped',
+    'forest',
+    'Grove Cat',
+    'A large green cat with a mane of leaves and bark-brown paws that never slip on roots.'
+  ],
+  cindercub: [
+    'red',
+    'quadruped',
+    'mountain',
+    'Ember Bear',
+    'A round red cub with a glowing ember on its nose and smoky fur on its back.'
+  ],
+  blazebruin: [
+    'red',
+    'upright',
+    'mountain',
+    'Blaze Bear',
+    'A heavy red bear that walks upright; flames flicker along its shoulders when it is angry.'
+  ],
+  ripplet: [
+    'blue',
+    'fish',
+    'waters-edge',
+    'Ripple Fish',
+    'A tiny blue fish with round fins that makes rings on still ponds.'
+  ],
+  tidewhisk: [
+    'blue',
+    'fish',
+    'sea',
+    'Tide Catfish',
+    'A long blue catfish with silver whiskers that sense the turning tide.'
+  ],
+  pebblit: [
+    'brown',
+    'ball',
+    'cave',
+    'Pebble',
+    'A small round brown stone with two bright eyes, often mistaken for a pebble.'
+  ],
+  boulderox: [
+    'brown',
+    'quadruped',
+    'rough-terrain',
+    'Boulder Ox',
+    'A huge brown ox with boulder-like horns and a back covered in rock plates.'
+  ],
+  emberlarva: [
+    'red',
+    'squiggle',
+    'grassland',
+    'Ember Larva',
+    'A wriggling red larva with a warm orange glow along its segmented body.'
+  ],
+  embermoth: [
+    'red',
+    'bug-wings',
+    'grassland',
+    'Ember Moth',
+    'A red moth whose dusty wings leave a trail of glowing sparks at night.'
+  ],
+  breezlet: [
+    'blue',
+    'wings',
+    'grassland',
+    'Breeze Bird',
+    'A small pale blue bird with a fluffy chest that rides the lightest breeze.'
+  ],
+  galewing: [
+    'blue',
+    'wings',
+    'mountain',
+    'Gale Bird',
+    'A sleek blue bird with long pointed wings that dives through storms.'
+  ],
+  mossnail: [
+    'green',
+    'squiggle',
+    'forest',
+    'Moss Snail',
+    'A slow green snail whose spiral shell is covered in soft moss and tiny flowers.'
+  ],
+  sparkit: [
+    'yellow',
+    'quadruped',
+    'urban',
+    'Spark Kit',
+    'A small yellow fox kit with zigzag stripes and cheeks that crackle with static.'
+  ],
+  dunecoil: [
+    'brown',
+    'squiggle',
+    'rough-terrain',
+    'Dune Serpent',
+    'A long sandy-brown serpent that coils under the dunes with only its eyes showing.'
+  ],
+  cloudseal: [
+    'white',
+    'fish',
+    'sea',
+    'Cloud Seal',
+    'A plump white seal with a cloud-like puff of fur around its neck.'
+  ],
+  frostfawn: [
+    'blue',
+    'quadruped',
+    'mountain',
+    'Frost Deer',
+    'A slender light blue fawn with crystal antlers that ring like bells.'
+  ],
+  glimmerfin: [
+    'blue',
+    'fish',
+    'sea',
+    'Glimmer Fish',
+    'A shimmering blue fish with crystal fins that scatter light into colours.'
+  ],
+  lumipuff: [
+    'white',
+    'ball',
+    'grassland',
+    'Light Puff',
+    'A round white puffball that glows softly and floats on the wind.'
+  ],
+  shadewisp: [
+    'purple',
+    'blob',
+    'cave',
+    'Shade Wisp',
+    'A wispy purple shadow with two pale eyes that drifts through dark caves.'
+  ],
+  vineguard: [
+    'green',
+    'humanoid',
+    'forest',
+    'Vine Guard',
+    'A tall green guardian woven from vines, with a shield of broad leaves.'
+  ],
+  stormgull: [
+    'white',
+    'wings',
+    'sea',
+    'Storm Gull',
+    'A white gull with yellow-tipped wings that crackle before a thunderstorm.'
+  ],
+  crystalram: [
+    'blue',
+    'quadruped',
+    'mountain',
+    'Crystal Ram',
+    'A sturdy blue ram with curling crystal horns and a rocky fleece.'
+  ],
+  magmole: ['red', 'arms', 'cave', 'Magma Mole', 'A red mole with big digging claws that tunnels through warm rock.'],
+  reefray: ['blue', 'fish', 'sea', 'Reef Ray', 'A flat blue ray with coral-pink spots that glides over reefs.'],
+  owlumen: [
+    'purple',
+    'wings',
+    'forest',
+    'Light Owl',
+    'A purple owl with glowing ring-shaped eyes that sees in the dark.'
+  ],
+  petalfox: [
+    'pink',
+    'quadruped',
+    'grassland',
+    'Petal Fox',
+    'A pink fox with a tail of flower petals that smells of spring.'
+  ],
+  voltbug: [
+    'yellow',
+    'bug-wings',
+    'urban',
+    'Volt Beetle',
+    'A yellow beetle with buzzing wings and a battery-shaped shell that sparks.'
+  ],
+  aurorafly: [
+    'white',
+    'bug-wings',
+    'rare',
+    'Aurora Fly',
+    'A white butterfly whose translucent wings shimmer with the colours of an aurora.'
+  ]
+};
+
 function species(key) {
   const c = find(key);
   if (!c) return null;
@@ -140,7 +346,24 @@ function species(key) {
       { language: { name: 'de', url: api('language/de') }, name: `${display} (de)` },
       { language: { name: 'fr', url: api('language/fr') }, name: `${display} (fr)` }
     ],
-    evolution_chain: { url: api(`evolution-chain/${chain}`) }
+    evolution_chain: { url: api(`evolution-chain/${chain}`) },
+    ...visualFields(name)
+  };
+}
+
+function visualFields(name) {
+  const v = VISUALS[name];
+  if (!v) return {};
+  const [color, shape, habitat, genus, text] = v;
+  const en = { name: 'en', url: api('language/en') };
+  return {
+    color: { name: color, url: api(`pokemon-color/${color}`) },
+    shape: { name: shape, url: api(`pokemon-shape/${shape}`) },
+    habitat: { name: habitat, url: api(`pokemon-habitat/${habitat}`) },
+    genera: [{ genus, language: en }],
+    flavor_text_entries: [
+      { flavor_text: text, language: en, version: { name: 'fixture', url: api('version/fixture') } }
+    ]
   };
 }
 

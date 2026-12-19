@@ -44,7 +44,12 @@ export default defineConfig({
       injectRegister: false,
       manifest: false,
       // 404.html is the host's fallback page, not part of the app shell.
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,ico,json}'], globIgnores: ['404.html'] }
+      // The in-browser model's worker is not precached: it downloads only after the
+      // user opts in (Describe page) and is then cached at runtime (service-worker.ts).
+      injectManifest: {
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,json}'],
+        globIgnores: ['404.html', 'assets/semantic.worker-*.js']
+      }
     })
   ],
   server: { port: Number(process.env.PORT || 3001), strictPort: true },

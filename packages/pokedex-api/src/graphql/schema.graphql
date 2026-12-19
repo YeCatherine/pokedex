@@ -31,7 +31,45 @@ type Query {
   SEARCH_UNAVAILABLE or SEARCH_TIMEOUT when the service cannot answer.
   """
   search(q: String!, first: Int = 10): SearchResult!
+
+  """
+  Find a creature by its looks ("small yellow fox"): retrieval over the visual
+  index and, when the service has a local model configured and `answer` is
+  true, a one- or two-sentence answer that cites only retrieved species.
+  `q` is 1–200 characters, `first` 1–30. An answer that fails the grounding
+  check is dropped (answerStatus "ungrounded"); the hits are still returned.
+  """
+  describe(q: String!, first: Int = 10, answer: Boolean = true): DescribeResult!
 }
+
+type DescribeResult {
+  hits: [DescribeHit!]!
+  answer: DescribeAnswer
+  "ok, off (no model configured), not-asked, ungrounded, malformed, timeout or unavailable."
+  answerStatus: String!
+  "Which visual index answered (for example pokeapi.co 2026-12-19, or fixtures)."
+  source: String!
+  traceId: String!
+}
+
+type DescribeHit {
+  id: Int!
+  name: String!
+  score: Float!
+  description: String!
+}
+
+type DescribeAnswer {
+  text: String!
+  "Species the answer names; always a subset of the hits it was shown."
+  cited: [String!]!
+  provider: String!
+  model: String!
+  inputTokens: Int!
+  outputTokens: Int!
+  latencyMs: Float!
+}
+
 
 type SearchResult {
   hits: [SearchHit!]!

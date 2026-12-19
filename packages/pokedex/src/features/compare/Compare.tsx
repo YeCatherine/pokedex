@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useRef } from 'react';
 import { COMPARE_MAX, CompareProps } from '../../contracts/compare';
 import { useCompareData, CompareColumn } from './useCompareData';
 import { bestIndexes, listNames } from './compareModel';
 import TypeChips from '../../Components/UI/TypeChips';
 import { statLabel } from '../../Components/UI/StatTable';
-import { Button, EmptyState, IconButton, Select, Skeleton } from '../../Components/UI/kit';
+import { Button, IconButton, Skeleton } from '../../Components/UI/kit';
+import SpeciesPicker, { SpeciesPickerHandle } from './SpeciesPicker';
+import CompareSlots from './CompareSlots';
 import { CloseIcon } from '../../Components/Layout/icons';
 import './compare.css';
 
@@ -53,29 +55,19 @@ const Cell: React.FC<{ column: CompareColumn; best: boolean; children?: React.Re
  * each stat marked in text as well as colour. Selection changes go to the
  * host through onChange.
  */
-const Compare: React.FC<CompareProps> = ({ names, options, load, onChange, renderCreatureLink }) => {
+const Compare: React.FC<CompareProps> = ({ names, options, load, onChange, renderCreatureLink, imageFor }) => {
   const { columns, retry } = useCompareData(names, load);
-  const [choice, setChoice] = useState('');
+  const pickerRef = useRef<SpeciesPickerHandle>(null);
   const full = names.length >= COMPARE_MAX;
   const addable = options.filter((name) => !names.includes(name));
-  const selected = choice && addable.includes(choice) ? choice : '';
 
   const picker = (
-    <form
-      className="compare-picker"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (selected && !full) {
-          onChange([...names, selected]);
-          setChoice('');
-        }
-      }}
-    >
-      <Select
-        className="compare-picker__select"
+    <div className="compare-picker">
+      <SpeciesPicker
+        ref={pickerRef}
         label="Add a species"
-        options={[{ value: '', label: 'Choose…' }, ...addable.map((name) => ({ value: name, label: name }))]}
-        value={selected}
+        options={addable}
+        imageFor={imageFor}
         disabled={full}
         hint={
           full
@@ -84,21 +76,25 @@ const Compare: React.FC<CompareProps> = ({ names, options, load, onChange, rende
               ? 'Add another species to compare.'
               : `Compare up to ${COMPARE_MAX} species.`
         }
-        onValueChange={setChoice}
+        onPick={(name) => {
+          if (!full && !names.includes(name)) onChange([...names, name]);
+        }}
       />
-      <Button type="submit" className="compare-picker__add" disabled={full || !selected}>
-        Add
-      </Button>
-    </form>
+    </div>
+  );
+
+  const slots = (
+    <CompareSlots names={names} max={COMPARE_MAX} imageFor={imageFor} onAdd={() => pickerRef.current?.open()} />
   );
 
   if (!names.length) {
     return (
       <div className="compare">
-        <EmptyState
-          title="Pick species to compare"
-          description={`Choose up to ${COMPARE_MAX} species to see their stats side by side.`}
-        />
+        <div className="compare-intro">
+          <h2 className="compare-intro__title">Pick species to compare</h2>
+          <p className="compare-intro__text">Choose up to {COMPARE_MAX} species to see their stats side by side.</p>
+        </div>
+        {slots}
         {picker}
       </div>
     );
@@ -121,6 +117,7 @@ const Compare: React.FC<CompareProps> = ({ names, options, load, onChange, rende
 
   return (
     <div className="compare">
+      {slots}
       {picker}
       <div className="table-scroll" role="region" aria-label="Comparison table" tabIndex={0}>
         <table className="compare-table" aria-busy={busy || undefined}>

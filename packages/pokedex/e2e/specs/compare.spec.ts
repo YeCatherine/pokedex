@@ -7,7 +7,12 @@ const STATS = ['HP', 'Attack', 'Defense', 'Special attack', 'Special defense', '
 const statsOf = (name: string): number[] => fixtures.pokemon(name).stats.map((s: { base_stat: number }) => s.base_stat);
 const table = (page: Page) => page.getByRole('table', { name: /^Comparing/ });
 const columnNames = (page: Page) => table(page).locator('thead th[scope="col"] .compare-name');
-const picker = (page: Page) => page.getByLabel('Add a species');
+const picker = (page: Page) => page.getByRole('combobox', { name: 'Add a species' });
+/** Types into the searchable picker and picks the matching option. */
+const add = async (page: Page, name: string) => {
+  await picker(page).fill(name);
+  await page.getByRole('option', { name }).click();
+};
 
 test.describe('compare', () => {
   test('a deep link compares creatures side by side in a real table', async ({ page }) => {
@@ -37,13 +42,11 @@ test.describe('compare', () => {
 
   test('adds and removes creatures, keeping the selection in the URL', async ({ page }) => {
     await page.goto('compare?names=fernlynx');
-    await picker(page).selectOption('ripplet');
-    await page.getByRole('button', { name: 'Add' }).click();
+    await add(page, 'ripplet');
     await expect(page).toHaveURL(/compare\?names=fernlynx%2Cripplet$/);
     await expect(columnNames(page)).toHaveText(['fernlynx', 'ripplet']);
 
-    await picker(page).selectOption('sparkit');
-    await page.getByRole('button', { name: 'Add' }).click();
+    await add(page, 'sparkit');
     await expect(columnNames(page)).toHaveText(['fernlynx', 'ripplet', 'sparkit']);
     // Three is the most; the picker says why it is off.
     await expect(picker(page)).toBeDisabled();
@@ -107,5 +110,26 @@ test.describe('compare', () => {
     await page.getByRole('link', { name: 'Compare' }).first().click();
     await expect(page.getByRole('heading', { name: 'Pick species to compare' })).toBeVisible();
     expect(scripts.slice(before).some((path) => /\/assets\/compare-[^/]+\.js$/.test(path))).toBe(true);
+  });
+
+  test('an empty slot opens a searchable, keyboard-driven picker with small pictures', async ({ page }) => {
+    await page.goto('compare');
+    const slots = page.getByRole('list', { name: '0 of 3 places used' });
+    await expect(slots.getByRole('button', { name: 'Add a species' })).toHaveCount(3);
+    await slots.getByRole('button', { name: 'Add a species' }).first().click();
+    await expect(picker(page)).toBeFocused();
+    const list = page.getByRole('listbox', { name: 'Add a species' });
+    await expect(list).toBeVisible();
+    // Each option carries a small picture and its place in the whole list.
+    const first = list.getByRole('option').first();
+    await expect(first.locator('img')).toHaveAttribute('width', '32');
+    await expect(first).toHaveAttribute('aria-setsize', '30');
+
+    await page.keyboard.type('moth');
+    await expect(list.getByRole('option')).toHaveText(['embermoth']);
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/compare\?names=embermoth$/);
+    await expect(columnNames(page)).toHaveText(['embermoth']);
+    await expect(page.getByRole('list', { name: '1 of 3 places used' })).toBeVisible();
   });
 });

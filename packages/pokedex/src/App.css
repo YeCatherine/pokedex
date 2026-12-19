@@ -553,6 +553,12 @@ main:focus {
   overflow-wrap: anywhere;
 }
 
+.spotlight__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--forma-space-3);
+}
+
 .spotlight__types {
   /* Room for a row of chips before the types arrive. A Forma 0.1.1 chip is
      its token height plus its 1px borders (34px for 32px). */

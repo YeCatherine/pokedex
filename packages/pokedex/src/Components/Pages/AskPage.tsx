@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import useUrlDraft from '../../Hooks/useUrlDraft';
 import { ASK_AVAILABLE } from '../../config';
 import useAsk, { AskAnswer } from '../../Hooks/useAsk';
 import { PageState } from '../UI/kit';
@@ -30,10 +31,9 @@ export const describeFilter = (f: AskAnswer['filter']): string[] => {
 const AskPage: React.FC = () => {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
-  const [draft, setDraft] = useState(q);
+  const [draft, setDraft] = useUrlDraft(q);
   const state = useAsk(q);
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => setDraft(q), [q]);
 
   if (!ASK_AVAILABLE) {
     return (

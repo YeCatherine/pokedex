@@ -104,6 +104,69 @@ describe('search (proxied to the search service)', () => {
     }
     expect(sent).toHaveLength(0);
   });
+  describe('describe (visual RAG, proxied)', () => {
+    const DESCRIBE = /* GraphQL */ `
+      query Describe($q: String!, $answer: Boolean) {
+        describe(q: $q, first: 3, answer: $answer) {
+          hits { id name score description }
+          answer { text cited model inputTokens outputTokens }
+          answerStatus
+          source
+          traceId
+        }
+      }
+    `;
+    const run = async (variables: Record<string, unknown>) => {
+      const res = await inject(app.getHttpAdapter().getInstance(), {
+        method: 'POST',
+        url: '/graphql',
+        headers: { 'content-type': 'application/json' },
+        payload: JSON.stringify({ query: DESCRIBE, variables })
+      });
+      return res.json();
+    };
+    const service: FetchLike = async (_url, init) => {
+      const traceId = init.headers.traceparent.split('-')[1];
+      const asked = JSON.parse(init.body).answer;
+      return {
+        status: 200,
+        json: async () => ({
+          source: 'fixtures',
+          hits: [{ id: 1, name: 'fernlynx', score: 0.03, description: 'Fernlynx: a small green creature.' }],
+          answer: asked
+            ? { text: 'That is Fernlynx.', cited: ['fernlynx'], provider: 'ollama', model: 'qwen3:1.7b', input_tokens: 290, output_tokens: 29, latency_ms: 428 }
+            : null,
+          answer_status: asked ? 'ok' : 'not-asked',
+          trace_id: traceId
+        })
+      };
+    };
+
+    it('returns hits and the grounded answer, and passes the answer flag through', async () => {
+      await start({ SEARCH_SERVICE_URL: 'http://search.test' }, service);
+      const body = await run({ q: 'small green cat' });
+      expect(sent[0].url).toBe('http://search.test/describe');
+      expect(sent[0].body).toEqual({ q: 'small green cat', k: 3, answer: true });
+      expect(body.data.describe).toMatchObject({
+        hits: [{ id: 1, name: 'fernlynx' }],
+        answer: { text: 'That is Fernlynx.', cited: ['fernlynx'], model: 'qwen3:1.7b', inputTokens: 290, outputTokens: 29 },
+        answerStatus: 'ok',
+        source: 'fixtures'
+      });
+      expect(body.data.describe.traceId).toMatch(/^[0-9a-f]{32}$/);
+
+      const hitsOnly = await run({ q: 'small green cat', answer: false });
+      expect(sent[1].body).toEqual({ q: 'small green cat', k: 3, answer: false });
+      expect(hitsOnly.data.describe).toMatchObject({ answer: null, answerStatus: 'not-asked' });
+    });
+
+    it('rejects an empty question before calling the service', async () => {
+      await start({ SEARCH_SERVICE_URL: 'http://search.test' }, service);
+      const body = await run({ q: '   ' });
+      expect(body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
+      expect(sent).toHaveLength(0);
+    });
+  });
 });
 
 describe('W3C trace context', () => {

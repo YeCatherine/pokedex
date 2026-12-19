@@ -1,0 +1,448 @@
+{
+  "when": "2026-12-19T03:26:27.168Z",
+  "browser": "160.0.8195.19",
+  "runs": {
+    "device": "wasm",
+    "installMs": 18467,
+    "reloadMs": 809,
+    "offline": {
+      "ok": true,
+      "ms": 1006,
+      "top": "pikachu"
+    },
+    "queryMs": {
+      "p50": 63,
+      "p95": 78,
+      "max": 78
+    },
+    "pageHeapMb": 51,
+    "quality": {
+      "n": 20,
+      "wordOnlyR5": 0.9,
+      "mergedR5": 0.9
+    },
+    "perQuery": [
+      {
+        "q": "yellow mouse",
+        "accept": [
+          "pikachu",
+          "raichu",
+          "pichu"
+        ],
+        "wordTop5": [
+          "pikachu",
+          "raichu",
+          "sandshrew",
+          "sandslash",
+          "cyndaquil"
+        ],
+        "mergedTop5": [
+          "pikachu",
+          "sandshrew",
+          "pichu",
+          "pawmi",
+          "cyndaquil"
+        ]
+      },
+      {
+        "q": "tiny blue turtle",
+        "accept": [
+          "squirtle"
+        ],
+        "wordTop5": [
+          "squirtle",
+          "wartortle",
+          "ting-lu",
+          "turtonator",
+          "taillow"
+        ],
+        "mergedTop5": [
+          "squirtle",
+          "wartortle",
+          "turtonator",
+          "rookidee",
+          "froakie"
+        ]
+      },
+      {
+        "q": "green seed creature",
+        "accept": [
+          "bulbasaur"
+        ],
+        "wordTop5": [
+          "seedot",
+          "bulbasaur",
+          "ivysaur",
+          "venusaur",
+          "seel"
+        ],
+        "mergedTop5": [
+          "seedot",
+          "bulbasaur",
+          "ivysaur",
+          "venusaur",
+          "sunkern"
+        ]
+      },
+      {
+        "q": "pink balloon",
+        "accept": [
+          "jigglypuff",
+          "igglybuff",
+          "wigglytuff"
+        ],
+        "wordTop5": [
+          "jigglypuff",
+          "wigglytuff",
+          "igglybuff",
+          "qwilfish",
+          "drifloon"
+        ],
+        "mergedTop5": [
+          "wigglytuff",
+          "jigglypuff",
+          "igglybuff",
+          "drifloon",
+          "qwilfish"
+        ]
+      },
+      {
+        "q": "purple ghost made of gas",
+        "accept": [
+          "gastly",
+          "haunter"
+        ],
+        "wordTop5": [
+          "gastly",
+          "haunter",
+          "koffing",
+          "weezing",
+          "flutter-mane"
+        ],
+        "mergedTop5": [
+          "gastly",
+          "haunter",
+          "koffing",
+          "weezing",
+          "flutter-mane"
+        ]
+      },
+      {
+        "q": "red lizard with a flame",
+        "accept": [
+          "charmander",
+          "charmeleon"
+        ],
+        "wordTop5": [
+          "charmander",
+          "charmeleon",
+          "charizard",
+          "flareon",
+          "moltres"
+        ],
+        "mergedTop5": [
+          "flareon",
+          "charizard",
+          "salazzle",
+          "charmander",
+          "charmeleon"
+        ]
+      },
+      {
+        "q": "brown fox",
+        "accept": [
+          "vulpix",
+          "eevee"
+        ],
+        "wordTop5": [
+          "vulpix",
+          "nickit",
+          "thievul",
+          "iron-crown",
+          "ninetales"
+        ],
+        "mergedTop5": [
+          "nickit",
+          "vulpix",
+          "thievul",
+          "delphox",
+          "iron-crown"
+        ]
+      },
+      {
+        "q": "big sleeping creature",
+        "accept": [
+          "snorlax",
+          "munchlax"
+        ],
+        "wordTop5": [
+          "snorlax",
+          "venusaur",
+          "charizard",
+          "blastoise",
+          "pidgeot"
+        ],
+        "mergedTop5": [
+          "snorlax",
+          "venusaur",
+          "charizard",
+          "blastoise",
+          "pidgeot"
+        ]
+      },
+      {
+        "q": "blue dragon serpent",
+        "accept": [
+          "dratini",
+          "dragonair"
+        ],
+        "wordTop5": [
+          "dragonair",
+          "dratini",
+          "dragonite",
+          "squirtle",
+          "horsea"
+        ],
+        "mergedTop5": [
+          "dragonair",
+          "dratini",
+          "kingdra",
+          "gyarados",
+          "huntail"
+        ]
+      },
+      {
+        "q": "yellow electric chick",
+        "accept": [
+          "pichu",
+          "elekid",
+          "electabuzz"
+        ],
+        "wordTop5": [
+          "electabuzz",
+          "zapdos",
+          "elekid",
+          "torchic",
+          "regieleki"
+        ],
+        "mergedTop5": [
+          "electabuzz",
+          "zapdos",
+          "elekid",
+          "regieleki",
+          "torchic"
+        ]
+      },
+      {
+        "q": "white seal",
+        "accept": [
+          "seel",
+          "dewgong"
+        ],
+        "wordTop5": [
+          "seel",
+          "sealeo",
+          "dewgong",
+          "wingull",
+          "butterfree"
+        ],
+        "mergedTop5": [
+          "sealeo",
+          "seel",
+          "dewgong",
+          "wingull",
+          "butterfree"
+        ]
+      },
+      {
+        "q": "psychic purple cat",
+        "accept": [
+          "espeon",
+          "mew"
+        ],
+        "wordTop5": [
+          "meowth",
+          "persian",
+          "zangoose",
+          "purugly",
+          "litten"
+        ],
+        "mergedTop5": [
+          "torracat",
+          "litten",
+          "sprigatito",
+          "nidoran-m",
+          "meowth"
+        ]
+      },
+      {
+        "q": "gray rock snake",
+        "accept": [
+          "onix"
+        ],
+        "wordTop5": [
+          "onix",
+          "rockruff",
+          "stonjourner",
+          "steelix",
+          "pupitar"
+        ],
+        "mergedTop5": [
+          "onix",
+          "steelix",
+          "stonjourner",
+          "rockruff",
+          "pupitar"
+        ]
+      },
+      {
+        "q": "bat in a cave",
+        "accept": [
+          "zubat",
+          "golbat",
+          "crobat",
+          "noibat",
+          "woobat"
+        ],
+        "wordTop5": [
+          "zubat",
+          "golbat",
+          "crobat",
+          "woobat",
+          "terrakion"
+        ],
+        "mergedTop5": [
+          "zubat",
+          "golbat",
+          "crobat",
+          "woobat",
+          "dugtrio"
+        ]
+      },
+      {
+        "q": "pink fairy",
+        "accept": [
+          "clefairy",
+          "clefable",
+          "cleffa"
+        ],
+        "wordTop5": [
+          "clefairy",
+          "clefable",
+          "snubbull",
+          "granbull",
+          "weedle"
+        ],
+        "mergedTop5": [
+          "clefairy",
+          "snubbull",
+          "clefable",
+          "wigglytuff",
+          "granbull"
+        ]
+      },
+      {
+        "q": "orange dragon with wings",
+        "accept": [
+          "charizard",
+          "dragonite"
+        ],
+        "wordTop5": [
+          "slither-wing",
+          "dragonair",
+          "dragonite",
+          "wingull",
+          "ting-lu"
+        ],
+        "mergedTop5": [
+          "dragonair",
+          "dragonite",
+          "yanma",
+          "slither-wing",
+          "wingull"
+        ]
+      },
+      {
+        "q": "jellyfish in the sea",
+        "accept": [
+          "tentacool",
+          "tentacruel"
+        ],
+        "wordTop5": [
+          "tentacool",
+          "tentacruel",
+          "seel",
+          "dewgong",
+          "lileep"
+        ],
+        "mergedTop5": [
+          "tentacool",
+          "tentacruel",
+          "kyogre",
+          "seel",
+          "dewgong"
+        ]
+      },
+      {
+        "q": "small green bug",
+        "accept": [
+          "caterpie",
+          "metapod"
+        ],
+        "wordTop5": [
+          "scyther",
+          "dustox",
+          "vibrava",
+          "yanmega",
+          "bulbasaur"
+        ],
+        "mergedTop5": [
+          "dustox",
+          "yanmega",
+          "vibrava",
+          "bellsprout",
+          "scyther"
+        ]
+      },
+      {
+        "q": "penguin",
+        "accept": [
+          "piplup",
+          "prinplup",
+          "empoleon"
+        ],
+        "wordTop5": [
+          "piplup",
+          "prinplup",
+          "eiscue"
+        ],
+        "mergedTop5": [
+          "piplup",
+          "prinplup",
+          "eiscue",
+          "pidove",
+          "pidgeotto"
+        ]
+      },
+      {
+        "q": "owl",
+        "accept": [
+          "hoothoot",
+          "noctowl",
+          "rowlet"
+        ],
+        "wordTop5": [
+          "hoothoot",
+          "noctowl"
+        ],
+        "mergedTop5": [
+          "hoothoot",
+          "noctowl",
+          "corviknight",
+          "corvisquire",
+          "sandygast"
+        ]
+      }
+    ]
+  }
+}

@@ -12,6 +12,14 @@ export type AskQueryVariables = Exact<{
 
 export type AskQuery = { search: { traceId: string, hits: Array<{ name: string, why: Array<string> }>, filter: { types: Array<string>, move: string | null, ability: string | null, sortBy: string | null, evolvesFrom: string | null, evolvesInto: string | null, evolvesWithItem: boolean, names: Array<string>, minStats: Array<{ name: string, value: number }> } } };
 
+export type DescribeQueryVariables = Exact<{
+  q: string;
+  first: number | null | undefined;
+}>;
+
+
+export type DescribeQuery = { describe: { answerStatus: string, source: string, traceId: string, hits: Array<{ id: number, name: string, description: string }>, answer: { text: string, cited: Array<string>, model: string, inputTokens: number, outputTokens: number, latencyMs: number } | null } };
+
 export type CatalogPageQueryVariables = Exact<{
   first: number;
   after: string | null | undefined;
@@ -78,6 +86,28 @@ export const AskDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<AskQuery, AskQueryVariables>;
+export const DescribeDocument = new TypedDocumentString(`
+    query Describe($q: String!, $first: Int) {
+  describe(q: $q, first: $first, answer: true) {
+    hits {
+      id
+      name
+      description
+    }
+    answer {
+      text
+      cited
+      model
+      inputTokens
+      outputTokens
+      latencyMs
+    }
+    answerStatus
+    source
+    traceId
+  }
+}
+    `) as unknown as TypedDocumentString<DescribeQuery, DescribeQueryVariables>;
 export const CatalogPageDocument = new TypedDocumentString(`
     query CatalogPage($first: Int!, $after: String) {
   species(first: $first, after: $after) {

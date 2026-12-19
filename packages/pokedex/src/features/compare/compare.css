@@ -12,37 +12,190 @@
   gap: var(--forma-space-6);
 }
 
-/*
- * Forma's Select stacks label, select and hint. The field's box is
- * dissolved (display: contents) so Add sits on the select's row, with the
- * hint below both.
- */
-.compare-picker {
+/* Intro shown before anything is picked. */
+.compare-intro {
   display: grid;
-  grid-template-columns: minmax(0, 20rem) auto;
-  justify-content: start;
+  gap: var(--forma-space-2);
+}
+
+.compare-intro__title {
+  font-family: var(--forma-font-heading);
+  font-size: var(--forma-font-size-2xl);
+}
+
+.compare-intro__text {
+  color: var(--forma-color-text-muted);
+}
+
+/* One card per place in the comparison; empty places open the picker. */
+.compare-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--forma-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compare-slot {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--forma-space-2);
+  width: 100%;
+  min-height: 11rem;
+  padding: var(--forma-space-4);
+  border: 1px solid var(--forma-color-border);
+  border-radius: var(--forma-radius-card);
+  background: var(--forma-color-surface-raised);
+  color: var(--forma-color-text);
+  font: inherit;
+  text-align: center;
+}
+
+.compare-slot--empty {
+  border-style: dashed;
+  background:
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--forma-color-accent) 18%, transparent), transparent 65%),
+    var(--forma-color-surface);
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    transform 120ms ease;
+}
+
+.compare-slot--empty:hover {
+  border-color: var(--forma-color-accent);
+}
+
+.compare-slot--empty:focus-visible {
+  outline: 3px solid var(--forma-color-focus-ring, var(--forma-color-accent));
+  outline-offset: 2px;
+}
+
+.compare-slot--empty:active {
+  transform: scale(0.98);
+}
+
+.compare-slot__img,
+.compare-slot__mark {
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+}
+
+.compare-slot__burst {
+  fill: color-mix(in srgb, var(--forma-color-accent) 55%, var(--forma-color-surface));
+  stroke: var(--forma-color-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.compare-slot__q {
+  fill: var(--forma-color-text);
+  font-family: var(--forma-font-heading);
+  font-size: 56px;
+  font-style: italic;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: var(--forma-color-surface);
+  stroke-width: 6px;
+}
+
+.compare-slot__name {
+  font-family: var(--forma-font-heading);
+  font-size: var(--forma-font-size-lg);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-slot--empty {
+    transition: none;
+  }
+
+  .compare-slot--empty:active {
+    transform: none;
+  }
+}
+
+/* Searchable picker: a combobox over a virtualised listbox. */
+.compare-picker {
+  max-width: 24rem;
+}
+
+.species-picker {
+  display: grid;
+  gap: var(--forma-space-1);
+}
+
+.species-picker__control {
+  position: relative;
+}
+
+.species-picker__input {
+  width: 100%;
+}
+
+.species-picker__list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--forma-space-1));
+  right: 0;
+  left: 0;
+  overflow-y: auto;
+  border: 1px solid var(--forma-color-border);
+  border-radius: var(--forma-component-input-radius, var(--forma-radius-control));
+  background: var(--forma-color-surface-raised);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+}
+
+.species-picker__list[hidden] {
+  display: none;
+}
+
+.species-option {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
   align-items: center;
-  column-gap: var(--forma-space-3);
-  row-gap: var(--forma-space-1);
+  gap: var(--forma-space-3);
+  padding-inline: var(--forma-space-3);
+  cursor: pointer;
 }
 
-.compare-picker__select {
-  display: contents;
+.species-option[aria-selected='true'] {
+  background: var(--forma-color-accent-subtle, color-mix(in srgb, var(--forma-color-accent) 20%, transparent));
+  outline: 2px solid var(--forma-color-accent);
+  outline-offset: -2px;
 }
 
-.compare-picker .forma-field-label,
-.compare-picker .forma-field-hint {
-  grid-column: 1 / -1;
+.species-option__img {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  image-rendering: pixelated;
 }
 
-.compare-picker .forma-select {
-  grid-column: 1;
-  min-width: 0;
+.species-option__dot {
+  width: 20px;
+  height: 20px;
+  margin: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--forma-color-border);
 }
 
-.compare-picker__add {
-  grid-column: 2;
-  grid-row: 2;
+.species-option__name {
+  text-transform: capitalize;
+}
+
+.species-picker__empty {
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
 }
 
 .compare-table {

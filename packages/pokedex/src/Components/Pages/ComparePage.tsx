@@ -6,6 +6,8 @@ import { loadPokemonDetail } from '../../Services/pokedexData';
 import { ErrorState, Skeleton } from '../UI/kit';
 import useCompareModule from '../../Hooks/useCompareModule';
 import type { CompareLoadErrorKind } from '../../Services/compareModule';
+import { getIdFromURL } from '../../Services/Common';
+import { SPRITE_BASE_URL } from '../../config';
 
 const FAILURE: Record<CompareLoadErrorKind, { title: string; description: string }> = {
   unavailable: {
@@ -73,6 +75,16 @@ const ComparePage: React.FC = () => {
   const names = useMemo(() => namesFromParam(raw), [raw]);
   const { pokemons } = useCatalog();
   const options = useMemo(() => pokemons.map((entry) => entry.name), [pokemons]);
+  /** The small sprite (96 px) for the picker and slots, from the catalog's id. */
+  const imageFor = useMemo(() => {
+    const ids = new Map(
+      pokemons.map((entry) => [entry.name, typeof entry.id !== 'undefined' ? entry.id : getIdFromURL(entry.url)])
+    );
+    return (name: string) => {
+      const id = ids.get(name);
+      return typeof id === 'undefined' ? undefined : `${SPRITE_BASE_URL}/${id}.png`;
+    };
+  }, [pokemons]);
 
   // Write back the cleaned-up selection (dropped duplicates, bad names, extras).
   const canonical = names.join(',');
@@ -116,6 +128,7 @@ const ComparePage: React.FC = () => {
             load={loadCompareCreature}
             onChange={onChange}
             renderCreatureLink={renderCreatureLink}
+            imageFor={imageFor}
           />
         </CompareBoundary>
       )}

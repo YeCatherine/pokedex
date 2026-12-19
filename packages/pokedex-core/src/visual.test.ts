@@ -1,0 +1,90 @@
+import { describe, expect, test } from 'vitest';
+import { createVisualSearch, describeEntry, editDistance, sizeClass, visualTerms, VisualEntry } from './visual';
+
+const e = (
+  name: string,
+  color: string,
+  shape: string,
+  habitat: string | null,
+  genus: string,
+  text: string,
+  height = 5
+): VisualEntry => ({
+  id: name.length,
+  name,
+  color,
+  shape,
+  habitat,
+  genus,
+  text,
+  height,
+  weight: 50
+});
+
+const sparkit = e(
+  'sparkit',
+  'yellow',
+  'quadruped',
+  'urban',
+  'Spark Kit',
+  'A small yellow fox kit with zigzag stripes and cheeks that crackle with static.',
+  7
+);
+const ripplet = e(
+  'ripplet',
+  'blue',
+  'fish',
+  'waters-edge',
+  'Ripple Fish',
+  'A tiny blue fish with round fins that makes rings on still ponds.',
+  3
+);
+const embermoth = e(
+  'embermoth',
+  'red',
+  'bug-wings',
+  'grassland',
+  'Ember Moth',
+  'A red moth whose dusty wings leave a trail of glowing sparks at night.',
+  17
+);
+const entries = [sparkit, ripplet, embermoth];
+
+describe('visual search', () => {
+  test('describes an entry from its fields only', () => {
+    expect(describeEntry(sparkit)).toBe(
+      'Sparkit: a small yellow creature with a four-legged body (the Spark Kit). Lives in towns and cities. A small yellow fox kit with zigzag stripes and cheeks that crackle with static.'
+    );
+    expect(describeEntry({ ...ripplet, habitat: null })).not.toContain('Lives in');
+  });
+
+  test('size classes and terms', () => {
+    expect([2, 5, 10, 20, 30].map(sizeClass)).toEqual(['tiny', 'small', 'medium-sized', 'large', 'huge']);
+    expect(visualTerms("A fox's zigzag STRIPES!")).toEqual(['foxs', 'zigzag', 'strip']);
+    expect(editDistance('yelow', 'yellow')).toBe(1);
+    expect(editDistance('abc', 'xyzw', 1)).toBe(2);
+  });
+
+  test('finds by colour, shape and description words, and says what matched', () => {
+    const search = createVisualSearch(entries);
+    const [top] = search('yellow fox with zigzag stripes');
+    expect(top.entry.name).toBe('sparkit');
+    expect(top.matched.map((m) => m.kind)).toEqual(expect.arrayContaining(['colour', 'description']));
+  });
+
+  test('maps synonyms to PokeAPI values and tolerates typos', () => {
+    const search = createVisualSearch(entries);
+    expect(search('golden fox')[0].entry.name).toBe('sparkit');
+    expect(search('crimson insect')[0].entry.name).toBe('embermoth');
+    expect(search('blu fsh with rond fins')[0].entry.name).toBe('ripplet');
+    expect(search('crimson insect')[0].matched).toEqual(
+      expect.arrayContaining([{ term: 'crimson', feature: 'red', kind: 'colour' }])
+    );
+  });
+
+  test('returns nothing for an empty or stop-word-only question', () => {
+    const search = createVisualSearch(entries);
+    expect(search('')).toEqual([]);
+    expect(search('a creature with the')).toEqual([]);
+  });
+});

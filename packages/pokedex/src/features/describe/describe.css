@@ -1,0 +1,127 @@
+.describe-intro {
+  color: var(--forma-color-text-muted);
+}
+
+.describe-tier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forma-space-2);
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+.describe-tier__badge {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--forma-color-accent);
+  border-radius: 999px;
+  color: var(--forma-color-text);
+  font-weight: 600;
+}
+
+.describe-results {
+  display: grid;
+  gap: var(--forma-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.describe-result {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--forma-space-4);
+  padding: var(--forma-space-4);
+  border: 1px solid var(--forma-color-border);
+  border-radius: var(--forma-radius-card);
+  background: var(--forma-color-surface-raised);
+}
+
+.describe-result__img {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+
+.describe-result__body {
+  display: grid;
+  gap: var(--forma-space-1);
+}
+
+.describe-result__name {
+  font-family: var(--forma-font-heading);
+  font-size: var(--forma-font-size-xl);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.describe-result__why {
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+.model-card {
+  display: grid;
+  gap: var(--forma-space-2);
+  justify-items: start;
+  padding: var(--forma-space-4);
+  border: 1px dashed var(--forma-color-accent);
+  border-radius: var(--forma-radius-card);
+  background: color-mix(in srgb, var(--forma-color-accent) 6%, var(--forma-color-surface));
+}
+
+.model-card__title {
+  font-family: var(--forma-font-heading);
+  font-size: var(--forma-font-size-lg);
+}
+
+.model-card__warn {
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+.model-card__progress {
+  width: min(100%, 24rem);
+  accent-color: var(--forma-color-accent);
+}
+
+.answer-panel {
+  display: grid;
+  gap: var(--forma-space-2);
+  justify-items: start;
+  padding: var(--forma-space-4);
+  border: 1px solid var(--forma-color-border);
+  border-left: 4px solid var(--forma-color-accent);
+  border-radius: var(--forma-radius-card);
+  background: var(--forma-color-surface);
+}
+
+.answer-panel__title {
+  font-family: var(--forma-font-heading);
+  font-size: var(--forma-font-size-lg);
+}
+
+.answer-panel__text {
+  font-size: var(--forma-font-size-lg);
+}
+
+.answer-panel__meta {
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+/* WCAG 2.2 target size (24px) for the server matches list and its toggle. */
+.answer-panel__hits summary,
+.answer-panel__hits a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
+
+.answer-panel__hits ol {
+  display: grid;
+  gap: var(--forma-space-1);
+  padding-inline-start: var(--forma-space-6);
+}
