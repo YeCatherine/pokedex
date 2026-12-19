@@ -23,3 +23,28 @@ jobs:
           cache: yarn
       - run: npm i -g yarn@1.22.19
       - run: bash scripts/ci.sh
+
+  performance:
+    # Lighthouse budgets on the offline fixture build (packages/pokedex/lighthouserc.cjs).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: npm i -g yarn@1.22.19
+      - run: yarn install --frozen-lockfile
+      - run: yarn workspace @monorepo/pokemon-app e2e:install
+      - run: yarn workspace @monorepo/pokemon-app e2e:build:current
+      - name: Lighthouse budgets
+        working-directory: packages/pokedex
+        run: CHROME_PATH="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")" yarn perf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: packages/pokedex/.lighthouseci/

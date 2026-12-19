@@ -131,4 +131,5 @@ dist
 
 # TernJS port file
 .tern-port
-
+# Lighthouse CI output (yarn perf)
+.lighthouseci/

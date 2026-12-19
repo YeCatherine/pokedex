@@ -3,16 +3,19 @@
 //!   cargo run --release   # PORT (5350), DROPS_SEED, DROPS_DB (drops.sqlite), CATALOGUE_PATH
 //!
 //! DROPS_FIXED_NOW (unix seconds) pins the clock for end-to-end tests only.
+//! OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 also exports spans (see src/otel.rs).
 
 use axum::extract::{Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, post};
 use axum::{Json, Router};
+use opentelemetry::KeyValue;
 use pokedex_drops_rs::catalogue::{self, Species};
 use pokedex_drops_rs::geo::{bearing_deg, compass, distance_m};
+use pokedex_drops_rs::otel::{self, RequestSpan};
 use pokedex_drops_rs::rules::{Attempt, check};
 use pokedex_drops_rs::store::{Store, device_hash};
-use pokedex_drops_rs::{obs, spawn, trace};
+use pokedex_drops_rs::{obs, spawn};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
@@ -69,9 +72,15 @@ async fn drops(
     if !valid(here.lat, here.lng) {
         return bad("lat must be -90..90 and lng -180..180");
     }
-    let trace_id = trace::trace_id(headers.get("traceparent").and_then(|v| v.to_str().ok()));
+    let span = RequestSpan::start(
+        "drops",
+        headers.get("traceparent").and_then(|v| v.to_str().ok()),
+    );
     let now = app.now();
-    let Some((_, list)) = spawn::nearby(&app.seed, here.lat, here.lng, now, &app.species) else {
+    let Some((_, list)) = span.stage("drops.spawn", || {
+        spawn::nearby(&app.seed, here.lat, here.lng, now, &app.species)
+    }) else {
+        span.finish(here.lat, here.lng, "not-a-location", &[]);
         return bad("not a location");
     };
     let mut out: Vec<Value> = list
@@ -93,6 +102,12 @@ async fn drops(
             .partial_cmp(&b["distance_m"].as_f64())
             .unwrap()
     });
+    let trace_id = span.finish(
+        here.lat,
+        here.lng,
+        "listed",
+        &[KeyValue::new("drops.count", out.len() as i64)],
+    );
     eprintln!(
         "{}",
         obs::log_line(
@@ -132,7 +147,10 @@ async fn catch(
         return bad("x-device header (16-128 characters) is required");
     };
     let device = device_hash(token);
-    let trace_id = trace::trace_id(headers.get("traceparent").and_then(|v| v.to_str().ok()));
+    let span = RequestSpan::start(
+        "catch",
+        headers.get("traceparent").and_then(|v| v.to_str().ok()),
+    );
     let now = app.now();
     let store = app.store.lock().expect("store");
     let attempt = Attempt {
@@ -143,17 +161,21 @@ async fn catch(
         already_caught: store.caught(&body.drop_id, &device).unwrap_or(false),
         last: store.last(&device).ok().flatten(),
     };
-    let result = match check(&app.seed, &app.species, &attempt) {
-        Ok(d) => match store.record(&d.id, &device, now, d.lat, d.lng, &d.species) {
+    let result = match span.stage("catch.rules", || check(&app.seed, &app.species, &attempt)) {
+        Ok(d) => match span.stage("catch.store", || {
+            store.record(&d.id, &device, now, d.lat, d.lng, &d.species)
+        }) {
             Ok(true) => Ok(d),
             _ => Err(pokedex_drops_rs::rules::Reject::AlreadyCaught),
         },
         Err(r) => Err(r),
     };
+    drop(store);
     let outcome = result
         .as_ref()
         .map(|_| "caught")
         .unwrap_or_else(|r| r.as_str());
+    let trace_id = span.finish(body.lat, body.lng, outcome, &[]);
     eprintln!(
         "{}",
         obs::log_line("catch", body.lat, body.lng, outcome, &trace_id)
@@ -206,6 +228,22 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind(("127.0.0.1", port))
         .await
         .expect("bind");
-    println!("pokedex-drops-rs on http://127.0.0.1:{port}");
-    axum::serve(listener, router(app)).await.expect("serve");
+    let tracing = otel::init_tracing();
+    println!(
+        "pokedex-drops-rs on http://127.0.0.1:{port} (spans {})",
+        if tracing.is_some() {
+            "exported over OTLP"
+        } else {
+            "not exported"
+        }
+    );
+    axum::serve(listener, router(app))
+        .with_graceful_shutdown(async {
+            let _ = tokio::signal::ctrl_c().await;
+        })
+        .await
+        .expect("serve");
+    if let Some(provider) = tracing {
+        let _ = provider.shutdown();
+    }
 }

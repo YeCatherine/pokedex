@@ -14,7 +14,13 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Button, Card, EmptyState, FormaText, Input } from "@forma/ui/native";
 import * as Location from "expo-location";
 import { useRef, useState } from "react";
-import { AccessibilityInfo, ScrollView, StyleSheet, View } from "react-native";
+import {
+  AccessibilityInfo,
+  Keyboard,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { GRAPHQL_URL, titleCase } from "../src/api";
 import { useStore } from "../src/store";
 
@@ -123,6 +129,9 @@ export default function Nearby() {
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.page}
+      // One tap on a button while the keyboard is up must act, not only
+      // close the keyboard.
+      keyboardShouldPersistTaps="handled"
     >
       <FormaText variant="caption">
         Creatures drop around you every 15 minutes. Your location is used for
@@ -156,7 +165,11 @@ export default function Nearby() {
                 ? undefined
                 : "Enter a latitude from -90 to 90 and a longitude from -180 to 180.",
             );
-            if (at) void load(at);
+            if (at) {
+              // The results appear below the fields: show them, not the keyboard.
+              Keyboard.dismiss();
+              void load(at);
+            }
           }}
         >
           Show drops here

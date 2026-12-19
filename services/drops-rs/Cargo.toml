@@ -6,7 +6,14 @@ description = "Drops nearby: deterministic creature spawns in H3 cells, with ser
 
 [features]
 default = ["server"]
-server = ["dep:axum", "dep:tokio", "dep:rusqlite"]
+server = [
+  "dep:axum",
+  "dep:tokio",
+  "dep:rusqlite",
+  "dep:opentelemetry",
+  "dep:opentelemetry_sdk",
+  "dep:opentelemetry-otlp",
+]
 
 [[bin]]
 name = "pokedex-drops-rs"
@@ -17,7 +24,17 @@ required-features = ["server"]
 axum = { version = "0.8.9", optional = true }
 blake2 = "0.11.0"
 h3o = "0.9"
+opentelemetry = { version = "0.33", optional = true }
+opentelemetry-otlp = { version = "0.33", optional = true, default-features = false, features = [
+  "http-proto",
+  "reqwest-blocking-client",
+  "trace",
+] }
+opentelemetry_sdk = { version = "0.33", optional = true }
 rusqlite = { version = "0.37", features = ["bundled"], optional = true }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 tokio = { version = "1.54.2", features = ["full"], optional = true }
+
+[dev-dependencies]
+opentelemetry_sdk = { version = "0.33", features = ["testing"] }

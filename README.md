@@ -279,12 +279,71 @@ $F mobile/maestro/ios/5-upgrade.yaml
 $F mobile/maestro/ios/4-cleanup.yaml   # and set the version back
 ```
 
+Drops nearby (type a place, catch a drop, refused second catch, catch in
+the collection) runs against the Rust drops service with a pinned clock.
+The service remembers catches, so start it fresh for each run, and end
+Expo Go first: it keeps the last bundle across Maestro's `stopApp`, so a run
+could otherwise test old code.
+
+```bash
+# terminal 1: drops-rs, pinned (ripplet drops within 40 m of 52.52, 13.405)
+PORT=5222 DROPS_FIXED_NOW=1800000000 DROPS_SEED=e2e DROPS_DB=:memory: cargo run --release --manifest-path services/drops-rs/Cargo.toml
+# terminal 2: fixtures + API with drops (pokedex-api reads DROPS_SERVICE_URL)
+PORT=5203 BUILD_DIR=build-e2e-adapter node packages/pokedex/e2e/fixtures/server.js &
+POKEAPI_UPSTREAM_URL=http://127.0.0.1:5203/api/v2/ DROPS_SERVICE_URL=http://127.0.0.1:5222 PORT=5204 HOST=127.0.0.1 node packages/pokedex-api/dist/main.js
+# terminal 3
+cd mobile && EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://127.0.0.1:5204/graphql npx expo start --port 8092
+# then
+xcrun simctl terminate booted host.exp.Exponent   # Android: adb shell am force-stop host.exp.exponent
+maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/6-nearby.yaml
+```
+
+Results (simulator/emulator only, not physical devices): iOS simulator
+(iPhone 18 Pro, iOS 27.2) 3/3 and Android emulator (Medium_Phone) 3/3, each
+run on a freshly fetched bundle. With the catch not saved to the collection
+the flow fails at "Release Ripplet".
+
+The flow taps "Show drops here" with the keyboard still up, as a person
+would. That first failed on iOS: the tap only closed the keyboard. The
+screen now keeps taps while the keyboard is open and closes the keyboard
+when it loads drops, so the list is not hidden under it. After that fix:
+iOS simulator 3/3. Android emulator 3/3 with the tap fix alone; the run of
+the final version on Android was not done (the emulator stopped booting).
+
 "Upgrade" is a new JavaScript bundle (1.0.0 → 1.0.1, shown as "Version …"
 under the collection) opening over the data 1.0.0 kept, in Expo Go; installing
 a newer native binary over an older one was not tried.
 
 Verified on the iOS simulator and the Android emulator only, not on physical
 devices.
+
+### Performance budgets (Lighthouse CI)
+
+```bash
+yarn workspace @monorepo/pokemon-app e2e:build:current
+cd packages/pokedex && yarn perf    # CHROME_PATH=<Chrome> if Chrome is not installed
+```
+
+Lighthouse runs three times on Explore, a creature page and Compare, against
+the offline fixture build with mobile emulation and simulated throttling.
+
+| Budget | Fails at | Measured (3 pages × 3 runs) |
+|---|---|---|
+| Accessibility score | below 1.0 | 1.0 |
+| Best-practices score | below 1.0 | 1.0 |
+| Cumulative layout shift | above 0.1 | 0.000–0.063 |
+| Script transferred | above 280 KB | 255–264 KB |
+| Total transferred | above 500 KB | 431–478 KB |
+| Performance score | warns below 0.85 | 0.88–0.89 |
+| Largest contentful paint | warns above 4.5 s | 3.65–3.78 s |
+
+Score and LCP only warn: simulated timings moved with the load on the machine
+(LCP up to 4.7 s while it was overloaded); bytes, accessibility and layout
+shift did not. A build with 60 KB of extra script and a logo without alt text
+failed three budgets (accessibility 0.92, script 313 KB, total 524 KB). The
+service worker is blocked during these runs; with it, Lighthouse waits out its
+45 s load timeout although the worker's requests finish within 0.4 s. The
+`performance` job in `ci.yml` runs the same check (manual runs only).
 
 ### Offline browser tests (Pokédex)
 

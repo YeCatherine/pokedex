@@ -1,0 +1,57 @@
+# Drops nearby: type a place, see what dropped there, catch one, find it
+# in the collection; a second catch of the same drop is refused by the
+# server. Needs pokedex-api with DROPS_SERVICE_URL and drops-rs pinned and
+# freshly started (it remembers catches):
+#   DROPS_FIXED_NOW=1800000000 DROPS_SEED=e2e DROPS_DB=:memory:
+#   (ripplet drops within 40 m of 52.52, 13.405)
+appId: host.exp.exponent # replaced by the platform wrapper
+---
+# Run with Expo Go ended first (it keeps the last bundle across stopApp;
+# see README). Wait for the app to start, then go by deep link and start
+# with an empty collection.
+- retry:
+    maxRetries: 3
+    commands:
+      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - extendedWaitUntil:
+          visible: 'Collection \(\d+\)'
+          timeout: 30000
+- openLink: ${APP_URL}/--/collection
+- extendedWaitUntil:
+    visible: '(Nothing caught yet|Release .*)'
+    timeout: 15000
+- repeat:
+    while:
+      visible: 'Release .*'
+    commands:
+      - tapOn: 'Release .*'
+- assertVisible: 'Nothing caught yet'
+- openLink: ${APP_URL}/--/nearby
+- extendedWaitUntil:
+    visible: 'Creatures drop around you every 15 minutes.*'
+    timeout: 20000
+- tapOn: 'Latitude'
+- inputText: '52.52'
+- tapOn: 'Longitude'
+- inputText: '13.405'
+# One tap with the keyboard still up must act, not only close the keyboard.
+- tapOn: 'Show drops here'
+- extendedWaitUntil:
+    visible: '\d+ creatures nearby\.'
+    timeout: 15000
+- assertVisible: 'Ripplet'
+- scrollUntilVisible:
+    element: 'Catch Ripplet'
+    direction: DOWN
+- tapOn: 'Catch Ripplet'
+- extendedWaitUntil:
+    visible: 'You caught Ripplet. It is in your collection.'
+    timeout: 15000
+- tapOn: 'Catch Ripplet'
+- extendedWaitUntil:
+    visible: 'You already caught this one.'
+    timeout: 15000
+- openLink: ${APP_URL}/--/collection
+- extendedWaitUntil:
+    visible: 'Release Ripplet'
+    timeout: 15000

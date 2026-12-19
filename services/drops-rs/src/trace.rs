@@ -1,5 +1,5 @@
 //! W3C trace context: continue the caller's trace, or start one.
-//! No span exporter in this port: the id is returned so a caller can join it to its own trace.
+//! Used as the response's trace id when no span is recorded (see `otel`).
 
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};

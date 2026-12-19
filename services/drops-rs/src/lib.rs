@@ -6,6 +6,8 @@
 pub mod catalogue;
 pub mod geo;
 pub mod obs;
+#[cfg(feature = "server")]
+pub mod otel;
 pub mod rules;
 pub mod spawn;
 #[cfg(feature = "server")]

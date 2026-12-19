@@ -43,7 +43,13 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.serviceworker } }
   },
   {
-    files: ['e2e/**/*.{ts,js,cjs}', 'bench/**/*.{js,cjs}', '*.config.{ts,js,mjs}', 'scripts/**/*.{js,cjs,mjs}'],
+    files: [
+      'e2e/**/*.{ts,js,cjs}',
+      'bench/**/*.{js,cjs}',
+      '*.config.{ts,js,mjs}',
+      'lighthouserc.cjs',
+      'scripts/**/*.{js,cjs,mjs}'
+    ],
     languageOptions: { globals: { ...globals.node } }
   },
   {

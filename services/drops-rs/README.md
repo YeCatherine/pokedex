@@ -14,6 +14,28 @@ Environment: `DROPS_SEED` (secret; changes the whole world), `DROPS_DB`
 (SQLite file, default `drops.sqlite`), `CATALOGUE_PATH` (default: the
 search service's fixture catalogue), `DROPS_FIXED_NOW` (end-to-end tests only).
 
+
+## Traces
+
+Each request is one server span, `drops` or `catch`, a child of the
+caller's span from its W3C `traceparent` (a missing or invalid header starts
+a new trace). Stages are child spans: `drops.spawn`, `catch.rules`,
+`catch.store`. Attributes: `drops.area_res7` (the resolution-7 H3 cell, about
+5 km², the same area the log line uses), `drops.outcome` and `drops.count`.
+No span holds the caller's coordinates.
+
+```bash
+OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 cargo run --release   # also export spans over OTLP/HTTP
+```
+
+Without that variable spans are created and dropped; the trace id still comes
+back in every response. `tests/spans.rs` checks the span tree, the parent link,
+the trace id and that no attribute carries a coordinate; a build that recorded
+the coordinates, and one whose stage spans lost their parent, both fail it.
+A real run with an OTLP capture endpoint received one POST /v1/traces (642
+bytes) holding the stage spans, the area and the outcome, and no coordinate
+text.
+
 ## Design
 
 | Part | Choice | Why |
@@ -43,5 +65,4 @@ Decision record: [../../docs/architecture/adr-drops-deterministic-spawns.md](../
 
 - No per-device rate limit yet; the speed rule limits movement, not request volume.
 - Spawns ignore terrain (water creatures can drop on land).
-- Traces: the trace id is continued and logged; this service exports no spans.
-- The React Native screen is not built yet; the web Nearby page is.
+- The React Native screen (mobile/app/nearby.tsx) is checked on the iOS simulator and Android emulator only, not on physical devices.
