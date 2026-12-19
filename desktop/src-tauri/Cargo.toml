@@ -1,0 +1,22 @@
+[package]
+name = "pokedex-desktop"
+version = "0.1.0"
+edition = "2024"
+description = "Pokédex desktop app"
+
+[lib]
+name = "pokedex_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# A self-driving check of the real window (see src/smoke.rs); never in release bundles.
+smoke = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde_json = "1"
+# The same engine as the Rust search service, without its HTTP server.
+pokedex-search-rs = { path = "../../services/search-rs", default-features = false }

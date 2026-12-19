@@ -1,0 +1,39 @@
+{
+ "machine": "arm64 Darwin 27.2.0",
+ "python_version": "3.13.17",
+ "requests": 10000,
+ "concurrency": 32,
+ "python": {
+  "recall_at_5": 0.9676,
+  "mrr": 0.9701,
+  "index_build_ms": 5.06,
+  "p50_ms": 0.52,
+  "p99_ms": 0.86,
+  "samples": 2840,
+  "http": {
+   "p50_ms": 1.28,
+   "p99_ms": 1.9,
+   "samples": 710
+  },
+  "rps": 1360,
+  "rss_mb": 183.1
+ },
+ "rust": {
+  "recall_at_5": 0.9676,
+  "mrr": 0.9701,
+  "implementation": "rust",
+  "index_build_ms": 3.244,
+  "p50_ms": 0.031,
+  "p99_ms": 0.079,
+  "questions": 142,
+  "samples": 2840,
+  "http": {
+   "p50_ms": 0.29,
+   "p99_ms": 0.62,
+   "samples": 710
+  },
+  "rps": 24315,
+  "rss_mb": 11.0
+ },
+ "same_top10": 142
+}

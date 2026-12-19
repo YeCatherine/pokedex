@@ -1,0 +1,39 @@
+name: Desktop app (Tauri)
+
+# Manual only (Actions tab, "Run workflow"): builds the web UI for the desktop,
+# tests the Rust command and builds the macOS .app (unsigned).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: yarn install --frozen-lockfile
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run build:web
+        working-directory: desktop
+      - run: rustup component add rustfmt clippy
+      - name: Rust checks
+        working-directory: desktop/src-tauri
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+      - run: npm run build
+        working-directory: desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pokedex-desktop-macos
+          path: desktop/src-tauri/target/release/bundle/macos

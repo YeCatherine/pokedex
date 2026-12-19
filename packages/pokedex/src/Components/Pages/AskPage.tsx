@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { GRAPHQL_URL } from '../../config';
+import { ASK_AVAILABLE } from '../../config';
 import useAsk, { AskAnswer } from '../../Hooks/useAsk';
 import { PageState } from '../UI/kit';
 
@@ -35,7 +35,7 @@ const AskPage: React.FC = () => {
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => setDraft(q), [q]);
 
-  if (!GRAPHQL_URL) {
+  if (!ASK_AVAILABLE) {
     return (
       <div className="page ask-page">
         <PageState

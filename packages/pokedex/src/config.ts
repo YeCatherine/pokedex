@@ -38,6 +38,12 @@ export const RANDOM_SEED: number | undefined =
  */
 export const GRAPHQL_URL: string = import.meta.env.REACT_APP_GRAPHQL_URL || '';
 
+/** Built for the desktop app (desktop/): Ask runs on the engine inside the app, no service worker. */
+export const DESKTOP: boolean = import.meta.env.REACT_APP_DESKTOP === '1';
+
+/** Whether Ask can answer: through the API on the web, built in on desktop. */
+export const ASK_AVAILABLE: boolean = DESKTOP || Boolean(GRAPHQL_URL);
+
 /**
  * Where the Compare feature comes from. Unset: the chunk built with the app.
  * Set to a Module Federation remote entry (e.g.

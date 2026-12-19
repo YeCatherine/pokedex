@@ -10,6 +10,7 @@ interface ImportMetaEnv {
   readonly REACT_APP_COMPARE_REMOTE_URL?: string;
   readonly REACT_APP_COMPARE_REMOTE_TIMEOUT_MS?: string;
   readonly REACT_APP_BUILD_ID?: string;
+  readonly REACT_APP_DESKTOP?: string;
 }
 
 interface ImportMeta {

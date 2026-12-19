@@ -34,3 +34,20 @@ jobs:
         with:
           name: search-eval-report
           path: services/search/eval-report.json
+
+  # The Rust port must give the same top 10 as Python on every eval question
+  # (tests/parity.rs against services/search/evals/golden/top10.json).
+  search-rs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/search-rs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked

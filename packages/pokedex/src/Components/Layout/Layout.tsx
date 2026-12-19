@@ -25,7 +25,7 @@ const Layout: React.FC<Props> = ({ className = '', children }) => {
     <MyGlobalContext.Provider value={{ language, setLanguage }}>
       <ToastProvider>
         <UpdatePrompt />
-        <Router basename={'/pokedex'}>
+        <Router basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
           <ScrollMemory />
           <div className={`app-shell ${className}`.trim()}>
             <a className="skip-link" href="#main">

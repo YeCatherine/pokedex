@@ -26,8 +26,9 @@ const spaFallbackFor404 = (): Plugin => {
 };
 
 export default defineConfig({
-  // Served under /pokedex/ (GitHub Pages project site and the e2e fixture server).
-  base: '/pokedex/',
+  // Served under /pokedex/ (GitHub Pages project site and the e2e fixture server);
+  // the desktop app serves the build from its root (PUBLIC_BASE=/).
+  base: process.env.PUBLIC_BASE || '/pokedex/',
   // Build-time settings keep the REACT_APP_ names they had under Create React App;
   // they are read from the environment or .env files into import.meta.env.
   envPrefix: 'REACT_APP_',

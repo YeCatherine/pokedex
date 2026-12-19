@@ -1,0 +1,3349 @@
+[
+ {
+  "q": "Fernlynx",
+  "names": [
+   "fernlynx",
+   "thornlynx",
+   "grovelynx",
+   "embermoth",
+   "cloudseal",
+   "petalfox",
+   "mossnail",
+   "lumipuff"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "fernlynx"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Thornlynx",
+  "names": [
+   "thornlynx",
+   "fernlynx",
+   "grovelynx",
+   "dunecoil",
+   "aurorafly",
+   "boulderox",
+   "pebblit"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "thornlynx"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Grovelynx",
+  "names": [
+   "grovelynx",
+   "thornlynx",
+   "cloudseal",
+   "petalfox",
+   "mossnail",
+   "fernlynx",
+   "lumipuff",
+   "vineguard"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "grovelynx"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Cindercub",
+  "names": [
+   "cindercub",
+   "blazebruin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "cindercub"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Blazebruin",
+  "names": [
+   "blazebruin",
+   "cindercub"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "blazebruin"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Ripplet",
+  "names": [
+   "ripplet",
+   "tidewhisk",
+   "reefray",
+   "breezlet",
+   "frostfawn",
+   "glimmerfin",
+   "blazebruin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "ripplet"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Tidewhisk",
+  "names": [
+   "tidewhisk",
+   "ripplet",
+   "reefray",
+   "galewing",
+   "cloudseal",
+   "glimmerfin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "tidewhisk"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Pebblit",
+  "names": [
+   "pebblit",
+   "boulderox"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "pebblit"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Boulderox",
+  "names": [
+   "boulderox",
+   "pebblit",
+   "frostfawn",
+   "glimmerfin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "boulderox"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Emberlarva",
+  "names": [
+   "emberlarva",
+   "embermoth",
+   "blazebruin",
+   "cindercub",
+   "magmole",
+   "sparkit",
+   "voltbug",
+   "stormgull",
+   "vineguard",
+   "petalfox"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "emberlarva"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Embermoth",
+  "names": [
+   "embermoth",
+   "emberlarva",
+   "blazebruin",
+   "cindercub",
+   "magmole",
+   "fernlynx",
+   "sparkit",
+   "vineguard",
+   "petalfox",
+   "mossnail"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "embermoth"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Breezlet",
+  "names": [
+   "breezlet",
+   "galewing",
+   "reefray",
+   "ripplet",
+   "frostfawn"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "breezlet"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Galewing",
+  "names": [
+   "galewing",
+   "breezlet",
+   "lumipuff",
+   "blazebruin",
+   "cindercub",
+   "aurorafly",
+   "vineguard",
+   "embermoth",
+   "magmole",
+   "emberlarva"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "galewing"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Mossnail",
+  "names": [
+   "mossnail",
+   "lumipuff"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "mossnail"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Sparkit",
+  "names": [
+   "sparkit",
+   "voltbug",
+   "stormgull",
+   "blazebruin",
+   "cindercub",
+   "frostfawn"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "sparkit"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Dunecoil",
+  "names": [
+   "dunecoil",
+   "pebblit",
+   "magmole",
+   "boulderox",
+   "thornlynx",
+   "grovelynx",
+   "fernlynx"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "dunecoil"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Cloudseal",
+  "names": [
+   "cloudseal",
+   "lumipuff",
+   "aurorafly",
+   "crystalram",
+   "frostfawn",
+   "cindercub"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "cloudseal"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Frostfawn",
+  "names": [
+   "frostfawn",
+   "galewing",
+   "shadewisp",
+   "breezlet",
+   "owlumen",
+   "boulderox"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "frostfawn"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Glimmerfin",
+  "names": [
+   "glimmerfin",
+   "cindercub",
+   "blazebruin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "glimmerfin"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Lumipuff",
+  "names": [
+   "lumipuff",
+   "shadewisp",
+   "owlumen"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "lumipuff"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Shadewisp",
+  "names": [
+   "shadewisp",
+   "owlumen",
+   "crystalram",
+   "frostfawn",
+   "boulderox",
+   "dunecoil",
+   "pebblit",
+   "sparkit",
+   "stormgull",
+   "glimmerfin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "shadewisp"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Vineguard",
+  "names": [
+   "vineguard",
+   "glimmerfin",
+   "crystalram",
+   "frostfawn",
+   "magmole",
+   "tidewhisk",
+   "blazebruin",
+   "cindercub"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "vineguard"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Stormgull",
+  "names": [
+   "stormgull",
+   "pebblit",
+   "boulderox",
+   "dunecoil",
+   "grovelynx",
+   "thornlynx",
+   "magmole",
+   "fernlynx",
+   "crystalram",
+   "blazebruin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "stormgull"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Crystalram",
+  "names": [
+   "crystalram",
+   "frostfawn",
+   "glimmerfin",
+   "magmole",
+   "voltbug",
+   "sparkit",
+   "embermoth",
+   "emberlarva"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "crystalram"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Magmole",
+  "names": [
+   "magmole",
+   "fernlynx",
+   "emberlarva",
+   "dunecoil",
+   "pebblit",
+   "cindercub",
+   "thornlynx",
+   "breezlet",
+   "embermoth",
+   "ripplet"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "magmole"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Reefray",
+  "names": [
+   "reefray",
+   "ripplet",
+   "frostfawn",
+   "shadewisp",
+   "aurorafly",
+   "crystalram"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "reefray"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Owlumen",
+  "names": [
+   "owlumen",
+   "tidewhisk"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "owlumen"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Petalfox",
+  "names": [
+   "petalfox"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "petalfox"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Voltbug",
+  "names": [
+   "voltbug"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "voltbug"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "Aurorafly",
+  "names": [
+   "aurorafly",
+   "reefray",
+   "blazebruin",
+   "cindercub",
+   "embermoth",
+   "emberlarva",
+   "breezlet",
+   "galewing",
+   "magmole",
+   "ripplet"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "aurorafly"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "fenrlynx",
+  "names": [
+   "fernlynx",
+   "thornlynx",
+   "grovelynx",
+   "embermoth",
+   "cloudseal",
+   "petalfox",
+   "mossnail",
+   "lumipuff"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "fernlynx"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "thornlyx",
+  "names": [
+   "thornlynx",
+   "fernlynx",
+   "grovelynx",
+   "dunecoil",
+   "aurorafly",
+   "boulderox",
+   "pebblit"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "thornlynx"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "grvoelynx",
+  "names": [
+   "grovelynx",
+   "thornlynx",
+   "cloudseal",
+   "petalfox",
+   "mossnail",
+   "fernlynx",
+   "lumipuff",
+   "vineguard"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "grovelynx"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "cindercb",
+  "names": [
+   "cindercub",
+   "blazebruin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "cindercub"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "blzaebruin",
+  "names": [
+   "blazebruin",
+   "cindercub"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "blazebruin"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "ripplt",
+  "names": [
+   "ripplet",
+   "tidewhisk",
+   "reefray",
+   "breezlet",
+   "frostfawn",
+   "glimmerfin",
+   "blazebruin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "ripplet"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "tiedwhisk",
+  "names": [
+   "tidewhisk",
+   "ripplet",
+   "reefray",
+   "galewing",
+   "cloudseal",
+   "glimmerfin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "tidewhisk"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "pebblt",
+  "names": [
+   "pebblit",
+   "boulderox"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "pebblit"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "boluderox",
+  "names": [
+   "boulderox",
+   "pebblit",
+   "frostfawn",
+   "glimmerfin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "boulderox"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "emberlara",
+  "names": [
+   "emberlarva",
+   "embermoth",
+   "blazebruin",
+   "cindercub",
+   "magmole",
+   "sparkit",
+   "voltbug",
+   "stormgull",
+   "vineguard",
+   "petalfox"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "emberlarva"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "emebrmoth",
+  "names": [
+   "embermoth",
+   "emberlarva",
+   "blazebruin",
+   "cindercub",
+   "magmole",
+   "fernlynx",
+   "sparkit",
+   "vineguard",
+   "petalfox",
+   "mossnail"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "embermoth"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "breezlt",
+  "names": [
+   "breezlet",
+   "galewing",
+   "reefray",
+   "ripplet",
+   "frostfawn"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "breezlet"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "gaelwing",
+  "names": [
+   "galewing",
+   "breezlet",
+   "lumipuff",
+   "blazebruin",
+   "cindercub",
+   "aurorafly",
+   "vineguard",
+   "embermoth",
+   "magmole",
+   "emberlarva"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "galewing"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "mossnal",
+  "names": [
+   "mossnail",
+   "lumipuff"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "mossnail"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "sprakit",
+  "names": [
+   "sparkit",
+   "voltbug",
+   "stormgull",
+   "blazebruin",
+   "cindercub",
+   "frostfawn"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "sparkit"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "dunecol",
+  "names": [
+   "dunecoil",
+   "pebblit",
+   "magmole",
+   "boulderox",
+   "thornlynx",
+   "grovelynx",
+   "fernlynx"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "dunecoil"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "cluodseal",
+  "names": [
+   "cloudseal",
+   "lumipuff",
+   "aurorafly",
+   "crystalram",
+   "frostfawn",
+   "cindercub"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "cloudseal"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "frostfan",
+  "names": [
+   "frostfawn",
+   "galewing",
+   "shadewisp",
+   "breezlet",
+   "owlumen",
+   "boulderox"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "frostfawn"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "glmimerfin",
+  "names": [
+   "glimmerfin",
+   "cindercub",
+   "blazebruin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "glimmerfin"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "lumipuf",
+  "names": [
+   "lumipuff",
+   "shadewisp",
+   "owlumen"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "lumipuff"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "shdaewisp",
+  "names": [
+   "shadewisp",
+   "owlumen",
+   "crystalram",
+   "frostfawn",
+   "boulderox",
+   "dunecoil",
+   "pebblit",
+   "sparkit",
+   "stormgull",
+   "glimmerfin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "shadewisp"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "vineguad",
+  "names": [
+   "vineguard",
+   "glimmerfin",
+   "crystalram",
+   "frostfawn",
+   "magmole",
+   "tidewhisk",
+   "blazebruin",
+   "cindercub"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "vineguard"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "stromgull",
+  "names": [
+   "stormgull",
+   "pebblit",
+   "boulderox",
+   "dunecoil",
+   "grovelynx",
+   "thornlynx",
+   "magmole",
+   "fernlynx",
+   "crystalram",
+   "blazebruin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "stormgull"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "crystalrm",
+  "names": [
+   "crystalram",
+   "frostfawn",
+   "glimmerfin",
+   "magmole",
+   "voltbug",
+   "sparkit",
+   "embermoth",
+   "emberlarva"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "crystalram"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "mamgole",
+  "names": [
+   "magmole",
+   "fernlynx",
+   "emberlarva",
+   "dunecoil",
+   "pebblit",
+   "cindercub",
+   "thornlynx",
+   "breezlet",
+   "embermoth",
+   "ripplet"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "magmole"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "reefry",
+  "names": [
+   "reefray",
+   "ripplet",
+   "frostfawn",
+   "shadewisp",
+   "aurorafly",
+   "crystalram"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "reefray"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "owulmen",
+  "names": [
+   "owlumen",
+   "tidewhisk"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "owlumen"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "petalfx",
+  "names": [
+   "petalfox"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "petalfox"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "votlbug",
+  "names": [
+   "voltbug"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "voltbug"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "aurorafy",
+  "names": [
+   "aurorafly",
+   "reefray",
+   "blazebruin",
+   "cindercub",
+   "embermoth",
+   "emberlarva",
+   "breezlet",
+   "galewing",
+   "magmole",
+   "ripplet"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "aurorafly"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "forest type creatures",
+  "names": [
+   "vineguard",
+   "mossnail",
+   "petalfox",
+   "fernlynx",
+   "grovelynx",
+   "thornlynx"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "forest"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "show me grass creatures",
+  "names": [
+   "vineguard",
+   "mossnail",
+   "petalfox",
+   "fernlynx",
+   "grovelynx",
+   "thornlynx"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "forest"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "earth type creatures",
+  "names": [
+   "dunecoil",
+   "pebblit",
+   "boulderox",
+   "crystalram",
+   "magmole",
+   "fernlynx",
+   "grovelynx",
+   "thornlynx"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "earth"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "show me rock creatures",
+  "names": [
+   "dunecoil",
+   "pebblit",
+   "boulderox",
+   "crystalram",
+   "magmole",
+   "fernlynx",
+   "grovelynx",
+   "thornlynx"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "earth"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "ember type creatures",
+  "names": [
+   "cindercub",
+   "blazebruin",
+   "embermoth",
+   "magmole",
+   "emberlarva"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "ember"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "show me fire creatures",
+  "names": [
+   "cindercub",
+   "blazebruin",
+   "embermoth",
+   "magmole",
+   "emberlarva"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "ember"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "air type creatures",
+  "names": [
+   "breezlet",
+   "galewing",
+   "aurorafly",
+   "stormgull",
+   "embermoth",
+   "owlumen",
+   "emberlarva"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "air"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "show me flying creatures",
+  "names": [
+   "breezlet",
+   "galewing",
+   "aurorafly",
+   "stormgull",
+   "embermoth",
+   "owlumen",
+   "emberlarva"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "air"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "water type creatures",
+  "names": [
+   "tidewhisk",
+   "reefray",
+   "ripplet",
+   "cloudseal",
+   "glimmerfin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "water"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "show me sea creatures",
+  "names": [
+   "tidewhisk",
+   "reefray",
+   "ripplet",
+   "cloudseal",
+   "glimmerfin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "water"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "cloud type creatures",
+  "names": [
+   "lumipuff",
+   "cloudseal",
+   "aurorafly"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "cloud"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "show me misty creatures",
+  "names": [
+   "lumipuff",
+   "cloudseal",
+   "aurorafly"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "cloud"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "crystal type creatures",
+  "names": [
+   "frostfawn",
+   "crystalram",
+   "glimmerfin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "crystal"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "show me ice creatures",
+  "names": [
+   "frostfawn",
+   "crystalram",
+   "glimmerfin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "crystal"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "spark type creatures",
+  "names": [
+   "sparkit",
+   "voltbug",
+   "stormgull"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "spark"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "show me electric creatures",
+  "names": [
+   "sparkit",
+   "voltbug",
+   "stormgull"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "spark"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "shade type creatures",
+  "names": [
+   "shadewisp",
+   "owlumen"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "shade"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "show me ghost creatures",
+  "names": [
+   "shadewisp",
+   "owlumen"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "shade"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "forest and earth",
+  "names": [
+   "fernlynx",
+   "grovelynx",
+   "thornlynx"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "forest",
+    "earth"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "ember and air",
+  "names": [
+   "emberlarva",
+   "embermoth"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "ember",
+    "air"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "cloud and water",
+  "names": [
+   "cloudseal"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "cloud",
+    "water"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "water and crystal",
+  "names": [
+   "glimmerfin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "water",
+    "crystal"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "air and spark",
+  "names": [
+   "stormgull"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "air",
+    "spark"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "crystal and earth",
+  "names": [
+   "crystalram"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "crystal",
+    "earth"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "ember and earth",
+  "names": [
+   "magmole"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "ember",
+    "earth"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "air and shade",
+  "names": [
+   "owlumen"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "air",
+    "shade"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "cloud and air",
+  "names": [
+   "aurorafly"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "cloud",
+    "air"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "creatures that know leaf-pounce",
+  "names": [
+   "fernlynx",
+   "thornlynx",
+   "grovelynx",
+   "mossnail",
+   "vineguard",
+   "petalfox"
+  ],
+  "parsed": {
+   "text": "know",
+   "names": [],
+   "types": [],
+   "move": "leaf-pounce",
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a move that pounces from cover with leaves",
+  "names": [
+   "mossnail",
+   "vineguard",
+   "petalfox",
+   "grovelynx",
+   "thornlynx",
+   "fernlynx",
+   "blazebruin",
+   "tidewhisk",
+   "boulderox",
+   "galewing"
+  ],
+  "parsed": {
+   "text": "move pounces from cover leaves",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a leafy ambush",
+  "names": [
+   "fernlynx",
+   "thornlynx",
+   "grovelynx",
+   "mossnail",
+   "vineguard",
+   "petalfox"
+  ],
+  "parsed": {
+   "text": "ambush",
+   "names": [],
+   "types": [
+    "forest"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "creatures that know stone-stomp",
+  "names": [
+   "fernlynx",
+   "thornlynx",
+   "grovelynx",
+   "pebblit",
+   "boulderox",
+   "dunecoil",
+   "crystalram",
+   "magmole"
+  ],
+  "parsed": {
+   "text": "know",
+   "names": [],
+   "types": [],
+   "move": "stone-stomp",
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a move that stomps so loose stones fly",
+  "names": [
+   "pebblit",
+   "dunecoil",
+   "fernlynx",
+   "boulderox",
+   "grovelynx",
+   "crystalram",
+   "thornlynx",
+   "magmole",
+   "frostfawn",
+   "mossnail"
+  ],
+  "parsed": {
+   "text": "move stomps so loose stones fly",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "an earthquake stomp",
+  "names": [
+   "pebblit",
+   "dunecoil",
+   "boulderox",
+   "crystalram",
+   "magmole",
+   "fernlynx",
+   "grovelynx",
+   "thornlynx"
+  ],
+  "parsed": {
+   "text": "earthquake stomp",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "creatures that know ember-dust",
+  "names": [
+   "cindercub",
+   "blazebruin",
+   "emberlarva",
+   "embermoth",
+   "magmole"
+  ],
+  "parsed": {
+   "text": "know",
+   "names": [],
+   "types": [],
+   "move": "ember-dust",
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a move that scatters glowing dust that singes",
+  "names": [
+   "galewing",
+   "cindercub",
+   "blazebruin",
+   "magmole",
+   "emberlarva",
+   "embermoth",
+   "breezlet",
+   "mossnail",
+   "vineguard",
+   "lumipuff"
+  ],
+  "parsed": {
+   "text": "move scatters dust singes",
+   "names": [
+    "galewing"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "an attack that leaves the target burned",
+  "names": [
+   "vineguard",
+   "mossnail",
+   "petalfox",
+   "embermoth",
+   "owlumen",
+   "emberlarva",
+   "grovelynx",
+   "blazebruin",
+   "cindercub",
+   "tidewhisk"
+  ],
+  "parsed": {
+   "text": "attack leaves target burned",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "creatures that know gust-flick",
+  "names": [
+   "emberlarva",
+   "embermoth",
+   "breezlet",
+   "galewing",
+   "stormgull",
+   "owlumen",
+   "aurorafly"
+  ],
+  "parsed": {
+   "text": "know",
+   "names": [],
+   "types": [],
+   "move": "gust-flick",
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a move that flicks a sharp gust of wind",
+  "names": [
+   "breezlet",
+   "galewing",
+   "owlumen",
+   "stormgull",
+   "aurorafly",
+   "embermoth",
+   "emberlarva"
+  ],
+  "parsed": {
+   "text": "move flicks sharp gust",
+   "names": [],
+   "types": [
+    "air"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a breezy slash",
+  "names": [
+   "breezlet",
+   "glimmerfin",
+   "tidewhisk",
+   "galewing",
+   "reefray",
+   "cloudseal",
+   "ripplet",
+   "frostfawn",
+   "lumipuff",
+   "aurorafly"
+  ],
+  "parsed": {
+   "text": "breezy slash",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "creatures that know tide-slap",
+  "names": [
+   "ripplet",
+   "tidewhisk",
+   "cloudseal",
+   "glimmerfin",
+   "reefray"
+  ],
+  "parsed": {
+   "text": "know",
+   "names": [],
+   "types": [],
+   "move": "tide-slap",
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a move that slaps with a heavy wave",
+  "names": [
+   "tidewhisk",
+   "ripplet",
+   "reefray",
+   "cloudseal",
+   "glimmerfin",
+   "mossnail",
+   "dunecoil",
+   "shadewisp",
+   "pebblit",
+   "frostfawn"
+  ],
+  "parsed": {
+   "text": "move slaps heavy wave",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "hits with a big wall of water",
+  "names": [
+   "ripplet",
+   "tidewhisk",
+   "cloudseal",
+   "glimmerfin",
+   "reefray"
+  ],
+  "parsed": {
+   "text": "hits big wall",
+   "names": [],
+   "types": [
+    "water"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "creatures that know mist-veil",
+  "names": [
+   "lumipuff",
+   "cloudseal",
+   "aurorafly"
+  ],
+  "parsed": {
+   "text": "know",
+   "names": [],
+   "types": [],
+   "move": "mist-veil",
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a move that wraps itself in a veil of mist",
+  "names": [
+   "lumipuff",
+   "cloudseal",
+   "aurorafly"
+  ],
+  "parsed": {
+   "text": "move wraps itself veil",
+   "names": [],
+   "types": [
+    "cloud"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "makes itself harder to hit",
+  "names": [
+   "frostfawn"
+  ],
+  "parsed": {
+   "text": "makes itself harder hit",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "creatures that know prism-shard",
+  "names": [
+   "frostfawn",
+   "glimmerfin",
+   "crystalram"
+  ],
+  "parsed": {
+   "text": "know",
+   "names": [],
+   "types": [],
+   "move": "prism-shard",
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a move that fires a shard that splits light into colours",
+  "names": [
+   "frostfawn",
+   "glimmerfin",
+   "crystalram",
+   "pebblit",
+   "ripplet",
+   "shadewisp",
+   "fernlynx",
+   "cindercub",
+   "sparkit",
+   "voltbug"
+  ],
+  "parsed": {
+   "text": "move fires shard splits light into colours",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a rainbow beam",
+  "names": [
+   "magmole",
+   "blazebruin",
+   "cindercub",
+   "embermoth",
+   "emberlarva"
+  ],
+  "parsed": {
+   "text": "rainbow beam",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "creatures that know static-jolt",
+  "names": [
+   "sparkit",
+   "stormgull",
+   "voltbug"
+  ],
+  "parsed": {
+   "text": "know",
+   "names": [],
+   "types": [],
+   "move": "static-jolt",
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a move that releases a jolt of static that stuns",
+  "names": [
+   "sparkit",
+   "voltbug",
+   "stormgull",
+   "frostfawn",
+   "dunecoil",
+   "shadewisp",
+   "pebblit",
+   "boulderox",
+   "crystalram",
+   "ripplet"
+  ],
+  "parsed": {
+   "text": "move releases jolt static stuns",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "zaps and paralyses the target",
+  "names": [
+   "owlumen",
+   "cindercub",
+   "emberlarva",
+   "embermoth",
+   "tidewhisk",
+   "ripplet",
+   "galewing",
+   "blazebruin",
+   "shadewisp",
+   "breezlet"
+  ],
+  "parsed": {
+   "text": "zaps paralyses target",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "creatures that know dusk-step",
+  "names": [
+   "shadewisp",
+   "owlumen"
+  ],
+  "parsed": {
+   "text": "know",
+   "names": [],
+   "types": [],
+   "move": "dusk-step",
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a move that strikes from the shadows",
+  "names": [
+   "shadewisp",
+   "owlumen"
+  ],
+  "parsed": {
+   "text": "move strikes from",
+   "names": [],
+   "types": [
+    "shade"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "a sneak attack out of the dark",
+  "names": [
+   "shadewisp",
+   "owlumen"
+  ],
+  "parsed": {
+   "text": "sneak attack out",
+   "names": [],
+   "types": [
+    "shade"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what does fernlynx evolve into",
+  "names": [
+   "thornlynx"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": "fernlynx",
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what does thornlynx evolve into",
+  "names": [
+   "grovelynx"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": "thornlynx",
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what evolves into thornlynx",
+  "names": [
+   "fernlynx"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": "thornlynx",
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what evolves into grovelynx",
+  "names": [
+   "thornlynx"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": "grovelynx",
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what does cindercub evolve into",
+  "names": [
+   "blazebruin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": "cindercub",
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what evolves into blazebruin",
+  "names": [
+   "cindercub"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": "blazebruin",
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what does ripplet evolve into",
+  "names": [
+   "tidewhisk",
+   "reefray"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": "ripplet",
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what evolves into tidewhisk",
+  "names": [
+   "ripplet"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": "tidewhisk",
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what does pebblit evolve into",
+  "names": [
+   "boulderox"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": "pebblit",
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what evolves into boulderox",
+  "names": [
+   "pebblit"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": "boulderox",
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what does emberlarva evolve into",
+  "names": [
+   "embermoth"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": "emberlarva",
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what evolves into embermoth",
+  "names": [
+   "emberlarva"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": "embermoth",
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what does breezlet evolve into",
+  "names": [
+   "galewing"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": "breezlet",
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what evolves into galewing",
+  "names": [
+   "breezlet"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": "galewing",
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "what evolves into reefray",
+  "names": [
+   "ripplet"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": "reefray",
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "creatures that evolve with an item",
+  "names": [
+   "reefray"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": true
+  }
+ },
+ {
+  "q": "the fastest creature",
+  "names": [
+   "reefray",
+   "ripplet",
+   "voltbug",
+   "dunecoil",
+   "blazebruin",
+   "grovelynx",
+   "aurorafly",
+   "fernlynx",
+   "lumipuff",
+   "crystalram"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": "speed",
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "strongest creature",
+  "names": [
+   "reefray",
+   "ripplet",
+   "voltbug",
+   "dunecoil",
+   "blazebruin",
+   "grovelynx",
+   "aurorafly",
+   "fernlynx",
+   "lumipuff",
+   "crystalram"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": "attack",
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "heaviest one",
+  "names": [
+   "aurorafly",
+   "voltbug",
+   "petalfox",
+   "owlumen",
+   "reefray",
+   "magmole",
+   "crystalram",
+   "stormgull",
+   "vineguard",
+   "shadewisp"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": "weight",
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "the tallest creature",
+  "names": [
+   "breezlet",
+   "glimmerfin",
+   "embermoth",
+   "stormgull",
+   "emberlarva",
+   "frostfawn",
+   "owlumen",
+   "boulderox",
+   "pebblit",
+   "cloudseal"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": "height",
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "toughest creature",
+  "names": [
+   "lumipuff",
+   "crystalram",
+   "breezlet",
+   "glimmerfin",
+   "embermoth",
+   "stormgull",
+   "frostfawn",
+   "owlumen",
+   "pebblit",
+   "cloudseal"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": "defense",
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "fast water creatures",
+  "names": [
+   "ripplet",
+   "reefray",
+   "glimmerfin"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "water"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {
+    "speed": 75
+   },
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "strong fire creatures",
+  "names": [
+   "blazebruin",
+   "embermoth"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "ember"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {
+    "attack": 75
+   },
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "fast flying creatures",
+  "names": [
+   "breezlet",
+   "aurorafly"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "air"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {
+    "speed": 75
+   },
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "tough rock creatures",
+  "names": [
+   "pebblit",
+   "crystalram"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "earth"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {
+    "defense": 75
+   },
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "strong grass creatures",
+  "names": [
+   "fernlynx",
+   "grovelynx"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "forest"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {
+    "attack": 75
+   },
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "fast electric creatures",
+  "names": [
+   "voltbug"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "spark"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {
+    "speed": 75
+   },
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "powerful ice creatures",
+  "names": [
+   "glimmerfin",
+   "crystalram"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "crystal"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {
+    "attack": 75
+   },
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ }
+]

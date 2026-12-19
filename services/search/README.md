@@ -164,6 +164,9 @@ Not measured, and why:
 - **Fine-tuned re-ranker**: data export runs and is tested; the Unsloth
   LoRA recipe and GGUF export (`finetune/`) need an NVIDIA GPU and were not
   run.
+- **Rust**: `../search-rs` ports the retrieval path (same top 10 on all 142
+  questions) and compares latency, throughput and memory with this service
+  (`python -m pokedex_search.vs_rust`); see its README.
 - **Larger local LLM**: an 8.5B model quantised to NVFP4 generated about 80
   tokens in 5 minutes on this Mac under load, so it was dropped for a 1.7B
   model.
