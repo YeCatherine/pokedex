@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import os
+
 from fastapi import FastAPI, Request
 from opentelemetry import trace
 from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 from pydantic import BaseModel, Field
 
 from . import corpus, tracing
+from .gateway.decision import DecisionModel
+from .gateway.providers import embedder_from_spec, reranker_from_spec
 from .search import Searcher, SearchResult
 
 tracing.setup()
@@ -26,7 +30,18 @@ class SearchResponse(SearchResult):
 
 def create_app(searcher: Searcher | None = None) -> FastAPI:
     app = FastAPI(title="Pokédex search", version="0.1.0")
-    engine = searcher or Searcher(corpus.load())
+    # SEARCH_EMBEDDER: hashing (default), ollama:<model>, llamacpp:<model> or vllm:<model>.
+    if searcher is None:
+        catalogue = corpus.load()
+        # SEARCH_RERANKER: empty (off), ollama:<model>, llamacpp:<model>, vllm:<model> or anthropic:<model>.
+        reranker = reranker_from_spec(os.environ.get("SEARCH_RERANKER", ""))
+        searcher = Searcher(
+            catalogue,
+            embedder=embedder_from_spec(os.environ.get("SEARCH_EMBEDDER", "")),
+            router=DecisionModel(catalogue) if reranker else None,
+            reranker=reranker,
+        )
+    engine = searcher
 
     @app.get("/health")
     def health() -> dict[str, str | int]:

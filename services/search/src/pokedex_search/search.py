@@ -11,6 +11,9 @@ from pydantic import BaseModel
 from .bm25 import BM25
 from .corpus import Creature
 from .embed import Embedder, HashingEmbedder, cosine
+from .gateway.decision import DecisionModel
+from .gateway.openai_compat import ProviderError
+from .gateway.rerank import Candidate, Reranker
 from .query import ParsedQuery, parse
 from .text import edit_distance, terms
 
@@ -26,11 +29,26 @@ class Hit(BaseModel):
     why: list[str]
 
 
+class LLMCall(BaseModel):
+    """The one model call a search may make, as recorded in its trace."""
+
+    provider: str
+    model: str
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cost_usd: float | None = None
+    latency_ms: float = 0.0
+    error: str | None = None
+
+
 class SearchResult(BaseModel):
     query: str
     parsed: ParsedQuery
     hits: list[Hit]
     timings_ms: dict[str, float]
+    #: The decision model's intent, when one is configured.
+    route: str | None = None
+    llm: LLMCall | None = None
 
 
 @dataclass
@@ -48,6 +66,10 @@ class Searcher:
     catalogue: list[Creature]
     embedder: Embedder = field(default_factory=HashingEmbedder)
     options: Options = field(default_factory=Options)
+    #: Decides which questions go to the re-ranker; both are optional.
+    router: DecisionModel | None = None
+    reranker: Reranker | None = None
+    rerank_top: int = 8
 
     def __post_init__(self) -> None:
         texts = [c.text() for c in self.catalogue]
@@ -82,7 +104,7 @@ class Searcher:
         if self.options.vector and terms(text):
             with tracer.start_as_current_span("search.vector") as span, timed("vector"):
                 span.set_attribute("search.embedder", self.embedder.name)
-                q = self.embedder.embed([text])[0]
+                q = self.embedder.embed_query(text)
                 similarity = {i: cosine(q, self.vectors[i]) for i in pool}
                 ranked = sorted((i for i in pool if similarity[i] > 0.05), key=lambda i: -similarity[i])
                 rankings.append(ranked)
@@ -111,8 +133,54 @@ class Searcher:
                     why[i].append(f"highest {parsed.sort_by}")
             elif not parsed.structured():
                 order = [i for i in order if scores[i] > 0]
+        route, llm = None, None
+        if self.router is not None:
+            with tracer.start_as_current_span("gateway.decide") as span, timed("decide"):
+                decision = self.router.decide(query)
+                span.set_attribute("decision.intent", decision.intent)
+                span.set_attribute("decision.confidence", decision.confidence)
+            route = decision.intent
+            if decision.needs_llm and self.reranker is not None and not parsed.sort_by and len(order) > 1:
+                order, llm = self._rerank(query, order, why, timed)
         hits = [Hit(name=self.catalogue[i].name, score=round(scores[i], 4), why=why[i]) for i in order[:k]]
-        return SearchResult(query=query, parsed=parsed, hits=hits, timings_ms=timings)
+        return SearchResult(query=query, parsed=parsed, hits=hits, timings_ms=timings, route=route, llm=llm)
+
+    def _rerank(
+        self, query: str, order: list[int], why: dict[int, list[str]], timed
+    ) -> tuple[list[int], LLMCall]:
+        assert self.reranker is not None
+        top = order[: self.rerank_top]
+        provider, model = self.reranker.provider, self.reranker.model
+        with tracer.start_as_current_span("gateway.rerank") as span, timed("rerank"):
+            span.set_attribute("gen_ai.operation.name", "chat")
+            span.set_attribute("gen_ai.provider.name", provider)
+            span.set_attribute("gen_ai.request.model", model)
+            span.set_attribute("rerank.candidates", len(top))
+            try:
+                candidates = [Candidate(self.catalogue[i].name, self.catalogue[i].text()) for i in top]
+                result = self.reranker.rerank(query, candidates)
+            except ProviderError as e:
+                span.record_exception(e)
+                span.set_attribute("error.type", e.kind)
+                span.set_attribute("rerank.fallback", "retrieval order kept")
+                return order, LLMCall(provider=provider, model=model, error=e.kind)
+            span.set_attribute("gen_ai.response.model", result.model)
+            span.set_attribute("gen_ai.usage.input_tokens", result.input_tokens)
+            span.set_attribute("gen_ai.usage.output_tokens", result.output_tokens)
+            if result.cost_usd is not None:
+                span.set_attribute("pokedex.llm.cost_usd", result.cost_usd)
+        by_name = {self.catalogue[i].name: i for i in top}
+        reranked = [by_name[name] for name in result.order] + order[len(top) :]
+        why[reranked[0]].append(f"ranked first by {model}")
+        call = LLMCall(
+            provider=provider,
+            model=result.model,
+            input_tokens=result.input_tokens,
+            output_tokens=result.output_tokens,
+            cost_usd=result.cost_usd,
+            latency_ms=result.latency_ms,
+        )
+        return reranked, call
 
 
 def _stat(c: Creature, stat: str) -> int:

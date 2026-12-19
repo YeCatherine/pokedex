@@ -59,6 +59,124 @@ effects that share no words with the catalogue (`a rainbow beam`) score
 recall@5 0.51, because the default embedder only sees spelling, not
 meaning. That is the case a model-backed embedder has to improve.
 
+## Model Gateway
+
+One contract per model job, several providers behind each, picked by one
+string, so the service, the evals and the comparison use the same names.
+
+| Job | Contract | Providers |
+|---|---|---|
+| Embeddings | `Embedder` (`embed` for documents, `embed_query` for questions) | `hashing` (built-in, default), `ollama:<model>`, `llamacpp:<model>`, `vllm:<model>`, `transformersjs:<model>` |
+| Re-ranking | `Reranker` (orders the top 8 candidates) | `ollama:<model>`, `llamacpp:<model>`, `vllm:<model>`, `anthropic:<model>` |
+| Routing | `DecisionModel` (intent: lookup, filter, evolution, describe) | character n-grams + logistic regression (scikit-learn), no LLM |
+
+```sh
+SEARCH_EMBEDDER=ollama:nomic-embed-text SEARCH_RERANKER=ollama:qwen3:1.7b uv run uvicorn pokedex_search.app:app --port 5310
+```
+
+Ollama, llama.cpp `llama-server` and vLLM all serve the OpenAI-compatible API,
+so one client covers them (`OLLAMA_URL`, `LLAMACPP_URL`, `VLLM_URL` +
+`VLLM_API_KEY`). The hosted provider uses the official `anthropic` SDK with
+credentials from the environment (`ANTHROPIC_API_KEY` or an `ant auth login`
+profile).
+
+**How a question flows.** Retrieval runs first (filters, BM25, vectors). The
+decision model then names the intent; only `describe` questions ("an attack
+that leaves the target burned") are sent to the re-ranker, so names, filters
+and evolution questions never pay for a model call. The re-ranker answers
+with structured output whose items are limited to the candidate names (JSON
+schema `enum`); anything else it says is dropped, and names it leaves out
+keep their retrieval order. If the provider fails, times out or declines,
+the retrieval order is kept and the failure is recorded in the trace.
+
+**Hosted (Claude).** `claude-opus-5-5` at low effort (ordering eight short
+descriptions is a small task), structured output, and server-side fallback
+(`fallbacks: "default"`): if the model declines, the API retries on a
+fallback model, and the cost is computed for the model that actually
+answered. Prices come from a table (`gateway/prices.py`, Anthropic's list as
+of 2026-11-03); a model not in the table gets no cost rather than a guess.
+
+**Decision model.** Trained at start-up (about 0.04 s) on 484 templated
+questions built from the catalogue, written separately from the evals; a test
+checks that no training question equals an eval question. On the 142 eval
+questions it picks the right intent 138 times (0.972). The templates were
+revised once after the first measurement (0.81), so treat 0.972 as measured on
+data the templates were adjusted for, not as a held-out score.
+
+### Same evals, every provider
+
+```sh
+ollama pull nomic-embed-text && ollama pull all-minilm && ollama pull qwen3:1.7b
+llama-server -m <nomic-embed-text GGUF> --embedding --port 5320   # optional
+(cd inbrowser && npm ci && npm start)                              # optional, port 5330
+uv run python -m pokedex_search.compare hashing ollama:all-minilm transformersjs:Xenova/all-MiniLM-L6-v2 \
+  ollama:nomic-embed-text llamacpp:nomic-embed-text --rerank ollama:qwen3:1.7b
+```
+
+Measured by `python -m pokedex_search.compare` on arm64 Darwin 27.2.0, Python 3.13.17; 142 eval cases, latency = embedding the query + search, one query at a time after a warm-up.
+
+| Provider | recall@5 | MRR | paraphrase recall@5 | effect recall@5 | p50 ms | p99 ms | memory MB | LLM calls (tokens in/out) | cost |
+|---|---|---|---|---|---|---|---|---|---|
+| `hashing` | 0.968 | 0.970 | 0.511 | 0.978 | 0.55 | 0.88 | in-process | — | $0 (local) |
+| `ollama:all-minilm` | 0.976 | 0.979 | 0.659 | 0.956 | 9.54 | 32.03 | 25 (ollama /api/ps) | — | $0 (local) |
+| `transformersjs:Xenova/all-MiniLM-L6-v2` | 0.975 | 0.979 | 0.644 | 0.956 | 1.95 | 4.1 | 151 RSS (transformersjs process) | — | $0 (local) |
+| `ollama:nomic-embed-text` | 0.980 | 0.980 | 0.711 | 0.978 | 12.41 | 17.29 | 353 (ollama /api/ps) | — | $0 (local) |
+| `llamacpp:nomic-embed-text` | 0.980 | 0.980 | 0.711 | 0.978 | 5.7 | 10.7 | 262 file + 33 RSS (llama-server) | — | $0 (local) |
+| `hashing + rerank ollama:qwen3:1.7b` | 0.969 | 0.975 | 0.533 | 0.978 | 1.16 | 770.88 | in-process; reranker 5101 (ollama /api/ps) | 14 (6177/639) | $0 (local) |
+| `ollama:all-minilm + rerank ollama:qwen3:1.7b` | 0.979 | 0.994 | 0.719 | 0.956 | 12.26 | 986.55 | 25 (ollama /api/ps); reranker 5101 (ollama /api/ps) | 14 (6130/676) | $0 (local) |
+| `transformersjs:Xenova/all-MiniLM-L6-v2 + rerank ollama:qwen3:1.7b` | 0.980 | 0.990 | 0.726 | 0.956 | 2.89 | 902.04 | 104 RSS (transformersjs process); reranker 5101 (ollama /api/ps) | 14 (6173/667) | $0 (local) |
+| `ollama:nomic-embed-text + rerank ollama:qwen3:1.7b` | 0.983 | 0.987 | 0.748 | 0.978 | 14.32 | 854.38 | 353 (ollama /api/ps); reranker 5101 (ollama /api/ps) | 14 (6209/650) | $0 (local) |
+| `llamacpp:nomic-embed-text + rerank ollama:qwen3:1.7b` | 0.983 | 0.987 | 0.748 | 0.978 | 11.93 | 706.33 | 262 file + 30 RSS (llama-server); reranker 5101 (ollama /api/ps) | 14 (6209/657) | $0 (local) |
+
+What it shows:
+
+- A real embedding model lifts the weakest kind, paraphrases, from 0.511 to
+  0.711 recall@5; the same GGUF gives the same quality under Ollama and
+  llama.cpp.
+- The in-browser model (Transformers.js, the q8 ONNX export of
+  all-MiniLM-L6-v2, about 23 MB) is nearly as good as the same model in F16
+  under Ollama (0.975 vs 0.976 recall@5, paraphrases 0.644 vs 0.659) and the
+  fastest real model here, because it is small and runs in-process in Node.
+  It is the candidate for embedding questions on the device, offline.
+- The routed re-ranker runs on 14 of 142 questions (the rest never call a
+  model) and adds a little more: paraphrases 0.711 → 0.748, MRR 0.980 → 0.987
+  on top of `nomic-embed-text`. It can only reorder the top 8, so it cannot
+  recover a match retrieval missed.
+- The cost is latency on those 14 questions: p99 rises from tens of
+  milliseconds to about one second. Median latency barely moves.
+- Memory: Ollama's figure is what `/api/ps` reports for the loaded model;
+  for llama.cpp the GGUF file size plus the resident memory of the process on
+  the port (weights are memory-mapped into unified memory, so resident memory
+  alone under-reports).
+
+Not measured, and why:
+
+- **Hosted (Claude)**: tested against recorded answers in the documented
+  response shape only. A run costs money, which this repository's rules do
+  not allow without the owner's approval; the comparison prints the cost per
+  run when one is made (`--rerank anthropic:claude-opus-5-5`).
+- **vLLM**: client, key handling and request shape tested against recorded
+  answers; serving needs an NVIDIA GPU this machine does not have.
+- **A real browser**: `inbrowser/server.mjs` runs Transformers.js in Node
+  (onnxruntime-node on the CPU) behind the same `/v1/embeddings` API, with
+  the model files a browser would download. Node offers no WASM backend, and
+  browser latency (WASM or WebGPU) has not been measured.
+- **Fine-tuned re-ranker**: data export runs and is tested; the Unsloth
+  LoRA recipe and GGUF export (`finetune/`) need an NVIDIA GPU and were not
+  run.
+- **Larger local LLM**: an 8.5B model quantised to NVFP4 generated about 80
+  tokens in 5 minutes on this Mac under load, so it was dropped for a 1.7B
+  model.
+
+### Traces
+
+Each model call is a span (`gateway.rerank`) with the OpenTelemetry GenAI
+attributes `gen_ai.provider.name`, `gen_ai.request.model`,
+`gen_ai.response.model`, `gen_ai.usage.input_tokens` and
+`gen_ai.usage.output_tokens`, plus `pokedex.llm.cost_usd`; the decision is a
+`gateway.decide` span with the intent and confidence. The same numbers come
+back in the `/search` answer (`route`, `llm`).
+
 ## Tracing
 
 OpenTelemetry spans for the request and each stage (`search.parse`,

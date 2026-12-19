@@ -16,9 +16,13 @@ from .text import terms
 
 
 class Embedder(Protocol):
+    """Documents and queries are embedded separately: some models expect a different prefix for each."""
+
     name: str
 
     def embed(self, texts: list[str]) -> list[list[float]]: ...
+
+    def embed_query(self, text: str) -> list[float]: ...
 
 
 def _bucket(feature: str, dim: int) -> tuple[int, float]:
@@ -36,6 +40,9 @@ class HashingEmbedder:
     def embed(self, texts: list[str]) -> list[list[float]]:
         return [self._one(text) for text in texts]
 
+    def embed_query(self, text: str) -> list[float]:
+        return self._one(text)
+
     def _one(self, text: str) -> list[float]:
         vector = [0.0] * self.dim
         for term in terms(text):
@@ -49,5 +56,11 @@ class HashingEmbedder:
         return [v / norm for v in vector]
 
 
+def normalise(vector: list[float]) -> list[float]:
+    norm = math.sqrt(sum(v * v for v in vector)) or 1.0
+    return [v / norm for v in vector]
+
+
 def cosine(a: list[float], b: list[float]) -> float:
+    """Dot product; every embedder returns unit vectors."""
     return sum(x * y for x, y in zip(a, b, strict=True))

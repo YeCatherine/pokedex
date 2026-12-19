@@ -1,0 +1,16 @@
+{
+  "name": "pokedex-inbrowser-embeddings",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Transformers.js embeddings behind the OpenAI-compatible /v1/embeddings API, for comparing the in-browser model with the others on the same evals.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2"
+  }
+}
