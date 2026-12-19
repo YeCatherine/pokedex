@@ -22,8 +22,9 @@ const ROW = 72;
 export default function Discover() {
   const { saved, ready, update, catchToggle } = useStore();
   const [query, setQuery] = useState("");
-  const [state, setState] =
-    useState<"loading" | "online" | "offline">("loading");
+  const [state, setState] = useState<"loading" | "online" | "offline">(
+    "loading",
+  );
 
   const refresh = useCallback(async () => {
     setState("loading");
@@ -45,7 +46,7 @@ export default function Discover() {
 
   const entries = useMemo(
     () => search(saved.catalog?.entries ?? [], query),
-    [saved.catalog, query]
+    [saved.catalog, query],
   );
 
   if (!ready || (state === "loading" && !saved.catalog))
@@ -81,13 +82,20 @@ export default function Discover() {
             >
               {`Compare (${saved.compare.length})`}
             </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onPress={() => router.push("/nearby")}
+            >
+              Drops nearby
+            </Button>
           </View>
           {state === "offline" && (
             <View accessibilityRole="alert" style={styles.offline}>
               <FormaText>
                 {saved.catalog
                   ? `Offline: showing the list saved ${new Date(
-                      saved.catalog.savedAt
+                      saved.catalog.savedAt,
                     ).toLocaleString("en-GB", {
                       dateStyle: "medium",
                       timeStyle: "short",
@@ -135,7 +143,7 @@ export default function Discover() {
               <FormaText variant="label">{name}</FormaText>
               <FormaText variant="caption">{`#${String(item.id).padStart(
                 3,
-                "0"
+                "0",
               )}${caught ? " · caught" : ""}`}</FormaText>
             </Pressable>
             <Button

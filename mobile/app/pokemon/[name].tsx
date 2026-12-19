@@ -105,7 +105,7 @@ export default function PokemonScreen() {
                 ? comparing
                   ? `Removed ${shown.displayName} from the comparison.`
                   : `Added ${shown.displayName} to the comparison.`
-                : `You can compare up to ${COMPARE_MAX}. Remove one first.`
+                : `You can compare up to ${COMPARE_MAX}. Remove one first.`,
             );
           }}
         >

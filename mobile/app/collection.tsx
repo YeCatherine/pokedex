@@ -40,7 +40,7 @@ export default function Collection() {
                         .map(titleCase)
                         .join(", ")} · total ${d.stats.reduce(
                         (t, s) => t + s.baseStat,
-                        0
+                        0,
                       )}`
                     : "Details not saved yet"}
                 </FormaText>

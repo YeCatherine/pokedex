@@ -8,5 +8,7 @@ pub mod corpus;
 pub mod embed;
 pub mod query;
 pub mod search;
+#[cfg(feature = "server")]
+pub mod server;
 pub mod text;
 pub mod trace;

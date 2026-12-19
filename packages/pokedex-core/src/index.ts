@@ -6,6 +6,7 @@
 export * from './collection';
 export * from './compare';
 export * from './dataError';
+export * from './drops';
 export * from './graphqlClient';
 export * from './queries';
 export * from './url';

@@ -5,7 +5,7 @@ import { API_CONFIG } from '../tokens';
 import { childOf } from './trace-context';
 
 export const SEARCH_FETCH = Symbol('SEARCH_FETCH');
-export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal }) => Promise<{ status: number; json(): Promise<unknown> }>;
+export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal: AbortSignal }) => Promise<{ status: number; json(): Promise<unknown> }>;
 
 export interface SearchHit {
   name: string;

@@ -20,6 +20,24 @@ export type DescribeQueryVariables = Exact<{
 
 export type DescribeQuery = { describe: { answerStatus: string, source: string, traceId: string, hits: Array<{ id: number, name: string, description: string }>, answer: { text: string, cited: Array<string>, model: string, inputTokens: number, outputTokens: number, latencyMs: number } | null } };
 
+export type DropsNearbyQueryVariables = Exact<{
+  lat: number;
+  lng: number;
+}>;
+
+
+export type DropsNearbyQuery = { dropsNearby: { now: number, traceId: string, drops: Array<{ id: string, speciesId: number, species: string, expiresAt: number, distanceM: number, direction: string, inRange: boolean }> } };
+
+export type CatchDropMutationVariables = Exact<{
+  dropId: string;
+  lat: number;
+  lng: number;
+  device: string;
+}>;
+
+
+export type CatchDropMutation = { catchDrop: { caught: boolean, species: string | null, speciesId: number | null, reason: string | null } };
+
 export type CatalogPageQueryVariables = Exact<{
   first: number;
   after: string | null | undefined;
@@ -108,6 +126,33 @@ export const DescribeDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<DescribeQuery, DescribeQueryVariables>;
+export const DropsNearbyDocument = new TypedDocumentString(`
+    query DropsNearby($lat: Float!, $lng: Float!) {
+  dropsNearby(lat: $lat, lng: $lng) {
+    now
+    drops {
+      id
+      speciesId
+      species
+      expiresAt
+      distanceM
+      direction
+      inRange
+    }
+    traceId
+  }
+}
+    `) as unknown as TypedDocumentString<DropsNearbyQuery, DropsNearbyQueryVariables>;
+export const CatchDropDocument = new TypedDocumentString(`
+    mutation CatchDrop($dropId: String!, $lat: Float!, $lng: Float!, $device: String!) {
+  catchDrop(dropId: $dropId, lat: $lat, lng: $lng, device: $device) {
+    caught
+    species
+    speciesId
+    reason
+  }
+}
+    `) as unknown as TypedDocumentString<CatchDropMutation, CatchDropMutationVariables>;
 export const CatalogPageDocument = new TypedDocumentString(`
     query CatalogPage($first: Int!, $after: String) {
   species(first: $first, after: $after) {

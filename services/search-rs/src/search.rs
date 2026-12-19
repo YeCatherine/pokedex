@@ -10,6 +10,30 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 use std::time::Instant;
 
+/// Runs one search stage inside a child span of the current trace.
+#[cfg(feature = "otel")]
+fn stage<T>(name: &'static str, f: impl FnOnce() -> T) -> T {
+    use opentelemetry::trace::Tracer;
+    opentelemetry::global::tracer("pokedex-search-rs").in_span(name, |_| f())
+}
+
+#[cfg(not(feature = "otel"))]
+fn stage<T>(_name: &'static str, f: impl FnOnce() -> T) -> T {
+    f()
+}
+
+/// Adds an attribute to the current stage's span.
+#[cfg(feature = "otel")]
+fn annotate(key: &'static str, value: impl Into<opentelemetry::Value>) {
+    use opentelemetry::trace::TraceContextExt;
+    opentelemetry::Context::current()
+        .span()
+        .set_attribute(opentelemetry::KeyValue::new(key, value));
+}
+
+#[cfg(not(feature = "otel"))]
+fn annotate<V>(_key: &'static str, _value: V) {}
+
 /// Reciprocal rank fusion constant (Cormack et al., 2009).
 const RRF_K: f64 = 60.0;
 
@@ -92,11 +116,17 @@ impl Searcher {
             clock = Instant::now();
         };
 
-        let parsed = parse(query, &self.catalogue);
+        let parsed = stage("search.parse", || {
+            let parsed = parse(query, &self.catalogue);
+            annotate("search.structured", parsed.structured());
+            parsed
+        });
         lap("parse", &mut timings);
-        let pool: Vec<usize> = (0..self.catalogue.len())
-            .filter(|i| matches(&self.catalogue[*i], &parsed))
-            .collect();
+        let pool: Vec<usize> = stage("search.filter", || {
+            (0..self.catalogue.len())
+                .filter(|i| matches(&self.catalogue[*i], &parsed))
+                .collect()
+        });
         lap("filter", &mut timings);
 
         let joined = std::iter::once(parsed.text.as_str())
@@ -118,70 +148,78 @@ impl Searcher {
         let query_terms = terms(&text);
         let mut rankings: Vec<Vec<usize>> = Vec::new();
         if !query_terms.is_empty() {
-            let lexical = self.bm25.scores(&query_terms);
-            let ranked = by_score_desc(
-                pool.iter().copied().filter(|i| lexical[*i] > 0.0).collect(),
-                |i| lexical[i],
-            );
-            for &i in ranked.iter().take(3) {
-                why[i].push("words match".into());
-            }
-            rankings.push(ranked);
+            stage("search.lexical", || {
+                let lexical = self.bm25.scores(&query_terms);
+                let ranked = by_score_desc(
+                    pool.iter().copied().filter(|i| lexical[*i] > 0.0).collect(),
+                    |i| lexical[i],
+                );
+                for &i in ranked.iter().take(3) {
+                    why[i].push("words match".into());
+                }
+                rankings.push(ranked);
+            });
             lap("lexical", &mut timings);
 
-            let q = embed(&text);
-            let similarity: Vec<f64> = self.vectors.iter().map(|v| cosine(&q, v)).collect();
-            let ranked = by_score_desc(
-                pool.iter()
-                    .copied()
-                    .filter(|i| similarity[*i] > 0.05)
-                    .collect(),
-                |i| similarity[i],
-            );
-            for &i in ranked.iter().take(3) {
-                why[i].push("similar wording".into());
-            }
-            rankings.push(ranked);
+            stage("search.vector", || {
+                annotate("search.embedder", "hashing-trigram-512");
+                let q = embed(&text);
+                let similarity: Vec<f64> = self.vectors.iter().map(|v| cosine(&q, v)).collect();
+                let ranked = by_score_desc(
+                    pool.iter()
+                        .copied()
+                        .filter(|i| similarity[*i] > 0.05)
+                        .collect(),
+                    |i| similarity[i],
+                );
+                for &i in ranked.iter().take(3) {
+                    why[i].push("similar wording".into());
+                }
+                rankings.push(ranked);
+            });
             lap("vector", &mut timings);
         }
 
-        for ranked in &rankings {
-            for (rank, &i) in ranked.iter().enumerate() {
-                scores[i] += 1.0 / (RRF_K + rank as f64 + 1.0);
-            }
-        }
-        for name in &parsed.names {
-            for &i in &pool {
-                if &self.catalogue[i].name == name {
-                    scores[i] += 1.0;
-                    why[i].push("name".into());
+        let order = stage("search.fuse", || {
+            for ranked in &rankings {
+                for (rank, &i) in ranked.iter().enumerate() {
+                    scores[i] += 1.0 / (RRF_K + rank as f64 + 1.0);
                 }
             }
-        }
-        for token in terms(query) {
-            for &i in &pool {
-                let d = edit_distance(&token, &self.catalogue[i].name, 2);
-                if d > 0 && d <= 2 && token.chars().count() >= 5 {
-                    scores[i] += 0.5 / d as f64;
-                    why[i].push("name, spelled differently".into());
+            for name in &parsed.names {
+                for &i in &pool {
+                    if &self.catalogue[i].name == name {
+                        scores[i] += 1.0;
+                        why[i].push("name".into());
+                    }
                 }
             }
-        }
-        let mut order = pool.clone();
-        order.sort_by(|a, b| {
-            scores[*b]
-                .partial_cmp(&scores[*a])
-                .unwrap()
-                .then(self.catalogue[*a].id.cmp(&self.catalogue[*b].id))
+            for token in terms(query) {
+                for &i in &pool {
+                    let d = edit_distance(&token, &self.catalogue[i].name, 2);
+                    if d > 0 && d <= 2 && token.chars().count() >= 5 {
+                        scores[i] += 0.5 / d as f64;
+                        why[i].push("name, spelled differently".into());
+                    }
+                }
+            }
+            let mut order = pool.clone();
+            order.sort_by(|a, b| {
+                scores[*b]
+                    .partial_cmp(&scores[*a])
+                    .unwrap()
+                    .then(self.catalogue[*a].id.cmp(&self.catalogue[*b].id))
+            });
+            if let Some(stat) = &parsed.sort_by {
+                order = by_score_desc(pool.clone(), |i| self.catalogue[i].stat(stat) as f64);
+                if let Some(&first) = order.first() {
+                    why[first].push(format!("highest {stat}"));
+                }
+            } else if !parsed.structured() {
+                order.retain(|i| scores[*i] > 0.0);
+            }
+            order
         });
-        if let Some(stat) = &parsed.sort_by {
-            order = by_score_desc(pool.clone(), |i| self.catalogue[i].stat(stat) as f64);
-            if let Some(&first) = order.first() {
-                why[first].push(format!("highest {stat}"));
-            }
-        } else if !parsed.structured() {
-            order.retain(|i| scores[*i] > 0.0);
-        }
         lap("fuse", &mut timings);
 
         let hits = order

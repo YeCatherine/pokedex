@@ -1,0 +1,23 @@
+[package]
+name = "pokedex-drops-rs"
+version = "0.1.0"
+edition = "2024"
+description = "Drops nearby: deterministic creature spawns in H3 cells, with server-side catch rules."
+
+[features]
+default = ["server"]
+server = ["dep:axum", "dep:tokio", "dep:rusqlite"]
+
+[[bin]]
+name = "pokedex-drops-rs"
+path = "src/main.rs"
+required-features = ["server"]
+
+[dependencies]
+axum = { version = "0.8.9", optional = true }
+blake2 = "0.11.0"
+h3o = "0.9"
+rusqlite = { version = "0.37", features = ["bundled"], optional = true }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.54.2", features = ["full"], optional = true }

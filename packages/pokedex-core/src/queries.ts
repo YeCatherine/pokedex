@@ -51,6 +51,37 @@ export const DESCRIBE = graphql(`
   }
 `);
 
+/** Drops nearby: what dropped around a location in the current window, nearest first. */
+export const DROPS_NEARBY = graphql(`
+  query DropsNearby($lat: Float!, $lng: Float!) {
+    dropsNearby(lat: $lat, lng: $lng) {
+      now
+      drops {
+        id
+        speciesId
+        species
+        expiresAt
+        distanceM
+        direction
+        inRange
+      }
+      traceId
+    }
+  }
+`);
+
+/** Catch one drop; the server checks range, time, speed and duplicates. */
+export const CATCH_DROP = graphql(`
+  mutation CatchDrop($dropId: String!, $lat: Float!, $lng: Float!, $device: String!) {
+    catchDrop(dropId: $dropId, lat: $lat, lng: $lng, device: $device) {
+      caught
+      species
+      speciesId
+      reason
+    }
+  }
+`);
+
 /** One page of the species catalog (cursor pagination). */
 export const CATALOG_PAGE = graphql(`
   query CatalogPage($first: Int!, $after: String) {

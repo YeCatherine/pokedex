@@ -19,6 +19,8 @@ describe('loadConfig', () => {
       notFoundTtlMs: 60000,
       searchServiceUrl: '',
       searchTimeoutMs: 2000,
+      dropsServiceUrl: '',
+      dropsTimeoutMs: 2000,
       corsOrigins: [],
       port: 3100,
       host: '127.0.0.1'

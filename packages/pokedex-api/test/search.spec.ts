@@ -32,7 +32,7 @@ describe('search (proxied to the search service)', () => {
   const start = async (env: Record<string, string>, answer: FetchLike) => {
     sent = [];
     const recording: FetchLike = async (url, init) => {
-      sent.push({ url, headers: init.headers, body: JSON.parse(init.body) });
+      sent.push({ url, headers: init.headers, body: JSON.parse(init.body ?? '{}') });
       return answer(url, init);
     };
     app = await createApp(loadConfig({ POKEAPI_UPSTREAM_URL: BASE, ...env }), new FakeUpstream(), recording);
@@ -127,7 +127,7 @@ describe('search (proxied to the search service)', () => {
     };
     const service: FetchLike = async (_url, init) => {
       const traceId = init.headers.traceparent.split('-')[1];
-      const asked = JSON.parse(init.body).answer;
+      const asked = JSON.parse(init.body ?? '{}').answer;
       return {
         status: 200,
         json: async () => ({

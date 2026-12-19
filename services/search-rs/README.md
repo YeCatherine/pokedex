@@ -16,8 +16,26 @@ cargo run --release --bin bench              # in-process latency
 
 The HTTP contract is the Python one: same request, same response fields
 (`route` and `llm` are always null here), same `trace_id` behaviour: a valid
-W3C `traceparent` is continued, anything else starts a new trace. This port
-creates no spans and exports nothing; the id lets a caller join its own trace.
+W3C `traceparent` is continued, anything else starts a new trace.
+
+## Tracing
+
+Each request is one `search` server span, a child of the caller's span, with
+one child span per stage: `search.parse`, `search.filter`,
+`search.lexical`, `search.vector`, `search.fuse` (the Python service's
+names, so both implementations read the same in a trace viewer). Attributes:
+`search.query_length`, `search.hits`, `search.structured`,
+`search.embedder`. The query text itself is never recorded.
+
+```bash
+OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 cargo run --release --bin pokedex-search-rs
+```
+
+Without that variable spans are created and dropped (the trace id still
+flows). The desktop app builds the library without the `server` feature and
+carries no OpenTelemetry code. `tests/spans.rs` checks the span tree, the
+parent link to the caller, the trace id, and that no attribute holds the
+query.
 
 ## Parity
 

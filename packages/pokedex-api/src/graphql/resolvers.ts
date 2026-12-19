@@ -1,5 +1,6 @@
 import { PokeApiClient } from '../upstream/pokeapi.client';
 import { SearchClient } from '../search/search.client';
+import { DropsClient } from '../drops/drops.client';
 import { badInput } from './errors';
 import { KEY, Loaders } from './loaders';
 
@@ -10,11 +11,16 @@ export interface GraphQLContext {
   client: PokeApiClient;
   loaders: Loaders;
   search: SearchClient;
+  drops: DropsClient;
   /** The request's W3C traceparent header, if any. */
   traceparent?: string;
 }
 
 const MAX_PAGE = 100;
+
+const checkLocation = (lat: number, lng: number) => {
+  if (!(lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180)) throw badInput('`lat` must be -90..90 and `lng` -180..180');
+};
 /** Most names one `pokemons` call takes; see limits.ts. */
 export const MAX_NAMES = 50;
 const MAX_OFFSET = 100000;
@@ -83,6 +89,11 @@ export const resolvers = {
       return ctx.search.search(q, first, ctx.traceparent);
     },
 
+    dropsNearby(_: unknown, args: { lat: number; lng: number }, ctx: GraphQLContext) {
+      checkLocation(args.lat, args.lng);
+      return ctx.drops.nearby(args.lat, args.lng, ctx.traceparent);
+    },
+
     describe(_: unknown, args: { q: string; first?: number | null; answer?: boolean | null }, ctx: GraphQLContext) {
       const q = args.q.trim();
       const first = args.first ?? 10;
@@ -97,6 +108,15 @@ export const resolvers = {
       if (!keys.every((key) => KEY.test(key))) throw badInput('`names` must be numeric ids or lowercase names (a-z, 0-9, -)');
       // One promise per item: a failed read nulls only its own index.
       return keys.map((key) => pokemonByName(ctx, key));
+    }
+  },
+
+  Mutation: {
+    catchDrop(_: unknown, args: { dropId: string; lat: number; lng: number; device: string }, ctx: GraphQLContext) {
+      checkLocation(args.lat, args.lng);
+      if (!/^[0-9a-f]{15}-\d{1,12}-\d$/.test(args.dropId)) throw badInput('`dropId` is not a drop id');
+      if (!/^[A-Za-z0-9-]{16,128}$/.test(args.device)) throw badInput('`device` must be 16 to 128 letters, digits or dashes');
+      return ctx.drops.catchDrop(args.dropId, args.lat, args.lng, args.device, ctx.traceparent);
     }
   },
 

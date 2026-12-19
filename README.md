@@ -19,19 +19,39 @@ usable on a bad network, keep what they collected through every release
 ```mermaid
 flowchart LR
   subgraph Clients
-    W[Web app / PWA<br/>packages/pokedex]
-    M[React Native app<br/>mobile/]
-    C[Compare remote<br/>module federation]
+    W["Web app / PWA<br/>packages/pokedex<br/>Explore, Ask, Describe, Nearby"]
+    M["React Native app<br/>mobile/"]
+    D["Desktop app (Tauri)<br/>desktop/"]
+    C["Compare remote<br/>module federation"]
+    TB["In-browser model<br/>Transformers.js (opt-in, offline)"]
   end
-  Core[@pokedex/core<br/>rules, typed GraphQL client, queries]
-  API[pokedex-api<br/>NestJS: REST + GraphQL<br/>cache, budgets, validation]
-  P[(PokeAPI)]
+  Core["@pokedex/core<br/>rules, typed GraphQL client"]
+  API["pokedex-api (NestJS)<br/>REST + GraphQL<br/>cache, read budgets, traceparent"]
+  PA[("PokeAPI")]
+  subgraph Search["services/search (Python, FastAPI)"]
+    PY["parser, filters, BM25 + vectors, RRF<br/>visual index, grounded answers"]
+    DM["decision model<br/>(when to call an LLM)"]
+    GW["Model Gateway<br/>hashing, Ollama, llama.cpp,<br/>Transformers.js, hosted (not run)"]
+  end
+  RS["search-rs (Rust, axum)<br/>same answers, parity-tested"]
+  DR["drops-rs (Rust, axum)<br/>H3 cells, deterministic spawns,<br/>server-side catch rules"]
+  DB[("SQLite<br/>catches only")]
+  OT[["OpenTelemetry trace<br/>web, API, search"]]
   W --> Core
   M --> Core
   W -. optional .-> C
-  W -->|GraphQL or REST| API
+  W -. opt-in .-> TB
+  W -->|GraphQL / REST| API
   M -->|GraphQL| API
-  API -->|budgeted reads| P
+  API -->|budgeted reads| PA
+  API -->|search, describe| PY
+  PY --> DM
+  DM -->|descriptive questions only| GW
+  API -->|dropsNearby, catchDrop| DR
+  DR --> DB
+  D -->|"in-process, offline"| RS
+  API -.-> OT
+  PY -.-> OT
 ```
 
 - **Offline:** a service worker answers data network-first and artwork
@@ -96,6 +116,19 @@ Details: [services/search/evals/results/describe-rag.md](services/search/evals/r
 Meaning does not raise recall on the real catalogue yet: its index holds
 structured fields only (flavour texts are game text and are not committed).
 Details: [services/search/evals/results/browser-model.md](services/search/evals/results/browser-model.md).
+
+**Drops nearby (Rust service, opt-in build flag).** Creatures from the
+catalogue drop in H3 map cells for 15 minutes; the Nearby page lists them
+nearest first with distance and direction in words, and a Catch button
+within 40 m. Spawns are a keyed hash of (seed, cell, window), so nothing
+but catches is stored; the server checks range, time, travel speed and
+duplicates; the player's coordinates are never stored or logged. Web flow:
+browser → pokedex-api (`dropsNearby`, `catchDrop`) →
+[services/drops-rs](services/drops-rs/README.md). Measured: 25 800 req/s,
+p99 4 ms on `GET /drops` (one process, this laptop). Enable with
+`REACT_APP_DROPS=1` in the app and `DROPS_SERVICE_URL` in the API.
+
+The native app has the same list ("Drops nearby" on the home screen): location is asked for only when you press "Use my location" and only while the app is open (expo-location, when-in-use), a typed place works the same way, and replies are announced to screen readers. The words, device-token and coordinate checks are shared through `@pokedex/core`. iOS and Android bundles build; not driven on a simulator yet.
 
 **Known limitations.**
 

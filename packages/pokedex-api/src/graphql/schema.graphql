@@ -40,6 +40,55 @@ type Query {
   check is dropped (answerStatus "ungrounded"); the hits are still returned.
   """
   describe(q: String!, first: Int = 10, answer: Boolean = true): DescribeResult!
+
+  """
+  Creatures that dropped in the cell at (lat, lng) and its neighbours during
+  the current 15-minute window, nearest first. Coordinates are passed to the
+  drops service and not stored or logged. Fails with DROPS_UNAVAILABLE or
+  DROPS_TIMEOUT when the service cannot answer.
+  """
+  dropsNearby(lat: Float!, lng: Float!): DropsNearby!
+}
+
+type Mutation {
+  """
+  Catch a drop. The drops service checks that the drop is real and still
+  there, that (lat, lng) is within 40 m of it, that the device did not move
+  impossibly fast since its last catch, and that it has not caught this drop
+  before. `device` is a random token kept on the device (16–128 characters).
+  """
+  catchDrop(dropId: String!, lat: Float!, lng: Float!, device: String!): CatchResult!
+}
+
+type DropsNearby {
+  "Server time (Unix seconds) the list was computed for; time left is expiresAt minus now."
+  now: Float!
+  drops: [Drop!]!
+  traceId: String!
+}
+
+type Drop {
+  id: String!
+  speciesId: Int!
+  species: String!
+  lat: Float!
+  lng: Float!
+  expiresAt: Float!
+  "Rounded metres from the asked location."
+  distanceM: Float!
+  "north, north-east, … from the asked location."
+  direction: String!
+  "Within catching range (40 m)."
+  inRange: Boolean!
+}
+
+type CatchResult {
+  caught: Boolean!
+  species: String
+  speciesId: Int
+  "Why not: unknown-drop, expired, out-of-range, too-fast or already-caught."
+  reason: String
+  traceId: String!
 }
 
 type DescribeResult {

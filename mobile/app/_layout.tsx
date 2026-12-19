@@ -30,6 +30,7 @@ export default function RootLayout() {
                 options={{ title: "Collection" }}
               />
               <Stack.Screen name="compare" options={{ title: "Compare" }} />
+              <Stack.Screen name="nearby" options={{ title: "Drops nearby" }} />
             </Stack>
           </StoreProvider>
         </ToastProvider>

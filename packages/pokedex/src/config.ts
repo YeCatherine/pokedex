@@ -44,6 +44,9 @@ export const DESKTOP: boolean = import.meta.env.REACT_APP_DESKTOP === '1';
 /** Whether Describe it can ask the server for a written answer (web builds with the GraphQL API). */
 export const DESCRIBE_ANSWER_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL);
 
+/** Drops nearby: web builds with the GraphQL API and REACT_APP_DROPS=1 (the API needs DROPS_SERVICE_URL). */
+export const DROPS_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL) && import.meta.env.REACT_APP_DROPS === '1';
+
 /** Whether Ask can answer: through the API on the web, built in on desktop. */
 export const ASK_AVAILABLE: boolean = DESKTOP || Boolean(GRAPHQL_URL);
 
