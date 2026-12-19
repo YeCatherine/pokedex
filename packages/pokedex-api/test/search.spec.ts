@@ -167,6 +167,89 @@ describe('search (proxied to the search service)', () => {
       expect(sent).toHaveLength(0);
     });
   });
+  describe('smart search: edited filter, facets and grounded answer', () => {
+    const SMART = /* GraphQL */ `
+      query Smart($q: String!, $filter: SearchFilterInput, $answer: Boolean) {
+        search(q: $q, first: 3, filter: $filter, answer: $answer) {
+          hits { name }
+          facets { type count }
+          answer { text cited source provider model inputTokens outputTokens latencyMs }
+          answerStatus
+        }
+      }
+    `;
+    const smart = async (variables: Record<string, unknown>) => {
+      const res = await inject(app.getHttpAdapter().getInstance(), {
+        method: 'POST',
+        url: '/graphql',
+        headers: { 'content-type': 'application/json' },
+        payload: JSON.stringify({ query: SMART, variables })
+      });
+      return res.json();
+    };
+    const withAnswer: FetchLike = async (_url, init) => ({
+      status: 200,
+      json: async () => ({
+        ...serviceAnswer(init.headers.traceparent.split('-')[1]),
+        facets: { water: 3, crystal: 1, air: 3 },
+        answer: { text: 'tidewhisk has the highest speed among water types (94).', cited: ['tidewhisk'], source: 'facts', provider: null, model: null, input_tokens: 0, output_tokens: 0, latency_ms: 0 },
+        answer_status: 'ok'
+      })
+    });
+
+    it('sends the edited filter in the service shape and returns facets and the answer', async () => {
+      await start({ SEARCH_SERVICE_URL: 'http://search.test' }, withAnswer);
+      const body = await smart({
+        q: 'fast water creatures',
+        answer: true,
+        filter: { types: ['water'], minStats: [{ name: 'speed', value: 90 }], sortBy: null }
+      });
+      expect(sent[0].body).toEqual({
+        q: 'fast water creatures',
+        k: 3,
+        answer: true,
+        filter: { types: ['water'], min_stats: { speed: 90 }, sort_by: null }
+      });
+      expect(body.data.search.facets).toEqual([
+        { type: 'air', count: 3 },
+        { type: 'water', count: 3 },
+        { type: 'crystal', count: 1 }
+      ]);
+      expect(body.data.search.answer).toEqual({
+        text: 'tidewhisk has the highest speed among water types (94).',
+        cited: ['tidewhisk'],
+        source: 'facts',
+        provider: null,
+        model: null,
+        inputTokens: 0,
+        outputTokens: 0,
+        latencyMs: 0
+      });
+      expect(body.data.search.answerStatus).toBe('ok');
+    });
+
+    it('rejects a filter the catalogue cannot have, without calling the service', async () => {
+      await start({ SEARCH_SERVICE_URL: 'http://search.test' }, withAnswer);
+      for (const filter of [
+        { types: ['water', 'air', 'ember'] },
+        { minStats: [{ name: 'luck', value: 10 }] },
+        { minStats: [{ name: 'speed', value: 0 }] },
+        { sortBy: 'colour' },
+        { ability: 'Not A Name' }
+      ]) {
+        const body = await smart({ q: 'water', filter });
+        expect(body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
+      }
+      expect(sent).toHaveLength(0);
+    });
+
+    it('works with a service that returns no facets or answer (the Rust port)', async () => {
+      await start({ SEARCH_SERVICE_URL: 'http://search.test' }, ok);
+      const body = await smart({ q: 'water' });
+      expect(sent[0].body).toEqual({ q: 'water', k: 3 });
+      expect(body.data.search).toMatchObject({ facets: [], answer: null, answerStatus: 'not-asked' });
+    });
+  });
 });
 
 describe('W3C trace context', () => {
@@ -190,4 +273,5 @@ describe('W3C trace context', () => {
       });
     }
   );
+
 });

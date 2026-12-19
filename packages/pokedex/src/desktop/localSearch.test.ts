@@ -24,8 +24,8 @@ describe('desktop search', () => {
   it('maps the engine answer the way pokedex-api maps the service answer', () => {
     expect(toAskAnswer(body)).toEqual({
       hits: [
-        { name: 'shadewisp', why: ['words match'] },
-        { name: 'owlumen', why: [] }
+        { id: null, name: 'shadewisp', why: ['words match'] },
+        { id: null, name: 'owlumen', why: [] }
       ],
       filter: {
         names: [],
@@ -38,6 +38,9 @@ describe('desktop search', () => {
         evolvesInto: null,
         evolvesWithItem: false
       },
+      facets: [],
+      answer: null,
+      answerStatus: 'not-asked',
       traceId: '0af7651916cd43dd8448eb211c80319c'
     });
   });

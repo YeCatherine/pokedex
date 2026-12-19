@@ -59,6 +59,32 @@ effects that share no words with the catalogue (`a rainbow beam`) score
 recall@5 0.51, because the default embedder only sees spelling, not
 meaning. That is the case a model-backed embedder has to improve.
 
+## Smart search: refine and grounded answers
+
+`POST /search` takes two optional fields besides `q` and `k`:
+
+- `filter`: the understood filter as the person edited it. A field given
+  replaces what the question said (`null` or `[]` clears it); a field left out
+  keeps it. The words used for ranking still come from `q`.
+- `answer: true`: also return a one-sentence answer grounded in the top hits.
+
+The response adds `facets` (how many creatures each type would give with the
+other filters kept) and, when asked, `answer` and `answer_status`.
+
+Answers are retrieval-augmented over the hits (`answer.py`):
+
+1. The facts writer turns the parsed filter and the top hits into a sentence
+   from catalogue facts ("reefray has the highest speed among water types
+   (95), then ripplet (94)…"). Always available, deterministic, no model.
+2. With `SEARCH_ANSWER_LLM=ollama:qwen3:1.7b` (or `llamacpp:…`) a local model
+   writes the answer from the same facts through the Model Gateway.
+3. Every model answer goes through `grounded()` before it is returned; one that
+   fails falls back to the facts answer. The span `search.answer` records the
+   provider, model, tokens, latency and status.
+
+Results over the 142 eval questions: [evals/results/search-rag.md](evals/results/search-rag.md)
+(local model: 133/142 grounded, p50 675.7 ms).
+
 ## Model Gateway
 
 One contract per model job, several providers behind each, picked by one

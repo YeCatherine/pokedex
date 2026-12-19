@@ -8,6 +8,7 @@ export const SEARCH_FETCH = Symbol('SEARCH_FETCH');
 export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal: AbortSignal }) => Promise<{ status: number; json(): Promise<unknown> }>;
 
 export interface SearchHit {
+  id: number | null;
   name: string;
   score: number;
   why: string[];
@@ -26,11 +27,60 @@ export interface SearchFilter {
   evolvesWithItem: boolean;
 }
 
+export interface SearchRefine {
+  names?: string[] | null;
+  types?: string[] | null;
+  move?: string | null;
+  ability?: string | null;
+  minStats?: Array<{ name: string; value: number }> | null;
+  sortBy?: string | null;
+  evolvesFrom?: string | null;
+  evolvesInto?: string | null;
+  evolvesWithItem?: boolean | null;
+}
+
+export interface SearchAnswerText {
+  text: string;
+  cited: string[];
+  source: string;
+  provider: string | null;
+  model: string | null;
+  inputTokens: number;
+  outputTokens: number;
+  latencyMs: number;
+}
+
 export interface SearchAnswer {
   hits: SearchHit[];
   filter: SearchFilter;
+  facets: Array<{ type: string; count: number }>;
+  answer: SearchAnswerText | null;
+  answerStatus: string;
   traceId: string;
 }
+
+const SNAKE: Record<keyof SearchRefine, string> = {
+  names: 'names',
+  types: 'types',
+  move: 'move',
+  ability: 'ability',
+  minStats: 'min_stats',
+  sortBy: 'sort_by',
+  evolvesFrom: 'evolves_from',
+  evolvesInto: 'evolves_into',
+  evolvesWithItem: 'evolves_with_item'
+};
+
+/** The edited filter in the service's shape; only the fields the caller gave. */
+export const toServiceFilter = (refine: SearchRefine): Record<string, unknown> => {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(refine) as Array<[keyof SearchRefine, unknown]>) {
+    if (value === undefined || !(key in SNAKE)) continue;
+    out[SNAKE[key]] =
+      key === 'minStats' && Array.isArray(value) ? Object.fromEntries(value.map((s: { name: string; value: number }) => [s.name, s.value])) : value;
+  }
+  return out;
+};
 
 export interface DescribeAnswer {
   hits: Array<{ id: number; name: string; score: number; description: string }>;
@@ -88,12 +138,25 @@ export class SearchClient {
     return { body, traceId: typeof body.trace_id === 'string' ? body.trace_id : trace.traceId };
   }
 
-  async search(q: string, first: number, incomingTraceparent?: unknown): Promise<SearchAnswer> {
-    const { body, traceId } = await this.post('/search', { q, k: first }, incomingTraceparent);
+  async search(
+    q: string,
+    first: number,
+    incomingTraceparent?: unknown,
+    options: { filter?: SearchRefine | null; answer?: boolean } = {}
+  ): Promise<SearchAnswer> {
+    const payload: Record<string, unknown> = { q, k: first };
+    if (options.filter) payload.filter = toServiceFilter(options.filter);
+    if (options.answer) payload.answer = true;
+    const { body, traceId } = await this.post('/search', payload, incomingTraceparent);
     if (typeof body.parsed !== 'object' || !body.parsed) throw unavailable('Search answered without a filter');
     const p: Json = body.parsed;
     return {
-      hits: body.hits.map((h: Json) => ({ name: String(h.name), score: Number(h.score), why: (h.why ?? []).map(String) })),
+      hits: body.hits.map((h: Json) => ({
+        id: typeof h.id === 'number' ? h.id : null,
+        name: String(h.name),
+        score: Number(h.score),
+        why: (h.why ?? []).map(String)
+      })),
       filter: {
         text: p.text ?? '',
         names: p.names ?? [],
@@ -106,6 +169,23 @@ export class SearchClient {
         evolvesInto: p.evolves_into ?? null,
         evolvesWithItem: Boolean(p.evolves_with_item)
       },
+      // The Rust port returns neither facets nor answers.
+      facets: Object.entries(body.facets ?? {})
+        .map(([type, count]) => ({ type, count: Number(count) }))
+        .sort((a, b) => b.count - a.count || a.type.localeCompare(b.type)),
+      answer: body.answer
+        ? {
+            text: String(body.answer.text),
+            cited: (body.answer.cited ?? []).map(String),
+            source: String(body.answer.source),
+            provider: body.answer.provider ?? null,
+            model: body.answer.model ?? null,
+            inputTokens: Number(body.answer.input_tokens ?? 0),
+            outputTokens: Number(body.answer.output_tokens ?? 0),
+            latencyMs: Number(body.answer.latency_ms ?? 0)
+          }
+        : null,
+      answerStatus: String(body.answer_status ?? 'not-asked'),
       traceId
     };
   }

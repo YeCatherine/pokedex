@@ -4,13 +4,34 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type SearchFilterInput = {
+  ability: string | null | undefined;
+  evolvesFrom: string | null | undefined;
+  evolvesInto: string | null | undefined;
+  evolvesWithItem: boolean | null | undefined;
+  minStats: Array<StatMinimumInput> | null | undefined;
+  move: string | null | undefined;
+  names: Array<string> | null | undefined;
+  /** hp, attack, defense, special-attack, special-defense, speed, height or weight; highest first. */
+  sortBy: string | null | undefined;
+  /** At most two types; a creature must have all of them. */
+  types: Array<string> | null | undefined;
+};
+
+export type StatMinimumInput = {
+  name: string;
+  value: number;
+};
+
 export type AskQueryVariables = Exact<{
   q: string;
   first: number | null | undefined;
+  filter: SearchFilterInput | null | undefined;
+  answer: boolean | null | undefined;
 }>;
 
 
-export type AskQuery = { search: { traceId: string, hits: Array<{ name: string, why: Array<string> }>, filter: { types: Array<string>, move: string | null, ability: string | null, sortBy: string | null, evolvesFrom: string | null, evolvesInto: string | null, evolvesWithItem: boolean, names: Array<string>, minStats: Array<{ name: string, value: number }> } } };
+export type AskQuery = { search: { answerStatus: string, traceId: string, hits: Array<{ id: number | null, name: string, why: Array<string> }>, facets: Array<{ type: string, count: number }>, answer: { text: string, cited: Array<string>, source: string, model: string | null } | null, filter: { types: Array<string>, move: string | null, ability: string | null, sortBy: string | null, evolvesFrom: string | null, evolvesInto: string | null, evolvesWithItem: boolean, names: Array<string>, minStats: Array<{ name: string, value: number }> } } };
 
 export type DescribeQueryVariables = Exact<{
   q: string;
@@ -80,12 +101,24 @@ export class TypedDocumentString<TResult, TVariables>
 }
 
 export const AskDocument = new TypedDocumentString(`
-    query Ask($q: String!, $first: Int) {
-  search(q: $q, first: $first) {
+    query Ask($q: String!, $first: Int, $filter: SearchFilterInput, $answer: Boolean) {
+  search(q: $q, first: $first, filter: $filter, answer: $answer) {
     hits {
+      id
       name
       why
     }
+    facets {
+      type
+      count
+    }
+    answer {
+      text
+      cited
+      source
+      model
+    }
+    answerStatus
     filter {
       types
       move

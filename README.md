@@ -77,6 +77,28 @@ flowchart LR
 | CSS shipped | 35 kB (197 kB before Bootstrap was removed) |
 | Native app | Maestro flows on the iOS simulator and the Android emulator (not on physical devices) |
 
+**Ask: smart search with grounded answers.** The Ask page turns a
+question into a typed filter ("fast water creatures" → type water, speed
+at least 75) and shows it as chips you can remove. Type pills count what
+each type would give with the other filters kept, and "Refine the
+filter" edits type, a minimum stat, sort order and item evolutions. Every
+edit lives in the URL, so a refined search survives reload and can be
+shared. Above the results (each with its small picture) sits a one-sentence
+answer grounded in the top hits, with links to every creature it cites.
+The search service writes it from catalogue facts, or with a local model
+(Ollama qwen3:1.7b) and checks it first: citations must be hits, and
+every number must come from the cited facts or the question. A model
+answer that fails the check is replaced by the facts answer.
+
+| Measure (142 eval questions, this Mac) | Result |
+|---|---|
+| Facts answers grounded | 142/142 |
+| Local model answers grounded (rest fell back to facts) | 133/142 |
+| Local model latency p50 / p95 | 676 / 1223 ms |
+| Browser tests (API + Python service, desktop and mobile) | 24 for Ask, 48 adapter tests in total |
+
+Details: [services/search/evals/results/search-rag.md](services/search/evals/results/search-rag.md).
+
 **Describe it: find a creature by its looks, on the device.** The
 Describe page searches a visual index (PokeAPI colour, shape, habitat,
 genus and size for all 1025 species, 132 KiB) with word matching that

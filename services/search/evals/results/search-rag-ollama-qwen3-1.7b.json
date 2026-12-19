@@ -1,0 +1,2523 @@
+{
+ "summary": {
+  "date": "2026-12-19",
+  "machine": "arm64 Darwin 27.2.0",
+  "writer": "ollama:qwen3:1.7b",
+  "questions": 142,
+  "answered": 142,
+  "model_answers_used": 133,
+  "fell_back_to_facts": 9,
+  "statuses": {
+   "ok": 133,
+   "ungrounded": 9
+  },
+  "cites_a_relevant_creature": 137,
+  "latency_ms_p50": 675.7,
+  "latency_ms_p95": 1223.1,
+  "input_tokens_mean": 344.3,
+  "output_tokens_mean": 60.6
+ },
+ "rows": [
+  {
+   "id": "name-1",
+   "kind": "name",
+   "q": "Fernlynx",
+   "status": "ok",
+   "source": "model",
+   "text": "Fernlynx",
+   "cited": [
+    "fernlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 2563.37,
+   "tokens": [
+    495,
+    23
+   ]
+  },
+  {
+   "id": "name-2",
+   "kind": "name",
+   "q": "Thornlynx",
+   "status": "ok",
+   "source": "model",
+   "text": "Thornlynx",
+   "cited": [
+    "thornlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 397.81,
+   "tokens": [
+    481,
+    24
+   ]
+  },
+  {
+   "id": "name-3",
+   "kind": "name",
+   "q": "Grovelynx",
+   "status": "ok",
+   "source": "model",
+   "text": "Grovelynx is a forest and earth type creature with hp 71, attack 88, defense 35, special-attack 52, special-defense 69, speed 86. It evolves from thornlynx and has abilities canopy-cover and steady-footing. Its moves are leaf-pounce, stone-stomp, and quick-dash.",
+   "cited": [
+    "grovelynx",
+    "thornlynx",
+    "petalfox",
+    "mossnail"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 980.24,
+   "tokens": [
+    462,
+    115
+   ]
+  },
+  {
+   "id": "name-4",
+   "kind": "name",
+   "q": "Cindercub",
+   "status": "ok",
+   "source": "model",
+   "text": "Cindercub evolves into Blazebruin. Cindercub has ember type, HP 38, Attack 55, Defense 72, Special-Attack 89, Special-Defense 36, Speed 53, Height 7, Weight 84, Abilities warm-glow, Moves ember-dust, quick-dash. Blazebruin has ember type, HP 75, Attack 92, Defense 39, Special-Attack 56, Special-Defense 73, Speed 90, Height 8, Weight 95, Abilities warm-glow, Moves ember-dust, quick-dash.",
+   "cited": [
+    "cindercub",
+    "blazebruin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1191.0,
+   "tokens": [
+    231,
+    163
+   ]
+  },
+  {
+   "id": "name-5",
+   "kind": "name",
+   "q": "Blazebruin",
+   "status": "ok",
+   "source": "model",
+   "text": "Blazebruin",
+   "cited": [
+    "blazebruin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 290.26,
+   "tokens": [
+    230,
+    24
+   ]
+  },
+  {
+   "id": "name-6",
+   "kind": "name",
+   "q": "Ripplet",
+   "status": "ok",
+   "source": "model",
+   "text": "Ripplet is a water type that evolves into Tidewhisk. Tidewhisk is a water type that evolves from Ripplet. Ripplet has hp 79, attack 96, defense 43, special-attack 60, special-defense 77, speed 94. Tidewhisk has hp 46, attack 63, defense 80, special-attack 97, special-defense 44, speed 61.",
+   "cited": [
+    "ripplet",
+    "tidewhisk",
+    "reefray",
+    "breezlet",
+    "frostfawn"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1189.15,
+   "tokens": [
+    449,
+    145
+   ]
+  },
+  {
+   "id": "name-7",
+   "kind": "name",
+   "q": "Tidewhisk",
+   "status": "ok",
+   "source": "model",
+   "text": "Tidewhisk is a water-type Pok\u00e9mon with hp 46, attack 63, defense 80, special-attack 97, special-defense 44, speed 61. It evolves from Ripplet and has the moves tide-slap and quick-dash. Ripplet is a water-type Pok\u00e9mon with hp 79, attack 96, defense 43, special-attack 60, special-defense 77, speed 94. Tidewhisk evolves into Reefray, which is a water-type Pok\u00e9mon with hp 80, attack 97, defense 44,\u7279\u6b8a",
+   "cited": [
+    "tidewhisk",
+    "ripplet",
+    "reefray"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1315.08,
+   "tokens": [
+    463,
+    163
+   ]
+  },
+  {
+   "id": "name-8",
+   "kind": "name",
+   "q": "Pebblit",
+   "status": "ok",
+   "source": "model",
+   "text": "Pebblit evolves into Boulderox. Pebblit has hp 50, attack 67, defense 84, special-attack 31, special-defense 48, speed 65; height 13, weight 150; abilities steady-footing; moves stone-stomp, quick-dash.",
+   "cited": [
+    "pebblit",
+    "boulderox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 743.84,
+   "tokens": [
+    234,
+    96
+   ]
+  },
+  {
+   "id": "name-9",
+   "kind": "name",
+   "q": "Boulderox",
+   "status": "ok",
+   "source": "model",
+   "text": "Boulderox is a Earth-type Pok\u00e9mon with hp 87, attack 34, defense 51, special-attack 68, special-defense 85, speed 32. It evolves from Pebblit, which is also Earth-type with hp 50, attack 67, defense 84, special-attack 31, special-defense 48, speed 65. Boulderox has moves like stone-stomp and quick-dash.",
+   "cited": [
+    "boulderox",
+    "pebblit"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1046.75,
+   "tokens": [
+    374,
+    125
+   ]
+  },
+  {
+   "id": "name-10",
+   "kind": "name",
+   "q": "Emberlarva",
+   "status": "ok",
+   "source": "model",
+   "text": "Emberlarva evolves into Embermoth. Embermoth has higher HP (58 vs. 91), attack (75 vs. 38), and defense (92 vs. 55) compared to Emberlarva. Emberlarva has abilities Warm-glow and Tailwind-rider, while Embermoth also has these abilities. The moves Ember-dust, Gust-flick, and Quick-dash are common to both.",
+   "cited": [
+    "emberlarva",
+    "embermoth",
+    "blazebruin",
+    "cindercub",
+    "magmole"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1070.31,
+   "tokens": [
+    469,
+    129
+   ]
+  },
+  {
+   "id": "name-11",
+   "kind": "name",
+   "q": "Embermoth",
+   "status": "ok",
+   "source": "model",
+   "text": "Embermoth evolves from emberlarva. Embermoth is an ember-type creature with hp 58, attack 75, defense 92, special-attack 39, special-defense 56, speed 73. Its moves are ember-dust, gust-flick, and quick-dash. The best match for Embermoth is emberlarva, as it is its evolved form.",
+   "cited": [
+    "embermoth",
+    "emberlarva"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 932.99,
+   "tokens": [
+    468,
+    105
+   ]
+  },
+  {
+   "id": "name-12",
+   "kind": "name",
+   "q": "Breezlet",
+   "status": "ok",
+   "source": "model",
+   "text": "Breezlet evolves into Galewing. Breezlet has hp 62, attack 79, defense 96, special-attack 43, special-defense 60, speed 77. Galewing has hp 99, attack 46, defense 63, special-attack 80, special-defense 97, speed 44.",
+   "cited": [
+    "breezlet",
+    "galewing"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 949.18,
+   "tokens": [
+    451,
+    106
+   ]
+  },
+  {
+   "id": "name-13",
+   "kind": "name",
+   "q": "Galewing",
+   "status": "ok",
+   "source": "model",
+   "text": "Galewing is an air-type Pok\u00e9mon with hp 99, attack 46, defense 63, special-attack 80, special-defense 97, speed 44. It evolves from breezlet and has the abilities tailwind-rider. The best match for Galewing is breezlet, as it is its evolved form.",
+   "cited": [
+    "galewing",
+    "breezlet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 866.54,
+   "tokens": [
+    440,
+    98
+   ]
+  },
+  {
+   "id": "name-14",
+   "kind": "name",
+   "q": "Mossnail",
+   "status": "ok",
+   "source": "model",
+   "text": "Mossnail",
+   "cited": [
+    "mossnail"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 292.62,
+   "tokens": [
+    218,
+    24
+   ]
+  },
+  {
+   "id": "name-15",
+   "kind": "name",
+   "q": "Sparkit",
+   "status": "ok",
+   "source": "model",
+   "text": "Sparkit is a spark type Pok\u00e9mon with hp 37, attack 54, defense 71, special-attack 88, special-defense 35, speed 52. The best match for Sparkit is Voltbug, as both are spark type Pok\u00e9mon with similar stats. Sparkit and Voltbug share the same abilities static-charge and moves static-jolt, quick-dash.",
+   "cited": [
+    "sparkit",
+    "voltbug"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 903.04,
+   "tokens": [
+    435,
+    103
+   ]
+  },
+  {
+   "id": "name-16",
+   "kind": "name",
+   "q": "Dunecoil",
+   "status": "ok",
+   "source": "model",
+   "text": "Dunecoil is an earth-type Pok\u00e9mon with hp 78, attack 95, defense 42, special-attack 59, special-defense 76, speed 93; height 10, weight 304; abilities steady-footing; moves stone-stomp, quick-dash.",
+   "cited": [
+    "dunecoil"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 797.01,
+   "tokens": [
+    462,
+    87
+   ]
+  },
+  {
+   "id": "name-17",
+   "kind": "name",
+   "q": "Cloudseal",
+   "status": "ok",
+   "source": "model",
+   "text": "Cloudseal is a cloud and water type Pok\u00e9mon with hp 49, attack 66, defense 83, special-attack 30, special-defense 47, speed 64. It has abilities soft-landing and slick-coat, and moves mist-veil, tide-slap, and quick-dash.",
+   "cited": [
+    "cloudseal"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 808.28,
+   "tokens": [
+    448,
+    89
+   ]
+  },
+  {
+   "id": "name-18",
+   "kind": "name",
+   "q": "Frostfawn",
+   "status": "ok",
+   "source": "model",
+   "text": "Frostfawn is a crystal-type Pok\u00e9mon with high attack and defense stats. The best match is Frostfawn, as it shares the same abilities (refraction) and moves (prism-shard, quick-dash) with the given facts. No other creature in the catalogue has the same abilities or moves.",
+   "cited": [
+    "frostfawn",
+    "galewing",
+    "shadewisp",
+    "breezlet",
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 913.58,
+   "tokens": [
+    438,
+    103
+   ]
+  },
+  {
+   "id": "name-19",
+   "kind": "name",
+   "q": "Glimmerfin",
+   "status": "ok",
+   "source": "model",
+   "text": "Glimmerfin is a water and crystal type Pok\u00e9mon with hp 61, attack 78, defense 95, special-attack 42, special-defense 59, speed 76. It has abilities slick-coat and refraction, and its moves are tide-slap, prism-shard, and quick-dash.",
+   "cited": [
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 786.8,
+   "tokens": [
+    306,
+    91
+   ]
+  },
+  {
+   "id": "name-20",
+   "kind": "name",
+   "q": "Lumipuff",
+   "status": "ok",
+   "source": "model",
+   "text": "Lumipuff is a cloud type creature with hp 65, attack 82, defense 99, special-attack 46, special-defense 63, speed 80. It has abilities soft-landing and moves mist-veil, quick-dash.",
+   "cited": [
+    "lumipuff"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 702.84,
+   "tokens": [
+    294,
+    79
+   ]
+  },
+  {
+   "id": "name-21",
+   "kind": "name",
+   "q": "Shadewisp",
+   "status": "ok",
+   "source": "model",
+   "text": "Shadewisp is a shade type creature with hp 40, attack 57, defense 74, special-attack 91, special-defense 38, speed 55. The best match for Shadewisp is the crystalram, as both are crystal and earth type, and share the moves prism-shard and quick-dash. The crystalram has higher hp (64) and attack (81) than Shadewisp.",
+   "cited": [
+    "shadewisp",
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1039.17,
+   "tokens": [
+    440,
+    121
+   ]
+  },
+  {
+   "id": "name-22",
+   "kind": "name",
+   "q": "Vineguard",
+   "status": "ok",
+   "source": "model",
+   "text": "Vineguard is a forest type creature with hp 48, attack 65, defense 82, special-attack 99, special-defense 46, speed 63, abilities canopy-cover, moves leaf-pounce, quick-dash.",
+   "cited": [
+    "vineguard"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 823.64,
+   "tokens": [
+    439,
+    72
+   ]
+  },
+  {
+   "id": "name-23",
+   "kind": "name",
+   "q": "Stormgull",
+   "status": "ok",
+   "source": "model",
+   "text": "Stormgull is a storm-type creature with the following stats: hp 56, attack 73, defense 90, special-attack 37, special-defense 54, speed 71; height 17, weight 568; abilities tailwind-rider, static-charge; moves gust-flick, static-jolt, quick-dash.",
+   "cited": [
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 885.11,
+   "tokens": [
+    458,
+    98
+   ]
+  },
+  {
+   "id": "name-24",
+   "kind": "name",
+   "q": "Crystalram",
+   "status": "ok",
+   "source": "model",
+   "text": "Crystalram is the best match, as it shares the same ability 'refraction' and uses the move 'prism-shard' with the other creatures. It has similar types (crystal and earth) and stats (hp 64, attack 81, defense 98, speed 79) compared to other creatures like glimmerfin and magmole.",
+   "cited": [
+    "crystalram",
+    "glimmerfin",
+    "magmole"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 906.42,
+   "tokens": [
+    440,
+    106
+   ]
+  },
+  {
+   "id": "name-25",
+   "kind": "name",
+   "q": "Magmole",
+   "status": "ok",
+   "source": "model",
+   "text": "Magmole is an ember and earth type creature with hp 35, attack 52, defense 69, special-attack 86, special-defense 33, speed 50. The best match for Magmole is emberlarva, as both are ember and air type creatures. Emberlarva has hp 91, attack 38, defense 55, special-attack 72, special-defense 89, speed 36. Magmole's abilities include warm-glow and steady-footing, which are also present in emberlarva",
+   "cited": [
+    "magmole",
+    "emberlarva"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1223.11,
+   "tokens": [
+    464,
+    147
+   ]
+  },
+  {
+   "id": "name-26",
+   "kind": "name",
+   "q": "Reefray",
+   "status": "ok",
+   "source": "model",
+   "text": "Reefray evolves from Ripplet and uses the Tide-Stone item. It is a water type with hp 80, attack 97, defense 44, special-attack 61, special-defense 78, speed 95. Its moves are tide-slap and quick-dash.",
+   "cited": [
+    "reefray",
+    "ripplet",
+    "frostfawn",
+    "shadewisp",
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 956.52,
+   "tokens": [
+    448,
+    104
+   ]
+  },
+  {
+   "id": "name-27",
+   "kind": "name",
+   "q": "Owlumen",
+   "status": "ok",
+   "source": "model",
+   "text": "Owlumen",
+   "cited": [
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 282.18,
+   "tokens": [
+    234,
+    21
+   ]
+  },
+  {
+   "id": "name-28",
+   "kind": "name",
+   "q": "Petalfox",
+   "status": "ok",
+   "source": "model",
+   "text": "Petalfox is a forest type Pok\u00e9mon with hp 30, attack 47, defense 64, special-attack 81, special-defense 98, speed 45; height 5, weight 810; abilities canopy-cover; moves leaf-pounce, quick-dash.",
+   "cited": [
+    "petalfox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 667.53,
+   "tokens": [
+    152,
+    83
+   ]
+  },
+  {
+   "id": "name-29",
+   "kind": "name",
+   "q": "Voltbug",
+   "status": "ok",
+   "source": "model",
+   "text": "Voltbug is a spark type Pok\u00e9mon with the following stats: hp 79, attack 96, defense 43, special-attack 60, special-defense 77, speed 94; height 12, weight 887; abilities static-charge; moves static-jolt, quick-dash.",
+   "cited": [
+    "voltbug"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 686.65,
+   "tokens": [
+    152,
+    87
+   ]
+  },
+  {
+   "id": "name-30",
+   "kind": "name",
+   "q": "Aurorafly",
+   "status": "ok",
+   "source": "model",
+   "text": "Aurorafly is a creature with cloud and air type, having hp 70, attack 87, defense 34, special-attack 51, special-defense 68, speed 85. It has abilities soft-landing and tailwind-rider, and moves mist-veil, gust-flick, and quick-dash.",
+   "cited": [
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 930.04,
+   "tokens": [
+    469,
+    98
+   ]
+  },
+  {
+   "id": "typo-1",
+   "kind": "typo",
+   "q": "fenrlynx",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for fenrlynx is thornlynx. fenrlynx evolves into thornlynx, and thornlynx is forest and earth type with hp 34, attack 51, defense 68, special-attack 85, special-defense 32, speed 49.",
+   "cited": [
+    "fernlynx",
+    "thornlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 917.13,
+   "tokens": [
+    496,
+    92
+   ]
+  },
+  {
+   "id": "typo-2",
+   "kind": "typo",
+   "q": "thornlyx",
+   "status": "ok",
+   "source": "model",
+   "text": "thornlynx",
+   "cited": [
+    "thornlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 405.94,
+   "tokens": [
+    482,
+    25
+   ]
+  },
+  {
+   "id": "typo-3",
+   "kind": "typo",
+   "q": "grvoelynx",
+   "status": "ok",
+   "source": "model",
+   "text": "grovelynx",
+   "cited": [
+    "grovelynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 408.26,
+   "tokens": [
+    462,
+    25
+   ]
+  },
+  {
+   "id": "typo-4",
+   "kind": "typo",
+   "q": "cindercb",
+   "status": "ok",
+   "source": "model",
+   "text": "Cindercub evolves into Blazebruin. Cindercub has ember type, hp 38, attack 55, defense 72, special-attack 89, special-defense 36, speed 53; height 7, weight 84; abilities warm-glow; evolves into blazebruin; moves ember-dust, quick-dash.",
+   "cited": [
+    "cindercub",
+    "blazebruin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 862.66,
+   "tokens": [
+    231,
+    106
+   ]
+  },
+  {
+   "id": "typo-5",
+   "kind": "typo",
+   "q": "blzaebruin",
+   "status": "ok",
+   "source": "model",
+   "text": "blazebruin",
+   "cited": [
+    "blazebruin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 315.92,
+   "tokens": [
+    232,
+    24
+   ]
+  },
+  {
+   "id": "typo-6",
+   "kind": "typo",
+   "q": "ripplt",
+   "status": "ungrounded",
+   "source": "facts",
+   "text": "ripplet is a water type whose best stat is attack (96); abilities: slick-coat.",
+   "cited": [
+    "ripplet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-7",
+   "kind": "typo",
+   "q": "tiedwhisk",
+   "status": "ok",
+   "source": "model",
+   "text": "tidewhisk",
+   "cited": [
+    "tidewhisk"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 410.34,
+   "tokens": [
+    461,
+    25
+   ]
+  },
+  {
+   "id": "typo-8",
+   "kind": "typo",
+   "q": "pebblt",
+   "status": "ok",
+   "source": "model",
+   "text": "Pebblit evolves into Boulderox. Pebblit has hp 50, attack 67, defense 84, special-attack 31, special-defense 48, speed 65; height 13, weight 150; abilities steady-footing; moves stone-stomp, quick-dash.",
+   "cited": [
+    "pebblit",
+    "boulderox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 778.36,
+   "tokens": [
+    235,
+    96
+   ]
+  },
+  {
+   "id": "typo-9",
+   "kind": "typo",
+   "q": "boluderox",
+   "status": "ok",
+   "source": "model",
+   "text": "Boulderox is the best match. It shares the same abilities (steady-footing) and moves (stone-stomp, quick-dash) as its evolved form, pebblit. Boulderox has earth type stats: hp 87, attack 34, defense 51, special-attack 68, special-defense 85, speed 32.",
+   "cited": [
+    "boulderox",
+    "pebblit"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 880.95,
+   "tokens": [
+    374,
+    103
+   ]
+  },
+  {
+   "id": "typo-10",
+   "kind": "typo",
+   "q": "emberlara",
+   "status": "ok",
+   "source": "model",
+   "text": "emberlarva",
+   "cited": [
+    "emberlarva"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 396.91,
+   "tokens": [
+    469,
+    22
+   ]
+  },
+  {
+   "id": "typo-11",
+   "kind": "typo",
+   "q": "emebrmoth",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for 'emebrmoth' is embermoth. It evolves from emberlarva and has the same moves as emberlarva. Embermoth has higher HP (58 vs 91), attack (75 vs 38), and defense (92 vs 55) compared to emberlarva.",
+   "cited": [
+    "embermoth",
+    "emberlarva"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 817.22,
+   "tokens": [
+    470,
+    88
+   ]
+  },
+  {
+   "id": "typo-12",
+   "kind": "typo",
+   "q": "breezlt",
+   "status": "ok",
+   "source": "model",
+   "text": "Breezlet evolves into Galewing. Breezlet has hp 62, attack 79, defense 96, special-attack 43, special-defense 60, speed 77. Galewing has hp 99, attack 46, defense 63, special-attack 80, special-defense 97, speed 44.",
+   "cited": [
+    "breezlet",
+    "galewing"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 921.96,
+   "tokens": [
+    450,
+    106
+   ]
+  },
+  {
+   "id": "typo-13",
+   "kind": "typo",
+   "q": "gaelwing",
+   "status": "ok",
+   "source": "model",
+   "text": "Galewing is a creature of type air. It has hp 99, attack 46, defense 63, special-attack 80, special-defense 97, speed 44. It evolves from breezlet and has the abilities tailwind-rider. Its moves are gust-flick and quick-dash.",
+   "cited": [
+    "galewing",
+    "breezlet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 882.17,
+   "tokens": [
+    441,
+    96
+   ]
+  },
+  {
+   "id": "typo-14",
+   "kind": "typo",
+   "q": "mossnal",
+   "status": "ok",
+   "source": "model",
+   "text": "mossnail",
+   "cited": [
+    "mossnail"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 313.64,
+   "tokens": [
+    217,
+    24
+   ]
+  },
+  {
+   "id": "typo-15",
+   "kind": "typo",
+   "q": "sprakit",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for 'sprakit' is sparkit. sparkit has the same abilities (static-charge) and moves (static-jolt, quick-dash) as sprakit. sprakit's stats are hp 37, attack 54, defense 71, special-attack 88, special-defense 35, speed 52, which match sparkit's stats.",
+   "cited": [
+    "sparkit"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 948.75,
+   "tokens": [
+    435,
+    99
+   ]
+  },
+  {
+   "id": "typo-16",
+   "kind": "typo",
+   "q": "dunecol",
+   "status": "ok",
+   "source": "model",
+   "text": "dunecoil",
+   "cited": [
+    "dunecoil"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 423.47,
+   "tokens": [
+    462,
+    24
+   ]
+  },
+  {
+   "id": "typo-17",
+   "kind": "typo",
+   "q": "cluodseal",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for 'cloudseal' is the cloudseal itself, as it directly matches the description provided. The cloudseal has cloud and water type, with the specified stats and abilities.",
+   "cited": [
+    "cloudseal"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 693.8,
+   "tokens": [
+    450,
+    60
+   ]
+  },
+  {
+   "id": "typo-18",
+   "kind": "typo",
+   "q": "frostfan",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for frostfan is frostfawn. frostfawn has crystal type, hp 53, attack 70, defense 87, special-attack 34, special-defense 51, speed 68, and abilities refraction. It evolves from breezlet, which is also air type, and has moves like gust-flick and quick-dash.",
+   "cited": [
+    "frostfawn",
+    "galewing",
+    "shadewisp",
+    "breezlet",
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1161.63,
+   "tokens": [
+    437,
+    120
+   ]
+  },
+  {
+   "id": "typo-19",
+   "kind": "typo",
+   "q": "glmimerfin",
+   "status": "ok",
+   "source": "model",
+   "text": "glimmerfin",
+   "cited": [
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 359.02,
+   "tokens": [
+    305,
+    24
+   ]
+  },
+  {
+   "id": "typo-20",
+   "kind": "typo",
+   "q": "lumipuf",
+   "status": "ok",
+   "source": "model",
+   "text": "lumipuff",
+   "cited": [
+    "lumipuff"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 350.53,
+   "tokens": [
+    294,
+    24
+   ]
+  },
+  {
+   "id": "typo-21",
+   "kind": "typo",
+   "q": "shdaewisp",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for 'shdaewisp' is shadewisp itself, as it directly matches the description provided in the facts. shadewisp has the same abilities (night-sight) and moves (dusk-step, quick-dash) as described in the facts.",
+   "cited": [
+    "shadewisp"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 806.47,
+   "tokens": [
+    440,
+    76
+   ]
+  },
+  {
+   "id": "typo-22",
+   "kind": "typo",
+   "q": "vineguad",
+   "status": "ok",
+   "source": "model",
+   "text": "vineguard",
+   "cited": [
+    "vineguard"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 474.25,
+   "tokens": [
+    440,
+    20
+   ]
+  },
+  {
+   "id": "typo-23",
+   "kind": "typo",
+   "q": "stromgull",
+   "status": "ok",
+   "source": "model",
+   "text": "stromgull is a creature with air and spark type, having hp 56, attack 73, defense 90, special-attack 37, special-defense 54, speed 71. It has abilities tailwind-rider and static-charge, and its moves include gust-flick, static-jolt, and quick-dash.",
+   "cited": [
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1013.89,
+   "tokens": [
+    459,
+    94
+   ]
+  },
+  {
+   "id": "typo-24",
+   "kind": "typo",
+   "q": "crystalrm",
+   "status": "ok",
+   "source": "model",
+   "text": "crystalram",
+   "cited": [
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 442.79,
+   "tokens": [
+    440,
+    22
+   ]
+  },
+  {
+   "id": "typo-25",
+   "kind": "typo",
+   "q": "mamgole",
+   "status": "ungrounded",
+   "source": "facts",
+   "text": "magmole is a ember and earth type whose best stat is special-attack (86); abilities: warm-glow, steady-footing.",
+   "cited": [
+    "magmole"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-26",
+   "kind": "typo",
+   "q": "reefry",
+   "status": "ok",
+   "source": "model",
+   "text": "Reefray is a water-type Pok\u00e9mon with high attack and speed stats. It evolves from Ripplet and uses the Tide Stone item. The best match for 'reefry' is Reefray, as it matches the description provided.",
+   "cited": [
+    "reefray",
+    "ripplet",
+    "frostfawn",
+    "shadewisp",
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1085.41,
+   "tokens": [
+    448,
+    86
+   ]
+  },
+  {
+   "id": "typo-27",
+   "kind": "typo",
+   "q": "owulmen",
+   "status": "ok",
+   "source": "model",
+   "text": "owlumen",
+   "cited": [
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 351.2,
+   "tokens": [
+    235,
+    20
+   ]
+  },
+  {
+   "id": "typo-28",
+   "kind": "typo",
+   "q": "petalfx",
+   "status": "ok",
+   "source": "model",
+   "text": "petalfx",
+   "cited": [
+    "petalfox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 327.87,
+   "tokens": [
+    152,
+    22
+   ]
+  },
+  {
+   "id": "typo-29",
+   "kind": "typo",
+   "q": "votlbug",
+   "status": "ok",
+   "source": "model",
+   "text": "voltbug",
+   "cited": [
+    "voltbug"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 295.96,
+   "tokens": [
+    153,
+    20
+   ]
+  },
+  {
+   "id": "typo-30",
+   "kind": "typo",
+   "q": "aurorafy",
+   "status": "ungrounded",
+   "source": "facts",
+   "text": "aurorafly is a cloud and air type whose best stat is attack (87); abilities: soft-landing, tailwind-rider.",
+   "cited": [
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-1",
+   "kind": "type",
+   "q": "forest type creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for 'forest type creatures' is vineguard, mossnail, petalfox, fernlynx, and grovelynx. All of these creatures are classified as forest type. The vineguard has the highest HP (48), while the fernlynx has the highest attack (84). The grovelynx has the highest speed (86). All of them share the abilities canopy-cover and steady-footing, and they use moves like leaf-pounce, quick-dash, \u0438",
+   "cited": [
+    "vineguard",
+    "mossnail",
+    "petalfox",
+    "fernlynx",
+    "grovelynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1454.49,
+   "tokens": [
+    441,
+    145
+   ]
+  },
+  {
+   "id": "type-2",
+   "kind": "type",
+   "q": "show me grass creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "The grass creatures in the catalogue are: mossnail (hp 33, attack 50), petalfox (hp 30, attack 47), and fernlynx (hp 67, attack 84). They all have the abilities canopy-cover and move leaf-pounce, quick-dash.",
+   "cited": [
+    "mossnail",
+    "petalfox",
+    "fernlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1073.85,
+   "tokens": [
+    442,
+    96
+   ]
+  },
+  {
+   "id": "type-3",
+   "kind": "type",
+   "q": "earth type creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for 'earth type creatures' is dunecoil. Other earth type creatures include pebblit, boulderox, and crystalram. magmole is both ember and earth type.",
+   "cited": [
+    "dunecoil",
+    "pebblit",
+    "boulderox",
+    "crystalram",
+    "magmole"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 905.88,
+   "tokens": [
+    448,
+    81
+   ]
+  },
+  {
+   "id": "type-4",
+   "kind": "type",
+   "q": "show me rock creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "The rock creatures are dunecoil, pebblit, and boulderox. Dunecoil has earth type with high speed and attack. Pebblit is smaller and evolves into boulderox, which is also earth type. Crystalram is a crystal and earth type, but it's not a rock creature. Magmole is an ember and earth type, but it's not a rock creature.",
+   "cited": [
+    "dunecoil",
+    "pebblit",
+    "boulderox",
+    "crystalram",
+    "magmole"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1257.67,
+   "tokens": [
+    449,
+    125
+   ]
+  },
+  {
+   "id": "type-5",
+   "kind": "type",
+   "q": "ember type creatures",
+   "status": "ungrounded",
+   "source": "facts",
+   "text": "Creatures among ember types: cindercub (ember); blazebruin (ember); embermoth (ember/air).",
+   "cited": [
+    "cindercub",
+    "blazebruin",
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-6",
+   "kind": "type",
+   "q": "show me fire creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for fire creatures is cindercub. It is an ember type with high HP and special-attack. Other fire creatures include blazebruin and embermoth, but cindercub is the most directly associated with fire.",
+   "cited": [
+    "cindercub",
+    "blazebruin",
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 892.23,
+   "tokens": [
+    470,
+    78
+   ]
+  },
+  {
+   "id": "type-7",
+   "kind": "type",
+   "q": "air type creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "Breezlet is an air type. It evolves into Galewing, which is also an air type. Stormgull is an air and spark type, while Aurorafly is a cloud and air type. Embermoth is an ember and air type.",
+   "cited": [
+    "breezlet",
+    "galewing",
+    "stormgull",
+    "aurorafly",
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 977.64,
+   "tokens": [
+    471,
+    92
+   ]
+  },
+  {
+   "id": "type-8",
+   "kind": "type",
+   "q": "show me flying creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for flying creatures is breezlet. Breezlet is an air-type creature with hp 62, attack 79, defense 96, and speed 77. It evolves into galewing, which is also an air-type with hp 99, attack 46, and speed 44. Both are classified as flying creatures. Additionally, aurorafly is a cloud and air-type creature with high speed and attack stats, and stormgull is an air and spark-type creature.",
+   "cited": [
+    "breezlet",
+    "galewing",
+    "aurorafly",
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1406.63,
+   "tokens": [
+    472,
+    149
+   ]
+  },
+  {
+   "id": "type-9",
+   "kind": "type",
+   "q": "water type creatures",
+   "status": "ungrounded",
+   "source": "facts",
+   "text": "Creatures among water types: tidewhisk (water); reefray (water); ripplet (water).",
+   "cited": [
+    "tidewhisk",
+    "reefray",
+    "ripplet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-10",
+   "kind": "type",
+   "q": "show me sea creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for sea creatures in the catalogue are: tidewhisk (water type), reefray (water type), and ripplet (water type). They all share the abilities slick-coat and moves tide-slap, quick-dash. The cloudseal is a unique creature with both cloud and water types, while the glimmerfin is a water and crystal type. None of the facts mention land-based creatures.",
+   "cited": [
+    "tidewhisk",
+    "reefray",
+    "ripplet",
+    "cloudseal",
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1145.25,
+   "tokens": [
+    465,
+    124
+   ]
+  },
+  {
+   "id": "type-11",
+   "kind": "type",
+   "q": "cloud type creatures",
+   "status": "ungrounded",
+   "source": "facts",
+   "text": "Creatures among cloud types: lumipuff (cloud); cloudseal (cloud/water); aurorafly (cloud/air).",
+   "cited": [
+    "lumipuff",
+    "cloudseal",
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-12",
+   "kind": "type",
+   "q": "show me misty creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "Misty creatures include lumipuff, cloudseal, and aurorafly. Lumipuff has the best mix of stats and abilities for a misty creature.",
+   "cited": [
+    "lumipuff",
+    "cloudseal",
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 675.7,
+   "tokens": [
+    312,
+    64
+   ]
+  },
+  {
+   "id": "type-13",
+   "kind": "type",
+   "q": "crystal type creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "Crystal type creatures include frostfawn and glimmerfin. Frostfawn has hp 53, attack 70, defense 87, and special-attack 34. Glimmerfin has hp 61, attack 78, defense 95, and special-attack 42.",
+   "cited": [
+    "frostfawn",
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 857.55,
+   "tokens": [
+    301,
+    91
+   ]
+  },
+  {
+   "id": "type-14",
+   "kind": "type",
+   "q": "show me ice creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "Ice creatures include frostfawn, which is a crystal type with high defense and speed. Another ice creature is glimmerfin, a water and crystal type with high defense and speed. Crystalram is also a crystal type with high defense and speed.",
+   "cited": [
+    "frostfawn",
+    "glimmerfin",
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 882.13,
+   "tokens": [
+    302,
+    79
+   ]
+  },
+  {
+   "id": "type-15",
+   "kind": "type",
+   "q": "spark type creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "sparkit",
+   "cited": [
+    "sparkit"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 340.7,
+   "tokens": [
+    294,
+    20
+   ]
+  },
+  {
+   "id": "type-16",
+   "kind": "type",
+   "q": "show me electric creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for electric creatures is sparkit. sparkit has spark type and abilities static-charge. voltbug is also spark type but has higher stats. stormgull is not strictly electric but has spark type and abilities static-charge. The facts do not provide a clear single electric creature, but sparkit is the best match.",
+   "cited": [
+    "sparkit",
+    "voltbug",
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 880.28,
+   "tokens": [
+    295,
+    93
+   ]
+  },
+  {
+   "id": "type-17",
+   "kind": "type",
+   "q": "shade type creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "shadewisp",
+   "cited": [
+    "shadewisp"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 361.89,
+   "tokens": [
+    228,
+    25
+   ]
+  },
+  {
+   "id": "type-18",
+   "kind": "type",
+   "q": "show me ghost creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for a ghost creature is shadewisp. It has shade type and night-sight abilities, which are often associated with ghost-like traits. The owlumen also has shade type and night-sight, but shadewisp is the more prominent ghost creature in the facts.",
+   "cited": [
+    "shadewisp",
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 716.21,
+   "tokens": [
+    229,
+    81
+   ]
+  },
+  {
+   "id": "two-types-1",
+   "kind": "two-types",
+   "q": "forest and earth",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for 'forest and earth' is fernlynx. It shares the same type and evolves into thornlynx. Grovelynx also shares the same type but evolves from thornlynx. Thornlynx is the base form, while fernlynx and grovelynx are evolved forms.",
+   "cited": [
+    "fernlynx",
+    "grovelynx",
+    "thornlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 913.69,
+   "tokens": [
+    336,
+    95
+   ]
+  },
+  {
+   "id": "two-types-2",
+   "kind": "two-types",
+   "q": "ember and air",
+   "status": "ok",
+   "source": "model",
+   "text": "emberlarva and embermoth are both types of ember and air creatures. emberlarva has hp 91, attack 38, defense 55, and evolves into embermoth. embermoth has hp 58, attack 75, defense 92, and evolves from emberlarva.",
+   "cited": [
+    "emberlarva",
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 841.98,
+   "tokens": [
+    252,
+    86
+   ]
+  },
+  {
+   "id": "two-types-3",
+   "kind": "two-types",
+   "q": "cloud and water",
+   "status": "ok",
+   "source": "model",
+   "text": "cloudseal",
+   "cited": [
+    "cloudseal"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 327.31,
+   "tokens": [
+    165,
+    22
+   ]
+  },
+  {
+   "id": "two-types-4",
+   "kind": "two-types",
+   "q": "water and crystal",
+   "status": "ok",
+   "source": "model",
+   "text": "glimmerfin",
+   "cited": [
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 395.81,
+   "tokens": [
+    163,
+    24
+   ]
+  },
+  {
+   "id": "two-types-5",
+   "kind": "two-types",
+   "q": "air and spark",
+   "status": "ok",
+   "source": "model",
+   "text": "stormgull",
+   "cited": [
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 359.07,
+   "tokens": [
+    165,
+    23
+   ]
+  },
+  {
+   "id": "two-types-6",
+   "kind": "two-types",
+   "q": "crystal and earth",
+   "status": "ok",
+   "source": "model",
+   "text": "crystalram: crystal and earth type; hp 64, attack 81, defense 98, special-attack 45, special-defense 62, speed 79; height 4, weight 612; abilities refraction, steady-footing; moves prism-shard, stone-stomp, quick-dash.",
+   "cited": [
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 870.76,
+   "tokens": [
+    161,
+    91
+   ]
+  },
+  {
+   "id": "two-types-7",
+   "kind": "two-types",
+   "q": "ember and earth",
+   "status": "ok",
+   "source": "model",
+   "text": "ember",
+   "cited": [
+    "magmole"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 322.78,
+   "tokens": [
+    163,
+    20
+   ]
+  },
+  {
+   "id": "two-types-8",
+   "kind": "two-types",
+   "q": "air and shade",
+   "status": "ok",
+   "source": "model",
+   "text": "owlumen",
+   "cited": [
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 304.03,
+   "tokens": [
+    163,
+    21
+   ]
+  },
+  {
+   "id": "two-types-9",
+   "kind": "two-types",
+   "q": "cloud and air",
+   "status": "ok",
+   "source": "model",
+   "text": "Aurorafly: cloud and air",
+   "cited": [
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 425.2,
+   "tokens": [
+    167,
+    30
+   ]
+  },
+  {
+   "id": "move-1",
+   "kind": "move",
+   "q": "creatures that know leaf-pounce",
+   "status": "ok",
+   "source": "model",
+   "text": "fernlynx",
+   "cited": [
+    "fernlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 502.97,
+   "tokens": [
+    467,
+    23
+   ]
+  },
+  {
+   "id": "effect-1",
+   "kind": "effect",
+   "q": "a move that pounces from cover with leaves",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match is the mossnail. It performs the move leaf-pounce, which matches the description of a move that pounces from cover with leaves.",
+   "cited": [
+    "mossnail"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 693.67,
+   "tokens": [
+    454,
+    50
+   ]
+  },
+  {
+   "id": "paraphrase-1",
+   "kind": "paraphrase",
+   "q": "a leafy ambush",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for 'a leafy ambush' is mossnail. Mossnail is a forest type with high special-attack (84) and speed (48), which aligns with the description of a leafy ambush. It uses moves like leaf-pounce and quick-dash, which are consistent with the ambush nature.",
+   "cited": [
+    "mossnail"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 932.25,
+   "tokens": [
+    465,
+    87
+   ]
+  },
+  {
+   "id": "move-2",
+   "kind": "move",
+   "q": "creatures that know stone-stomp",
+   "status": "ok",
+   "source": "model",
+   "text": "The creature that knows stone-stomp is the fernlynx. The fernlynx knows stone-stomp as one of its moves.",
+   "cited": [
+    "fernlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 681.57,
+   "tokens": [
+    485,
+    44
+   ]
+  },
+  {
+   "id": "effect-2",
+   "kind": "effect",
+   "q": "a move that stomps so loose stones fly",
+   "status": "ok",
+   "source": "model",
+   "text": "The move that stomps so loose stones fly is stone-stomp, which is a move used by pebblit. The best match is pebblit, as it has the stone-stomp move.",
+   "cited": [
+    "pebblit",
+    "dunecoil",
+    "fernlynx",
+    "boulderox",
+    "grovelynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 917.96,
+   "tokens": [
+    467,
+    83
+   ]
+  },
+  {
+   "id": "paraphrase-2",
+   "kind": "paraphrase",
+   "q": "an earthquake stomp",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for an earthquake stomp is pebblit. It has the moves stone-stomp and quick-dash, which are directly related to earthquake stomp.",
+   "cited": [
+    "pebblit"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 677.66,
+   "tokens": [
+    449,
+    53
+   ]
+  },
+  {
+   "id": "move-3",
+   "kind": "move",
+   "q": "creatures that know ember-dust",
+   "status": "ok",
+   "source": "model",
+   "text": "cindercub",
+   "cited": [
+    "cindercub"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 509.57,
+   "tokens": [
+    472,
+    24
+   ]
+  },
+  {
+   "id": "effect-3",
+   "kind": "effect",
+   "q": "a move that scatters glowing dust that singes",
+   "status": "ok",
+   "source": "model",
+   "text": "emberlarva",
+   "cited": [
+    "emberlarva"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 484.02,
+   "tokens": [
+    466,
+    23
+   ]
+  },
+  {
+   "id": "paraphrase-3",
+   "kind": "paraphrase",
+   "q": "an attack that leaves the target burned",
+   "status": "ok",
+   "source": "model",
+   "text": "The attack that leaves the target burned is most likely performed by the embermoth, as it has high special-attack (39) and special-defense (56), which may allow it to burn the target. The vineguard also has high special-attack (99) and special-defense (46), but the embermoth's abilities include warm-glow, which may enhance its burning effect.",
+   "cited": [
+    "embermoth",
+    "vineguard"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1011.31,
+   "tokens": [
+    441,
+    101
+   ]
+  },
+  {
+   "id": "move-4",
+   "kind": "move",
+   "q": "creatures that know gust-flick",
+   "status": "ok",
+   "source": "model",
+   "text": "gust-flick",
+   "cited": [
+    "breezlet",
+    "galewing",
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 539.72,
+   "tokens": [
+    477,
+    33
+   ]
+  },
+  {
+   "id": "effect-4",
+   "kind": "effect",
+   "q": "a move that flicks a sharp gust of wind",
+   "status": "ok",
+   "source": "model",
+   "text": "gust-flick",
+   "cited": [
+    "breezlet",
+    "galewing",
+    "owlumen",
+    "stormgull",
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 604.8,
+   "tokens": [
+    471,
+    45
+   ]
+  },
+  {
+   "id": "paraphrase-4",
+   "kind": "paraphrase",
+   "q": "a breezy slash",
+   "status": "ungrounded",
+   "source": "facts",
+   "text": "Best matches: breezlet (air); glimmerfin (water/crystal); tidewhisk (water).",
+   "cited": [
+    "breezlet",
+    "glimmerfin",
+    "tidewhisk"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "move-5",
+   "kind": "move",
+   "q": "creatures that know tide-slap",
+   "status": "ok",
+   "source": "model",
+   "text": "The creature that knows tide-slap is ripplet. The best match is ripplet, as it explicitly mentions moves tide-slap.",
+   "cited": [
+    "ripplet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 601.31,
+   "tokens": [
+    467,
+    43
+   ]
+  },
+  {
+   "id": "effect-5",
+   "kind": "effect",
+   "q": "a move that slaps with a heavy wave",
+   "status": "ok",
+   "source": "model",
+   "text": "tide-slap",
+   "cited": [
+    "tidewhisk"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 513.45,
+   "tokens": [
+    470,
+    25
+   ]
+  },
+  {
+   "id": "paraphrase-5",
+   "kind": "paraphrase",
+   "q": "hits with a big wall of water",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match is tidewhisk. It hits with a big wall of water using the moves tide-slap and quick-dash.",
+   "cited": [
+    "tidewhisk"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 712.74,
+   "tokens": [
+    468,
+    46
+   ]
+  },
+  {
+   "id": "move-6",
+   "kind": "move",
+   "q": "creatures that know mist-veil",
+   "status": "ok",
+   "source": "model",
+   "text": "lumipuff",
+   "cited": [
+    "lumipuff"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 450.4,
+   "tokens": [
+    314,
+    24
+   ]
+  },
+  {
+   "id": "effect-6",
+   "kind": "effect",
+   "q": "a move that wraps itself in a veil of mist",
+   "status": "ok",
+   "source": "model",
+   "text": "The move 'mist-veil' is associated with lumipuff. The best match is lumipuff, as it has the move 'mist-veil' in its moves list.",
+   "cited": [
+    "lumipuff"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 781.6,
+   "tokens": [
+    317,
+    57
+   ]
+  },
+  {
+   "id": "paraphrase-6",
+   "kind": "paraphrase",
+   "q": "makes itself harder to hit",
+   "status": "ok",
+   "source": "model",
+   "text": "frostfawn",
+   "cited": [
+    "frostfawn"
+   ],
+   "relevant_cited": false,
+   "latency_ms": 323.24,
+   "tokens": [
+    155,
+    24
+   ]
+  },
+  {
+   "id": "move-7",
+   "kind": "move",
+   "q": "creatures that know prism-shard",
+   "status": "ok",
+   "source": "model",
+   "text": "frostfawn",
+   "cited": [
+    "frostfawn"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 398.65,
+   "tokens": [
+    304,
+    24
+   ]
+  },
+  {
+   "id": "effect-7",
+   "kind": "effect",
+   "q": "a move that fires a shard that splits light into colours",
+   "status": "ok",
+   "source": "model",
+   "text": "prism-shard",
+   "cited": [
+    "frostfawn",
+    "glimmerfin",
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 563.83,
+   "tokens": [
+    457,
+    35
+   ]
+  },
+  {
+   "id": "paraphrase-7",
+   "kind": "paraphrase",
+   "q": "a rainbow beam",
+   "status": "ok",
+   "source": "model",
+   "text": "The rainbow beam is most likely associated with embermoth, as it is an ember and air type creature with high special-attack and speed, and its moves include ember-dust, which can create a rainbow-like effect.",
+   "cited": [
+    "embermoth"
+   ],
+   "relevant_cited": false,
+   "latency_ms": 849.28,
+   "tokens": [
+    469,
+    60
+   ]
+  },
+  {
+   "id": "move-8",
+   "kind": "move",
+   "q": "creatures that know static-jolt",
+   "status": "ok",
+   "source": "model",
+   "text": "sparkit",
+   "cited": [
+    "sparkit"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 508.8,
+   "tokens": [
+    297,
+    20
+   ]
+  },
+  {
+   "id": "effect-8",
+   "kind": "effect",
+   "q": "a move that releases a jolt of static that stuns",
+   "status": "ok",
+   "source": "model",
+   "text": "static-jolt",
+   "cited": [
+    "sparkit",
+    "voltbug",
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 616.23,
+   "tokens": [
+    434,
+    30
+   ]
+  },
+  {
+   "id": "paraphrase-8",
+   "kind": "paraphrase",
+   "q": "zaps and paralyses the target",
+   "status": "ok",
+   "source": "model",
+   "text": "emberlarva",
+   "cited": [
+    "emberlarva"
+   ],
+   "relevant_cited": false,
+   "latency_ms": 605.49,
+   "tokens": [
+    475,
+    23
+   ]
+  },
+  {
+   "id": "move-9",
+   "kind": "move",
+   "q": "creatures that know dusk-step",
+   "status": "ok",
+   "source": "model",
+   "text": "shadewisp",
+   "cited": [
+    "shadewisp"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 406.46,
+   "tokens": [
+    230,
+    25
+   ]
+  },
+  {
+   "id": "effect-9",
+   "kind": "effect",
+   "q": "a move that strikes from the shadows",
+   "status": "ok",
+   "source": "model",
+   "text": "shadewisp",
+   "cited": [
+    "shadewisp"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 413.09,
+   "tokens": [
+    232,
+    25
+   ]
+  },
+  {
+   "id": "paraphrase-9",
+   "kind": "paraphrase",
+   "q": "a sneak attack out of the dark",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for 'a sneak attack out of the dark' is the shadewisp. Shadewisp has abilities including night-sight and uses moves like dusk-step, which suggest a stealth or sneak attack style. Owlumen also has night-sight and uses dusk-step, but shadewisp's lower HP and higher attack stats make it more suited for a sneak attack.",
+   "cited": [
+    "shadewisp",
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1379.08,
+   "tokens": [
+    232,
+    101
+   ]
+  },
+  {
+   "id": "evolution-1",
+   "kind": "evolution",
+   "q": "what does fernlynx evolve into",
+   "status": "ungrounded",
+   "source": "facts",
+   "text": "fernlynx evolves into thornlynx.",
+   "cited": [
+    "thornlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-2",
+   "kind": "evolution",
+   "q": "what does thornlynx evolve into",
+   "status": "ok",
+   "source": "model",
+   "text": "Thornlynx evolves into Grovelynx.",
+   "cited": [
+    "grovelynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 512.55,
+   "tokens": [
+    174,
+    30
+   ]
+  },
+  {
+   "id": "evolution-3",
+   "kind": "evolution",
+   "q": "what evolves into thornlynx",
+   "status": "ok",
+   "source": "model",
+   "text": "fernlynx",
+   "cited": [
+    "fernlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 395.93,
+   "tokens": [
+    172,
+    23
+   ]
+  },
+  {
+   "id": "evolution-4",
+   "kind": "evolution",
+   "q": "what evolves into grovelynx",
+   "status": "ok",
+   "source": "model",
+   "text": "thornlynx",
+   "cited": [
+    "thornlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 388.36,
+   "tokens": [
+    179,
+    25
+   ]
+  },
+  {
+   "id": "evolution-5",
+   "kind": "evolution",
+   "q": "what does cindercub evolve into",
+   "status": "ok",
+   "source": "model",
+   "text": "cindercub",
+   "cited": [
+    "blazebruin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 403.92,
+   "tokens": [
+    164,
+    25
+   ]
+  },
+  {
+   "id": "evolution-6",
+   "kind": "evolution",
+   "q": "what evolves into blazebruin",
+   "status": "ok",
+   "source": "model",
+   "text": "cindercub",
+   "cited": [
+    "cindercub"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 392.42,
+   "tokens": [
+    162,
+    25
+   ]
+  },
+  {
+   "id": "evolution-7",
+   "kind": "evolution",
+   "q": "what does ripplet evolve into",
+   "status": "ok",
+   "source": "model",
+   "text": "Ripplet evolves into ripplet's evolved form, which is reefray. The evolved form is reefray, and it inherits the same moves as ripplet.",
+   "cited": [
+    "tidewhisk",
+    "reefray"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 782.67,
+   "tokens": [
+    240,
+    56
+   ]
+  },
+  {
+   "id": "evolution-8",
+   "kind": "evolution",
+   "q": "what evolves into tidewhisk",
+   "status": "ok",
+   "source": "model",
+   "text": "ripplet",
+   "cited": [
+    "ripplet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 441.8,
+   "tokens": [
+    167,
+    21
+   ]
+  },
+  {
+   "id": "evolution-9",
+   "kind": "evolution",
+   "q": "what does pebblit evolve into",
+   "status": "ok",
+   "source": "model",
+   "text": "Pebblit evolves into boulderox.",
+   "cited": [
+    "boulderox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 441.33,
+   "tokens": [
+    166,
+    28
+   ]
+  },
+  {
+   "id": "evolution-10",
+   "kind": "evolution",
+   "q": "what evolves into boulderox",
+   "status": "ok",
+   "source": "model",
+   "text": "pebblit",
+   "cited": [
+    "pebblit"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 398.01,
+   "tokens": [
+    164,
+    25
+   ]
+  },
+  {
+   "id": "evolution-11",
+   "kind": "evolution",
+   "q": "what does emberlarva evolve into",
+   "status": "ok",
+   "source": "model",
+   "text": "Embermoth evolves into Embermoth. It evolves from Emberlarva.",
+   "cited": [
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 458.37,
+   "tokens": [
+    174,
+    32
+   ]
+  },
+  {
+   "id": "evolution-12",
+   "kind": "evolution",
+   "q": "what evolves into embermoth",
+   "status": "ok",
+   "source": "model",
+   "text": "emberlarva evolves into embermoth",
+   "cited": [
+    "emberlarva"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 373.14,
+   "tokens": [
+    172,
+    26
+   ]
+  },
+  {
+   "id": "evolution-13",
+   "kind": "evolution",
+   "q": "what does breezlet evolve into",
+   "status": "ok",
+   "source": "model",
+   "text": "galewing evolves into breezlet",
+   "cited": [
+    "galewing"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 360.45,
+   "tokens": [
+    164,
+    27
+   ]
+  },
+  {
+   "id": "evolution-14",
+   "kind": "evolution",
+   "q": "what evolves into galewing",
+   "status": "ok",
+   "source": "model",
+   "text": "breezlet",
+   "cited": [
+    "breezlet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 328.9,
+   "tokens": [
+    164,
+    24
+   ]
+  },
+  {
+   "id": "evolution-15",
+   "kind": "evolution",
+   "q": "what evolves into reefray",
+   "status": "ok",
+   "source": "model",
+   "text": "riplet",
+   "cited": [
+    "ripplet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 325.4,
+   "tokens": [
+    165,
+    21
+   ]
+  },
+  {
+   "id": "evolution-16",
+   "kind": "evolution",
+   "q": "creatures that evolve with an item",
+   "status": "ok",
+   "source": "model",
+   "text": "reefray",
+   "cited": [
+    "reefray"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 322.91,
+   "tokens": [
+    168,
+    22
+   ]
+  },
+  {
+   "id": "superlative-1",
+   "kind": "superlative",
+   "q": "the fastest creature",
+   "status": "ok",
+   "source": "model",
+   "text": "Reefray",
+   "cited": [
+    "reefray"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 513.11,
+   "tokens": [
+    442,
+    22
+   ]
+  },
+  {
+   "id": "superlative-2",
+   "kind": "superlative",
+   "q": "strongest creature",
+   "status": "ok",
+   "source": "model",
+   "text": "reefray",
+   "cited": [
+    "reefray"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 482.75,
+   "tokens": [
+    441,
+    22
+   ]
+  },
+  {
+   "id": "superlative-3",
+   "kind": "superlative",
+   "q": "heaviest one",
+   "status": "ok",
+   "source": "model",
+   "text": "reefray",
+   "cited": [
+    "reefray"
+   ],
+   "relevant_cited": false,
+   "latency_ms": 452.96,
+   "tokens": [
+    448,
+    21
+   ]
+  },
+  {
+   "id": "superlative-4",
+   "kind": "superlative",
+   "q": "the tallest creature",
+   "status": "ok",
+   "source": "model",
+   "text": "glimmerfin",
+   "cited": [
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 508.43,
+   "tokens": [
+    477,
+    25
+   ]
+  },
+  {
+   "id": "superlative-5",
+   "kind": "superlative",
+   "q": "toughest creature",
+   "status": "ok",
+   "source": "model",
+   "text": "crystalram",
+   "cited": [
+    "crystalram"
+   ],
+   "relevant_cited": false,
+   "latency_ms": 610.15,
+   "tokens": [
+    456,
+    23
+   ]
+  },
+  {
+   "id": "composite-1",
+   "kind": "composite",
+   "q": "fast water creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for a fast water creature is ripplet. Ripplet has speed 94, which is the highest among the listed creatures. Reefray also has speed 95, but it evolves from ripplet. Glimmerfin has speed 76, which is the lowest. Therefore, ripplet is the fastest water creature.",
+   "cited": [
+    "ripplet",
+    "reefray",
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 1145.64,
+   "tokens": [
+    315,
+    96
+   ]
+  },
+  {
+   "id": "composite-2",
+   "kind": "composite",
+   "q": "strong fire creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "blazebruin",
+   "cited": [
+    "blazebruin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 430.75,
+   "tokens": [
+    241,
+    25
+   ]
+  },
+  {
+   "id": "composite-3",
+   "kind": "composite",
+   "q": "fast flying creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "Breezlet",
+   "cited": [
+    "breezlet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 456.92,
+   "tokens": [
+    240,
+    28
+   ]
+  },
+  {
+   "id": "composite-4",
+   "kind": "composite",
+   "q": "tough rock creatures",
+   "status": "ungrounded",
+   "source": "facts",
+   "text": "Creatures among earth types, defense at least 75: pebblit (earth, defense 84); crystalram (crystal/earth, defense 98).",
+   "cited": [
+    "pebblit",
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "composite-5",
+   "kind": "composite",
+   "q": "strong grass creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "The best match for 'strong grass creatures' is fernlynx. It has high hp (67), attack (84), and speed (82), making it a strong forest and earth type creature. The grovelynx is also strong but is a forest and earth type with slightly higher stats.",
+   "cited": [
+    "fernlynx",
+    "grovelynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 988.81,
+   "tokens": [
+    249,
+    86
+   ]
+  },
+  {
+   "id": "composite-6",
+   "kind": "composite",
+   "q": "fast electric creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "voltbug",
+   "cited": [
+    "voltbug"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 338.03,
+   "tokens": [
+    153,
+    21
+   ]
+  },
+  {
+   "id": "composite-7",
+   "kind": "composite",
+   "q": "powerful ice creatures",
+   "status": "ok",
+   "source": "model",
+   "text": "glimmerfin",
+   "cited": [
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": 390.08,
+   "tokens": [
+    236,
+    25
+   ]
+  }
+ ]
+}

@@ -167,6 +167,9 @@ class Answerer:
     provider: str
     model: str
     client: OpenAICompatibleClient
+    system: str = SYSTEM
+    #: What the context lines are called in the prompt.
+    context_label: str = "Descriptions"
 
     def answer(self, question: str, hits: list[DescribeHit]) -> tuple[str, list[str], int, int, float]:
         names = [h.name for h in hits]
@@ -174,10 +177,10 @@ class Answerer:
             "model": self.model,
             "temperature": 0,
             "messages": [
-                {"role": "system", "content": SYSTEM},
+                {"role": "system", "content": self.system},
                 {
                     "role": "user",
-                    "content": f"Question: {question}\n\nDescriptions:\n"
+                    "content": f"Question: {question}\n\n{self.context_label}:\n"
                     + "\n".join(f"- {h.description}" for h in hits),
                 },
             ],

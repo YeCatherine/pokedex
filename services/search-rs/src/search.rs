@@ -39,6 +39,7 @@ const RRF_K: f64 = 60.0;
 
 #[derive(Debug, Serialize)]
 pub struct Hit {
+    pub id: i64,
     pub name: String,
     pub score: f64,
     pub why: Vec<String>,
@@ -226,6 +227,7 @@ impl Searcher {
             .iter()
             .take(k)
             .map(|&i| Hit {
+                id: self.catalogue[i].id,
                 name: self.catalogue[i].name.clone(),
                 score: (scores[i] * 10_000.0).round() / 10_000.0,
                 why: why[i].clone(),

@@ -24,6 +24,8 @@ RRF_K = 60
 
 
 class Hit(BaseModel):
+    #: Catalogue id (for pictures).
+    id: int
     name: str
     score: float
     why: list[str]
@@ -49,6 +51,8 @@ class SearchResult(BaseModel):
     #: The decision model's intent, when one is configured.
     route: str | None = None
     llm: LLMCall | None = None
+    #: How many creatures each type would give with the other filters kept (for refining).
+    facets: dict[str, int] = {}
 
 
 @dataclass
@@ -76,7 +80,11 @@ class Searcher:
         self.bm25 = BM25([terms(t) for t in texts])
         self.vectors = self.embedder.embed(texts)
 
-    def search(self, query: str, k: int = 10) -> SearchResult:
+    def search(self, query: str, k: int = 10, refine: dict | None = None) -> SearchResult:
+        """`refine` replaces parsed filter fields (the person edited the filter).
+
+        The words used for ranking still come from the query.
+        """
         timings: dict[str, float] = {}
 
         def timed(name: str):
@@ -84,9 +92,17 @@ class Searcher:
 
         with tracer.start_as_current_span("search.parse") as span, timed("parse"):
             parsed = parse(query, self.catalogue) if self.options.parser else ParsedQuery(text=query)
+            if refine:
+                parsed = ParsedQuery.model_validate({**parsed.model_dump(), **refine})
             span.set_attribute("search.structured", parsed.structured())
         with tracer.start_as_current_span("search.filter"), timed("filter"):
             pool = [i for i, c in enumerate(self.catalogue) if _matches(c, parsed)]
+            any_type = parsed.model_copy(update={"types": []})
+            facets: dict[str, int] = {}
+            for c in self.catalogue:
+                if _matches(c, any_type):
+                    for t in c.types:
+                        facets[t] = facets.get(t, 0) + 1
         text = " ".join([parsed.text, *parsed.names]).strip() or query
         scores: dict[int, float] = {i: 0.0 for i in pool}
         why: dict[int, list[str]] = {i: [] for i in pool}
@@ -142,8 +158,13 @@ class Searcher:
             route = decision.intent
             if decision.needs_llm and self.reranker is not None and not parsed.sort_by and len(order) > 1:
                 order, llm = self._rerank(query, order, why, timed)
-        hits = [Hit(name=self.catalogue[i].name, score=round(scores[i], 4), why=why[i]) for i in order[:k]]
-        return SearchResult(query=query, parsed=parsed, hits=hits, timings_ms=timings, route=route, llm=llm)
+        hits = [
+            Hit(id=self.catalogue[i].id, name=self.catalogue[i].name, score=round(scores[i], 4), why=why[i])
+            for i in order[:k]
+        ]
+        return SearchResult(
+            query=query, parsed=parsed, hits=hits, timings_ms=timings, route=route, llm=llm, facets=facets
+        )
 
     def _rerank(
         self, query: str, order: list[int], why: dict[int, list[str]], timed

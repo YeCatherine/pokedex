@@ -4,7 +4,7 @@ type AskAnswer = AskQuery['search'];
 
 /** The search service's /search body (Python and Rust return the same shape). */
 export interface ServiceAnswer {
-  hits: Array<{ name: string; why?: string[] }>;
+  hits: Array<{ id?: number; name: string; why?: string[] }>;
   parsed: {
     names?: string[];
     types?: string[];
@@ -23,7 +23,7 @@ export interface ServiceAnswer {
 export function toAskAnswer(body: ServiceAnswer): AskAnswer {
   const p = body.parsed;
   return {
-    hits: body.hits.map((h) => ({ name: h.name, why: h.why ?? [] })),
+    hits: body.hits.map((h) => ({ id: h.id ?? null, name: h.name, why: h.why ?? [] })),
     filter: {
       names: p.names ?? [],
       types: p.types ?? [],
@@ -35,6 +35,10 @@ export function toAskAnswer(body: ServiceAnswer): AskAnswer {
       evolvesInto: p.evolves_into ?? null,
       evolvesWithItem: Boolean(p.evolves_with_item)
     },
+    // The desktop engine (the Rust port) has no facets and writes no answers.
+    facets: [],
+    answer: null,
+    answerStatus: 'not-asked',
     traceId: body.trace_id
   };
 }

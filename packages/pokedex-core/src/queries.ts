@@ -2,12 +2,24 @@ import { graphql } from './gql';
 
 /** Natural-language search through pokedex-api and the search service. */
 export const ASK = graphql(`
-  query Ask($q: String!, $first: Int) {
-    search(q: $q, first: $first) {
+  query Ask($q: String!, $first: Int, $filter: SearchFilterInput, $answer: Boolean) {
+    search(q: $q, first: $first, filter: $filter, answer: $answer) {
       hits {
+        id
         name
         why
       }
+      facets {
+        type
+        count
+      }
+      answer {
+        text
+        cited
+        source
+        model
+      }
+      answerStatus
       filter {
         types
         move

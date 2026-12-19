@@ -1,5 +1,5 @@
 import { PokeApiClient } from '../upstream/pokeapi.client';
-import { SearchClient } from '../search/search.client';
+import { SearchClient, type SearchRefine } from '../search/search.client';
 import { DropsClient } from '../drops/drops.client';
 import { badInput } from './errors';
 import { KEY, Loaders } from './loaders';
@@ -14,6 +14,21 @@ export interface GraphQLContext {
   drops: DropsClient;
   /** The request's W3C traceparent header, if any. */
   traceparent?: string;
+}
+
+const STATS = new Set(['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed', 'height', 'weight']);
+const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** The edited filter: known stats, sane numbers, catalogue-shaped names. */
+function checkRefine(f: SearchRefine) {
+  if (f.types && (f.types.length > 2 || !f.types.every((t) => NAME.test(t)))) throw badInput('`filter.types` takes at most two type names');
+  for (const s of f.minStats ?? []) {
+    if (!STATS.has(s.name) || !Number.isInteger(s.value) || s.value < 1 || s.value > 999) throw badInput('`filter.minStats` needs a known stat and a value from 1 to 999');
+  }
+  if (f.sortBy != null && !STATS.has(f.sortBy)) throw badInput('`filter.sortBy` must be a known stat');
+  for (const n of [...(f.names ?? []), f.move, f.ability, f.evolvesFrom, f.evolvesInto]) {
+    if (n != null && !NAME.test(n)) throw badInput('Names in `filter` are lowercase words joined by hyphens');
+  }
 }
 
 const MAX_PAGE = 100;
@@ -81,12 +96,17 @@ export const resolvers = {
       return pokemonByName(ctx, key);
     },
 
-    search(_: unknown, args: { q: string; first?: number | null }, ctx: GraphQLContext) {
+    search(
+      _: unknown,
+      args: { q: string; first?: number | null; filter?: SearchRefine | null; answer?: boolean | null },
+      ctx: GraphQLContext
+    ) {
       const q = args.q.trim();
       const first = args.first ?? 10;
       if (q.length < 1 || q.length > 200) throw badInput('`q` must be 1 to 200 characters');
       if (!Number.isInteger(first) || first < 1 || first > 30) throw badInput('`first` must be from 1 to 30');
-      return ctx.search.search(q, first, ctx.traceparent);
+      if (args.filter) checkRefine(args.filter);
+      return ctx.search.search(q, first, ctx.traceparent, { filter: args.filter, answer: Boolean(args.answer) });
     },
 
     dropsNearby(_: unknown, args: { lat: number; lng: number }, ctx: GraphQLContext) {

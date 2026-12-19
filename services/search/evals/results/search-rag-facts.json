@@ -1,0 +1,2111 @@
+{
+ "summary": {
+  "date": "2026-12-19",
+  "machine": "arm64 Darwin 27.2.0",
+  "writer": "facts",
+  "questions": 142,
+  "answered": 142,
+  "model_answers_used": 0,
+  "fell_back_to_facts": 0,
+  "statuses": {
+   "ok": 142
+  },
+  "cites_a_relevant_creature": 137,
+  "latency_ms_p50": 0.0,
+  "latency_ms_p95": 0.0,
+  "input_tokens_mean": 0,
+  "output_tokens_mean": 0
+ },
+ "rows": [
+  {
+   "id": "name-1",
+   "kind": "name",
+   "q": "Fernlynx",
+   "status": "ok",
+   "source": "facts",
+   "text": "fernlynx is a forest and earth type whose best stat is attack (84); abilities: canopy-cover, steady-footing.",
+   "cited": [
+    "fernlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-2",
+   "kind": "name",
+   "q": "Thornlynx",
+   "status": "ok",
+   "source": "facts",
+   "text": "thornlynx is a forest and earth type whose best stat is special-attack (85); abilities: canopy-cover, steady-footing.",
+   "cited": [
+    "thornlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-3",
+   "kind": "name",
+   "q": "Grovelynx",
+   "status": "ok",
+   "source": "facts",
+   "text": "grovelynx is a forest and earth type whose best stat is attack (88); abilities: canopy-cover, steady-footing.",
+   "cited": [
+    "grovelynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-4",
+   "kind": "name",
+   "q": "Cindercub",
+   "status": "ok",
+   "source": "facts",
+   "text": "cindercub is a ember type whose best stat is special-attack (89); abilities: warm-glow.",
+   "cited": [
+    "cindercub"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-5",
+   "kind": "name",
+   "q": "Blazebruin",
+   "status": "ok",
+   "source": "facts",
+   "text": "blazebruin is a ember type whose best stat is attack (92); abilities: warm-glow.",
+   "cited": [
+    "blazebruin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-6",
+   "kind": "name",
+   "q": "Ripplet",
+   "status": "ok",
+   "source": "facts",
+   "text": "ripplet is a water type whose best stat is attack (96); abilities: slick-coat.",
+   "cited": [
+    "ripplet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-7",
+   "kind": "name",
+   "q": "Tidewhisk",
+   "status": "ok",
+   "source": "facts",
+   "text": "tidewhisk is a water type whose best stat is special-attack (97); abilities: slick-coat.",
+   "cited": [
+    "tidewhisk"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-8",
+   "kind": "name",
+   "q": "Pebblit",
+   "status": "ok",
+   "source": "facts",
+   "text": "pebblit is a earth type whose best stat is defense (84); abilities: steady-footing.",
+   "cited": [
+    "pebblit"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-9",
+   "kind": "name",
+   "q": "Boulderox",
+   "status": "ok",
+   "source": "facts",
+   "text": "boulderox is a earth type whose best stat is hp (87); abilities: steady-footing.",
+   "cited": [
+    "boulderox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-10",
+   "kind": "name",
+   "q": "Emberlarva",
+   "status": "ok",
+   "source": "facts",
+   "text": "emberlarva is a ember and air type whose best stat is hp (91); abilities: warm-glow, tailwind-rider.",
+   "cited": [
+    "emberlarva"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-11",
+   "kind": "name",
+   "q": "Embermoth",
+   "status": "ok",
+   "source": "facts",
+   "text": "embermoth is a ember and air type whose best stat is defense (92); abilities: warm-glow, tailwind-rider.",
+   "cited": [
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-12",
+   "kind": "name",
+   "q": "Breezlet",
+   "status": "ok",
+   "source": "facts",
+   "text": "breezlet is a air type whose best stat is defense (96); abilities: tailwind-rider.",
+   "cited": [
+    "breezlet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-13",
+   "kind": "name",
+   "q": "Galewing",
+   "status": "ok",
+   "source": "facts",
+   "text": "galewing is a air type whose best stat is hp (99); abilities: tailwind-rider.",
+   "cited": [
+    "galewing"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-14",
+   "kind": "name",
+   "q": "Mossnail",
+   "status": "ok",
+   "source": "facts",
+   "text": "mossnail is a forest type whose best stat is special-attack (84); abilities: canopy-cover.",
+   "cited": [
+    "mossnail"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-15",
+   "kind": "name",
+   "q": "Sparkit",
+   "status": "ok",
+   "source": "facts",
+   "text": "sparkit is a spark type whose best stat is special-attack (88); abilities: static-charge.",
+   "cited": [
+    "sparkit"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-16",
+   "kind": "name",
+   "q": "Dunecoil",
+   "status": "ok",
+   "source": "facts",
+   "text": "dunecoil is a earth type whose best stat is attack (95); abilities: steady-footing.",
+   "cited": [
+    "dunecoil"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-17",
+   "kind": "name",
+   "q": "Cloudseal",
+   "status": "ok",
+   "source": "facts",
+   "text": "cloudseal is a cloud and water type whose best stat is defense (83); abilities: soft-landing, slick-coat.",
+   "cited": [
+    "cloudseal"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-18",
+   "kind": "name",
+   "q": "Frostfawn",
+   "status": "ok",
+   "source": "facts",
+   "text": "frostfawn is a crystal type whose best stat is defense (87); abilities: refraction.",
+   "cited": [
+    "frostfawn"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-19",
+   "kind": "name",
+   "q": "Glimmerfin",
+   "status": "ok",
+   "source": "facts",
+   "text": "glimmerfin is a water and crystal type whose best stat is defense (95); abilities: slick-coat, refraction.",
+   "cited": [
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-20",
+   "kind": "name",
+   "q": "Lumipuff",
+   "status": "ok",
+   "source": "facts",
+   "text": "lumipuff is a cloud type whose best stat is defense (99); abilities: soft-landing.",
+   "cited": [
+    "lumipuff"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-21",
+   "kind": "name",
+   "q": "Shadewisp",
+   "status": "ok",
+   "source": "facts",
+   "text": "shadewisp is a shade type whose best stat is special-attack (91); abilities: night-sight.",
+   "cited": [
+    "shadewisp"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-22",
+   "kind": "name",
+   "q": "Vineguard",
+   "status": "ok",
+   "source": "facts",
+   "text": "vineguard is a forest type whose best stat is special-attack (99); abilities: canopy-cover.",
+   "cited": [
+    "vineguard"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-23",
+   "kind": "name",
+   "q": "Stormgull",
+   "status": "ok",
+   "source": "facts",
+   "text": "stormgull is a air and spark type whose best stat is defense (90); abilities: tailwind-rider, static-charge.",
+   "cited": [
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-24",
+   "kind": "name",
+   "q": "Crystalram",
+   "status": "ok",
+   "source": "facts",
+   "text": "crystalram is a crystal and earth type whose best stat is defense (98); abilities: refraction, steady-footing.",
+   "cited": [
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-25",
+   "kind": "name",
+   "q": "Magmole",
+   "status": "ok",
+   "source": "facts",
+   "text": "magmole is a ember and earth type whose best stat is special-attack (86); abilities: warm-glow, steady-footing.",
+   "cited": [
+    "magmole"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-26",
+   "kind": "name",
+   "q": "Reefray",
+   "status": "ok",
+   "source": "facts",
+   "text": "reefray is a water type whose best stat is attack (97); abilities: slick-coat.",
+   "cited": [
+    "reefray"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-27",
+   "kind": "name",
+   "q": "Owlumen",
+   "status": "ok",
+   "source": "facts",
+   "text": "owlumen is a air and shade type whose best stat is defense (85); abilities: tailwind-rider, night-sight.",
+   "cited": [
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-28",
+   "kind": "name",
+   "q": "Petalfox",
+   "status": "ok",
+   "source": "facts",
+   "text": "petalfox is a forest type whose best stat is special-defense (98); abilities: canopy-cover.",
+   "cited": [
+    "petalfox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-29",
+   "kind": "name",
+   "q": "Voltbug",
+   "status": "ok",
+   "source": "facts",
+   "text": "voltbug is a spark type whose best stat is attack (96); abilities: static-charge.",
+   "cited": [
+    "voltbug"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "name-30",
+   "kind": "name",
+   "q": "Aurorafly",
+   "status": "ok",
+   "source": "facts",
+   "text": "aurorafly is a cloud and air type whose best stat is attack (87); abilities: soft-landing, tailwind-rider.",
+   "cited": [
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-1",
+   "kind": "typo",
+   "q": "fenrlynx",
+   "status": "ok",
+   "source": "facts",
+   "text": "fernlynx is a forest and earth type whose best stat is attack (84); abilities: canopy-cover, steady-footing.",
+   "cited": [
+    "fernlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-2",
+   "kind": "typo",
+   "q": "thornlyx",
+   "status": "ok",
+   "source": "facts",
+   "text": "thornlynx is a forest and earth type whose best stat is special-attack (85); abilities: canopy-cover, steady-footing.",
+   "cited": [
+    "thornlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-3",
+   "kind": "typo",
+   "q": "grvoelynx",
+   "status": "ok",
+   "source": "facts",
+   "text": "grovelynx is a forest and earth type whose best stat is attack (88); abilities: canopy-cover, steady-footing.",
+   "cited": [
+    "grovelynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-4",
+   "kind": "typo",
+   "q": "cindercb",
+   "status": "ok",
+   "source": "facts",
+   "text": "cindercub is a ember type whose best stat is special-attack (89); abilities: warm-glow.",
+   "cited": [
+    "cindercub"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-5",
+   "kind": "typo",
+   "q": "blzaebruin",
+   "status": "ok",
+   "source": "facts",
+   "text": "blazebruin is a ember type whose best stat is attack (92); abilities: warm-glow.",
+   "cited": [
+    "blazebruin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-6",
+   "kind": "typo",
+   "q": "ripplt",
+   "status": "ok",
+   "source": "facts",
+   "text": "ripplet is a water type whose best stat is attack (96); abilities: slick-coat.",
+   "cited": [
+    "ripplet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-7",
+   "kind": "typo",
+   "q": "tiedwhisk",
+   "status": "ok",
+   "source": "facts",
+   "text": "tidewhisk is a water type whose best stat is special-attack (97); abilities: slick-coat.",
+   "cited": [
+    "tidewhisk"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-8",
+   "kind": "typo",
+   "q": "pebblt",
+   "status": "ok",
+   "source": "facts",
+   "text": "pebblit is a earth type whose best stat is defense (84); abilities: steady-footing.",
+   "cited": [
+    "pebblit"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-9",
+   "kind": "typo",
+   "q": "boluderox",
+   "status": "ok",
+   "source": "facts",
+   "text": "boulderox is a earth type whose best stat is hp (87); abilities: steady-footing.",
+   "cited": [
+    "boulderox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-10",
+   "kind": "typo",
+   "q": "emberlara",
+   "status": "ok",
+   "source": "facts",
+   "text": "emberlarva is a ember and air type whose best stat is hp (91); abilities: warm-glow, tailwind-rider.",
+   "cited": [
+    "emberlarva"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-11",
+   "kind": "typo",
+   "q": "emebrmoth",
+   "status": "ok",
+   "source": "facts",
+   "text": "embermoth is a ember and air type whose best stat is defense (92); abilities: warm-glow, tailwind-rider.",
+   "cited": [
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-12",
+   "kind": "typo",
+   "q": "breezlt",
+   "status": "ok",
+   "source": "facts",
+   "text": "breezlet is a air type whose best stat is defense (96); abilities: tailwind-rider.",
+   "cited": [
+    "breezlet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-13",
+   "kind": "typo",
+   "q": "gaelwing",
+   "status": "ok",
+   "source": "facts",
+   "text": "galewing is a air type whose best stat is hp (99); abilities: tailwind-rider.",
+   "cited": [
+    "galewing"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-14",
+   "kind": "typo",
+   "q": "mossnal",
+   "status": "ok",
+   "source": "facts",
+   "text": "mossnail is a forest type whose best stat is special-attack (84); abilities: canopy-cover.",
+   "cited": [
+    "mossnail"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-15",
+   "kind": "typo",
+   "q": "sprakit",
+   "status": "ok",
+   "source": "facts",
+   "text": "sparkit is a spark type whose best stat is special-attack (88); abilities: static-charge.",
+   "cited": [
+    "sparkit"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-16",
+   "kind": "typo",
+   "q": "dunecol",
+   "status": "ok",
+   "source": "facts",
+   "text": "dunecoil is a earth type whose best stat is attack (95); abilities: steady-footing.",
+   "cited": [
+    "dunecoil"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-17",
+   "kind": "typo",
+   "q": "cluodseal",
+   "status": "ok",
+   "source": "facts",
+   "text": "cloudseal is a cloud and water type whose best stat is defense (83); abilities: soft-landing, slick-coat.",
+   "cited": [
+    "cloudseal"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-18",
+   "kind": "typo",
+   "q": "frostfan",
+   "status": "ok",
+   "source": "facts",
+   "text": "frostfawn is a crystal type whose best stat is defense (87); abilities: refraction.",
+   "cited": [
+    "frostfawn"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-19",
+   "kind": "typo",
+   "q": "glmimerfin",
+   "status": "ok",
+   "source": "facts",
+   "text": "glimmerfin is a water and crystal type whose best stat is defense (95); abilities: slick-coat, refraction.",
+   "cited": [
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-20",
+   "kind": "typo",
+   "q": "lumipuf",
+   "status": "ok",
+   "source": "facts",
+   "text": "lumipuff is a cloud type whose best stat is defense (99); abilities: soft-landing.",
+   "cited": [
+    "lumipuff"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-21",
+   "kind": "typo",
+   "q": "shdaewisp",
+   "status": "ok",
+   "source": "facts",
+   "text": "shadewisp is a shade type whose best stat is special-attack (91); abilities: night-sight.",
+   "cited": [
+    "shadewisp"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-22",
+   "kind": "typo",
+   "q": "vineguad",
+   "status": "ok",
+   "source": "facts",
+   "text": "vineguard is a forest type whose best stat is special-attack (99); abilities: canopy-cover.",
+   "cited": [
+    "vineguard"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-23",
+   "kind": "typo",
+   "q": "stromgull",
+   "status": "ok",
+   "source": "facts",
+   "text": "stormgull is a air and spark type whose best stat is defense (90); abilities: tailwind-rider, static-charge.",
+   "cited": [
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-24",
+   "kind": "typo",
+   "q": "crystalrm",
+   "status": "ok",
+   "source": "facts",
+   "text": "crystalram is a crystal and earth type whose best stat is defense (98); abilities: refraction, steady-footing.",
+   "cited": [
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-25",
+   "kind": "typo",
+   "q": "mamgole",
+   "status": "ok",
+   "source": "facts",
+   "text": "magmole is a ember and earth type whose best stat is special-attack (86); abilities: warm-glow, steady-footing.",
+   "cited": [
+    "magmole"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-26",
+   "kind": "typo",
+   "q": "reefry",
+   "status": "ok",
+   "source": "facts",
+   "text": "reefray is a water type whose best stat is attack (97); abilities: slick-coat.",
+   "cited": [
+    "reefray"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-27",
+   "kind": "typo",
+   "q": "owulmen",
+   "status": "ok",
+   "source": "facts",
+   "text": "owlumen is a air and shade type whose best stat is defense (85); abilities: tailwind-rider, night-sight.",
+   "cited": [
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-28",
+   "kind": "typo",
+   "q": "petalfx",
+   "status": "ok",
+   "source": "facts",
+   "text": "petalfox is a forest type whose best stat is special-defense (98); abilities: canopy-cover.",
+   "cited": [
+    "petalfox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-29",
+   "kind": "typo",
+   "q": "votlbug",
+   "status": "ok",
+   "source": "facts",
+   "text": "voltbug is a spark type whose best stat is attack (96); abilities: static-charge.",
+   "cited": [
+    "voltbug"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "typo-30",
+   "kind": "typo",
+   "q": "aurorafy",
+   "status": "ok",
+   "source": "facts",
+   "text": "aurorafly is a cloud and air type whose best stat is attack (87); abilities: soft-landing, tailwind-rider.",
+   "cited": [
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-1",
+   "kind": "type",
+   "q": "forest type creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among forest types: vineguard (forest); mossnail (forest); petalfox (forest).",
+   "cited": [
+    "vineguard",
+    "mossnail",
+    "petalfox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-2",
+   "kind": "type",
+   "q": "show me grass creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among forest types: vineguard (forest); mossnail (forest); petalfox (forest).",
+   "cited": [
+    "vineguard",
+    "mossnail",
+    "petalfox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-3",
+   "kind": "type",
+   "q": "earth type creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among earth types: dunecoil (earth); pebblit (earth); boulderox (earth).",
+   "cited": [
+    "dunecoil",
+    "pebblit",
+    "boulderox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-4",
+   "kind": "type",
+   "q": "show me rock creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among earth types: dunecoil (earth); pebblit (earth); boulderox (earth).",
+   "cited": [
+    "dunecoil",
+    "pebblit",
+    "boulderox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-5",
+   "kind": "type",
+   "q": "ember type creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among ember types: cindercub (ember); blazebruin (ember); embermoth (ember/air).",
+   "cited": [
+    "cindercub",
+    "blazebruin",
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-6",
+   "kind": "type",
+   "q": "show me fire creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among ember types: cindercub (ember); blazebruin (ember); embermoth (ember/air).",
+   "cited": [
+    "cindercub",
+    "blazebruin",
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-7",
+   "kind": "type",
+   "q": "air type creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among air types: breezlet (air); galewing (air); aurorafly (cloud/air).",
+   "cited": [
+    "breezlet",
+    "galewing",
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-8",
+   "kind": "type",
+   "q": "show me flying creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among air types: breezlet (air); galewing (air); aurorafly (cloud/air).",
+   "cited": [
+    "breezlet",
+    "galewing",
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-9",
+   "kind": "type",
+   "q": "water type creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among water types: tidewhisk (water); reefray (water); ripplet (water).",
+   "cited": [
+    "tidewhisk",
+    "reefray",
+    "ripplet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-10",
+   "kind": "type",
+   "q": "show me sea creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among water types: tidewhisk (water); reefray (water); ripplet (water).",
+   "cited": [
+    "tidewhisk",
+    "reefray",
+    "ripplet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-11",
+   "kind": "type",
+   "q": "cloud type creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among cloud types: lumipuff (cloud); cloudseal (cloud/water); aurorafly (cloud/air).",
+   "cited": [
+    "lumipuff",
+    "cloudseal",
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-12",
+   "kind": "type",
+   "q": "show me misty creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among cloud types: lumipuff (cloud); cloudseal (cloud/water); aurorafly (cloud/air).",
+   "cited": [
+    "lumipuff",
+    "cloudseal",
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-13",
+   "kind": "type",
+   "q": "crystal type creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among crystal types: frostfawn (crystal); crystalram (crystal/earth); glimmerfin (water/crystal).",
+   "cited": [
+    "frostfawn",
+    "crystalram",
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-14",
+   "kind": "type",
+   "q": "show me ice creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among crystal types: frostfawn (crystal); crystalram (crystal/earth); glimmerfin (water/crystal).",
+   "cited": [
+    "frostfawn",
+    "crystalram",
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-15",
+   "kind": "type",
+   "q": "spark type creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among spark types: sparkit (spark); voltbug (spark); stormgull (air/spark).",
+   "cited": [
+    "sparkit",
+    "voltbug",
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-16",
+   "kind": "type",
+   "q": "show me electric creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among spark types: sparkit (spark); voltbug (spark); stormgull (air/spark).",
+   "cited": [
+    "sparkit",
+    "voltbug",
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-17",
+   "kind": "type",
+   "q": "shade type creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among shade types: shadewisp (shade); owlumen (air/shade).",
+   "cited": [
+    "shadewisp",
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "type-18",
+   "kind": "type",
+   "q": "show me ghost creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among shade types: shadewisp (shade); owlumen (air/shade).",
+   "cited": [
+    "shadewisp",
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "two-types-1",
+   "kind": "two-types",
+   "q": "forest and earth",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among forest and earth types: fernlynx (forest/earth); grovelynx (forest/earth); thornlynx (forest/earth).",
+   "cited": [
+    "fernlynx",
+    "grovelynx",
+    "thornlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "two-types-2",
+   "kind": "two-types",
+   "q": "ember and air",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among ember and air types: emberlarva (ember/air); embermoth (ember/air).",
+   "cited": [
+    "emberlarva",
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "two-types-3",
+   "kind": "two-types",
+   "q": "cloud and water",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among cloud and water types: cloudseal (cloud/water).",
+   "cited": [
+    "cloudseal"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "two-types-4",
+   "kind": "two-types",
+   "q": "water and crystal",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among water and crystal types: glimmerfin (water/crystal).",
+   "cited": [
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "two-types-5",
+   "kind": "two-types",
+   "q": "air and spark",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among air and spark types: stormgull (air/spark).",
+   "cited": [
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "two-types-6",
+   "kind": "two-types",
+   "q": "crystal and earth",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among crystal and earth types: crystalram (crystal/earth).",
+   "cited": [
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "two-types-7",
+   "kind": "two-types",
+   "q": "ember and earth",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among ember and earth types: magmole (ember/earth).",
+   "cited": [
+    "magmole"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "two-types-8",
+   "kind": "two-types",
+   "q": "air and shade",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among air and shade types: owlumen (air/shade).",
+   "cited": [
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "two-types-9",
+   "kind": "two-types",
+   "q": "cloud and air",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among cloud and air types: aurorafly (cloud/air).",
+   "cited": [
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "move-1",
+   "kind": "move",
+   "q": "creatures that know leaf-pounce",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among that know leaf-pounce: fernlynx (forest/earth); thornlynx (forest/earth); grovelynx (forest/earth).",
+   "cited": [
+    "fernlynx",
+    "thornlynx",
+    "grovelynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "effect-1",
+   "kind": "effect",
+   "q": "a move that pounces from cover with leaves",
+   "status": "ok",
+   "source": "facts",
+   "text": "Best matches: mossnail (forest); vineguard (forest); petalfox (forest).",
+   "cited": [
+    "mossnail",
+    "vineguard",
+    "petalfox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "paraphrase-1",
+   "kind": "paraphrase",
+   "q": "a leafy ambush",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among forest types: fernlynx (forest/earth); thornlynx (forest/earth); grovelynx (forest/earth).",
+   "cited": [
+    "fernlynx",
+    "thornlynx",
+    "grovelynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "move-2",
+   "kind": "move",
+   "q": "creatures that know stone-stomp",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among that know stone-stomp: fernlynx (forest/earth); thornlynx (forest/earth); grovelynx (forest/earth).",
+   "cited": [
+    "fernlynx",
+    "thornlynx",
+    "grovelynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "effect-2",
+   "kind": "effect",
+   "q": "a move that stomps so loose stones fly",
+   "status": "ok",
+   "source": "facts",
+   "text": "Best matches: pebblit (earth); dunecoil (earth); fernlynx (forest/earth).",
+   "cited": [
+    "pebblit",
+    "dunecoil",
+    "fernlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "paraphrase-2",
+   "kind": "paraphrase",
+   "q": "an earthquake stomp",
+   "status": "ok",
+   "source": "facts",
+   "text": "Best matches: pebblit (earth); dunecoil (earth); boulderox (earth).",
+   "cited": [
+    "pebblit",
+    "dunecoil",
+    "boulderox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "move-3",
+   "kind": "move",
+   "q": "creatures that know ember-dust",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among that know ember-dust: cindercub (ember); blazebruin (ember); emberlarva (ember/air).",
+   "cited": [
+    "cindercub",
+    "blazebruin",
+    "emberlarva"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "effect-3",
+   "kind": "effect",
+   "q": "a move that scatters glowing dust that singes",
+   "status": "ok",
+   "source": "facts",
+   "text": "galewing is a air type whose best stat is hp (99); abilities: tailwind-rider.",
+   "cited": [
+    "galewing"
+   ],
+   "relevant_cited": false,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "paraphrase-3",
+   "kind": "paraphrase",
+   "q": "an attack that leaves the target burned",
+   "status": "ok",
+   "source": "facts",
+   "text": "Best matches: vineguard (forest); mossnail (forest); petalfox (forest).",
+   "cited": [
+    "vineguard",
+    "mossnail",
+    "petalfox"
+   ],
+   "relevant_cited": false,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "move-4",
+   "kind": "move",
+   "q": "creatures that know gust-flick",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among that know gust-flick: emberlarva (ember/air); embermoth (ember/air); breezlet (air).",
+   "cited": [
+    "emberlarva",
+    "embermoth",
+    "breezlet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "effect-4",
+   "kind": "effect",
+   "q": "a move that flicks a sharp gust of wind",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among air types: breezlet (air); galewing (air); owlumen (air/shade).",
+   "cited": [
+    "breezlet",
+    "galewing",
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "paraphrase-4",
+   "kind": "paraphrase",
+   "q": "a breezy slash",
+   "status": "ok",
+   "source": "facts",
+   "text": "Best matches: breezlet (air); glimmerfin (water/crystal); tidewhisk (water).",
+   "cited": [
+    "breezlet",
+    "glimmerfin",
+    "tidewhisk"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "move-5",
+   "kind": "move",
+   "q": "creatures that know tide-slap",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among that know tide-slap: ripplet (water); tidewhisk (water); cloudseal (cloud/water).",
+   "cited": [
+    "ripplet",
+    "tidewhisk",
+    "cloudseal"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "effect-5",
+   "kind": "effect",
+   "q": "a move that slaps with a heavy wave",
+   "status": "ok",
+   "source": "facts",
+   "text": "Best matches: tidewhisk (water); ripplet (water); reefray (water).",
+   "cited": [
+    "tidewhisk",
+    "ripplet",
+    "reefray"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "paraphrase-5",
+   "kind": "paraphrase",
+   "q": "hits with a big wall of water",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among water types: ripplet (water); tidewhisk (water); cloudseal (cloud/water).",
+   "cited": [
+    "ripplet",
+    "tidewhisk",
+    "cloudseal"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "move-6",
+   "kind": "move",
+   "q": "creatures that know mist-veil",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among that know mist-veil: lumipuff (cloud); cloudseal (cloud/water); aurorafly (cloud/air).",
+   "cited": [
+    "lumipuff",
+    "cloudseal",
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "effect-6",
+   "kind": "effect",
+   "q": "a move that wraps itself in a veil of mist",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among cloud types: lumipuff (cloud); cloudseal (cloud/water); aurorafly (cloud/air).",
+   "cited": [
+    "lumipuff",
+    "cloudseal",
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "paraphrase-6",
+   "kind": "paraphrase",
+   "q": "makes itself harder to hit",
+   "status": "ok",
+   "source": "facts",
+   "text": "Best matches: frostfawn (crystal).",
+   "cited": [
+    "frostfawn"
+   ],
+   "relevant_cited": false,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "move-7",
+   "kind": "move",
+   "q": "creatures that know prism-shard",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among that know prism-shard: frostfawn (crystal); glimmerfin (water/crystal); crystalram (crystal/earth).",
+   "cited": [
+    "frostfawn",
+    "glimmerfin",
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "effect-7",
+   "kind": "effect",
+   "q": "a move that fires a shard that splits light into colours",
+   "status": "ok",
+   "source": "facts",
+   "text": "Best matches: frostfawn (crystal); glimmerfin (water/crystal); crystalram (crystal/earth).",
+   "cited": [
+    "frostfawn",
+    "glimmerfin",
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "paraphrase-7",
+   "kind": "paraphrase",
+   "q": "a rainbow beam",
+   "status": "ok",
+   "source": "facts",
+   "text": "Best matches: magmole (ember/earth); blazebruin (ember); cindercub (ember).",
+   "cited": [
+    "magmole",
+    "blazebruin",
+    "cindercub"
+   ],
+   "relevant_cited": false,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "move-8",
+   "kind": "move",
+   "q": "creatures that know static-jolt",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among that know static-jolt: sparkit (spark); stormgull (air/spark); voltbug (spark).",
+   "cited": [
+    "sparkit",
+    "stormgull",
+    "voltbug"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "effect-8",
+   "kind": "effect",
+   "q": "a move that releases a jolt of static that stuns",
+   "status": "ok",
+   "source": "facts",
+   "text": "Best matches: sparkit (spark); voltbug (spark); stormgull (air/spark).",
+   "cited": [
+    "sparkit",
+    "voltbug",
+    "stormgull"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "paraphrase-8",
+   "kind": "paraphrase",
+   "q": "zaps and paralyses the target",
+   "status": "ok",
+   "source": "facts",
+   "text": "Best matches: owlumen (air/shade); cindercub (ember); emberlarva (ember/air).",
+   "cited": [
+    "owlumen",
+    "cindercub",
+    "emberlarva"
+   ],
+   "relevant_cited": false,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "move-9",
+   "kind": "move",
+   "q": "creatures that know dusk-step",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among that know dusk-step: shadewisp (shade); owlumen (air/shade).",
+   "cited": [
+    "shadewisp",
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "effect-9",
+   "kind": "effect",
+   "q": "a move that strikes from the shadows",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among shade types: shadewisp (shade); owlumen (air/shade).",
+   "cited": [
+    "shadewisp",
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "paraphrase-9",
+   "kind": "paraphrase",
+   "q": "a sneak attack out of the dark",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among shade types: shadewisp (shade); owlumen (air/shade).",
+   "cited": [
+    "shadewisp",
+    "owlumen"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-1",
+   "kind": "evolution",
+   "q": "what does fernlynx evolve into",
+   "status": "ok",
+   "source": "facts",
+   "text": "fernlynx evolves into thornlynx.",
+   "cited": [
+    "thornlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-2",
+   "kind": "evolution",
+   "q": "what does thornlynx evolve into",
+   "status": "ok",
+   "source": "facts",
+   "text": "thornlynx evolves into grovelynx.",
+   "cited": [
+    "grovelynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-3",
+   "kind": "evolution",
+   "q": "what evolves into thornlynx",
+   "status": "ok",
+   "source": "facts",
+   "text": "fernlynx evolves into thornlynx.",
+   "cited": [
+    "fernlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-4",
+   "kind": "evolution",
+   "q": "what evolves into grovelynx",
+   "status": "ok",
+   "source": "facts",
+   "text": "thornlynx evolves into grovelynx.",
+   "cited": [
+    "thornlynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-5",
+   "kind": "evolution",
+   "q": "what does cindercub evolve into",
+   "status": "ok",
+   "source": "facts",
+   "text": "cindercub evolves into blazebruin.",
+   "cited": [
+    "blazebruin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-6",
+   "kind": "evolution",
+   "q": "what evolves into blazebruin",
+   "status": "ok",
+   "source": "facts",
+   "text": "cindercub evolves into blazebruin.",
+   "cited": [
+    "cindercub"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-7",
+   "kind": "evolution",
+   "q": "what does ripplet evolve into",
+   "status": "ok",
+   "source": "facts",
+   "text": "ripplet evolves into tidewhisk and reefray.",
+   "cited": [
+    "tidewhisk",
+    "reefray"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-8",
+   "kind": "evolution",
+   "q": "what evolves into tidewhisk",
+   "status": "ok",
+   "source": "facts",
+   "text": "ripplet evolves into tidewhisk.",
+   "cited": [
+    "ripplet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-9",
+   "kind": "evolution",
+   "q": "what does pebblit evolve into",
+   "status": "ok",
+   "source": "facts",
+   "text": "pebblit evolves into boulderox.",
+   "cited": [
+    "boulderox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-10",
+   "kind": "evolution",
+   "q": "what evolves into boulderox",
+   "status": "ok",
+   "source": "facts",
+   "text": "pebblit evolves into boulderox.",
+   "cited": [
+    "pebblit"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-11",
+   "kind": "evolution",
+   "q": "what does emberlarva evolve into",
+   "status": "ok",
+   "source": "facts",
+   "text": "emberlarva evolves into embermoth.",
+   "cited": [
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-12",
+   "kind": "evolution",
+   "q": "what evolves into embermoth",
+   "status": "ok",
+   "source": "facts",
+   "text": "emberlarva evolves into embermoth.",
+   "cited": [
+    "emberlarva"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-13",
+   "kind": "evolution",
+   "q": "what does breezlet evolve into",
+   "status": "ok",
+   "source": "facts",
+   "text": "breezlet evolves into galewing.",
+   "cited": [
+    "galewing"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-14",
+   "kind": "evolution",
+   "q": "what evolves into galewing",
+   "status": "ok",
+   "source": "facts",
+   "text": "breezlet evolves into galewing.",
+   "cited": [
+    "breezlet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-15",
+   "kind": "evolution",
+   "q": "what evolves into reefray",
+   "status": "ok",
+   "source": "facts",
+   "text": "ripplet evolves into reefray.",
+   "cited": [
+    "ripplet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "evolution-16",
+   "kind": "evolution",
+   "q": "creatures that evolve with an item",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures: reefray (water).",
+   "cited": [
+    "reefray"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "superlative-1",
+   "kind": "superlative",
+   "q": "the fastest creature",
+   "status": "ok",
+   "source": "facts",
+   "text": "reefray has the highest speed (95), then ripplet (94) and voltbug (94).",
+   "cited": [
+    "reefray",
+    "ripplet",
+    "voltbug"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "superlative-2",
+   "kind": "superlative",
+   "q": "strongest creature",
+   "status": "ok",
+   "source": "facts",
+   "text": "reefray has the highest attack (97), then ripplet (96) and voltbug (96).",
+   "cited": [
+    "reefray",
+    "ripplet",
+    "voltbug"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "superlative-3",
+   "kind": "superlative",
+   "q": "heaviest one",
+   "status": "ok",
+   "source": "facts",
+   "text": "aurorafly has the highest weight (1030), then voltbug (887) and petalfox (810).",
+   "cited": [
+    "aurorafly",
+    "voltbug",
+    "petalfox"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "superlative-4",
+   "kind": "superlative",
+   "q": "the tallest creature",
+   "status": "ok",
+   "source": "facts",
+   "text": "breezlet has the highest height (19), then glimmerfin (19) and embermoth (17).",
+   "cited": [
+    "breezlet",
+    "glimmerfin",
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "superlative-5",
+   "kind": "superlative",
+   "q": "toughest creature",
+   "status": "ok",
+   "source": "facts",
+   "text": "lumipuff has the highest defense (99), then crystalram (98) and breezlet (96).",
+   "cited": [
+    "lumipuff",
+    "crystalram",
+    "breezlet"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "composite-1",
+   "kind": "composite",
+   "q": "fast water creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among water types, speed at least 75: ripplet (water, speed 94); reefray (water, speed 95); glimmerfin (water/crystal, speed 76).",
+   "cited": [
+    "ripplet",
+    "reefray",
+    "glimmerfin"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "composite-2",
+   "kind": "composite",
+   "q": "strong fire creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among ember types, attack at least 75: blazebruin (ember, attack 92); embermoth (ember/air, attack 75).",
+   "cited": [
+    "blazebruin",
+    "embermoth"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "composite-3",
+   "kind": "composite",
+   "q": "fast flying creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among air types, speed at least 75: breezlet (air, speed 77); aurorafly (cloud/air, speed 85).",
+   "cited": [
+    "breezlet",
+    "aurorafly"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "composite-4",
+   "kind": "composite",
+   "q": "tough rock creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among earth types, defense at least 75: pebblit (earth, defense 84); crystalram (crystal/earth, defense 98).",
+   "cited": [
+    "pebblit",
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "composite-5",
+   "kind": "composite",
+   "q": "strong grass creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among forest types, attack at least 75: fernlynx (forest/earth, attack 84); grovelynx (forest/earth, attack 88).",
+   "cited": [
+    "fernlynx",
+    "grovelynx"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "composite-6",
+   "kind": "composite",
+   "q": "fast electric creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among spark types, speed at least 75: voltbug (spark, speed 94).",
+   "cited": [
+    "voltbug"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  },
+  {
+   "id": "composite-7",
+   "kind": "composite",
+   "q": "powerful ice creatures",
+   "status": "ok",
+   "source": "facts",
+   "text": "Creatures among crystal types, attack at least 75: glimmerfin (water/crystal, attack 78); crystalram (crystal/earth, attack 81).",
+   "cited": [
+    "glimmerfin",
+    "crystalram"
+   ],
+   "relevant_cited": true,
+   "latency_ms": null,
+   "tokens": null
+  }
+ ]
+}

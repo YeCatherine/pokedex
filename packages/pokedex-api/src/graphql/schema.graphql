@@ -29,8 +29,13 @@ type Query {
   does ripplet evolve into", misspelled names), answered by the search
   service. `q` is 1–200 characters, `first` 1–30. Fails with
   SEARCH_UNAVAILABLE or SEARCH_TIMEOUT when the service cannot answer.
+
+  `filter` is the understood filter as the person edited it: a field given
+  replaces what the question said (null or [] clears it), a field left out
+  keeps it. With `answer: true` the result also carries a one-sentence answer
+  grounded in the hits (see SearchAnswer).
   """
-  search(q: String!, first: Int = 10): SearchResult!
+  search(q: String!, first: Int = 10, filter: SearchFilterInput, answer: Boolean = false): SearchResult!
 
   """
   Find a creature by its looks ("small yellow fox"): retrieval over the visual
@@ -120,15 +125,67 @@ type DescribeAnswer {
 }
 
 
+input SearchFilterInput {
+  names: [String!]
+  "At most two types; a creature must have all of them."
+  types: [String!]
+  move: String
+  ability: String
+  minStats: [StatMinimumInput!]
+  "hp, attack, defense, special-attack, special-defense, speed, height or weight; highest first."
+  sortBy: String
+  evolvesFrom: String
+  evolvesInto: String
+  evolvesWithItem: Boolean
+}
+
+input StatMinimumInput {
+  name: String!
+  value: Int!
+}
+
 type SearchResult {
   hits: [SearchHit!]!
   "How the question was understood."
   filter: SearchFilter!
+  "How many creatures each type would give with the other filters kept, for refining."
+  facets: [TypeFacet!]!
+  "A short answer grounded in the hits, when `answer` was true and something matched."
+  answer: SearchAnswer
+  """
+  not-asked, ok, no-matches, or why the local model's answer was replaced by
+  the facts answer: ungrounded, timeout, unavailable or malformed.
+  """
+  answerStatus: String!
   "W3C trace id shared by this request's spans in the adapter and the search service."
   traceId: String!
 }
 
+type TypeFacet {
+  type: String!
+  count: Int!
+}
+
+"""
+Retrieval-augmented answer. Every creature it names is cited and was a hit,
+and every number in it comes from the cited creatures' catalogue facts or the
+question's filter: the service checks this before returning a model's answer.
+"""
+type SearchAnswer {
+  text: String!
+  cited: [String!]!
+  "facts (built from the catalogue) or model (written by the local model, then checked)."
+  source: String!
+  provider: String
+  model: String
+  inputTokens: Int!
+  outputTokens: Int!
+  latencyMs: Float!
+}
+
 type SearchHit {
+  "Catalogue id, for pictures."
+  id: Int
   name: String!
   score: Float!
   "Why it matched, in plain words."

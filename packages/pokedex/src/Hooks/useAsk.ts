@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ASK, AskQuery, DataError, describeDataError, fieldError, graphqlRequest, toDataError } from '@pokedex/core';
+import type { SearchFilterInput } from '@pokedex/core';
 import { ASK_AVAILABLE, DESKTOP, GRAPHQL_URL } from '../config';
 import { askLocal } from '../desktop/localSearch';
 
@@ -13,10 +14,13 @@ export type AskState =
 
 /**
  * Asks about `q`: the search service through pokedex-api on the web, the engine
- * built into the app on desktop. A newer question cancels the older one.
+ * built into the app on desktop. `filter` carries the person's edits to the
+ * understood filter; on the web the service also writes a grounded answer.
+ * A newer question cancels the older one.
  */
-export default function useAsk(q: string): AskState {
+export default function useAsk(q: string, filter: SearchFilterInput | null = null): AskState {
   const [state, setState] = useState<AskState>({ status: 'idle' });
+  const filterKey = JSON.stringify(filter);
   useEffect(() => {
     if (!q.trim() || !ASK_AVAILABLE) {
       setState({ status: 'idle' });
@@ -24,9 +28,10 @@ export default function useAsk(q: string): AskState {
     }
     const controller = new AbortController();
     setState({ status: 'loading' });
+    const variables = { q, first: 12, filter: filterKey === 'null' ? null : JSON.parse(filterKey), answer: true };
     const answer: Promise<AskAnswer> = DESKTOP
       ? askLocal(q, 12)
-      : graphqlRequest(GRAPHQL_URL, ASK, { q, first: 12 }, { signal: controller.signal }).then(({ data, errors }) => {
+      : graphqlRequest(GRAPHQL_URL, ASK, variables, { signal: controller.signal }).then(({ data, errors }) => {
           if (!data?.search) throw errors.length ? fieldError(errors[0]) : new DataError('malformed', 'No answer');
           return data.search;
         });
@@ -42,6 +47,6 @@ export default function useAsk(q: string): AskState {
         });
       });
     return () => controller.abort();
-  }, [q]);
+  }, [q, filterKey]);
   return state;
 }
