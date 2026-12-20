@@ -263,6 +263,31 @@ span drifts from the others. The decision is a `gateway.decide` span with the
 intent and confidence. The same numbers come
 back in the `/search` answer (`route`, `llm`).
 
+## Ops metrics
+
+`GET /metrics/summary` describes the last `METRICS_WINDOW` requests (default 500) to `/search`, `/search/stream`, `/describe` and the catalogue searches
+and streams, from a ring buffer in this process (`metrics.py`):
+
+- `latency_ms`: p50 and p95 (nearest rank) of each stage: `retrieval`,
+  `first_token` (streams: request start to the first draft piece), `answer`
+  and `total`, each with its sample `count`.
+- `requests`: the total and the count by route.
+- `answers`: by writer (`model` or `facts`) and by status; `fallback_rate`
+  is the share of answers where a model was asked but the facts answer was
+  served (ungrounded, timeout, unavailable, malformed); `grounded_rate` is
+  the share of checked model answers that passed the check.
+- `errors`: failed model calls (`model_timeout`, …) and requests that
+  raised (`internal`), with the rate over all requests.
+- `tokens` and `cost_usd`: totals and per request. Tokens of a model answer
+  that failed the grounding check are counted: they were paid for. Local
+  models cost $0; a hosted model without a published price is counted in
+  `unpriced_requests`, never guessed.
+
+Nothing personal is kept: no question text, hits or answer text, only the
+question's length. Rates are `null` (not 0) while nothing was measured. The
+window is per process and starts empty on restart; for history, export the
+traces below.
+
 ## Tracing
 
 OpenTelemetry spans for the request and each stage (`search.parse`,

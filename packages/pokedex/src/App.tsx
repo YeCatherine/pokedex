@@ -12,7 +12,8 @@ import AskPage from './Components/Pages/AskPage';
 import DescribePage from './features/describe/DescribePage';
 import NearbyPage from './features/nearby/NearbyPage';
 import CataloguePage from './features/catalogue/CataloguePage';
-import { DROPS_AVAILABLE } from './config';
+import OpsPage from './features/ops/OpsPage';
+import { DROPS_AVAILABLE, OPS_AVAILABLE } from './config';
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
         <Route path="/describe" element={<DescribePage />} />
         {DROPS_AVAILABLE && <Route path="/nearby" element={<NearbyPage />} />}
         <Route path="/data" element={<CataloguePage />} />
+        {OPS_AVAILABLE && <Route path="/ops" element={<OpsPage />} />}
         <Route path="/collection" element={<CollectionPage />} />
         <Route path="/compare" element={<ComparePage />} />
         <Route path="/pokemon/:name" element={<PokemonPage />} />

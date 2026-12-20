@@ -15,6 +15,8 @@ import { SearchStreamController } from './search/search-stream.controller';
 import { ReadinessService } from './health/readiness';
 import { CatalogueClient } from './catalogues/catalogue.client';
 import { CataloguesController } from './catalogues/catalogues.controller';
+import { OpsMetrics } from './ops/ops-metrics';
+import { OpsController } from './ops/ops.controller';
 
 @Module({})
 export class AppModule {
@@ -30,11 +32,12 @@ export class AppModule {
           generateKey: (_context, tracker, name) => `${name}:${tracker}`
         })
       ],
-      controllers: [PokedexController, GraphQLController, HealthController, SearchStreamController, CataloguesController],
+      controllers: [PokedexController, GraphQLController, HealthController, SearchStreamController, CataloguesController, OpsController],
       providers: [
         { provide: API_CONFIG, useValue: config },
         { provide: UPSTREAM_HTTP, useValue: http },
         { provide: SEARCH_FETCH, useValue: searchFetch },
+        { provide: OpsMetrics, useValue: new OpsMetrics() },
         PokeApiClient,
         SearchClient,
         CatalogueClient,

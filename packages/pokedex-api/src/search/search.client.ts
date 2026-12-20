@@ -1,8 +1,9 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { GraphQLError } from 'graphql';
 import type { ReadableStream } from 'stream/web';
 import { TextDecoder } from 'util';
 import type { ApiConfig } from '../config';
+import { OpsMetrics } from '../ops/ops-metrics';
 import { API_CONFIG } from '../tokens';
 import { childOf } from './trace-context';
 
@@ -118,7 +119,8 @@ export type Json = Record<string, any>;
 export class SearchClient {
   constructor(
     @Inject(API_CONFIG) private readonly config: ApiConfig,
-    @Inject(SEARCH_FETCH) private readonly fetchFn: FetchLike
+    @Inject(SEARCH_FETCH) private readonly fetchFn: FetchLike,
+    @Optional() private readonly metrics: OpsMetrics = new OpsMetrics()
   ) {}
 
   /** POSTs to the search service as a child span of the caller; throws SEARCH_* GraphQL errors. */
@@ -139,13 +141,17 @@ export class SearchClient {
       status = res.status;
       body = (await res.json()) as Json;
     } catch {
+      this.metrics.searchFailure(controller.signal.aborted ? 'timeout' : 'unavailable');
       throw controller.signal.aborted
         ? unavailable(`Search did not answer within ${this.config.searchTimeoutMs}ms`, 'SEARCH_TIMEOUT')
         : unavailable('Search is unreachable');
     } finally {
       clearTimeout(timer);
     }
-    if (status !== 200 || !Array.isArray(body?.hits)) throw unavailable(`Search answered ${status}`);
+    if (status !== 200 || !Array.isArray(body?.hits)) {
+      this.metrics.searchFailure('unavailable');
+      throw unavailable(`Search answered ${status}`);
+    }
     return { body, traceId: typeof body.trace_id === 'string' ? body.trace_id : trace.traceId };
   }
 
@@ -247,6 +253,9 @@ export class SearchClient {
           signal: controller.signal
         });
       } catch {
+        // The browser leaving aborts too: that is neither a timeout nor an outage.
+        if (timedOut) this.metrics.searchFailure('timeout');
+        else if (!controller.signal.aborted) this.metrics.searchFailure('unavailable');
         throw timedOut
           ? unavailable(`Search did not answer within ${this.config.searchTimeoutMs}ms`, 'SEARCH_TIMEOUT')
           : unavailable('Search is unreachable');
@@ -256,7 +265,10 @@ export class SearchClient {
         const error = options.rejected(res.status, body);
         if (error) throw error;
       }
-      if (res.status !== 200 || !res.body) throw unavailable(`Search answered ${res.status}`);
+      if (res.status !== 200 || !res.body) {
+        this.metrics.searchFailure('unavailable');
+        throw unavailable(`Search answered ${res.status}`);
+      }
       try {
         for await (const { event, data } of readEvents(res.body, idle)) {
           if (event === 'hits') {
@@ -269,7 +281,10 @@ export class SearchClient {
           }
         }
       } catch (err) {
-        if (timedOut) throw unavailable(`Search did not answer within ${limit()}ms`, 'SEARCH_TIMEOUT');
+        if (timedOut) {
+          this.metrics.searchFailure('timeout');
+          throw unavailable(`Search did not answer within ${limit()}ms`, 'SEARCH_TIMEOUT');
+        }
         throw err;
       }
     } finally {

@@ -1,5 +1,6 @@
-import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import type { ApiConfig } from '../config';
+import { OpsMetrics } from '../ops/ops-metrics';
 import { API_CONFIG } from '../tokens';
 import { FetchLike, Json, SEARCH_FETCH, SearchAnswerText, SearchClient, toAnswerText, unavailable } from '../search/search.client';
 import { childOf } from '../search/trace-context';
@@ -158,7 +159,8 @@ export class CatalogueClient {
   constructor(
     @Inject(API_CONFIG) private readonly config: ApiConfig,
     @Inject(SEARCH_FETCH) private readonly fetchFn: FetchLike,
-    private readonly search: SearchClient
+    private readonly search: SearchClient,
+    @Optional() private readonly metrics: OpsMetrics = new OpsMetrics()
   ) {}
 
   private async call(method: 'GET' | 'POST', path: string, payload: unknown, incomingTraceparent: unknown, timeoutMs: number): Promise<{ body: Json; traceId: string }> {
@@ -178,12 +180,16 @@ export class CatalogueClient {
       status = res.status;
       body = (await res.json()) as Json;
     } catch {
+      this.metrics.searchFailure(controller.signal.aborted ? 'timeout' : 'unavailable');
       throw down(new Error(controller.signal.aborted ? `Search did not answer within ${timeoutMs}ms` : 'Search is unreachable'));
     } finally {
       clearTimeout(timer);
     }
     if (status === 200 || status === 201) return { body, traceId: typeof body?.trace_id === 'string' ? body.trace_id : trace.traceId };
-    throw refused(status, body) ?? down(new Error(`Search answered ${status}`));
+    const refusal = refused(status, body);
+    if (refusal) throw refusal;
+    this.metrics.searchFailure('unavailable');
+    throw down(new Error(`Search answered ${status}`));
   }
 
   async upload(upload: CatalogueUpload, incomingTraceparent?: unknown): Promise<CatalogueInfo> {

@@ -88,6 +88,26 @@ are; an unreachable service is a 503. Column names are the customer's own
 and are never camel-cased. Uploads wait up to `CATALOGUE_TIMEOUT_MS`
 (15 s); searches and streams use the search timeouts.
 
+## Ops summary
+
+`GET /ops/summary` is what the web app's Ops page reads: is the AI working,
+how fast, how often it falls back to the facts answer and what it costs.
+
+- `api`: this process's own numbers since it started: requests by route
+  (`rest`, `graphql`, `search`, `catalogues`) and status class, the
+  cache hit rate of upstream reads, rate-limit rejections (429), upstream
+  failures by kind (a 404 is an answer, not a failure), search timeouts and
+  unreachable search, and p50/p95 latency of the newest 500 requests, all
+  and by route. `/health` and `/ops` themselves are not counted.
+- `search`: the search service's `GET /metrics/summary` (latency per
+  stage, fallback, grounded and error rates, tokens, cost per request) in
+  camelCase, with `status` `ok`, `not-configured` or `unavailable`.
+  The API's own numbers are returned either way; the service gets 1 s.
+
+Aggregates only (no paths with names, questions or client addresses),
+`Cache-Control: no-store`, and not rate limited, so an open Ops page never
+uses up a client's budget (`test/ops.spec.ts`).
+
 ## Behaviour
 
 - **Input:** names are lower-cased and must match `[a-z0-9-]{1,64}`. Anything else gets a 400 before any upstream call is made.

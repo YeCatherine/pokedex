@@ -16,7 +16,7 @@ stats, abilities, evolution, moves) taken from the catalogue. Two writers:
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Literal
 
@@ -181,6 +181,10 @@ def grounded(
     )
 
 
+#: Told of every model call that returned, grounded or not: (provider, model, input, output tokens).
+UsageHook = Callable[[str, str, int, int], None]
+
+
 class GroundedAnswering:
     """Facts answer, optional model answer, grounding check and streaming, for any catalogue.
 
@@ -200,8 +204,14 @@ class GroundedAnswering:
     def _hits(self, top: list) -> list[DescribeHit]:
         raise NotImplementedError
 
-    def answer(self, question: str, result) -> tuple[SearchAnswerText | None, str]:
-        """The answer and its status: ok, no-matches, or why the model answer was not used."""
+    def answer(
+        self, question: str, result, on_usage: UsageHook | None = None
+    ) -> tuple[SearchAnswerText | None, str]:
+        """The answer and its status: ok, no-matches, or why the model answer was not used.
+
+        `on_usage` hears the tokens of a model call even when its answer is
+        then replaced by the facts, so an ungrounded answer's cost is still counted.
+        """
         top, fallback = self._prepare(result)
         if top is None:
             return None, "no-matches"
@@ -222,6 +232,8 @@ class GroundedAnswering:
                 output_tokens=tout,
                 latency_ms=ms,
             )
+            if on_usage is not None:
+                on_usage(self.model.provider, self.model.model, tin, tout)
             cited, ok = self._checked(result, top, text, cited)
             if not ok:
                 span.set_attribute("search.answer_status", "ungrounded")
@@ -242,7 +254,9 @@ class GroundedAnswering:
             latency_ms=ms,
         )
 
-    def stream(self, question: str, result, context: Context | None = None) -> Iterator[tuple[str, dict]]:
+    def stream(
+        self, question: str, result, context: Context | None = None, on_usage: UsageHook | None = None
+    ) -> Iterator[tuple[str, dict]]:
         """("delta", {"text"}) as the model writes, then one ("final", {"answer", "answer_status"}).
 
         The deltas are a draft. The final answer is the checked one: the model's
@@ -290,6 +304,8 @@ class GroundedAnswering:
                 latency_ms=done.latency_ms,
             )
             span.set_attribute("pokedex.llm.ttft_ms", done.ttft_ms)
+            if on_usage is not None:
+                on_usage(self.model.provider, self.model.model, done.input_tokens, done.output_tokens)
             cited, ok = self._checked(result, top, done.text, done.cited)
             if not ok:
                 span.set_attribute("search.answer_status", "ungrounded")

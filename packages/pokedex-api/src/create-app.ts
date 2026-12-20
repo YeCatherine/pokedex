@@ -6,6 +6,7 @@ import { ApiConfig } from './config';
 import { UpstreamHttp } from './upstream/upstream-http';
 import type { FetchLike } from './search/search.client';
 import { catalogueBody } from './catalogues/upload-body';
+import { OpsMetrics, routeOf } from './ops/ops-metrics';
 
 export async function createApp(config: ApiConfig, http?: UpstreamHttp, searchFetch?: FetchLike): Promise<INestApplication> {
   const app = await NestFactory.create(AppModule.forRoot(config, http, searchFetch), {
@@ -15,6 +16,23 @@ export async function createApp(config: ApiConfig, http?: UpstreamHttp, searchFe
     // GET for the REST routes, POST (with a JSON body, so a preflight) for /graphql.
     app.enableCors({ origin: config.corsOrigins, methods: ['GET', 'POST'], allowedHeaders: ['content-type', 'traceparent'], maxAge: 600 });
   }
+  // Every counted request, when its response ends (streams included), for GET /ops/summary.
+  const metrics = app.get(OpsMetrics);
+  app.use((req: { path: string }, res: { statusCode: number; on(event: string, fn: () => void): void }, next: () => void) => {
+    const route = routeOf(req.path);
+    if (route) {
+      const started = process.hrtime.bigint();
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        metrics.request(route, res.statusCode, Number(process.hrtime.bigint() - started) / 1e6);
+      };
+      res.on('finish', finish);
+      res.on('close', finish);
+    }
+    next();
+  });
   // Uploads carry a whole file: their own body limit, after CORS so a 413 is readable in the browser.
   app.use('/catalogues', catalogueBody(2 * config.catalogueMaxBytes + 64_000));
   return app;

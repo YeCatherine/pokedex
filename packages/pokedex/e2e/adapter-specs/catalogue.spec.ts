@@ -108,15 +108,17 @@ test('a mapping without a name column is refused on the page', async ({ page, tr
   expect(traffic.adapter.filter((r) => r === 'POST /catalogues').length).toBe(uploads);
 });
 
-test('every section, Your data included, can be reached in the bottom bar on a phone', async ({ page }, info) => {
+test('every section, Your data and Ops included, can be reached in the bottom bar on a phone', async ({
+  page
+}, info) => {
   test.skip(info.project.name !== 'mobile-chromium', 'the bottom bar is the phone layout');
   await page.goto('data');
   const bar = page.getByRole('navigation', { name: 'Sections' });
   const links = bar.getByRole('link');
-  await expect(links).toHaveText(['Explore', 'Ask', 'Describe', 'Nearby', 'Collection', 'Compare', 'Your data']);
+  await expect(links).toHaveText(['Explore', 'Ask', 'Describe', 'Nearby', 'Collection', 'Compare', 'Your data', 'Ops']);
   // Tab along the bar: each tab scrolls into view as it takes focus.
   await links.first().focus();
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 8; i++) {
     if (i > 0) await page.keyboard.press('Tab');
     await expect(links.nth(i)).toBeFocused();
     await expect(links.nth(i)).toBeInViewport({ ratio: 0.9 });

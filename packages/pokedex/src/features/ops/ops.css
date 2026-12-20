@@ -1,0 +1,172 @@
+.ops-intro {
+  max-width: 65ch;
+}
+
+.ops-muted {
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+.ops-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forma-space-2) var(--forma-space-3);
+  margin-block: var(--forma-space-4);
+}
+
+.ops-toolbar__note {
+  margin: 0;
+}
+
+.ops-toolbar [aria-pressed='true'] {
+  border-color: var(--forma-color-accent);
+  background: var(--forma-color-accent-subtle);
+}
+
+.ops-health {
+  display: flex;
+  align-items: center;
+  gap: var(--forma-space-2);
+  padding: var(--forma-space-3) var(--forma-space-4);
+  border: 1px solid var(--forma-color-border);
+  border-inline-start-width: 4px;
+  border-radius: var(--forma-radius-control);
+  background: var(--forma-color-surface);
+  color: var(--forma-color-text);
+}
+
+.ops-health[data-tone='ok'] {
+  border-inline-start-color: var(--forma-color-success);
+}
+.ops-health[data-tone='ok'] .ops-health__icon {
+  color: var(--forma-color-success);
+}
+.ops-health[data-tone='warning'] {
+  border-inline-start-color: var(--forma-color-warning);
+}
+.ops-health[data-tone='warning'] .ops-health__icon {
+  color: var(--forma-color-warning);
+}
+.ops-health[data-tone='critical'] {
+  border-inline-start-color: var(--forma-color-danger);
+}
+.ops-health[data-tone='critical'] .ops-health__icon {
+  color: var(--forma-color-danger);
+}
+.ops-health[data-tone='neutral'] .ops-health__icon {
+  color: var(--forma-color-text-muted);
+}
+
+.ops-health__icon {
+  flex: none;
+}
+
+.ops-section {
+  margin-block: var(--forma-space-6);
+}
+
+.ops-section h2 {
+  font-size: var(--forma-font-size-lg);
+  margin-block-end: var(--forma-space-3);
+}
+
+.ops-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--forma-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ops-tile {
+  display: grid;
+  gap: var(--forma-space-1);
+  align-content: start;
+}
+
+.ops-tile p {
+  margin: 0;
+}
+
+.ops-tile__label {
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+  font-weight: var(--forma-font-weight-medium);
+}
+
+.ops-tile__value {
+  color: var(--forma-color-text);
+  font-size: var(--forma-font-size-xl);
+  font-weight: var(--forma-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--forma-font-line-height-tight);
+}
+
+.ops-tile__value--none {
+  font-size: var(--forma-font-size-md);
+  font-weight: var(--forma-font-weight-medium);
+}
+
+.ops-tile__detail {
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+.ops-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 0 var(--forma-space-6);
+}
+
+.ops-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ops-table-wrap:focus-visible {
+  outline: 2px solid var(--forma-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.ops-table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 48rem;
+  font-size: var(--forma-font-size-sm);
+}
+
+.ops-table th,
+.ops-table td {
+  padding: var(--forma-space-2);
+  border-bottom: 1px solid var(--forma-color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.ops-table thead th {
+  color: var(--forma-color-text-muted);
+  font-weight: var(--forma-font-weight-semibold);
+}
+
+.ops-table tbody th {
+  font-weight: var(--forma-font-weight-regular);
+}
+
+.ops-table .ops-num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ops-loading {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--forma-space-3);
+}
+
+.ops-window {
+  max-width: 75ch;
+  margin-block-start: var(--forma-space-6);
+}

@@ -37,6 +37,12 @@ export const DataIcon = () => (
   </Icon>
 );
 
+export const OpsIcon = () => (
+  <Icon>
+    <path d="M3 12h4l2.5-6 5 12 2.5-6h4" />
+  </Icon>
+);
+
 export const NearbyIcon = () => (
   <Icon>
     <path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z" />

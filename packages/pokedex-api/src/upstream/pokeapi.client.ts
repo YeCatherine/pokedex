@@ -1,7 +1,8 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { API_CONFIG } from '../tokens';
 import type { ApiConfig } from '../config';
 import { WindowBudget } from '../budget';
+import { OpsMetrics } from '../ops/ops-metrics';
 import { TtlCache } from './ttl-cache';
 import { isValidResource, Resource } from './validators';
 import { UPSTREAM_HTTP, UpstreamHttp, UpstreamResponse, UpstreamTimeoutError } from './upstream-http';
@@ -56,7 +57,8 @@ export class PokeApiClient {
 
   constructor(
     @Inject(API_CONFIG) private readonly config: ApiConfig,
-    @Inject(UPSTREAM_HTTP) private readonly http: UpstreamHttp
+    @Inject(UPSTREAM_HTTP) private readonly http: UpstreamHttp,
+    @Optional() private readonly metrics: OpsMetrics = new OpsMetrics()
   ) {
     this.cache = new TtlCache(config.cacheTtlMs, config.cacheMaxEntries, Date.now, config.cacheStaleIfErrorMs);
     this.notFound = new TtlCache(config.notFoundTtlMs, Math.max(config.cacheMaxEntries, 1), () => Date.now());
@@ -71,15 +73,27 @@ export class PokeApiClient {
   /** Like fetch, but says whether the body is a stale copy and how old it is. */
   async read(resource: Resource, path: string): Promise<UpstreamRead> {
     const cached = this.cache.get(path);
-    if (cached !== undefined) return { data: cached, stale: false };
-    if (this.notFound.get(path)) throw new UpstreamError('not_found', `No ${resource} at ${path}`);
+    if (cached !== undefined) {
+      this.metrics.cache('hit');
+      return { data: cached, stale: false };
+    }
+    if (this.notFound.get(path)) {
+      this.metrics.cache('hit');
+      throw new UpstreamError('not_found', `No ${resource} at ${path}`);
+    }
 
     const copy = this.cache.getStaleEntry(path);
-    const asStale = (): UpstreamRead => ({ data: copy!.value, stale: true, ageSeconds: Math.floor(copy!.ageMs / 1000) });
+    const asStale = (): UpstreamRead => {
+      this.metrics.cache('stale');
+      return { data: copy!.value, stale: true, ageSeconds: Math.floor(copy!.ageMs / 1000) };
+    };
     if (copy && (this.failedUntil.get(path) ?? 0) > Date.now()) return asStale();
 
     const refresh = this.refresh(resource, path);
-    if (!copy) return { data: await refresh, stale: false };
+    if (!copy) {
+      this.metrics.cache('miss');
+      return { data: await refresh, stale: false };
+    }
 
     let timer: NodeJS.Timeout | undefined;
     const slow = new Promise<'slow'>((resolve) => {
@@ -91,6 +105,7 @@ export class PokeApiClient {
         refresh.catch(() => undefined); // finishes in the background; its outcome lands in the cache
         return asStale();
       }
+      this.metrics.cache('miss');
       return { data: winner, stale: false };
     } catch (error) {
       if (isOutage(error)) return asStale();
@@ -111,6 +126,7 @@ export class PokeApiClient {
           return data;
         },
         (error: unknown) => {
+          if (error instanceof UpstreamError) this.metrics.upstreamError(error.kind);
           // Only paths with a copy to fall back on back off, which also bounds the map by the cache size.
           if (isOutage(error) && this.config.failureBackoffMs > 0 && this.cache.getStale(path) !== undefined) {
             this.failedUntil.set(path, Date.now() + this.config.failureBackoffMs);

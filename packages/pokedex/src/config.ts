@@ -50,6 +50,9 @@ export const DROPS_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL) && impo
 /** Your data (bring your own catalogue): web builds with the API, which relays uploads to the search service. */
 export const CATALOGUE_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL);
 
+/** Ops (latency, fallbacks, errors, cost): web builds with the API, which serves GET /ops/summary. */
+export const OPS_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL);
+
 /** Whether Ask can answer: through the API on the web, built in on desktop. */
 export const ASK_AVAILABLE: boolean = DESKTOP || Boolean(GRAPHQL_URL);
 

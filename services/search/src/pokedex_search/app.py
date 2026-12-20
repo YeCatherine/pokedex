@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import time
 from collections.abc import Iterator
 from typing import Literal
 
@@ -15,6 +17,7 @@ from pydantic import BaseModel, Field
 
 from . import answer as answers
 from . import corpus, describe, tracing
+from . import metrics as metrics_
 from .catalogues import answer as catalogue_answers
 from .catalogues.index import CatalogueResult
 from .catalogues.load import MAX_BYTES, MAX_COLUMNS, MAX_ERRORS_LISTED, MAX_ROWS, CatalogueFileError, RowError
@@ -194,12 +197,70 @@ def _sse(kind: str, payload: dict) -> str:
     return f"event: {kind}\ndata: {json.dumps(payload, separators=(',', ':'))}\n\n"
 
 
+#: The recorded routes by path, for a request that raised before it was recorded.
+_ROUTES = (
+    (re.compile(r"^/search$"), "search"),
+    (re.compile(r"^/search/stream$"), "stream"),
+    (re.compile(r"^/describe$"), "describe"),
+    (re.compile(r"^/catalogues/[^/]+/search$"), "catalogue_search"),
+    (re.compile(r"^/catalogues/[^/]+/search/stream$"), "catalogue_stream"),
+)
+
+
+def _route_of(method: str, path: str) -> str | None:
+    if method != "POST":
+        return None
+    return next((name for pattern, name in _ROUTES if pattern.match(path)), None)
+
+
+def _since(start: float) -> float:
+    return round((time.perf_counter() - start) * 1000, 2)
+
+
+def metrics_from_env() -> metrics_.MetricsRecorder:
+    """METRICS_WINDOW: how many recent requests GET /metrics/summary describes (default 500)."""
+    raw = os.environ.get("METRICS_WINDOW", "").strip()
+    return metrics_.MetricsRecorder(capacity=int(raw) if raw else metrics_.DEFAULT_CAPACITY)
+
+
+def _recorded_events(
+    recorder: metrics_.MetricsRecorder,
+    rec: metrics_.Record,
+    started: float,
+    head: dict,
+    stream: Iterator[tuple[str, dict]],
+    model,
+) -> Iterator[str]:
+    """Server-sent events of an answer stream, recorded once when the stream ends (or is stopped)."""
+    status, answer = "stopped", None
+    try:
+        yield _sse("hits", head)
+        for kind, payload in stream:
+            if kind == "delta" and "first_token" not in rec.stages_ms:
+                rec.stages_ms["first_token"] = _since(started)
+            if kind == "final":
+                status = payload["answer_status"]
+                answer = (
+                    answers.SearchAnswerText.model_validate(payload["answer"]) if payload["answer"] else None
+                )
+            yield _sse(kind, payload)
+    except Exception:
+        rec.error = rec.error or "internal"
+        raise
+    finally:
+        metrics_.note_answer(rec, answer, status, model)
+        rec.stages_ms["answer"] = round(_since(started) - rec.stages_ms.get("retrieval", 0.0), 2)
+        rec.stages_ms["total"] = _since(started)
+        recorder.record(rec)
+
+
 def create_app(
     searcher: Searcher | None = None,
     describer: describe.Describer | None = None,
     answerer: answers.SearchAnswerer | None = None,
     catalogues: CatalogueStore | None = None,
     catalogue_model: describe.Answerer | None = None,
+    metrics: metrics_.MetricsRecorder | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Pokédex search", version="0.1.0")
     # SEARCH_EMBEDDER: hashing (default), ollama:<model>, llamacpp:<model> or vllm:<model>.
@@ -220,6 +281,28 @@ def create_app(
         embedder=lambda: embedder_from_spec(os.environ.get("SEARCH_EMBEDDER", ""))
     )
     catalogue_writer_model = catalogue_model if catalogue_model is not None else catalogue_model_from_env()
+    recorder = metrics or metrics_from_env()
+    app.state.metrics = recorder
+
+    def finish(rec: metrics_.Record, started: float) -> None:
+        rec.stages_ms["total"] = _since(started)
+        recorder.record(rec)
+
+    @app.middleware("http")
+    async def count_failures(request: Request, call_next):
+        """A request that raised is still counted, as an error, on the routes the summary describes."""
+        try:
+            return await call_next(request)
+        except Exception:
+            route = _route_of(request.method, request.url.path)
+            if route:
+                recorder.record(metrics_.Record(route=route, at=recorder.clock(), error="internal"))
+            raise
+
+    @app.get("/metrics/summary")
+    def metrics_summary() -> JSONResponse:
+        """p50/p95 per stage, request counts, fallback and error rates, tokens and cost, over the window."""
+        return JSONResponse(recorder.summary(), headers={"cache-control": "no-store"})
 
     @app.get("/health")
     def health() -> dict[str, str | int]:
@@ -228,18 +311,24 @@ def create_app(
     @app.post("/search", response_model=SearchResponse)
     def search(body: SearchRequest, request: Request) -> SearchResponse:
         context = propagator.extract(carrier=dict(request.headers))
+        started, rec = time.perf_counter(), recorder.start("search", len(body.q))
         with tracer.start_as_current_span("search", context=context) as span:
             span.set_attribute("search.query_length", len(body.q))
             refine = _cleared(body.filter.model_dump(exclude_unset=True)) if body.filter else None
             result = engine.search(body.q, body.k, refine=refine)
+            rec.stages_ms["retrieval"] = _since(started)
             span.set_attribute("search.hits", len(result.hits))
             span.set_attribute("search.structured", result.parsed.structured())
             span.set_attribute("search.refined", bool(refine))
             text, status = (None, "not-asked")
             if body.answer:
-                text, status = writer.answer(body.q, result)
+                answer_started = time.perf_counter()
+                text, status = writer.answer(body.q, result, on_usage=metrics_.usage_hook(rec))
+                rec.stages_ms["answer"] = _since(answer_started)
                 span.set_attribute("search.answer_status", status)
+            metrics_.note_answer(rec, text, status, writer.model, llm=result.llm)
             trace_id = format(span.get_span_context().trace_id, "032x")
+        finish(rec, started)
         return SearchResponse(**result.model_dump(), trace_id=trace_id, answer=text, answer_status=status)
 
     @app.post("/search/stream")
@@ -251,24 +340,31 @@ def create_app(
         generator, which closes the request to the model server.
         """
         context = propagator.extract(carrier=dict(request.headers))
+        started, rec = time.perf_counter(), recorder.start("stream", len(body.q))
         with tracer.start_as_current_span("search", context=context) as span:
             span.set_attribute("search.query_length", len(body.q))
             span.set_attribute("search.streamed", True)
             refine = _cleared(body.filter.model_dump(exclude_unset=True)) if body.filter else None
             result = engine.search(body.q, body.k, refine=refine)
+            rec.stages_ms["retrieval"] = _since(started)
+            if result.llm is not None:
+                metrics_.note_llm(rec, result.llm)
             span.set_attribute("search.hits", len(result.hits))
             span.set_attribute("search.refined", bool(refine))
             trace_id = format(span.get_span_context().trace_id, "032x")
             parent = trace.set_span_in_context(span)
         head = SearchResponse(**result.model_dump(), trace_id=trace_id, answer_status="pending")
-
-        def events() -> Iterator[str]:
-            yield _sse("hits", head.model_dump(mode="json"))
-            for kind, payload in writer.stream(body.q, result, context=parent):
-                yield _sse(kind, payload)
+        events = _recorded_events(
+            recorder,
+            rec,
+            started,
+            head.model_dump(mode="json"),
+            writer.stream(body.q, result, context=parent, on_usage=metrics_.usage_hook(rec)),
+            writer.model,
+        )
 
         return StreamingResponse(
-            events(),
+            events,
             media_type="text/event-stream",
             headers={"cache-control": "no-store", "x-accel-buffering": "no"},
         )
@@ -276,12 +372,15 @@ def create_app(
     @app.post("/describe", response_model=DescribeResponse)
     def describe_it(body: DescribeRequest, request: Request) -> DescribeResponse:
         context = propagator.extract(carrier=dict(request.headers))
+        started, rec = time.perf_counter(), recorder.start("describe", len(body.q))
         with tracer.start_as_current_span("describe", context=context) as span:
             span.set_attribute("describe.query_length", len(body.q))
             result = looks.describe(body.q, body.k, body.answer)
             span.set_attribute("describe.hits", len(result.hits))
             span.set_attribute("describe.answer_status", result.answer_status)
+            metrics_.note_answer(rec, result.answer, result.answer_status, looks.answerer)
             trace_id = format(span.get_span_context().trace_id, "032x")
+        finish(rec, started)
         return DescribeResponse(**result.model_dump(), trace_id=trace_id)
 
     @app.middleware("http")
@@ -319,12 +418,15 @@ def create_app(
         if held is None:
             return None, None, None
         context = propagator.extract(carrier=dict(request.headers))
+        started = time.perf_counter()
+        rec = recorder.start("catalogue_stream" if streamed else "catalogue_search", len(body.q))
         with tracer.start_as_current_span("catalogue.search", context=context) as span:
             span.set_attribute("search.query_length", len(body.q))
             span.set_attribute("catalogue.id", held.id)
             span.set_attribute("catalogue.items", len(held.index.items))
             span.set_attribute("search.streamed", streamed)
             result = held.index.search(body.q, body.k)
+            rec.stages_ms["retrieval"] = _since(started)
             span.set_attribute("search.hits", len(result.hits))
             span.set_attribute("search.structured", result.parsed.structured())
             trace_id = format(span.get_span_context().trace_id, "032x")
@@ -332,8 +434,14 @@ def create_app(
             writer = catalogue_answers.CatalogueAnswerer(held.index, model=catalogue_writer_model)
             text, status = (None, "not-asked")
             if body.answer and not streamed:
-                text, status = writer.answer(body.q, result)
+                answer_started = time.perf_counter()
+                text, status = writer.answer(body.q, result, on_usage=metrics_.usage_hook(rec))
+                rec.stages_ms["answer"] = _since(answer_started)
                 span.set_attribute("search.answer_status", status)
+            if not streamed:
+                metrics_.note_answer(rec, text, status, writer.model)
+        if not streamed:
+            finish(rec, started)
         head = CatalogueSearchResponse(
             **result.model_dump(),
             catalogue_id=held.id,
@@ -341,7 +449,7 @@ def create_app(
             answer=text,
             answer_status="pending" if streamed else status,
         )
-        return head, (writer, result), parent
+        return head, (writer, result, rec, started), parent
 
     @app.post("/catalogues/{catalogue_id}/search", response_model=CatalogueSearchResponse)
     def catalogue_search(catalogue_id: str, body: CatalogueSearchRequest, request: Request):
@@ -356,15 +464,18 @@ def create_app(
         head, work, parent = _catalogue_search(catalogue_id, body, request, streamed=True)
         if head is None:
             return _problem(404, "not_found", "No catalogue with this id here. Upload the file again.")
-        writer, result = work
-
-        def events() -> Iterator[str]:
-            yield _sse("hits", head.model_dump(mode="json"))
-            for kind, payload in writer.stream(body.q, result, context=parent):
-                yield _sse(kind, payload)
+        writer, result, rec, started = work
+        events = _recorded_events(
+            recorder,
+            rec,
+            started,
+            head.model_dump(mode="json"),
+            writer.stream(body.q, result, context=parent, on_usage=metrics_.usage_hook(rec)),
+            writer.model,
+        )
 
         return StreamingResponse(
-            events(),
+            events,
             media_type="text/event-stream",
             headers={"cache-control": "no-store", "x-accel-buffering": "no"},
         )

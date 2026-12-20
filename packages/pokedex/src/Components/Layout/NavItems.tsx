@@ -1,7 +1,16 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { ASK_AVAILABLE, CATALOGUE_AVAILABLE, DROPS_AVAILABLE } from '../../config';
-import { AskIcon, CollectionIcon, CompareIcon, DataIcon, DescribeIcon, ExploreIcon, NearbyIcon } from './icons';
+import { ASK_AVAILABLE, CATALOGUE_AVAILABLE, DROPS_AVAILABLE, OPS_AVAILABLE } from '../../config';
+import {
+  AskIcon,
+  CollectionIcon,
+  CompareIcon,
+  DataIcon,
+  DescribeIcon,
+  ExploreIcon,
+  NearbyIcon,
+  OpsIcon
+} from './icons';
 
 /** The app's sections, shared by the header and the mobile bottom bar. Ask needs the API adapter. */
 export const SECTIONS = [
@@ -11,7 +20,8 @@ export const SECTIONS = [
   ...(DROPS_AVAILABLE ? [{ to: '/nearby', label: 'Nearby', icon: <NearbyIcon />, end: false }] : []),
   { to: '/collection', label: 'Collection', icon: <CollectionIcon />, end: false },
   { to: '/compare', label: 'Compare', icon: <CompareIcon />, end: false },
-  ...(CATALOGUE_AVAILABLE ? [{ to: '/data', label: 'Your data', icon: <DataIcon />, end: false }] : [])
+  ...(CATALOGUE_AVAILABLE ? [{ to: '/data', label: 'Your data', icon: <DataIcon />, end: false }] : []),
+  ...(OPS_AVAILABLE ? [{ to: '/ops', label: 'Ops', icon: <OpsIcon />, end: false }] : [])
 ];
 
 const NavItems: React.FC<{ className: string; withIcons?: boolean }> = ({ className, withIcons = false }) => (

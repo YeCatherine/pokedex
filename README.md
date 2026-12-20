@@ -229,6 +229,49 @@ The native app has the same list ("Drops nearby" on the home screen): location i
 - One commit in the history (`8594172`) does not build on its own: a file move
   was split across two commits.
 
+## Ops
+
+![The Ops page after nine questions answered by a local model](docs/demo/ops.png)
+
+The Ops page (`/pokedex/ops`, web builds with the API) is the view to hand a
+customer: is the AI answering, how fast, how often its answer was replaced by
+the facts, and what it costs. It reads `GET /ops/summary` from pokedex-api,
+which merges the API's own counters (requests by route and status, cache hit
+rate, rate-limit rejections, upstream errors, search timeouts, latency
+percentiles) with the search service's `GET /metrics/summary` (p50 and p95
+per stage: retrieval, first words, writing the answer, whole request;
+fallback, grounded and error rates; tokens and cost per request; models).
+Both keep a bounded window in memory and store no questions or answers, only
+their lengths. Values are text with units, the detail is in tables, and the
+status is a word and an icon, not a colour. Auto-refresh (5 s) pauses while
+the tab is hidden and starts off under reduced motion. Dark theme:
+[docs/demo/ops-dark.png](docs/demo/ops-dark.png).
+
+Measured once on this Mac (2026-12-20), the fixture app and pokedex-api in
+front of services/search with `SEARCH_ANSWER_LLM=ollama:qwen3:1.7b`: 8 Ask
+questions, then two on the sample shop in Your data (the script opened Ops
+before the second finished, so the search window holds one). Load average 18.40 before the run and
+68.40 after it (1-minute), so the latencies are pessimistic.
+
+| What | Value |
+| --- | --- |
+| Search requests in the window | 9 (8 Ask streams, 1 Your data stream) |
+| Retrieval p50 / p95 | 1.3 / 3.9 ms |
+| First words p50 / p95 | 424 / 720 ms |
+| Whole request p50 / p95 | 1.85 / 10.54 s |
+| Answers shown as the model wrote them | 7 of 9 |
+| Fallback to the facts answer (failed the grounding check) | 2 of 9 (22.2%) |
+| Errors | 0 |
+| Tokens | 2,488 in, 581 out (341 per request) |
+| Cost | $0 (local model; a hosted model is priced from `gateway/prices.py`, never guessed) |
+| API requests / cache hit rate | 19 / 47.8% (32 of 67 upstream reads) |
+
+In the browser, six of the eight Ask questions reached "Answer ready" in 1.5
+to 2.1 s; two took 7.1 and 10.9 s, which is the p95 above. Tests: `services/search/tests/test_metrics.py`,
+`packages/pokedex-api/test/ops.spec.ts`, `packages/pokedex/src/features/ops`
+and `e2e/adapter-specs/ops.spec.ts` (asks questions, checks the numbers
+moved, axe WCAG 2.2 A/AA in both themes).
+
 ## Demo in five minutes (offline, no PokeAPI)
 
 ```bash
