@@ -4,8 +4,8 @@ import { ADAPTER_ORIGIN } from '../fixtures/adapter-test';
 
 /**
  * Drops nearby, end to end: browser -> pokedex-api (GraphQL) -> drops-rs
- * (Rust, clock pinned). Location comes from Playwright's mocked geolocation
- * or is typed; the catch is done with the keyboard and lands in the
+ * (Rust, clock pinned). The page starts at its default place; location then
+ * comes from Playwright's mocked geolocation or is typed; the catch is done with the keyboard and lands in the
  * collection; the page is WCAG 2.2 A/AA clean.
  */
 const AXE = path.join(path.dirname(require.resolve('axe-core/package.json')), 'axe.min.js');
@@ -59,6 +59,9 @@ test('walk up to a drop and catch it with the keyboard', async ({ page, context,
 
 test('a typed location works without sharing one, and the page is accessible', async ({ page }) => {
   await page.goto('nearby');
+  // The page starts at its default place; coordinates are a disclosure for power users.
+  await expect(page.getByText(/Showing drops around .+ — use your location or search a place/)).toBeVisible();
+  await page.getByText('Enter coordinates').click();
   await page.getByLabel('Latitude').fill('52.52');
   await page.getByLabel('Longitude').fill('13.405');
   await page.getByRole('button', { name: 'Show drops here' }).click();
@@ -67,7 +70,9 @@ test('a typed location works without sharing one, and the page is accessible', a
 
   await page.getByLabel('Latitude').fill('123');
   await page.getByRole('button', { name: 'Show drops here' }).click();
-  await expect(page.locator('.ask-status')).toContainText('Latitude must be between -90 and 90');
+  await expect(page.getByRole('form', { name: 'Type a location' })).toContainText(
+    'Latitude must be between -90 and 90'
+  );
 
   await page.addScriptTag({ path: AXE });
   const violations = await page.evaluate(async () => {

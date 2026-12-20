@@ -2,11 +2,112 @@
   max-width: 60ch;
 }
 
-.nearby-where {
+/* Choosing a place: search, location, map centre, coordinates. */
+.nearby-controls {
+  display: grid;
+  gap: var(--forma-space-3);
+  max-width: 44rem;
+}
+
+@media (min-width: 760px) {
+  .nearby-controls {
+    max-width: none;
+    grid-template-columns: minmax(16rem, 36rem) auto;
+    column-gap: var(--forma-space-3);
+    justify-content: start;
+  }
+
+  .nearby-actions {
+    grid-column: 2;
+    grid-row: 1;
+    /* Line the buttons up with the input, below its label. */
+    align-self: start;
+    margin-top: calc(var(--forma-font-size-sm) * 1.5 + var(--forma-space-1));
+  }
+
+  .nearby-geo-status,
+  .nearby-coords {
+    grid-column: 1 / -1;
+  }
+}
+
+.nearby-search {
+  position: relative;
+  display: grid;
+  gap: var(--forma-space-1);
+}
+
+.nearby-search__label {
+  font-size: var(--forma-font-size-sm);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.nearby-search__input {
+  width: 100%;
+}
+
+.nearby-search__list {
+  position: absolute;
+  z-index: 1100;
+  top: calc(100% - 1.25rem);
+  right: 0;
+  left: 0;
+  max-height: 18rem;
+  margin: 0;
+  padding: var(--forma-space-1);
+  overflow: auto;
+  border: 1px solid var(--forma-color-border);
+  border-radius: var(--forma-radius-card);
+  background: var(--forma-color-surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  list-style: none;
+}
+
+.nearby-search__option {
+  min-height: 44px;
+  padding: var(--forma-space-2) var(--forma-space-3);
+  border-radius: calc(var(--forma-radius-card) - 4px);
+  cursor: pointer;
+}
+
+.nearby-search__option:hover,
+.nearby-search__option[aria-selected='true'] {
+  background: var(--forma-color-accent);
+  color: var(--forma-color-text-on-accent);
+}
+
+.nearby-search__option[aria-selected='true'] {
+  outline: 2px solid var(--forma-color-text);
+  outline-offset: -2px;
+}
+
+.nearby-search__hint,
+.nearby-geo-status,
+.nearby-typed__error {
+  min-height: 1.25rem;
+  margin: 0;
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+.nearby-geo-status[data-status='denied'],
+.nearby-geo-status[data-status='unavailable'],
+.nearby-geo-status[data-status='timeout'] {
+  color: var(--forma-color-text);
+}
+
+.nearby-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: var(--forma-space-4);
+  gap: var(--forma-space-2);
+}
+
+.nearby-coords summary {
+  width: fit-content;
+  min-height: 24px;
+  color: var(--forma-color-accent);
+  cursor: pointer;
 }
 
 .nearby-typed {
@@ -14,6 +115,7 @@
   flex-wrap: wrap;
   align-items: end;
   gap: var(--forma-space-2);
+  margin-top: var(--forma-space-2);
 }
 
 .nearby-typed label {
@@ -26,11 +128,16 @@
   width: 9rem;
 }
 
+.nearby-typed__error {
+  flex-basis: 100%;
+}
+
 .nearby-meta {
   color: var(--forma-color-text-muted);
 }
 
-.nearby-refresh {
+.nearby-refresh,
+.nearby-show {
   min-height: 24px;
   padding: 0 var(--forma-space-1);
   border: 0;
@@ -40,9 +147,183 @@
   cursor: pointer;
 }
 
+.nearby-show {
+  justify-self: start;
+  padding: 0;
+  font-size: var(--forma-font-size-sm);
+}
+
+.nearby-show[aria-pressed='true'] {
+  font-weight: 600;
+  text-decoration-thickness: 2px;
+}
+
+/* Map and list: side by side on wide screens, stacked on phones. */
+.nearby-layout {
+  display: grid;
+  gap: var(--forma-space-4);
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .nearby-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .nearby-map {
+    position: sticky;
+    top: var(--forma-space-4);
+  }
+}
+
+.nearby-map {
+  /* Leaflet's panes use z-indexes up to 1000: keep them under the app's header and menus. */
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+}
+
+.nearby-map__canvas {
+  height: 420px;
+  border: 1px solid var(--forma-color-border);
+  border-radius: var(--forma-radius-card);
+  background: var(--forma-color-surface);
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+  .nearby-map__canvas {
+    height: 300px;
+  }
+}
+
+.nearby-map__loading,
+.nearby-map__fallback {
+  display: grid;
+  place-items: center;
+  color: var(--forma-color-text-muted);
+}
+
+.nearby-map .leaflet-container {
+  font: inherit;
+  background: var(--forma-color-surface);
+}
+
+.nearby-map .leaflet-container:focus-visible {
+  outline: 3px solid var(--forma-color-accent);
+  outline-offset: 2px;
+}
+
+/* Dark theme: tone the tiles down so the map does not glare; overlays keep their colours. */
+[data-forma-theme='dark'] .nearby-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6);
+}
+
+.nearby-map .leaflet-container .leaflet-control-attribution {
+  background: var(--forma-color-surface);
+  color: var(--forma-color-text);
+  font-size: 12px;
+}
+
+.nearby-map .leaflet-container .leaflet-control-attribution a {
+  color: var(--forma-color-accent);
+  text-decoration: underline;
+}
+
+.nearby-map .leaflet-container .leaflet-bar a {
+  border-color: var(--forma-color-border);
+  background: var(--forma-color-surface);
+  color: var(--forma-color-text);
+}
+
+.nearby-map .leaflet-bar a:focus-visible {
+  outline: 3px solid var(--forma-color-accent);
+  outline-offset: 1px;
+}
+
+/* The catch circle and the current point. */
+.nearby-range {
+  fill: var(--forma-color-accent);
+  fill-opacity: 0.16;
+  stroke: var(--forma-color-accent);
+  stroke-width: 2;
+}
+
+.nearby-here {
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1a73e8;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.45);
+}
+
+/* Drop markers: a 32px target with a visible ring when selected or focused. */
+.leaflet-marker-icon.nearby-marker {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.nearby-marker__dot {
+  display: block;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #e0453a;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+
+.nearby-marker.is-selected .nearby-marker__dot {
+  width: 28px;
+  height: 28px;
+  background: #ffcb05;
+  border-color: #1b1b1b;
+}
+
+.nearby-marker:focus-visible {
+  outline: 3px solid #fff;
+  box-shadow: 0 0 0 6px #1b1b1b;
+}
+
+/* The list: the primary view. */
+.nearby-results {
+  display: grid;
+  gap: var(--forma-space-2);
+}
+
+.nearby-results .ask-status {
+  min-height: 1.5rem;
+  margin: 0;
+}
+
+.nearby-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forma-space-3);
+  padding: var(--forma-space-3);
+  border: 1px solid var(--forma-color-danger);
+  border-radius: var(--forma-radius-card);
+  background: var(--forma-color-surface);
+}
+
+.nearby-error p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
+.nearby-empty,
+.nearby-loading {
+  margin: 0;
+  color: var(--forma-color-text-muted);
+}
+
 .nearby-list {
   display: grid;
   gap: var(--forma-space-2);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -56,6 +337,12 @@
   border: 1px solid var(--forma-color-border);
   border-radius: var(--forma-radius-card);
   background: var(--forma-color-surface);
+  scroll-margin: var(--forma-space-4);
+}
+
+.nearby-drop.is-selected {
+  border-color: var(--forma-color-accent);
+  box-shadow: 0 0 0 2px var(--forma-color-accent);
 }
 
 .nearby-drop__body {
@@ -72,4 +359,30 @@
 .nearby-drop__hint {
   color: var(--forma-color-text-muted);
   font-size: var(--forma-font-size-sm);
+}
+
+.nearby-privacy {
+  max-width: 60ch;
+  margin-top: var(--forma-space-6);
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+.nearby-privacy h2 {
+  color: var(--forma-color-text);
+  font-size: var(--forma-font-size-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nearby-map .leaflet-zoom-anim .leaflet-zoom-animated,
+  .nearby-map .leaflet-fade-anim .leaflet-tile {
+    transition: none !important;
+  }
+}
+
+/* Empty live regions stay in the page (so later messages are announced) but take no room. */
+.nearby-search__hint:empty,
+.nearby-geo-status:empty,
+.nearby-typed__error:empty {
+  min-height: 0;
 }

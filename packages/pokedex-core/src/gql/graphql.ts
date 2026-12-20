@@ -47,7 +47,7 @@ export type DropsNearbyQueryVariables = Exact<{
 }>;
 
 
-export type DropsNearbyQuery = { dropsNearby: { now: number, traceId: string, drops: Array<{ id: string, speciesId: number, species: string, expiresAt: number, distanceM: number, direction: string, inRange: boolean }> } };
+export type DropsNearbyQuery = { dropsNearby: { now: number, traceId: string, drops: Array<{ id: string, speciesId: number, species: string, lat: number, lng: number, expiresAt: number, distanceM: number, direction: string, inRange: boolean }> } };
 
 export type CatchDropMutationVariables = Exact<{
   dropId: string;
@@ -167,6 +167,8 @@ export const DropsNearbyDocument = new TypedDocumentString(`
       id
       speciesId
       species
+      lat
+      lng
       expiresAt
       distanceM
       direction

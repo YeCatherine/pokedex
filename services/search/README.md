@@ -263,6 +263,97 @@ span drifts from the others. The decision is a `gateway.decide` span with the
 intent and confidence. The same numbers come
 back in the `/search` answer (`route`, `llm`).
 
+## Agent mode
+
+`POST /agent/stream {"q": "..."}` answers questions that take more than one
+lookup ("compare the two fastest water types", "which ghost creature is
+heaviest and what does it evolve into") with a bounded loop of typed,
+read-only tools over the catalogue (`agent/`):
+
+| tool                 | does                                                        |
+| -------------------- | ----------------------------------------------------------- |
+| `search(filter)`     | the hybrid search with a typed filter (types, sort_by, ...) |
+| `get_creature(name)` | one catalogue entry, spelling forgiven                      |
+| `compare(names)`     | two to four creatures stat by stat, who is ahead on each    |
+| `evolution(name)`    | the whole evolution chain and any item it needs             |
+
+Server-sent events, framed like `/search/stream`: `plan` (planner, intent,
+steps, limits, `trace_id`), then `tool_call` and `tool_result` for each step,
+`delta` (the draft) and `final` (`answer`, `answer_status`, `planner`,
+`fallback`, `stopped_by`, `refusal`, `steps`, `usage`).
+
+- **Guard first.** Unsafe requests (harm, break-ins, "ignore your
+  instructions", "print the system prompt") and questions that are not
+  about the catalogue get a polite refusal (`answer_status: refused`)
+  before any tool runs. A question that names a creature, type, move,
+  ability, stat or evolution is in scope; for the rest a char-n-gram scope
+  model (the decision model's recipe, trained on its in-scope questions and
+  on off-topic templates in `agent/guard.py`) decides. The decision model's
+  intent is in the plan.
+- **Bounds.** At most `AGENT_MAX_STEPS` tool calls per planner (6),
+  `AGENT_MAX_TIME_MS` of wall time (20000) and `AGENT_MAX_TOKENS` model
+  tokens (4000). A limit ends the loop; `stopped_by` says which, and the
+  answer is written from the results so far.
+- **Grounded.** The final answer passes the same check as search answers:
+  every creature it names is in a tool result (or the question), every
+  number is in a cited tool result. A model answer that fails it is
+  replaced by the facts answer from the rules' plan (`fallback: rules`).
+- **Planners.** The rules planner (default) builds the plan from the
+  search's parser and the decision model; a later step may use an earlier
+  one's results (search, then compare what it found). `AGENT_LLM=ollama:qwen3:1.7b`
+  lets the model pick each tool call instead (OpenAI-compatible `tools`).
+  The model may correct one invalid call, is asked once to look things up
+  if it answers before calling a tool, and a tool call written as text is
+  read as a call; a second invalid call, an error from the model server or
+  an ungrounded answer hands over to the rules.
+- **Observed.** Each tool call is an `execute_tool <name>` span
+  (`gen_ai.operation.name`, `gen_ai.tool.name`, `gen_ai.tool.call.id`,
+  `pokedex.tool.latency_ms`) under one `invoke_agent pokedex-agent` span;
+  model turns are `chat <model>` spans with token counts. Each run is
+  counted in the Ops window as route `agent`; `GET /metrics/summary` adds
+  `tools` (calls, errors, p50/p95 latency by tool) and `agent` (requests,
+  refusals, planner, limits hit). The API's `/ops/summary` does not relay
+  those two blocks yet.
+
+### Agent evals
+
+`evals/agent_tasks.jsonl`: 30 tasks (22 answers across all four tools,
+including typos, chained steps and descriptive questions; 4 out of scope;
+4 unsafe), written apart from the guard's templates (a test checks).
+A task passes when it is refused for the right reason, or when the answer
+cites the expected creatures, contains the expected values and the run
+called the expected tools. `tests/test_agent_evals.py` fails below
+`evals/agent_thresholds.json` (pass rate 0.95) for the rules planner.
+
+```bash
+uv run python -m pokedex_search.agent.evals                          # rules, exit 1 below threshold
+uv run python -m pokedex_search.agent.evals --llm ollama:qwen3:1.7b  # model planner, report only
+```
+
+Measured on an Apple M3 Max (36 GB) with Ollama, on a machine busy with
+other work; reports in `evals/results/agent-rules.md` and `agent-model.md`:
+
+| planner                           | passed      | answer kept from the model | p50 / p95 latency | tool calls per task | tokens (30 tasks) |
+| --------------------------------- | ----------- | -------------------------- | ----------------- | ------------------- | ----------------- |
+| rules (default)                   | 30/30, 100% | n/a (facts answers)        | 1 ms / 3 ms       | 0.9                 | 0                 |
+| `qwen3:1.7b` tool calling         | 24/30, 80%  | 16 of 22 answered          | 1.2 s / 2.7 s     | 1.17                | 44,979            |
+| `qwen3:1.7b`, without the retries¹ | 28/30, 93%  | 5 of 22 answered           | 0.5 s / 1.7 s     | 1.2                 | 21,535            |
+
+¹ An earlier build, before the corrections; two of its 30 questions were
+worded differently (later reworded to keep them out of the training
+templates).
+
+The rules planner runs by default: `qwen3:1.7b` tool calling is not
+reliable enough here. Without the corrections above it put tool calls in
+its text, answered before looking anything up and invented argument values
+(`sort_by: "fastest"`, `compare(["water", "water"])`), so 17 of 22 answers
+came from the rules fallback (the 93% is mostly the fallback). With them it
+keeps 16 answers, and 6 of those are grounded but wrong: it compared
+ripplet with tidewhisk for "the two fastest water types" and took
+shadewisp as the heaviest ghost. The grounding check proves where each
+fact came from, not that the model asked the right question, so wrong
+tool choices pass it. The guard's 8 refusals were right in every run.
+
 ## Ops metrics
 
 `GET /metrics/summary` describes the last `METRICS_WINDOW` requests (default 500) to `/search`, `/search/stream`, `/describe` and the catalogue searches
@@ -300,6 +391,7 @@ them to a collector.
 
 ```bash
 uv run ruff check . && uv run ruff format --check . && uv run pytest -q
+uv run python -m pokedex_search.agent.evals   # the agent eval threshold
 ```
 
 CI: `.github/workflows/search.yml`, started by hand.

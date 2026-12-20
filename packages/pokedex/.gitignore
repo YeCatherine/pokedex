@@ -28,6 +28,7 @@ yarn-error.log*
 /build-e2e
 /build-e2e-next
 /build-e2e-adapter
+/build-e2e-nearby
 /test-results
 /playwright-report
 /build-e2e-remote

@@ -1,10 +1,11 @@
-"""HTTP API: POST /search, POST /search/stream, POST /describe, GET /health, and /catalogues (uploads)."""
+"""HTTP API: POST /search, /search/stream, /describe, /agent/stream, GET /health and /catalogues."""
 
 from __future__ import annotations
 
 import json
 import os
 import re
+import threading
 import time
 from collections.abc import Iterator
 from typing import Literal
@@ -18,6 +19,7 @@ from pydantic import BaseModel, Field
 from . import answer as answers
 from . import corpus, describe, tracing
 from . import metrics as metrics_
+from .agent import Agent, agent_from_env
 from .catalogues import answer as catalogue_answers
 from .catalogues.index import CatalogueResult
 from .catalogues.load import MAX_BYTES, MAX_COLUMNS, MAX_ERRORS_LISTED, MAX_ROWS, CatalogueFileError, RowError
@@ -62,6 +64,10 @@ class SearchResponse(SearchResult):
     answer: answers.SearchAnswerText | None = None
     #: "not-asked", "ok", "no-matches", or why the model answer was replaced by the facts answer.
     answer_status: str = "not-asked"
+
+
+class AgentRequest(BaseModel):
+    q: str = Field(min_length=1, max_length=200)
 
 
 class DescribeRequest(BaseModel):
@@ -202,6 +208,7 @@ _ROUTES = (
     (re.compile(r"^/search$"), "search"),
     (re.compile(r"^/search/stream$"), "stream"),
     (re.compile(r"^/describe$"), "describe"),
+    (re.compile(r"^/agent/stream$"), "agent"),
     (re.compile(r"^/catalogues/[^/]+/search$"), "catalogue_search"),
     (re.compile(r"^/catalogues/[^/]+/search/stream$"), "catalogue_stream"),
 )
@@ -254,6 +261,41 @@ def _recorded_events(
         recorder.record(rec)
 
 
+def _agent_events(
+    recorder: metrics_.MetricsRecorder, rec: metrics_.Record, started: float, agent: Agent, stream
+) -> Iterator[str]:
+    """Server-sent events of an agent run, recorded once when it ends (or is stopped)."""
+    status, answer, refused = "stopped", None, False
+    try:
+        for kind, payload in stream:
+            if kind == "plan":
+                rec.planner = payload["planner"]
+            elif kind == "tool_result":
+                rec.tools.append((payload["tool"], float(payload["latency_ms"]), bool(payload["ok"])))
+                rec.stages_ms["retrieval"] = _since(started)
+            elif kind == "delta" and "first_token" not in rec.stages_ms:
+                rec.stages_ms["first_token"] = _since(started)
+            elif kind == "final":
+                status = payload["answer_status"]
+                rec.stopped_by = payload["stopped_by"]
+                if payload["refusal"]:
+                    refused = True
+                    rec.refused = payload["refusal"]["reason"]
+                if payload["answer"]:
+                    answer = answers.SearchAnswerText.model_validate(payload["answer"])
+            yield _sse(kind, payload)
+    except Exception:
+        rec.error = rec.error or "internal"
+        raise
+    finally:
+        model = agent.model if rec.planner == "model" and not refused else None
+        metrics_.note_answer(rec, answer, status, model)
+        rec.stages_ms["total"] = _since(started)
+        if "retrieval" in rec.stages_ms:
+            rec.stages_ms["answer"] = round(rec.stages_ms["total"] - rec.stages_ms["retrieval"], 2)
+        recorder.record(rec)
+
+
 def create_app(
     searcher: Searcher | None = None,
     describer: describe.Describer | None = None,
@@ -261,6 +303,7 @@ def create_app(
     catalogues: CatalogueStore | None = None,
     catalogue_model: describe.Answerer | None = None,
     metrics: metrics_.MetricsRecorder | None = None,
+    agent: Agent | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Pokédex search", version="0.1.0")
     # SEARCH_EMBEDDER: hashing (default), ollama:<model>, llamacpp:<model> or vllm:<model>.
@@ -283,6 +326,15 @@ def create_app(
     catalogue_writer_model = catalogue_model if catalogue_model is not None else catalogue_model_from_env()
     recorder = metrics or metrics_from_env()
     app.state.metrics = recorder
+    # Built on the first agent question: it trains the guard's models, which other routes never need.
+    agents: list[Agent] = [agent] if agent is not None else []
+    agent_lock = threading.Lock()
+
+    def the_agent() -> Agent:
+        with agent_lock:
+            if not agents:
+                agents.append(agent_from_env(engine.catalogue, engine))
+            return agents[0]
 
     def finish(rec: metrics_.Record, started: float) -> None:
         rec.stages_ms["total"] = _since(started)
@@ -365,6 +417,23 @@ def create_app(
 
         return StreamingResponse(
             events,
+            media_type="text/event-stream",
+            headers={"cache-control": "no-store", "x-accel-buffering": "no"},
+        )
+
+    @app.post("/agent/stream")
+    def agent_stream(body: AgentRequest, request: Request) -> StreamingResponse:
+        """Server-sent events: `plan`, then `tool_call` / `tool_result` per step, `delta`, `final`.
+
+        A bounded loop of catalogue tools (agent/loop.py) behind the guard and
+        the grounding check. Stopping the request stops the loop between steps.
+        """
+        context = propagator.extract(carrier=dict(request.headers))
+        started, rec = time.perf_counter(), recorder.start("agent", len(body.q))
+        runner = the_agent()
+        stream = runner.run(body.q, context=context, on_usage=metrics_.usage_hook(rec))
+        return StreamingResponse(
+            _agent_events(recorder, rec, started, runner, stream),
             media_type="text/event-stream",
             headers={"cache-control": "no-store", "x-accel-buffering": "no"},
         )

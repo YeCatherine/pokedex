@@ -72,6 +72,8 @@ export const DROPS_NEARBY = graphql(`
         id
         speciesId
         species
+        lat
+        lng
         expiresAt
         distanceM
         direction

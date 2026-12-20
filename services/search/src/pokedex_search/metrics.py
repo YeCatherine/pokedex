@@ -24,8 +24,8 @@ from .gateway.telemetry import call_cost
 
 #: Stages a request can time, in the order the Ops page lists them.
 STAGES = ("retrieval", "first_token", "answer", "total")
-#: Answer statuses that mean no fallback happened.
-NOT_FALLBACK = frozenset({"ok", "no-matches", "not-asked", "off", "pending", "stopped"})
+#: Answer statuses that mean no fallback happened ("refused": the agent's guard said no, no model ran).
+NOT_FALLBACK = frozenset({"ok", "no-matches", "not-asked", "off", "pending", "stopped", "refused"})
 #: Statuses that are a failed model call (the provider errored), counted as errors.
 PROVIDER_ERRORS = frozenset({"timeout", "unavailable", "malformed"})
 DEFAULT_CAPACITY = 500
@@ -53,6 +53,12 @@ class Record:
     error: str | None = None
     #: The answer model's tokens came from a usage hook (so the shown answer's are not added again).
     usage_noted: bool = False
+    #: Agent mode: each tool call as (tool name, latency in ms, found something).
+    tools: list[tuple[str, float, bool]] = field(default_factory=list)
+    #: Agent mode: which planner ran, a refusal reason and the limit that stopped it, if any.
+    planner: str | None = None
+    refused: str | None = None
+    stopped_by: str | None = None
 
     @property
     def fallback(self) -> bool:
@@ -131,6 +137,18 @@ class MetricsRecorder:
         tout = sum(r.output_tokens for r in records)
         cost = round(sum(r.cost_usd or 0.0 for r in priced), 8)
         models = Counter((r.provider, r.model) for r in asked if r.provider)
+        calls = [t for r in records for t in r.tools]
+        by_tool = {}
+        for name in sorted({t[0] for t in calls}):
+            mine = [t for t in calls if t[0] == name]
+            values = [t[1] for t in mine]
+            by_tool[name] = {
+                "count": len(mine),
+                "errors": sum(1 for t in mine if not t[2]),
+                "p50": percentile(values, 50),
+                "p95": percentile(values, 95),
+            }
+        agent = [r for r in records if r.route == "agent"]
         return {
             "window": {
                 "capacity": self.capacity,
@@ -168,6 +186,18 @@ class MetricsRecorder:
                 {"provider": p, "model": m, "calls": c}
                 for (p, m), c in sorted(models.items(), key=lambda kv: (-kv[1], kv[0]))
             ],
+            "tools": {
+                "calls": len(calls),
+                "errors": sum(1 for t in calls if not t[2]),
+                "per_request": round(len(calls) / len(agent), 2) if agent else None,
+                "by_tool": by_tool,
+            },
+            "agent": {
+                "requests": len(agent),
+                "refused": sum(1 for r in agent if r.refused),
+                "by_planner": dict(sorted(Counter(r.planner for r in agent if r.planner).items())),
+                "stopped_by": dict(sorted(Counter(r.stopped_by for r in agent if r.stopped_by).items())),
+            },
         }
 
 

@@ -225,6 +225,29 @@ export class SearchClient {
     | { event: 'delta'; data: { text: string } }
     | { event: 'final'; data: { answer: SearchAnswerText | null; answerStatus: string } }
   > {
+    for await (const { event, data, traceId } of this.relayEvents(path, payload, incomingTraceparent, options)) {
+      if (event === 'hits') yield { event, data: toHits(data, typeof data.trace_id === 'string' ? data.trace_id : traceId) };
+      else if (event === 'delta') yield { event, data: { text: String(data.text ?? '') } };
+      else if (event === 'final') {
+        yield { event, data: { answer: data.answer ? toAnswerText(data.answer) : null, answerStatus: String(data.answer_status ?? 'ok') } };
+      }
+    }
+  }
+
+  /**
+   * The raw events of any of the service's streams, with the stream time
+   * limits: the first event must come within searchTimeoutMs; after it, a
+   * local model may need seconds per step, so each later wait gets
+   * searchAnswerTimeoutMs. Aborting `options.abort` (the browser went away)
+   * or leaving early stops the request to the service. `traceId` is the
+   * trace this request joined, for events that do not carry one.
+   */
+  async *relayEvents(
+    path: string,
+    payload: Record<string, unknown>,
+    incomingTraceparent: unknown,
+    options: { abort?: AbortController; rejected?: (status: number, body: Json) => Error | undefined } = {}
+  ): AsyncGenerator<{ event: string; data: Json; traceId: string }> {
     if (!this.config.searchServiceUrl) throw unavailable('Search is not configured on this server');
     const trace = childOf(incomingTraceparent);
     const controller = options.abort ?? new AbortController();
@@ -233,11 +256,8 @@ export class SearchClient {
       timedOut = true;
       controller.abort();
     };
-    // The matches must come within searchTimeoutMs; after them a local model
-    // may need seconds before its first word, so each later wait gets
-    // searchAnswerTimeoutMs.
-    let sawHits = false;
-    const limit = () => (sawHits ? this.config.searchAnswerTimeoutMs : this.config.searchTimeoutMs);
+    let started = false;
+    const limit = () => (started ? this.config.searchAnswerTimeoutMs : this.config.searchTimeoutMs);
     let timer = setTimeout(stop, limit());
     const idle = () => {
       clearTimeout(timer);
@@ -271,14 +291,11 @@ export class SearchClient {
       }
       try {
         for await (const { event, data } of readEvents(res.body, idle)) {
-          if (event === 'hits') {
-            sawHits = true;
+          if (!started) {
+            started = true;
             idle();
-            yield { event, data: toHits(data, typeof data.trace_id === 'string' ? data.trace_id : trace.traceId) };
-          } else if (event === 'delta') yield { event, data: { text: String(data.text ?? '') } };
-          else if (event === 'final') {
-            yield { event, data: { answer: data.answer ? toAnswerText(data.answer) : null, answerStatus: String(data.answer_status ?? 'ok') } };
           }
+          yield { event, data, traceId: trace.traceId };
         }
       } catch (err) {
         if (timedOut) {

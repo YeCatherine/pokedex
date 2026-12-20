@@ -17,6 +17,8 @@ import { CatalogueClient } from './catalogues/catalogue.client';
 import { CataloguesController } from './catalogues/catalogues.controller';
 import { OpsMetrics } from './ops/ops-metrics';
 import { OpsController } from './ops/ops.controller';
+import { AgentClient } from './agent/agent.client';
+import { AgentController } from './agent/agent.controller';
 
 @Module({})
 export class AppModule {
@@ -32,7 +34,7 @@ export class AppModule {
           generateKey: (_context, tracker, name) => `${name}:${tracker}`
         })
       ],
-      controllers: [PokedexController, GraphQLController, HealthController, SearchStreamController, CataloguesController, OpsController],
+      controllers: [PokedexController, GraphQLController, HealthController, SearchStreamController, CataloguesController, OpsController, AgentController],
       providers: [
         { provide: API_CONFIG, useValue: config },
         { provide: UPSTREAM_HTTP, useValue: http },
@@ -41,6 +43,7 @@ export class AppModule {
         PokeApiClient,
         SearchClient,
         CatalogueClient,
+        AgentClient,
         DropsClient,
         ReadinessService,
         GraphQLService,

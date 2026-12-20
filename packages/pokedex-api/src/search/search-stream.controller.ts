@@ -42,12 +42,13 @@ export class SearchStreamController {
  * Writes an answer stream to the browser as server-sent events. The browser
  * going away aborts `abort` (so the service and its model stop). An error
  * before the first event becomes a 503 (an HttpException is passed on as it
- * is); after it, the stream ends with an "unavailable" final event.
+ * is); after it, the stream ends with the `broken` final event (no answer, "unavailable").
  */
 export async function sendEvents(
   res: Response,
   abort: AbortController,
-  events: AsyncIterable<{ event: string; data: unknown }>
+  events: AsyncIterable<{ event: string; data: unknown }>,
+  broken: unknown = { answer: null, answerStatus: 'unavailable' }
 ): Promise<void> {
   let gone = false;
   res.on('close', () => {
@@ -77,7 +78,7 @@ export async function sendEvents(
       throw new HttpException({ error: message, code }, HttpStatus.SERVICE_UNAVAILABLE);
     }
     // The hits are already on the page: end with no answer rather than a broken stream.
-    res.write(`event: final\ndata: ${JSON.stringify({ answer: null, answerStatus: 'unavailable' })}\n\n`);
+    res.write(`event: final\ndata: ${JSON.stringify(broken)}\n\n`);
   }
   res.end();
 }
