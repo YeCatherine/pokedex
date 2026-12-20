@@ -3,6 +3,7 @@
  * remote, React Native app). Platform-free: no DOM, no React, no storage,
  * no runtime dependencies. Each app keeps its own UI and storage.
  */
+export * from './ask';
 export * from './collection';
 export * from './compare';
 export * from './dataError';

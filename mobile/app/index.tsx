@@ -67,6 +67,7 @@ export default function Discover() {
       contentContainerStyle={styles.page}
       ListHeaderComponent={
         <View style={styles.header}>
+          <Button onPress={() => router.push("/ask")}>Ask the Pokédex</Button>
           <View style={styles.row}>
             <Button
               variant="secondary"

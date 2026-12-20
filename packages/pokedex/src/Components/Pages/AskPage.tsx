@@ -5,44 +5,11 @@ import { ASK_AVAILABLE, DESKTOP, SPRITE_BASE_URL } from '../../config';
 import useAsk, { AskAnswer } from '../../Hooks/useAsk';
 import { Button, PageState } from '../UI/kit';
 import { clearRefine, readRefine, Refine, STATS, toFilterInput, writeRefine } from '../../features/ask/refine';
+import { answerProvenance, ASK_EXAMPLES, filterChips } from '@pokedex/core';
 
-const EXAMPLES = [
-  'fastest water creature',
-  'fast water creatures',
-  'what does ripplet evolve into',
-  'a move that strikes from the shadows',
-  'glimerfin'
-];
+const EXAMPLES = ASK_EXAMPLES;
 
 type Filter = AskAnswer['filter'];
-
-/** "How the question was understood", in plain words. */
-export const describeFilter = (f: Filter): string[] => filterChips(f).map((chip) => chip.label);
-
-interface Chip {
-  label: string;
-  /** The edit that removes this part, when the person can edit it. */
-  remove?: Refine;
-}
-
-/** The understood filter as chips; each editable part knows how to remove itself. */
-export const filterChips = (f: Filter): Chip[] => {
-  const out: Chip[] = [];
-  if (f.types.length) out.push({ label: `type: ${f.types.join(' and ')}`, remove: { types: [] } });
-  for (const s of f.minStats)
-    out.push({
-      label: `${s.name} at least ${s.value}`,
-      remove: { minStats: f.minStats.filter((other) => other.name !== s.name) }
-    });
-  if (f.sortBy) out.push({ label: `highest ${f.sortBy} first`, remove: { sortBy: null } });
-  if (f.move) out.push({ label: `knows ${f.move}` });
-  if (f.ability) out.push({ label: `ability ${f.ability}` });
-  if (f.evolvesFrom) out.push({ label: `evolves from ${f.evolvesFrom}` });
-  if (f.evolvesInto) out.push({ label: `evolves into ${f.evolvesInto}` });
-  if (f.evolvesWithItem) out.push({ label: 'evolves with an item', remove: { evolvesWithItem: false } });
-  if (f.names.length) out.push({ label: `named ${f.names.join(', ')}` });
-  return out;
-};
 
 /** Small picture for a hit; a neutral dot when there is none or it fails. */
 const HitIcon: React.FC<{ id: number | null }> = ({ id }) => {
@@ -68,13 +35,7 @@ const AnswerPanel: React.FC<{ answer: NonNullable<AskAnswer['answer']>; status: 
   <section className="ask-answer" aria-labelledby="ask-answer-title">
     <h2 id="ask-answer-title">Answer</h2>
     <p className="ask-answer__text">{answer.text}</p>
-    <p className="ask-answer__meta">
-      {answer.source === 'model'
-        ? `Written by a local model (${answer.model ?? 'unknown'}) and checked against the catalogue.`
-        : status === 'ok'
-          ? 'Built from the catalogue facts of the matches.'
-          : 'Built from the catalogue facts: the local model’s answer did not pass the check.'}
-    </p>
+    <p className="ask-answer__meta">{answerProvenance(answer, status)}</p>
     {answer.cited.length > 0 && (
       <p className="ask-answer__sources">
         Sources:{' '}

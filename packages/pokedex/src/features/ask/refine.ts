@@ -1,4 +1,6 @@
-import type { SearchFilterInput } from '@pokedex/core';
+import { STATS, type Refine } from '@pokedex/core';
+
+export { isRefined, STATS, toFilterInput, type Refine } from '@pokedex/core';
 
 /**
  * The person's edits to the understood filter, kept in the URL so a refined
@@ -7,14 +9,6 @@ import type { SearchFilterInput } from '@pokedex/core';
  *
  *   ?q=fast+water+creatures&types=ember&min=&sort=attack&item=1
  */
-export interface Refine {
-  types?: string[];
-  minStats?: Array<{ name: string; value: number }>;
-  sortBy?: string | null;
-  evolvesWithItem?: boolean;
-}
-
-export const STATS = ['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed'] as const;
 const KEYS = ['types', 'min', 'sort', 'item'] as const;
 
 const list = (value: string) =>
@@ -59,22 +53,4 @@ export function clearRefine(params: URLSearchParams): URLSearchParams {
   const next = new URLSearchParams(params);
   for (const key of KEYS) next.delete(key);
   return next;
-}
-
-export const isRefined = (refine: Refine): boolean => Object.keys(refine).length > 0;
-
-/** The GraphQL `filter` argument: only the edited fields; the rest left to the question. */
-export function toFilterInput(refine: Refine): SearchFilterInput | null {
-  if (!isRefined(refine)) return null;
-  return {
-    names: undefined,
-    move: undefined,
-    ability: undefined,
-    evolvesFrom: undefined,
-    evolvesInto: undefined,
-    types: refine.types,
-    minStats: refine.minStats,
-    sortBy: refine.sortBy,
-    evolvesWithItem: refine.evolvesWithItem
-  };
 }

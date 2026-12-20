@@ -1,0 +1,60 @@
+# Ask: a question in plain words, a grounded answer that says who wrote
+# it, the understood filter edited both ways (remove a part, narrow by a
+# type), a catch from the results, and a source that opens its page.
+# Needs the stack (yarn stack) and Metro on that API; end Expo Go first
+# (it keeps the last bundle across stopApp; see README).
+appId: host.exp.exponent # replaced by the platform wrapper
+---
+- retry:
+    maxRetries: 3
+    commands:
+      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - extendedWaitUntil:
+          visible: 'Ask the Pokédex'
+          timeout: 30000
+- tapOn: 'Ask the Pokédex'
+- extendedWaitUntil:
+    visible: 'Try'
+    timeout: 15000
+- tapOn: 'Ask the Pokédex'
+- inputText: 'fastest water creature'
+# Tapped with the keyboard still up, as a person would.
+- tapOn:
+    text: 'Ask'
+    below: 'Ask the Pokédex'
+- extendedWaitUntil:
+    visible: 'Answer'
+    timeout: 20000
+- assertVisible: 'reefray has the highest speed among water types.*'
+- assertVisible: 'Built from the catalogue facts of the matches.'
+- assertVisible: 'type: water'
+- assertVisible: 'highest speed first'
+- assertVisible: '5 matches'
+# Remove a part of how the question was understood: every type, by speed.
+- tapOn: 'Remove type: water'
+- extendedWaitUntil:
+    visible: '12 matches'
+    timeout: 20000
+- assertNotVisible: 'type: water'
+# Narrow again by a type from the results.
+- scrollUntilVisible:
+    element: 'water \(\d+\)'
+    direction: DOWN
+- tapOn: 'water \(\d+\)'
+- extendedWaitUntil:
+    visible: '5 matches'
+    timeout: 20000
+- scrollUntilVisible:
+    element: 'Catch Reefray'
+    direction: DOWN
+- tapOn: 'Catch Reefray'
+- assertVisible: 'Release Reefray'
+- tapOn: 'Release Reefray'
+- assertVisible: 'Catch Reefray'
+- scrollUntilVisible:
+    element: 'Source: Reefray'
+    direction: UP
+- tapOn: 'Source: Reefray'
+- extendedWaitUntil:
+    visible: 'Base stats'
+    timeout: 20000
