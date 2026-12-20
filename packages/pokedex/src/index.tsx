@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import '@forma/ui/tokens.css';
+import '@forma/ui/tokens.pokedex.css';
 import '@forma/ui/styles.css';
 import './index.css';
 import reportWebVitals from './reportWebVitals';

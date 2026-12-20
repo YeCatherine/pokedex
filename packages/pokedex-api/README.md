@@ -61,8 +61,11 @@ event. If the service drops after the hits were sent, the stream ends with
 `final` and `answerStatus: "unavailable"`. When the browser closes the
 connection the request to the service is aborted, so the model stops
 generating (`test/search-stream.disconnect.spec.ts`, over a real socket).
-The timeout (`SEARCH_TIMEOUT_MS`) applies to each wait for the next piece,
-not to the whole answer. The caller's `traceparent` is continued.
+Two limits apply to each wait for the next piece, never to the whole answer:
+`SEARCH_TIMEOUT_MS` until the hits arrive (late hits are a 503 with
+`SEARCH_TIMEOUT`), then `SEARCH_ANSWER_TIMEOUT_MS` while the model writes,
+because a local model can need seconds to load before its first word
+(`test/search-stream.timeout.spec.ts`). The caller's `traceparent` is continued.
 
 ## Behaviour
 
@@ -98,6 +101,7 @@ not to the whole answer. The caller's `traceparent` is continued.
 | `NOT_FOUND_TTL_MS` | `60000` (0 turns it off) |
 | `SEARCH_SERVICE_URL` | empty: the `search` field answers SEARCH_UNAVAILABLE; e.g. `http://127.0.0.1:5310` (services/search) |
 | `SEARCH_TIMEOUT_MS` | `2000` |
+| `SEARCH_ANSWER_TIMEOUT_MS` | `20000` (streamed answers: longest wait for the model's next piece) |
 | `GRAPHQL_BATCH_SIZE` | `10` (1–100) |
 | `CORS_ORIGINS` | empty (CORS off) |
 | `HOST` / `PORT` | `127.0.0.1` / `3100` |

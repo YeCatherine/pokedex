@@ -4,7 +4,7 @@
   "private": true,
   "homepage": "https://yecatherine.github.io/pokedex/",
   "dependencies": {
-    "@forma/ui": "file:vendor/forma-ui-0.1.1.tgz",
+    "@forma/ui": "file:../../vendor/forma-ui-0.2.0.tgz",
     "@huggingface/transformers": "4.3.2",
     "@module-federation/runtime": "2.9.7",
     "@pokedex/core": "workspace:*",

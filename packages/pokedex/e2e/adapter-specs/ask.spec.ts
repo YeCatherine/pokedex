@@ -2,8 +2,8 @@ import path from 'path';
 import { expect, test } from '../fixtures/adapter-test';
 
 /**
- * Ask the Pokédex, end to end: browser -> pokedex-api (GraphQL search) ->
- * services/search (Python). Keyboard only, announced results, WCAG 2.2
+ * Ask the Pokédex, end to end: browser -> pokedex-api (streamed search,
+ * POST /search/stream) -> services/search (Python). Keyboard only, announced results, WCAG 2.2
  * A/AA clean, and the request carries one trace id through both services.
  */
 const AXE = path.join(path.dirname(require.resolve('axe-core/package.json')), 'axe.min.js');
@@ -17,7 +17,7 @@ test('a question typed with the keyboard is understood and answered', async ({ p
   await page.keyboard.press('Enter');
 
   await expect(page.getByRole('status').filter({ hasText: 'match' })).toHaveText(
-    '1 match for “what does fernlnyx evolve into”'
+    '1 match for “what does fernlnyx evolve into”. Answer ready.'
   );
   await expect(page.getByRole('list', { name: 'Understood as:' }).getByRole('listitem')).toHaveText([
     'evolves from fernlynx'
@@ -25,7 +25,7 @@ test('a question typed with the keyboard is understood and answered', async ({ p
   const results = page.getByRole('list', { name: 'Matches' });
   await expect(results.getByRole('link')).toHaveText(['thornlynx']);
   await expect(page).toHaveURL(/\/ask\?q=what\+does\+fernlnyx\+evolve\+into$/);
-  expect(traffic.adapter).toContain('POST /graphql');
+  expect(traffic.adapter).toContain('POST /search/stream');
 
   await results.getByRole('link', { name: 'thornlynx' }).focus();
   await page.keyboard.press('Enter');
@@ -45,9 +45,11 @@ test('filters in everyday words come back as a typed filter', async ({ page }) =
 test('the request carries one trace through the adapter and the search service', async ({ page }) => {
   const answers: string[] = [];
   page.on('response', async (response) => {
-    if (response.url().endsWith('/graphql') && response.request().postData()?.includes('query Ask')) {
-      answers.push((await response.json()).data.search.traceId);
-    }
+    if (!response.url().endsWith('/search/stream')) return;
+    // The first event carries the matches and the trace id.
+    const first = (await response.text()).split('\n\n')[0];
+    expect(first.split('\n')[0]).toBe('event: hits');
+    answers.push(JSON.parse(first.split('\n')[1].slice('data: '.length)).traceId);
   });
   await page.goto('ask?q=ghost');
   await expect(page.getByRole('list', { name: 'Matches' }).getByRole('link').first()).toBeVisible();
@@ -75,7 +77,7 @@ test('an empty question keeps focus in the field instead of searching', async ({
   await page.goto('ask');
   await page.getByRole('button', { name: 'Ask' }).click();
   await expect(page.getByRole('searchbox', { name: 'Question' })).toBeFocused();
-  expect(traffic.adapter.filter((r) => r === 'POST /graphql')).toEqual([]);
+  expect(traffic.adapter.filter((r) => r === 'POST /search/stream')).toEqual([]);
 });
 
 test('smart search: a grounded answer cites its matches, with pictures', async ({ page }) => {
@@ -146,10 +148,14 @@ test('a new question starts from what it says, not from the last edits', async (
 /** WCAG contrast ratio of two computed rgb() colours. */
 const contrast = (a: string, b: string): number => {
   const lum = (c: string) => {
-    const [r, g, bl] = c.match(/\d+(\.\d+)?/g)!.slice(0, 3).map(Number).map((v) => {
-      const s = v / 255;
-      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-    });
+    const [r, g, bl] = c
+      .match(/\d+(\.\d+)?/g)!
+      .slice(0, 3)
+      .map(Number)
+      .map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
     return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
   };
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);

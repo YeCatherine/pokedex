@@ -14,30 +14,35 @@ import TypeChips from '../Components/UI/TypeChips';
  * look-alikes.
  */
 const ROOT = join(__dirname, '..', '..');
-const TARBALL = 'forma-ui-0.1.1.tgz';
+const REPO = join(ROOT, '..', '..');
+const TARBALL = 'forma-ui-0.2.0.tgz';
+const SHA256 = '89aeb2dd026fc49b7fc96a1a33ae7ce5676df454bb2ee7db15c065b8baff8b78';
 
 describe('Forma artifact', () => {
-  test('the vendored tarball matches its published SHA-256', () => {
-    const [expected, file] = readFileSync(join(ROOT, 'vendor', `${TARBALL}.sha256`), 'utf8')
+  test('one vendored tarball for the whole repo, matching its published SHA-256', () => {
+    const [expected, file] = readFileSync(join(REPO, 'vendor', `${TARBALL}.sha256`), 'utf8')
       .trim()
       .split(/\s+/);
     expect(file).toBe(TARBALL);
     const actual = createHash('sha256')
-      .update(readFileSync(join(ROOT, 'vendor', TARBALL)))
+      .update(readFileSync(join(REPO, 'vendor', TARBALL)))
       .digest('hex');
     expect(actual).toBe(expected);
-    expect(actual).toBe('b9e8454923d0ee3e79611a52cddcade05c1a0b736c7498fc8746f6cdf89fd0d4');
+    expect(actual).toBe(SHA256);
   });
 
-  test('the app depends on that tarball, and the installed copy is its version', () => {
-    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-    expect(pkg.dependencies['@forma/ui']).toBe(`file:vendor/${TARBALL}`);
-    expect(formaPackage.version).toBe('0.1.1');
+  test('web and React Native depend on that same tarball, and the installed copy is its version', () => {
+    const web = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+    const mobile = JSON.parse(readFileSync(join(REPO, 'mobile', 'package.json'), 'utf8'));
+    expect(web.dependencies['@forma/ui']).toBe(`file:../../vendor/${TARBALL}`);
+    expect(mobile.dependencies['@forma/ui']).toBe(`file:../vendor/${TARBALL}`);
+    expect(formaPackage.version).toBe('0.2.0');
   });
 
-  test('the app has no token copy of its own', () => {
+  test('the app loads only its own brand of tokens and has no token copy of its own', () => {
     const entry = readFileSync(join(ROOT, 'src', 'index.tsx'), 'utf8');
-    expect(entry).toMatch(/import '@forma\/ui\/tokens\.css';/);
+    expect(entry).toMatch(/import '@forma\/ui\/tokens\.pokedex\.css';/);
+    expect(entry).not.toMatch(/import '@forma\/ui\/tokens\.css';/);
     expect(entry).toMatch(/import '@forma\/ui\/styles\.css';/);
     expect(() => readFileSync(join(ROOT, 'src', 'theme', 'tokens.css'))).toThrow();
   });

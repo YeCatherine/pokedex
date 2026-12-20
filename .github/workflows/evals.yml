@@ -1,0 +1,48 @@
+name: Evals (provider report)
+
+# Manual only (Actions tab, "Run workflow"): no push or pull_request trigger.
+# Runs the offline eval suites (hashing embedder + facts answer writer, no model,
+# no network calls beyond installing dependencies), writes the provider report to
+# the job summary and as an artifact, and fails when a retrieval metric drops below
+# services/search/evals/thresholds.json.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/search
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Report maths
+        run: uv run pytest -q tests/test_report.py tests/test_evals.py
+      - name: Provider report (gate)
+        run: uv run python evals/report.py --offline --out eval-report/providers.md --json eval-report/providers.json
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f eval-report/providers.md ]; then
+            cat eval-report/providers.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The provider report was not written; see the step above." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: provider-report
+          path: services/search/eval-report/
+          if-no-files-found: warn

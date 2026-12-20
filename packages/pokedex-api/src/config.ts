@@ -35,6 +35,8 @@ export interface ApiConfig {
   /** Base URL of the search service (services/search); empty turns `search` off. */
   searchServiceUrl: string;
   searchTimeoutMs: number;
+  /** Streamed answers: the longest wait for the model's next piece once the matches are sent. */
+  searchAnswerTimeoutMs: number;
   /** Base URL of the drops service (services/drops-rs); empty turns Drops nearby off. */
   dropsServiceUrl: string;
   dropsTimeoutMs: number;
@@ -79,6 +81,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     notFoundTtlMs: int(env, 'NOT_FOUND_TTL_MS', 60 * 1000, 0),
     searchServiceUrl: (env.SEARCH_SERVICE_URL || '').replace(/\/+$/, ''),
     searchTimeoutMs: int(env, 'SEARCH_TIMEOUT_MS', 2000, 1),
+    searchAnswerTimeoutMs: int(env, 'SEARCH_ANSWER_TIMEOUT_MS', 20000, 1),
     dropsServiceUrl: (env.DROPS_SERVICE_URL || '').replace(/\/+$/, ''),
     dropsTimeoutMs: int(env, 'DROPS_TIMEOUT_MS', 2000, 1),
     corsOrigins: (env.CORS_ORIGINS || '')

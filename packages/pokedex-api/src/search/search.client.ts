@@ -207,10 +207,15 @@ export class SearchClient {
       timedOut = true;
       controller.abort();
     };
-    let timer = setTimeout(stop, this.config.searchTimeoutMs);
+    // The matches must come within searchTimeoutMs; after them a local model
+    // may need seconds before its first word, so each later wait gets
+    // searchAnswerTimeoutMs.
+    let sawHits = false;
+    const limit = () => (sawHits ? this.config.searchAnswerTimeoutMs : this.config.searchTimeoutMs);
+    let timer = setTimeout(stop, limit());
     const idle = () => {
       clearTimeout(timer);
-      timer = setTimeout(stop, this.config.searchTimeoutMs);
+      timer = setTimeout(stop, limit());
     };
     try {
       let res: Awaited<ReturnType<FetchLike>>;
@@ -227,12 +232,20 @@ export class SearchClient {
           : unavailable('Search is unreachable');
       }
       if (res.status !== 200 || !res.body) throw unavailable(`Search answered ${res.status}`);
-      for await (const { event, data } of readEvents(res.body, idle)) {
-        if (event === 'hits') yield { event, data: toSearchAnswer(data, typeof data.trace_id === 'string' ? data.trace_id : trace.traceId) };
-        else if (event === 'delta') yield { event, data: { text: String(data.text ?? '') } };
-        else if (event === 'final') {
-          yield { event, data: { answer: data.answer ? toAnswerText(data.answer) : null, answerStatus: String(data.answer_status ?? 'ok') } };
+      try {
+        for await (const { event, data } of readEvents(res.body, idle)) {
+          if (event === 'hits') {
+            sawHits = true;
+            idle();
+            yield { event, data: toSearchAnswer(data, typeof data.trace_id === 'string' ? data.trace_id : trace.traceId) };
+          } else if (event === 'delta') yield { event, data: { text: String(data.text ?? '') } };
+          else if (event === 'final') {
+            yield { event, data: { answer: data.answer ? toAnswerText(data.answer) : null, answerStatus: String(data.answer_status ?? 'ok') } };
+          }
         }
+      } catch (err) {
+        if (timedOut) throw unavailable(`Search did not answer within ${limit()}ms`, 'SEARCH_TIMEOUT');
+        throw err;
       }
     } finally {
       clearTimeout(timer);

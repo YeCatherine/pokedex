@@ -1,18 +1,15 @@
 import {
   answerProvenance,
-  ASK,
   ASK_EXAMPLES,
   askAnnouncement,
   type AskResult,
-  describeDataError,
-  fieldError,
   filterChips,
-  graphqlRequest,
   mergeRefine,
   type Refine,
-  toDataError,
+  type StreamFetch,
   toFilterInput,
 } from "@pokedex/core";
+import { fetch as streamingFetch } from "expo/fetch";
 import {
   Button,
   Card,
@@ -33,21 +30,20 @@ import {
   View,
 } from "react-native";
 import { GRAPHQL_URL, titleCase } from "../src/api";
+import { runAskStream, stopped, type StreamedAsk } from "../src/askStream";
 import { isCaught } from "../src/model";
 import { useStore } from "../src/store";
 
-type State =
-  | { status: "idle" }
-  | { status: "loading" }
-  | { status: "done"; result: AskResult }
-  | { status: "error"; message: string };
+// expo/fetch streams response bodies; React Native's built-in fetch does not.
+const fetchStream = streamingFetch as unknown as StreamFetch;
 
 /**
  * Ask: a question in plain words goes to the search service (through
  * pokedex-api). The screen shows a grounded answer and who wrote it, how
  * the question was understood (each editable part can be removed), the
- * types in the results to narrow by, and the matches. A newer question
- * cancels the older one. Deep link: pokedex://ask?q=fastest+water+creature
+ * types in the results to narrow by, and the matches. The answer streams:
+ * the matches first, then the model's draft, then the checked answer; Stop
+ * ends it and keeps the matches. A newer question cancels the older one. Deep link: pokedex://ask?q=fastest+water+creature
  */
 export default function Ask() {
   const params = useLocalSearchParams<{ q?: string }>();
@@ -55,7 +51,7 @@ export default function Ask() {
   const [text, setText] = useState(params.q ?? "");
   const [asked, setAsked] = useState("");
   const [refine, setRefine] = useState<Refine>({});
-  const [state, setState] = useState<State>({ status: "idle" });
+  const [state, setState] = useState<StreamedAsk>({ status: "idle" });
   const latest = useRef<AbortController | null>(null);
 
   const run = useCallback(async (q: string, edits: Refine) => {
@@ -64,26 +60,42 @@ export default function Ask() {
     latest.current = controller;
     setAsked(q);
     setRefine(edits);
-    setState({ status: "loading" });
-    try {
-      const { data, errors } = await graphqlRequest(
-        GRAPHQL_URL,
-        ASK,
-        { q, first: 12, filter: toFilterInput(edits), answer: true },
-        { signal: controller.signal },
-      );
-      if (controller.signal.aborted) return;
-      if (!data?.search)
-        throw fieldError(errors[0] ?? { message: "No answer" });
-      setState({ status: "done", result: data.search });
-      AccessibilityInfo.announceForAccessibility(askAnnouncement(data.search));
-    } catch (error) {
-      if (controller.signal.aborted) return;
-      const message = describeDataError(toDataError(error).kind);
-      setState({ status: "error", message });
-      AccessibilityInfo.announceForAccessibility(message);
-    }
+    let announcedHits = false;
+    await runAskStream(
+      GRAPHQL_URL,
+      { q, first: 12, filter: toFilterInput(edits) },
+      fetchStream,
+      controller.signal,
+      (next) => {
+        setState(next);
+        // Speak twice: when the matches arrive and when the answer is done,
+        // not on every word of the draft.
+        if (next.status === "error") {
+          AccessibilityInfo.announceForAccessibility(next.message);
+        } else if (next.status === "streaming" && next.stream.result) {
+          const result = next.stream.result;
+          if (!announcedHits) {
+            announcedHits = true;
+            AccessibilityInfo.announceForAccessibility(
+              askAnnouncement({ ...result, answer: null }),
+            );
+          }
+          if (!next.stream.streaming && result.answer)
+            AccessibilityInfo.announceForAccessibility(
+              `Answer: ${result.answer.text}`,
+            );
+        }
+      },
+    );
   }, []);
+
+  const stop = () => {
+    latest.current?.abort();
+    setState((s) => stopped(s));
+    AccessibilityInfo.announceForAccessibility(
+      "Answer stopped. The matches are complete.",
+    );
+  };
 
   // A deep link with a question asks it straight away.
   useEffect(() => {
@@ -137,7 +149,7 @@ export default function Ask() {
         </View>
       )}
 
-      {state.status === "loading" && (
+      {state.status === "streaming" && !state.stream.result && (
         <View style={styles.group} accessibilityLabel="Searching" accessible>
           <Skeleton height={96} radius={12} />
           <Skeleton height={56} radius={12} />
@@ -153,9 +165,11 @@ export default function Ask() {
         />
       )}
 
-      {state.status === "done" && (
+      {state.status === "streaming" && state.stream.result && (
         <Results
-          result={state.result}
+          result={state.stream.result}
+          progress={state.stream}
+          onStop={stop}
           refine={refine}
           onEdit={edit}
           caught={(name) => isCaught(saved, name)}
@@ -168,12 +182,16 @@ export default function Ask() {
 
 function Results({
   result,
+  progress,
+  onStop,
   refine,
   onEdit,
   caught,
   onCatch,
 }: {
   result: AskResult;
+  progress: { draft: string; streaming: boolean; replaced: boolean; stopped: boolean };
+  onStop: () => void;
   refine: Refine;
   onEdit: (change: Refine) => void;
   caught: (name: string) => boolean;
@@ -190,7 +208,42 @@ function Results({
 
   return (
     <View style={styles.group}>
-      {result.answer && (
+      {progress.streaming && (
+        <Card>
+          <View style={styles.card} accessibilityState={{ busy: true }}>
+            <FormaText variant="heading" accessibilityRole="header">
+              Answer
+            </FormaText>
+            <FormaText>{progress.draft || "Writing the answer…"}</FormaText>
+            <FormaText variant="caption">
+              Draft. It is checked against the catalogue when it is finished.
+            </FormaText>
+            <Button variant="secondary" size="sm" onPress={onStop}>
+              Stop
+            </Button>
+          </View>
+        </Card>
+      )}
+      {progress.stopped && (
+        <FormaText variant="caption">
+          Answer stopped. The matches below are complete.
+        </FormaText>
+      )}
+      {progress.replaced && (
+        <FormaText variant="caption">
+          The model's draft did not match the catalogue, so this answer is built
+          from the catalogue facts.
+        </FormaText>
+      )}
+      {!progress.streaming &&
+        !progress.stopped &&
+        result.answerStatus === "unavailable" && (
+          <FormaText variant="caption">
+            The answer could not be written this time. The matches below are
+            complete.
+          </FormaText>
+        )}
+      {!progress.streaming && result.answer && (
         <Card>
           <View style={styles.card}>
             <FormaText variant="heading" accessibilityRole="header">

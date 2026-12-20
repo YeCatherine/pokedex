@@ -17,6 +17,33 @@ export const hits = (traceId: string) => ({
 
 export const sse = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 
+/** A service stream that sends each piece after its delay (ms), like a model writing slowly. */
+export const timedService = (steps: [number, string][]): FetchLike =>
+  async (_url, init) => {
+    const encoder = new TextEncoder();
+    let i = 0;
+    let aborted = false;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        (init.signal as unknown as { addEventListener(type: string, fn: () => void): void }).addEventListener('abort', () => {
+          aborted = true;
+          try {
+            controller.error(new Error('aborted'));
+          } catch {
+            // already closed
+          }
+        });
+      },
+      async pull(controller) {
+        if (i >= steps.length) return controller.close();
+        const [delay, text] = steps[i++];
+        await new Promise((resolve) => setTimeout(resolve, delay));
+        if (!aborted) controller.enqueue(encoder.encode(text));
+      }
+    });
+    return { status: 200, json: async () => ({}), body: body as never };
+  };
+
 /** A service stream sent in small byte pieces; `hold` leaves it open after the given pieces. */
 export const service = (pieces: string[], seen: { signal?: AbortSignal; headers?: Record<string, string>; body?: unknown }, hold = false): FetchLike =>
   async (_url, init) => {

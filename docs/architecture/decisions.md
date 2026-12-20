@@ -16,8 +16,10 @@ Short records of the decisions behind the current `packages/pokedex` and
    limits. The app uses it when `REACT_APP_GRAPHQL_URL` is set; typed
    queries are generated from its schema and checked for drift.
 4. **Forma design system as a vendored, checksummed tarball**
-   (`vendor/forma-ui-0.1.1.tgz`), shared with the other two apps, instead of
-   local styles. Upgrades are explicit file changes.
+   (`vendor/forma-ui-0.2.0.tgz` at the repo root since 2026-12-20; 0.1.1
+   before), shared with the other two apps, instead of local styles. Web and
+   React Native use the same tarball, and the web app loads only the PokéDex
+   brand's tokens (`tokens.pokedex.css`). Upgrades are explicit file changes.
 5. **One saved collection, no named lists** (decision S09): the plan's
    "collections" was read as the existing collection; it became a single
    versioned store with cross-tab sync and a one-time migration.

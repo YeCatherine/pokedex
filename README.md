@@ -127,6 +127,18 @@ The search service writes it from catalogue facts, or with a local model
 every number must come from the cited facts or the question. A model
 answer that fails the check is replaced by the facts answer.
 
+The answer streams: the matches appear first, then the model's draft as
+it writes (marked as a draft, announced politely to screen readers), then
+the checked answer replaces it. **Stop** (keyboard reachable) aborts the
+request through the API to the model and keeps the matches. If the model
+gives up, the page says so instead of leaving a gap.
+
+| Streamed answer, live (local qwen3:1.7b, warm, 3 runs, this Mac) | Result |
+|---|---|
+| Matches on screen | 36–122 ms |
+| First words of the draft | 103–233 ms |
+| Checked answer | 282–453 ms |
+
 | Measure (142 eval questions, this Mac) | Result |
 |---|---|
 | Facts answers grounded | 142/142 |
@@ -301,7 +313,8 @@ An Expo (SDK 58, Expo Router) app for iOS and Android, kept outside the Yarn
 workspaces so its React Native dependencies never touch the web app's. It
 reuses the web app's typed GraphQL queries and client, the collection
 normaliser and the comparison model (Metro watches those folders), and the
-Forma native components from `mobile/vendor/forma-ui-0.2.0.tgz`.
+Forma native components from `vendor/forma-ui-0.2.0.tgz`, the same release the
+web app uses.
 
 - **Discover:** a virtualised list of every species with search; each row
   opens the creature and has its own Catch/Release button.

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import useUrlDraft from '../../Hooks/useUrlDraft';
 import { ASK_AVAILABLE, DESKTOP, SPRITE_BASE_URL } from '../../config';
-import useAsk, { AskAnswer } from '../../Hooks/useAsk';
+import useAsk, { ASK_STREAMS, AskAnswer, useAskStream } from '../../Hooks/useAsk';
 import { Button, PageState } from '../UI/kit';
 import { clearRefine, readRefine, Refine, STATS, toFilterInput, writeRefine } from '../../features/ask/refine';
 import { answerProvenance, ASK_EXAMPLES, filterChips } from '@pokedex/core';
@@ -10,6 +10,13 @@ import { answerProvenance, ASK_EXAMPLES, filterChips } from '@pokedex/core';
 const EXAMPLES = ASK_EXAMPLES;
 
 type Filter = AskAnswer['filter'];
+
+const noop = () => undefined;
+/** Desktop answers in-process in one go; there is nothing to stop. */
+function useAskOnce(q: string, filter: ReturnType<typeof toFilterInput>) {
+  return { state: useAsk(q, filter), stop: noop };
+}
+const useAskForPage = ASK_STREAMS ? useAskStream : useAskOnce;
 
 /** Small picture for a hit; a neutral dot when there is none or it fails. */
 const HitIcon: React.FC<{ id: number | null }> = ({ id }) => {
@@ -139,7 +146,18 @@ const AskPage: React.FC = () => {
   const q = params.get('q') ?? '';
   const refine = readRefine(params);
   const [draft, setDraft] = useUrlDraft(q);
-  const state = useAsk(q, toFilterInput(refine));
+  const { state, stop } = useAskForPage(q, toFilterInput(refine));
+  const streaming = state.status === 'done' && Boolean(state.streaming);
+  const stopped = state.status === 'done' && Boolean(state.stopped);
+  const replaced = state.status === 'done' && Boolean(state.replaced);
+  // The stream ended without a written answer (the model was too slow or failed).
+  const noAnswer =
+    ASK_STREAMS && state.status === 'done' && !streaming && !stopped && state.answer.answerStatus === 'unavailable';
+  const note = useRef<HTMLParagraphElement>(null);
+  // The Stop button goes away when pressed: keep keyboard focus on the result.
+  useEffect(() => {
+    if (stopped) note.current?.focus();
+  }, [stopped]);
   const input = useRef<HTMLInputElement>(null);
 
   if (!ASK_AVAILABLE) {
@@ -171,6 +189,9 @@ const AskPage: React.FC = () => {
   let status = '';
   if (state.status === 'loading') status = 'Searching…';
   if (answer) status = count ? `${count} ${count === 1 ? 'match' : 'matches'} for “${q}”` : `Nothing matches “${q}”`;
+  if (answer && streaming) status += '. Writing the answer…';
+  else if (answer?.answer && ASK_STREAMS) status += '. Answer ready.';
+  else if (noAnswer && count) status += '. No written answer this time.';
   // Editing needs the service; the desktop engine answers the question as asked.
   const editable = !DESKTOP;
 
@@ -263,7 +284,33 @@ const AskPage: React.FC = () => {
           onReset={refined ? () => setParams(clearRefine(params)) : undefined}
         />
       )}
-      {answer?.answer && <AnswerPanel answer={answer.answer} status={answer.answerStatus} />}
+      {streaming && state.status === 'done' && (
+        <section className="ask-answer ask-answer--draft" aria-labelledby="ask-answer-title" aria-busy="true">
+          <h2 id="ask-answer-title">Answer</h2>
+          <p className="ask-answer__text">
+            {state.draft || 'Writing the answer…'}
+            <span className="ask-answer__caret" aria-hidden="true" />
+          </p>
+          <p className="ask-answer__meta">Draft. It is checked against the catalogue when it is finished.</p>
+          <Button variant="secondary" size="sm" onPress={stop}>
+            Stop
+          </Button>
+        </section>
+      )}
+      {stopped && (
+        <p ref={note} tabIndex={-1} className="ask-answer__note">
+          Answer stopped. The matches below are complete.
+        </p>
+      )}
+      {noAnswer && count > 0 && (
+        <p className="ask-answer__note">The answer could not be written this time. The matches below are complete.</p>
+      )}
+      {replaced && (
+        <p className="ask-answer__note">
+          The model's draft did not match the catalogue, so this answer is built from the catalogue facts.
+        </p>
+      )}
+      {!streaming && answer?.answer && <AnswerPanel answer={answer.answer} status={answer.answerStatus} />}
       {answer && count > 0 && (
         <ol className="ask-results" aria-label="Matches">
           {answer.hits.map((hit) => (

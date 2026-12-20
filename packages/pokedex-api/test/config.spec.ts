@@ -19,6 +19,7 @@ describe('loadConfig', () => {
       notFoundTtlMs: 60000,
       searchServiceUrl: '',
       searchTimeoutMs: 2000,
+      searchAnswerTimeoutMs: 20000,
       dropsServiceUrl: '',
       dropsTimeoutMs: 2000,
       corsOrigins: [],

@@ -396,8 +396,8 @@ importers:
   packages/pokedex:
     dependencies:
       '@forma/ui':
-        specifier: file:vendor/forma-ui-0.1.1.tgz
-        version: file:packages/pokedex/vendor/forma-ui-0.1.1.tgz(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+        specifier: file:../../vendor/forma-ui-0.2.0.tgz
+        version: file:vendor/forma-ui-0.2.0.tgz(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       '@huggingface/transformers':
         specifier: 4.3.2
         version: 4.3.2(@types/node@18.7.18)
@@ -2676,12 +2676,18 @@ packages:
   '@fastify/busboy@3.2.7':
     resolution: {integrity: sha512-IVR+ecpSAJX1VOn0VsDccT8dIqgekrpzxgDrZxdZoz+DCYh3OyYyaBS52zsz+qu6ruPeMrFo2fjZoMvp8SLYnQ==}
 
-  '@forma/ui@file:packages/pokedex/vendor/forma-ui-0.1.1.tgz':
-    resolution: {integrity: sha512-sp8/RvvrUU1jCaRuQqlJUclBzsclDT7dHbrRjycMcHDZ1Byy9l66DC4A+e3aDObnBArg4BNMuSqK1w1rkt7gPg==, tarball: file:packages/pokedex/vendor/forma-ui-0.1.1.tgz}
-    version: 0.1.1
+  '@forma/ui@file:vendor/forma-ui-0.2.0.tgz':
+    resolution: {integrity: sha512-Hi2fN23VdeEqIyXDf7p+2Ak+0roTw8W67EKtkIX8TM7zQHKDe5VSmLo5CTsiycjV8HkCW/oxjjdI0+OcKvwV2A==, tarball: file:vendor/forma-ui-0.2.0.tgz}
+    version: 0.2.0
     peerDependencies:
       react: '>=17'
       react-dom: '>=17'
+      react-native: '>=0.73'
+    peerDependenciesMeta:
+      react-dom:
+        optional: true
+      react-native:
+        optional: true
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -18267,9 +18273,10 @@ snapshots:
 
   '@fastify/busboy@3.2.7': {}
 
-  '@forma/ui@file:packages/pokedex/vendor/forma-ui-0.1.1.tgz(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
+  '@forma/ui@file:vendor/forma-ui-0.2.0.tgz(react-dom@18.2.0(react@18.2.0))(react@18.2.0)':
     dependencies:
       react: 18.2.0
+    optionalDependencies:
       react-dom: 18.2.0(react@18.2.0)
 
   '@formatjs/fast-memoize@3.1.8': {}

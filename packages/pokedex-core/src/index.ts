@@ -5,6 +5,7 @@
  */
 export * from './artwork';
 export * from './ask';
+export * from './askStream';
 export * from './collection';
 export * from './compare';
 export * from './dataError';

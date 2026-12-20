@@ -29,8 +29,8 @@ const openExplore = async (page: Page, mode: Mode) => {
   await expect(page.locator('html')).toHaveAttribute('data-forma-theme', mode);
 };
 
-test('the artifact is Forma 0.1.1', () => {
-  expect(tokens.version).toBe('0.1.1');
+test('the artifact is Forma 0.2.0', () => {
+  expect(tokens.version).toBe('0.2.0');
 });
 
 for (const mode of ['dark', 'light'] as const) {
