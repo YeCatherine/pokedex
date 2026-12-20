@@ -7,7 +7,9 @@ vLLM            vllm serve <model> --task embed -> http://<host>:8000/v1
 
 from __future__ import annotations
 
+import json
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 import httpx
@@ -71,10 +73,46 @@ class OpenAICompatibleClient:
             data = res.json()
         except ValueError as e:
             raise ProviderError("malformed", f"{self.base_url}{path} sent invalid JSON") from e
+        self._count(data)
+        return data
+
+    def _count(self, data: dict) -> None:
         usage = data.get("usage") or {}
         self.stats.input_tokens += int(usage.get("prompt_tokens") or 0)
         self.stats.output_tokens += int(usage.get("completion_tokens") or 0)
-        return data
+
+    def stream(self, path: str, body: dict) -> Iterator[dict]:
+        """POST with `stream: true` and yield each server-sent chunk.
+
+        Closing the iterator (the caller stopped reading) closes the HTTP
+        response, so the model server stops generating.
+        """
+        start = time.perf_counter()
+        body = {**body, "stream": True, "stream_options": {"include_usage": True}}
+        try:
+            with self.http.stream("POST", path, json=body) as res:
+                if res.status_code != 200:
+                    res.read()
+                    detail = f"{self.base_url}{path} answered {res.status_code}: {res.text[:200]}"
+                    raise ProviderError("unavailable", detail)
+                for line in res.iter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    data = line[len("data:") :].strip()
+                    if data == "[DONE]":
+                        break
+                    try:
+                        chunk = json.loads(data)
+                    except ValueError as e:
+                        raise ProviderError("malformed", f"{self.base_url}{path} sent invalid JSON") from e
+                    self._count(chunk)
+                    yield chunk
+        except httpx.TimeoutException as e:
+            raise ProviderError("timeout", f"{self.base_url}{path} timed out") from e
+        except httpx.HTTPError as e:
+            raise ProviderError("unavailable", f"{self.base_url}{path}: {e}") from e
+        finally:
+            self.stats.latencies_ms.append((time.perf_counter() - start) * 1000)
 
 
 @dataclass

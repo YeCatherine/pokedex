@@ -16,15 +16,18 @@ stats, abilities, evolution, moves) taken from the catalogue. Two writers:
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Literal
 
 from opentelemetry import trace
+from opentelemetry.context import Context
 from pydantic import BaseModel
 
 from .corpus import Creature
-from .describe import Answerer, DescribeHit
+from .describe import Answerer, DescribeHit, StreamedAnswer
 from .gateway.openai_compat import ProviderError
+from .gateway.telemetry import finish_model_call, start_model_call
 from .query import ParsedQuery
 from .search import SearchResult
 
@@ -172,44 +175,125 @@ class SearchAnswerer:
         self.by_name = {c.name: c for c in self.catalogue}
         self.names = set(self.by_name)
 
-    def answer(self, question: str, result: SearchResult) -> tuple[SearchAnswerText | None, str]:
-        """The answer and its status: ok, no-matches, or why the model answer was not used."""
+    def _prepare(self, result: SearchResult):
         top = [self.by_name[h.name] for h in result.hits[: self.context] if h.name in self.by_name]
         if not top:
+            return None, None
+        text, cited = facts_answer(result.parsed, top)
+        return top, SearchAnswerText(text=text, cited=cited, source="facts")
+
+    def _checked(self, result: SearchResult, top: list[Creature], text: str, cited: list[str]):
+        question_names, question_numbers = question_terms(result.parsed)
+        cited = list(dict.fromkeys(cited))
+        return cited, grounded(text, cited, top, self.names, question_names, question_numbers)
+
+    def _hits(self, top: list[Creature]) -> list[DescribeHit]:
+        return [DescribeHit(id=c.id, name=c.name, score=0.0, description=facts(c)) for c in top]
+
+    def answer(self, question: str, result: SearchResult) -> tuple[SearchAnswerText | None, str]:
+        """The answer and its status: ok, no-matches, or why the model answer was not used."""
+        top, fallback = self._prepare(result)
+        if top is None:
             return None, "no-matches"
-        p = result.parsed
-        text, cited = facts_answer(p, top)
-        fallback = SearchAnswerText(text=text, cited=cited, source="facts")
         if self.model is None:
             return fallback, "ok"
-        question_names, question_numbers = question_terms(p)
         with tracer.start_as_current_span("search.answer") as span:
-            span.set_attribute("gen_ai.operation.name", "chat")
-            span.set_attribute("gen_ai.provider.name", self.model.provider)
-            span.set_attribute("gen_ai.request.model", self.model.model)
-            hits = [DescribeHit(id=c.id, name=c.name, score=0.0, description=facts(c)) for c in top]
+            start_model_call(span, self.model.provider, self.model.model)
             try:
-                text, cited, tin, tout, ms = self.model.answer(question, hits)
+                text, cited, tin, tout, ms = self.model.answer(question, self._hits(top))
             except ProviderError as e:
                 span.set_attribute("error.type", e.kind)
                 return fallback, e.kind
-            span.set_attribute("gen_ai.usage.input_tokens", tin)
-            span.set_attribute("gen_ai.usage.output_tokens", tout)
-            cited = list(dict.fromkeys(cited))
-            if not grounded(text, cited, top, self.names, question_names, question_numbers):
-                span.set_attribute("search.answer_status", "ungrounded")
-                return fallback, "ungrounded"
-            span.set_attribute("search.answer_status", "ok")
-        return (
-            SearchAnswerText(
-                text=text,
-                cited=cited,
-                source="model",
+            finish_model_call(
+                span,
                 provider=self.model.provider,
-                model=self.model.model,
+                response_model=self.model.model,
                 input_tokens=tin,
                 output_tokens=tout,
                 latency_ms=ms,
-            ),
-            "ok",
+            )
+            cited, ok = self._checked(result, top, text, cited)
+            if not ok:
+                span.set_attribute("search.answer_status", "ungrounded")
+                return fallback, "ungrounded"
+            span.set_attribute("search.answer_status", "ok")
+        return self._model_text(text, cited, tin, tout, ms), "ok"
+
+    def _model_text(self, text: str, cited: list[str], tin: int, tout: int, ms: float) -> SearchAnswerText:
+        assert self.model is not None
+        return SearchAnswerText(
+            text=text,
+            cited=cited,
+            source="model",
+            provider=self.model.provider,
+            model=self.model.model,
+            input_tokens=tin,
+            output_tokens=tout,
+            latency_ms=ms,
         )
+
+    def stream(
+        self, question: str, result: SearchResult, context: Context | None = None
+    ) -> Iterator[tuple[str, dict]]:
+        """("delta", {"text"}) as the model writes, then one ("final", {"answer", "answer_status"}).
+
+        The deltas are a draft. The final answer is the checked one: the model's
+        text when it is grounded in the hits, else the facts answer, which the
+        page shows in place of the draft. Closing this iterator closes the
+        request to the model.
+        """
+
+        def final(answer: SearchAnswerText | None, status: str) -> tuple[str, dict]:
+            return "final", {
+                "answer": answer.model_dump(mode="json") if answer else None,
+                "answer_status": status,
+            }
+
+        top, fallback = self._prepare(result)
+        if top is None:
+            yield final(None, "no-matches")
+            return
+        if self.model is None:
+            yield final(fallback, "ok")
+            return
+        span = tracer.start_span("search.answer", context=context)
+        start_model_call(span, self.model.provider, self.model.model)
+        span.set_attribute("pokedex.llm.streamed", True)
+        try:
+            done: StreamedAnswer | None = None
+            try:
+                for kind, value in self.model.stream(question, self._hits(top)):
+                    if kind == "delta":
+                        yield "delta", {"text": value}
+                    else:
+                        done = value  # type: ignore[assignment]
+            except ProviderError as e:
+                span.set_attribute("error.type", e.kind)
+                span.set_attribute("search.answer_status", e.kind)
+                yield final(fallback, e.kind)
+                return
+            assert done is not None
+            finish_model_call(
+                span,
+                provider=self.model.provider,
+                response_model=self.model.model,
+                input_tokens=done.input_tokens,
+                output_tokens=done.output_tokens,
+                latency_ms=done.latency_ms,
+            )
+            span.set_attribute("pokedex.llm.ttft_ms", done.ttft_ms)
+            cited, ok = self._checked(result, top, done.text, done.cited)
+            if not ok:
+                span.set_attribute("search.answer_status", "ungrounded")
+                yield final(fallback, "ungrounded")
+                return
+            span.set_attribute("search.answer_status", "ok")
+            yield final(
+                self._model_text(done.text, cited, done.input_tokens, done.output_tokens, done.latency_ms),
+                "ok",
+            )
+        except GeneratorExit:
+            span.set_attribute("search.answer_status", "stopped")
+            raise
+        finally:
+            span.end()

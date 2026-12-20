@@ -44,6 +44,26 @@ query Detail($name: String!) {
 - **Request errors** (no query, syntax or validation errors, a query over the limits) are HTTP 400 with `errors` only. Executed operations are HTTP 200.
 - Responses are `Cache-Control: no-store`. GraphQL requests count against the same per-client rate limit as the REST routes, and upstream reads go through the same cache.
 
+## Streaming search answers
+
+`POST /search/stream` (`{ "q", "first"?, "filter"? }`) returns server-sent
+events from the search service's `/search/stream`, in the same camelCase
+shape as the GraphQL `search` field:
+
+- `hits`: the search result at once (`answerStatus: "pending"`), with `traceId`.
+- `delta`: `{ text }`, the next characters of the draft answer.
+- `final`: `{ answer, answerStatus }`, the checked answer. The draft is
+  replaced by it; if the model's text failed the grounding check it is the
+  facts answer.
+
+A bad request is a 400 and an unreachable service a 503, both before any
+event. If the service drops after the hits were sent, the stream ends with
+`final` and `answerStatus: "unavailable"`. When the browser closes the
+connection the request to the service is aborted, so the model stops
+generating (`test/search-stream.disconnect.spec.ts`, over a real socket).
+The timeout (`SEARCH_TIMEOUT_MS`) applies to each wait for the next piece,
+not to the whole answer. The caller's `traceparent` is continued.
+
 ## Behaviour
 
 - **Input:** names are lower-cased and must match `[a-z0-9-]{1,64}`. Anything else gets a 400 before any upstream call is made.

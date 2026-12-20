@@ -11,6 +11,7 @@ import { GraphQLService } from './graphql/graphql.service';
 import { AxiosUpstreamHttp, UPSTREAM_HTTP, UpstreamHttp } from './upstream/upstream-http';
 import { FetchLike, SEARCH_FETCH, SearchClient } from './search/search.client';
 import { DropsClient } from './drops/drops.client';
+import { SearchStreamController } from './search/search-stream.controller';
 import { ReadinessService } from './health/readiness';
 
 @Module({})
@@ -27,7 +28,7 @@ export class AppModule {
           generateKey: (_context, tracker, name) => `${name}:${tracker}`
         })
       ],
-      controllers: [PokedexController, GraphQLController, HealthController],
+      controllers: [PokedexController, GraphQLController, HealthController, SearchStreamController],
       providers: [
         { provide: API_CONFIG, useValue: config },
         { provide: UPSTREAM_HTTP, useValue: http },

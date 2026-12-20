@@ -1,11 +1,22 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { GraphQLError } from 'graphql';
+import type { ReadableStream } from 'stream/web';
+import { TextDecoder } from 'util';
 import type { ApiConfig } from '../config';
 import { API_CONFIG } from '../tokens';
 import { childOf } from './trace-context';
 
 export const SEARCH_FETCH = Symbol('SEARCH_FETCH');
-export type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal: AbortSignal }) => Promise<{ status: number; json(): Promise<unknown> }>;
+export type FetchLike = (
+  url: string,
+  init: { method: string; headers: Record<string, string>; body?: string; signal: AbortSignal }
+) => Promise<{ status: number; json(): Promise<unknown>; body?: ReadableStream<Uint8Array> | null }>;
+
+/** One event of a streamed search, in this API's (camelCase) shape. */
+export type SearchStreamEvent =
+  | { event: 'hits'; data: SearchAnswer }
+  | { event: 'delta'; data: { text: string } }
+  | { event: 'final'; data: { answer: SearchAnswerText | null; answerStatus: string } };
 
 export interface SearchHit {
   id: number | null;
@@ -148,46 +159,7 @@ export class SearchClient {
     if (options.filter) payload.filter = toServiceFilter(options.filter);
     if (options.answer) payload.answer = true;
     const { body, traceId } = await this.post('/search', payload, incomingTraceparent);
-    if (typeof body.parsed !== 'object' || !body.parsed) throw unavailable('Search answered without a filter');
-    const p: Json = body.parsed;
-    return {
-      hits: body.hits.map((h: Json) => ({
-        id: typeof h.id === 'number' ? h.id : null,
-        name: String(h.name),
-        score: Number(h.score),
-        why: (h.why ?? []).map(String)
-      })),
-      filter: {
-        text: p.text ?? '',
-        names: p.names ?? [],
-        types: p.types ?? [],
-        move: p.move ?? null,
-        ability: p.ability ?? null,
-        minStats: Object.entries(p.min_stats ?? {}).map(([name, value]) => ({ name, value: Number(value) })),
-        sortBy: p.sort_by ?? null,
-        evolvesFrom: p.evolves_from ?? null,
-        evolvesInto: p.evolves_into ?? null,
-        evolvesWithItem: Boolean(p.evolves_with_item)
-      },
-      // The Rust port returns neither facets nor answers.
-      facets: Object.entries(body.facets ?? {})
-        .map(([type, count]) => ({ type, count: Number(count) }))
-        .sort((a, b) => b.count - a.count || a.type.localeCompare(b.type)),
-      answer: body.answer
-        ? {
-            text: String(body.answer.text),
-            cited: (body.answer.cited ?? []).map(String),
-            source: String(body.answer.source),
-            provider: body.answer.provider ?? null,
-            model: body.answer.model ?? null,
-            inputTokens: Number(body.answer.input_tokens ?? 0),
-            outputTokens: Number(body.answer.output_tokens ?? 0),
-            latencyMs: Number(body.answer.latency_ms ?? 0)
-          }
-        : null,
-      answerStatus: String(body.answer_status ?? 'not-asked'),
-      traceId
-    };
+    return toSearchAnswer(body, traceId);
   }
 
   /** Describe it: visual retrieval plus an optional grounded answer from the service's local model. */
@@ -212,4 +184,133 @@ export class SearchClient {
       traceId
     };
   }
+
+  /**
+   * The search service's `/search/stream` as events in this API's shape.
+   * Aborting `options.abort` stops the request to the service (the browser
+   * went away); the timeout covers the wait for each next piece, not the
+   * whole answer.
+   */
+  async *stream(
+    q: string,
+    first: number,
+    incomingTraceparent: unknown,
+    options: { filter?: SearchRefine | null; abort?: AbortController } = {}
+  ): AsyncGenerator<SearchStreamEvent> {
+    if (!this.config.searchServiceUrl) throw unavailable('Search is not configured on this server');
+    const trace = childOf(incomingTraceparent);
+    const payload: Record<string, unknown> = { q, k: first };
+    if (options.filter) payload.filter = toServiceFilter(options.filter);
+    const controller = options.abort ?? new AbortController();
+    let timedOut = false;
+    const stop = () => {
+      timedOut = true;
+      controller.abort();
+    };
+    let timer = setTimeout(stop, this.config.searchTimeoutMs);
+    const idle = () => {
+      clearTimeout(timer);
+      timer = setTimeout(stop, this.config.searchTimeoutMs);
+    };
+    try {
+      let res: Awaited<ReturnType<FetchLike>>;
+      try {
+        res = await this.fetchFn(`${this.config.searchServiceUrl}/search/stream`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'text/event-stream', traceparent: trace.traceparent },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+      } catch {
+        throw timedOut
+          ? unavailable(`Search did not answer within ${this.config.searchTimeoutMs}ms`, 'SEARCH_TIMEOUT')
+          : unavailable('Search is unreachable');
+      }
+      if (res.status !== 200 || !res.body) throw unavailable(`Search answered ${res.status}`);
+      for await (const { event, data } of readEvents(res.body, idle)) {
+        if (event === 'hits') yield { event, data: toSearchAnswer(data, typeof data.trace_id === 'string' ? data.trace_id : trace.traceId) };
+        else if (event === 'delta') yield { event, data: { text: String(data.text ?? '') } };
+        else if (event === 'final') {
+          yield { event, data: { answer: data.answer ? toAnswerText(data.answer) : null, answerStatus: String(data.answer_status ?? 'ok') } };
+        }
+      }
+    } finally {
+      clearTimeout(timer);
+      // Leaving early (the caller stopped reading) must stop the service too.
+      controller.abort();
+    }
+  }
 }
+
+/** Server-sent events from a byte stream: `event:` and `data:` lines, a blank line ends each. */
+export async function* readEvents(body: ReadableStream<Uint8Array>, onPiece: () => void = () => undefined): AsyncGenerator<{ event: string; data: Json }> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      onPiece();
+      buffer += decoder.decode(value, { stream: true });
+      let end: number;
+      while ((end = buffer.indexOf('\n\n')) >= 0) {
+        const block = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        let event = 'message';
+        const data: string[] = [];
+        for (const line of block.split('\n')) {
+          if (line.startsWith('event:')) event = line.slice(6).trim();
+          else if (line.startsWith('data:')) data.push(line.slice(5).trimStart());
+        }
+        if (data.length) yield { event, data: JSON.parse(data.join('\n')) as Json };
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+}
+
+const toAnswerText = (a: Json): SearchAnswerText => ({
+  text: String(a.text),
+  cited: (a.cited ?? []).map(String),
+  source: String(a.source),
+  provider: a.provider ?? null,
+  model: a.model ?? null,
+  inputTokens: Number(a.input_tokens ?? 0),
+  outputTokens: Number(a.output_tokens ?? 0),
+  latencyMs: Number(a.latency_ms ?? 0)
+});
+
+/** The service's search result in this API's shape. */
+export const toSearchAnswer = (body: Json, traceId: string): SearchAnswer => {
+  if (typeof body.parsed !== 'object' || !body.parsed) throw unavailable('Search answered without a filter');
+  const p: Json = body.parsed;
+  return {
+    hits: body.hits.map((h: Json) => ({
+      id: typeof h.id === 'number' ? h.id : null,
+      name: String(h.name),
+      score: Number(h.score),
+      why: (h.why ?? []).map(String)
+    })),
+    filter: {
+      text: p.text ?? '',
+      names: p.names ?? [],
+      types: p.types ?? [],
+      move: p.move ?? null,
+      ability: p.ability ?? null,
+      minStats: Object.entries(p.min_stats ?? {}).map(([name, value]) => ({ name, value: Number(value) })),
+      sortBy: p.sort_by ?? null,
+      evolvesFrom: p.evolves_from ?? null,
+      evolvesInto: p.evolves_into ?? null,
+      evolvesWithItem: Boolean(p.evolves_with_item)
+    },
+    // The Rust port returns neither facets nor answers.
+    facets: Object.entries(body.facets ?? {})
+      .map(([type, count]) => ({ type, count: Number(count) }))
+      .sort((a, b) => b.count - a.count || a.type.localeCompare(b.type)),
+    answer: body.answer ? toAnswerText(body.answer) : null,
+    answerStatus: String(body.answer_status ?? 'not-asked'),
+    traceId
+  };
+};

@@ -1,10 +1,13 @@
-"""HTTP API: POST /search, GET /health."""
+"""HTTP API: POST /search, POST /search/stream, POST /describe, GET /health."""
 
 from __future__ import annotations
 
+import json
 import os
+from collections.abc import Iterator
 
 from fastapi import FastAPI, Request
+from fastapi.responses import StreamingResponse
 from opentelemetry import trace
 from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 from pydantic import BaseModel, Field
@@ -95,6 +98,10 @@ def answerer_from_env(catalogue: list) -> answers.SearchAnswerer:
     return answers.SearchAnswerer(catalogue, model=model)
 
 
+def _sse(kind: str, payload: dict) -> str:
+    return f"event: {kind}\ndata: {json.dumps(payload, separators=(',', ':'))}\n\n"
+
+
 def create_app(
     searcher: Searcher | None = None,
     describer: describe.Describer | None = None,
@@ -136,6 +143,37 @@ def create_app(
                 span.set_attribute("search.answer_status", status)
             trace_id = format(span.get_span_context().trace_id, "032x")
         return SearchResponse(**result.model_dump(), trace_id=trace_id, answer=text, answer_status=status)
+
+    @app.post("/search/stream")
+    def search_stream(body: SearchRequest, request: Request) -> StreamingResponse:
+        """Server-sent events: `hits` (the search result), `delta` (draft answer text), `final`.
+
+        The search runs before the response starts, so a bad query still gets
+        a 422. Stopping the request stops the model: the server closes this
+        generator, which closes the request to the model server.
+        """
+        context = propagator.extract(carrier=dict(request.headers))
+        with tracer.start_as_current_span("search", context=context) as span:
+            span.set_attribute("search.query_length", len(body.q))
+            span.set_attribute("search.streamed", True)
+            refine = _cleared(body.filter.model_dump(exclude_unset=True)) if body.filter else None
+            result = engine.search(body.q, body.k, refine=refine)
+            span.set_attribute("search.hits", len(result.hits))
+            span.set_attribute("search.refined", bool(refine))
+            trace_id = format(span.get_span_context().trace_id, "032x")
+            parent = trace.set_span_in_context(span)
+        head = SearchResponse(**result.model_dump(), trace_id=trace_id, answer_status="pending")
+
+        def events() -> Iterator[str]:
+            yield _sse("hits", head.model_dump(mode="json"))
+            for kind, payload in writer.stream(body.q, result, context=parent):
+                yield _sse(kind, payload)
+
+        return StreamingResponse(
+            events(),
+            media_type="text/event-stream",
+            headers={"cache-control": "no-store", "x-accel-buffering": "no"},
+        )
 
     @app.post("/describe", response_model=DescribeResponse)
     def describe_it(body: DescribeRequest, request: Request) -> DescribeResponse:

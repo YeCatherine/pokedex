@@ -197,13 +197,46 @@ Not measured, and why:
   tokens in 5 minutes on this Mac under load, so it was dropped for a 1.7B
   model.
 
+### Streaming answers
+
+`POST /search/stream` takes the same body as `/search` and answers with
+server-sent events:
+
+| Event | When | Data |
+|---|---|---|
+| `hits` | at once, before any model call | the whole search result (`answer_status: "pending"`) |
+| `delta` | as the model writes | `{"text": "..."}`, the next characters of the draft answer |
+| `final` | once | `{"answer", "answer_status"}`: the checked answer |
+
+The model still replies with structured output (`{"answer", "cited"}`), so
+the reply can be checked; `gateway/stream_json.py` reads the `answer` string
+out of the JSON while it arrives, escapes included. The deltas are a draft:
+`final` carries the model's text only if it passes the same grounding check
+as `/search`, otherwise the facts answer, which replaces the draft on the
+page. If the connection to the model drops halfway, `final` is the facts
+answer with the reason (`unavailable`, `timeout`). Stopping the request
+closes the request to the model, so it stops generating. The `search.answer`
+span records `pokedex.llm.streamed` and `pokedex.llm.ttft_ms` (time to the
+first character).
+
+Measured once on this Mac with Ollama `qwen3:1.7b`, 3 runs of "fastest water
+creature": `hits` arrived after 67, 3 and 3 ms; the whole answer after 4.06 s
+(first run, model loading), 0.56 s and 0.48 s. The model's answer was one word
+("reefray") each time: grounded, but short.
+
 ### Traces
 
-Each model call is a span (`gateway.rerank`) with the OpenTelemetry GenAI
-attributes `gen_ai.provider.name`, `gen_ai.request.model`,
+Every model call is a span (`gateway.rerank`, `search.answer`,
+`describe.generate`) with the same fields, set by one helper
+(`gateway/telemetry.py`): the OpenTelemetry GenAI attributes
+`gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`,
 `gen_ai.response.model`, `gen_ai.usage.input_tokens` and
-`gen_ai.usage.output_tokens`, plus `pokedex.llm.cost_usd`; the decision is a
-`gateway.decide` span with the intent and confidence. The same numbers come
+`gen_ai.usage.output_tokens`, plus `pokedex.llm.latency_ms` and
+`pokedex.llm.cost_usd`. Local models (Ollama, llama.cpp, vLLM,
+Transformers.js) are recorded at $0; a hosted model without a published price
+gets no cost rather than a guess. `tests/test_telemetry.py` fails if one
+span drifts from the others. The decision is a `gateway.decide` span with the
+intent and confidence. The same numbers come
 back in the `/search` answer (`route`, `llm`).
 
 ## Tracing

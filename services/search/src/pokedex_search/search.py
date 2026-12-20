@@ -14,6 +14,7 @@ from .embed import Embedder, HashingEmbedder, cosine
 from .gateway.decision import DecisionModel
 from .gateway.openai_compat import ProviderError
 from .gateway.rerank import Candidate, Reranker
+from .gateway.telemetry import finish_model_call, start_model_call
 from .query import ParsedQuery, parse
 from .text import edit_distance, terms
 
@@ -173,9 +174,7 @@ class Searcher:
         top = order[: self.rerank_top]
         provider, model = self.reranker.provider, self.reranker.model
         with tracer.start_as_current_span("gateway.rerank") as span, timed("rerank"):
-            span.set_attribute("gen_ai.operation.name", "chat")
-            span.set_attribute("gen_ai.provider.name", provider)
-            span.set_attribute("gen_ai.request.model", model)
+            start_model_call(span, provider, model)
             span.set_attribute("rerank.candidates", len(top))
             try:
                 candidates = [Candidate(self.catalogue[i].name, self.catalogue[i].text()) for i in top]
@@ -185,11 +184,15 @@ class Searcher:
                 span.set_attribute("error.type", e.kind)
                 span.set_attribute("rerank.fallback", "retrieval order kept")
                 return order, LLMCall(provider=provider, model=model, error=e.kind)
-            span.set_attribute("gen_ai.response.model", result.model)
-            span.set_attribute("gen_ai.usage.input_tokens", result.input_tokens)
-            span.set_attribute("gen_ai.usage.output_tokens", result.output_tokens)
-            if result.cost_usd is not None:
-                span.set_attribute("pokedex.llm.cost_usd", result.cost_usd)
+            finish_model_call(
+                span,
+                provider=provider,
+                response_model=result.model,
+                input_tokens=result.input_tokens,
+                output_tokens=result.output_tokens,
+                latency_ms=result.latency_ms,
+                cost=result.cost_usd,
+            )
         by_name = {self.catalogue[i].name: i for i in top}
         reranked = [by_name[name] for name in result.order] + order[len(top) :]
         why[reranked[0]].append(f"ranked first by {model}")

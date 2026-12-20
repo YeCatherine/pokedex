@@ -14,6 +14,7 @@ import json
 import os
 import re
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,6 +24,8 @@ from pydantic import BaseModel
 from .bm25 import BM25
 from .embed import Embedder, HashingEmbedder, cosine
 from .gateway.openai_compat import OpenAICompatibleClient, ProviderError
+from .gateway.stream_json import JsonStringField
+from .gateway.telemetry import finish_model_call, start_model_call
 from .text import terms
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "visual-index.json"
@@ -173,7 +176,7 @@ class Answerer:
     #: What the context lines are called in the prompt.
     context_label: str = "Descriptions"
 
-    def answer(self, question: str, hits: list[DescribeHit]) -> tuple[str, list[str], int, int, float]:
+    def _body(self, question: str, hits: list[DescribeHit]) -> dict:
         names = [h.name for h in hits]
         body: dict = {
             "model": self.model,
@@ -193,15 +196,25 @@ class Answerer:
         }
         if self.provider == "ollama":
             body["reasoning_effort"] = "none"
-        before = (self.client.stats.input_tokens, self.client.stats.output_tokens)
-        start = time.perf_counter()
-        data = self.client.post("/chat/completions", body)
-        latency = (time.perf_counter() - start) * 1000
+        return body
+
+    def _parse(self, raw: str) -> tuple[str, list[str]]:
         try:
-            parsed = json.loads(data["choices"][0]["message"]["content"])
-            text, cited = str(parsed["answer"]).strip(), [str(n) for n in parsed["cited"]]
+            parsed = json.loads(raw)
+            return str(parsed["answer"]).strip(), [str(n) for n in parsed["cited"]]
         except (KeyError, IndexError, TypeError, ValueError) as e:
             raise ProviderError("malformed", f"{self.provider}:{self.model}: no answer JSON") from e
+
+    def answer(self, question: str, hits: list[DescribeHit]) -> tuple[str, list[str], int, int, float]:
+        before = (self.client.stats.input_tokens, self.client.stats.output_tokens)
+        start = time.perf_counter()
+        data = self.client.post("/chat/completions", self._body(question, hits))
+        latency = (time.perf_counter() - start) * 1000
+        try:
+            raw = data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as e:
+            raise ProviderError("malformed", f"{self.provider}:{self.model}: no message") from e
+        text, cited = self._parse(raw)
         return (
             text,
             cited,
@@ -209,6 +222,52 @@ class Answerer:
             self.client.stats.output_tokens - before[1],
             round(latency, 2),
         )
+
+    def stream(self, question: str, hits: list[DescribeHit]) -> Iterator[tuple[str, object]]:
+        """("delta", text) while the answer arrives, then ("done", StreamedAnswer).
+
+        Raises ProviderError if the model fails, also after some deltas.
+        """
+        before = (self.client.stats.input_tokens, self.client.stats.output_tokens)
+        start = time.perf_counter()
+        first: float | None = None
+        field = JsonStringField("answer")
+        raw: list[str] = []
+        for chunk in self.client.stream("/chat/completions", self._body(question, hits)):
+            for choice in chunk.get("choices") or []:
+                piece = (choice.get("delta") or {}).get("content") or ""
+                if not piece:
+                    continue
+                raw.append(piece)
+                text = field.feed(piece)
+                if text:
+                    if first is None:
+                        first = (time.perf_counter() - start) * 1000
+                    yield "delta", text
+        latency = (time.perf_counter() - start) * 1000
+        text, cited = self._parse("".join(raw))
+        yield (
+            "done",
+            StreamedAnswer(
+                text=text,
+                cited=cited,
+                input_tokens=self.client.stats.input_tokens - before[0],
+                output_tokens=self.client.stats.output_tokens - before[1],
+                latency_ms=round(latency, 2),
+                ttft_ms=round(first if first is not None else latency, 2),
+            ),
+        )
+
+
+@dataclass
+class StreamedAnswer:
+    text: str
+    cited: list[str]
+    input_tokens: int
+    output_tokens: int
+    latency_ms: float
+    #: Time to the first character of the answer.
+    ttft_ms: float
 
 
 @dataclass
@@ -263,13 +322,18 @@ class Describer:
         if self.answerer is None or not hits:
             return DescribeResult(source=self.source, hits=hits, answer=None, answer_status="off")
         with tracer.start_as_current_span("describe.generate") as span:
+            start_model_call(span, self.answerer.provider, self.answerer.model)
             result = self._answer(question, hits)
-            span.set_attribute("gen_ai.system", self.answerer.provider)
-            span.set_attribute("gen_ai.request.model", self.answerer.model)
             span.set_attribute("describe.answer_status", result.answer_status)
             if result.answer:
-                span.set_attribute("gen_ai.usage.input_tokens", result.answer.input_tokens)
-                span.set_attribute("gen_ai.usage.output_tokens", result.answer.output_tokens)
+                finish_model_call(
+                    span,
+                    provider=result.answer.provider,
+                    response_model=result.answer.model,
+                    input_tokens=result.answer.input_tokens,
+                    output_tokens=result.answer.output_tokens,
+                    latency_ms=result.answer.latency_ms,
+                )
             return result
 
     def _answer(self, question: str, hits: list[DescribeHit]) -> DescribeResult:
