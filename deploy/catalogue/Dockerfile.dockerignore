@@ -1,0 +1,7 @@
+# BuildKit reads this file for deploy/catalogue/Dockerfile (context: repository root).
+# Everything is ignored except the fixture server and the one script it requires.
+*
+!packages/pokedex/e2e/fixtures
+!packages/pokedex/scripts/visualIndex.cjs
+packages/pokedex/e2e/fixtures/*.ts
+.env

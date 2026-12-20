@@ -47,6 +47,9 @@ export const DESCRIBE_ANSWER_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_UR
 /** Drops nearby: web builds with the GraphQL API and REACT_APP_DROPS=1 (the API needs DROPS_SERVICE_URL). */
 export const DROPS_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL) && import.meta.env.REACT_APP_DROPS === '1';
 
+/** Your data (bring your own catalogue): web builds with the API, which relays uploads to the search service. */
+export const CATALOGUE_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL);
+
 /** Whether Ask can answer: through the API on the web, built in on desktop. */
 export const ASK_AVAILABLE: boolean = DESKTOP || Boolean(GRAPHQL_URL);
 

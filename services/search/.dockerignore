@@ -1,0 +1,18 @@
+# Build context: services/search. Only pyproject.toml, uv.lock, .python-version, src/ and data/ are copied.
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+reports/
+tests/
+evals/
+finetune/
+inbrowser/
+scripts/
+.env
+.env.*
+*.sqlite
+Dockerfile
+.dockerignore

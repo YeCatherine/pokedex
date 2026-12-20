@@ -22,6 +22,8 @@ describe('loadConfig', () => {
       searchAnswerTimeoutMs: 20000,
       dropsServiceUrl: '',
       dropsTimeoutMs: 2000,
+      catalogueMaxBytes: 1_000_000,
+      catalogueTimeoutMs: 15000,
       corsOrigins: [],
       port: 3100,
       host: '127.0.0.1'

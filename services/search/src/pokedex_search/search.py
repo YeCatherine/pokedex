@@ -24,6 +24,15 @@ tracer = trace.get_tracer("pokedex_search")
 RRF_K = 60
 
 
+def reciprocal_rank_fusion(rankings: list[list[int]]) -> dict[int, float]:
+    """Each ranked list adds 1 / (RRF_K + rank) to its documents; shared by every index here."""
+    fused: dict[int, float] = {}
+    for ranked in rankings:
+        for rank, i in enumerate(ranked):
+            fused[i] = fused.get(i, 0.0) + 1 / (RRF_K + rank + 1)
+    return fused
+
+
 class Hit(BaseModel):
     #: Catalogue id (for pictures).
     id: int
@@ -128,9 +137,8 @@ class Searcher:
                 for i in ranked[:3]:
                     why[i].append("similar wording")
         with tracer.start_as_current_span("search.fuse"), timed("fuse"):
-            for ranked in rankings:
-                for rank, i in enumerate(ranked):
-                    scores[i] += 1 / (RRF_K + rank + 1)
+            for i, fused in reciprocal_rank_fusion(rankings).items():
+                scores[i] += fused
             if self.options.fuzzy_names:
                 for name in parsed.names:
                     for i in pool:

@@ -34,35 +34,50 @@ export class SearchStreamController {
   async stream(@Body() raw: unknown, @Req() req: Request, @Res() res: Response): Promise<void> {
     const { q, first, filter } = parse(raw);
     const abort = new AbortController();
-    let gone = false;
-    res.on('close', () => {
-      if (res.writableEnded) return;
-      gone = true;
-      abort.abort();
-    });
-    let started = false;
-    try {
-      for await (const { event, data } of this.search.stream(q, first, req.headers.traceparent, { filter, abort })) {
-        if (!started) {
-          res.status(200);
-          res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-          res.setHeader('Cache-Control', 'no-store');
-          res.setHeader('X-Accel-Buffering', 'no');
-          res.flushHeaders();
-          started = true;
-        }
-        res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
-      }
-    } catch (error) {
-      if (gone) return;
-      if (!started) {
-        const message = error instanceof Error ? error.message : 'Search is unreachable';
-        const code = error instanceof GraphQLError ? String(error.extensions.code ?? 'SEARCH_UNAVAILABLE') : 'SEARCH_UNAVAILABLE';
-        throw new HttpException({ error: message, code }, HttpStatus.SERVICE_UNAVAILABLE);
-      }
-      // The hits are already on the page: end with no answer rather than a broken stream.
-      res.write(`event: final\ndata: ${JSON.stringify({ answer: null, answerStatus: 'unavailable' })}\n\n`);
-    }
-    res.end();
+    await sendEvents(res, abort, this.search.stream(q, first, req.headers.traceparent, { filter, abort }));
   }
+}
+
+/**
+ * Writes an answer stream to the browser as server-sent events. The browser
+ * going away aborts `abort` (so the service and its model stop). An error
+ * before the first event becomes a 503 (an HttpException is passed on as it
+ * is); after it, the stream ends with an "unavailable" final event.
+ */
+export async function sendEvents(
+  res: Response,
+  abort: AbortController,
+  events: AsyncIterable<{ event: string; data: unknown }>
+): Promise<void> {
+  let gone = false;
+  res.on('close', () => {
+    if (res.writableEnded) return;
+    gone = true;
+    abort.abort();
+  });
+  let started = false;
+  try {
+    for await (const { event, data } of events) {
+      if (!started) {
+        res.status(200);
+        res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('X-Accel-Buffering', 'no');
+        res.flushHeaders();
+        started = true;
+      }
+      res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+    }
+  } catch (error) {
+    if (gone) return;
+    if (!started) {
+      if (error instanceof HttpException) throw error;
+      const message = error instanceof Error ? error.message : 'Search is unreachable';
+      const code = error instanceof GraphQLError ? String(error.extensions.code ?? 'SEARCH_UNAVAILABLE') : 'SEARCH_UNAVAILABLE';
+      throw new HttpException({ error: message, code }, HttpStatus.SERVICE_UNAVAILABLE);
+    }
+    // The hits are already on the page: end with no answer rather than a broken stream.
+    res.write(`event: final\ndata: ${JSON.stringify({ answer: null, answerStatus: 'unavailable' })}\n\n`);
+  }
+  res.end();
 }

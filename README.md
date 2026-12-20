@@ -21,12 +21,12 @@ pnpm --filter @monorepo/pokemon-app run demo:record   # needs uv, cargo and ffmp
 
 [MP4 version (0.4 MiB)](docs/demo/pokedex-tour.mp4) · stills in [docs/demo](docs/demo)
 
-| Ask: smart search | Describe it: search by looks | Drops nearby (Rust service) |
-|---|---|---|
+| Ask: smart search                                                                                                                                        | Describe it: search by looks                                                                                                | Drops nearby (Rust service)                                                                                                        |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | <img src="docs/demo/02-ask.png" width="300" alt="Ask page: lightning mouse-like creature understood as type spark, a grounded answer and three matches"> | <img src="docs/demo/03-describe.png" width="300" alt="Describe it page with on-device matches and the optional model card"> | <img src="docs/demo/06-nearby.png" width="300" alt="Drops nearby: creatures within walking distance with direction and time left"> |
 
-| Phone web | Phone web | iOS app (simulator) | Android app (emulator) |
-|---|---|---|---|
+| Phone web                                                                    | Phone web                                                            | iOS app (simulator)                                                                                          | Android app (emulator)                                                                                                  |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | <img src="docs/demo/phone-explore.png" width="180" alt="Explore on a phone"> | <img src="docs/demo/phone-ask.png" width="180" alt="Ask on a phone"> | <img src="docs/demo/native-ios-list.png" width="180" alt="Expo app on the iOS simulator: list with sprites"> | <img src="docs/demo/native-android-detail.png" width="180" alt="Expo app on the Android emulator: detail with artwork"> |
 
 Native screenshots come from the Maestro flows on the iOS simulator and the
@@ -34,13 +34,28 @@ Android emulator, not from physical devices.
 
 Which Pokédex package is canonical, and what works in each package: [docs/architecture/packages-audit.md](docs/architecture/packages-audit.md).
 
-### Other packages in this monorepo
+## Start here
 
-| Image  | Name  | Link  | Description  |
-|---|---|---|---|
-![react form](docs/assets/pokedex-rest.png) | React Typescript Pokedex Rest | [http://localhost:3001/pokedex](http://localhost:3001/pokedex) | [Readme](./packages/pokedex/README.md) |
-![react form](docs/assets/typescript-mvc.png) | Vanilla TypeScript MVC | [http://localhost:3030/](http://localhost:3030/) | [Readme](./packages/typescript-mvc/README.md) |
-![react form](docs/assets/react-form.png) | Form| [http://localhost:3005/](http://localhost:3005/) |[Readme](./packages/form/README.md)  |
+```bash
+pnpm install --frozen-lockfile
+pnpm dev            # real data (PokeAPI): every service + the web app, opens the app and the Ops dashboard
+pnpm dev:offline    # the same on 30 invented fixture creatures, no network needed
+pnpm start          # production build of the web app on the same services
+```
+
+A terminal panel (React for the command line, [Ink](https://github.com/vadimdemedes/ink))
+shows each service with its state and URL while it starts. Once every row is
+✔ the browser opens the app and the Ops dashboard; keys `a` app, `o` Ops
+dashboard, `g` GraphQL, `l` logs, `q` quit. Service output goes to
+`.stack/logs/`; `--plain` prints lines instead (CI, pipes). When Ollama
+has `qwen3:1.7b` the answers are written by that local model, otherwise from
+catalogue facts.
+
+| URL                               | What                                                |
+| --------------------------------- | --------------------------------------------------- |
+| http://localhost:5201/pokedex/    | the app (`pnpm start`: port 5200)                   |
+| http://localhost:5201/pokedex/ops | Ops dashboard: latency, fallbacks, cost per request |
+| http://127.0.0.1:5204/graphql     | GraphQL gateway                                     |
 
 ## Pokédex in one page
 
@@ -104,15 +119,15 @@ flowchart LR
 
 **Results (measured in this repo).**
 
-| Check | Result |
-|---|---|
-| Unit tests | web 139, `@pokedex/core` 10, native 8, API 138 (all passing) |
-| Browser tests (Playwright, offline fixtures, production build) | 194 passing, desktop and mobile Chromium |
-| Browser matrix | Chromium, WebKit, Firefox × 4 widths × dark/light: 24/24, three runs |
-| Accessibility | axe WCAG 2.0/2.1/2.2 A and AA: 8 pages × 2 themes × desktop/mobile, plus scripted keyboard, reflow and reduced-motion checks |
-| Layout stability | worst CLS 0.018 across pages (mobile list was 0.21 before the fix) |
-| CSS shipped | 35 kB (197 kB before Bootstrap was removed) |
-| Native app | Maestro flows on the iOS simulator and the Android emulator (not on physical devices) |
+| Check                                                          | Result                                                                                                                       |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Unit tests                                                     | web 139, `@pokedex/core` 10, native 8, API 138 (all passing)                                                                 |
+| Browser tests (Playwright, offline fixtures, production build) | 194 passing, desktop and mobile Chromium                                                                                     |
+| Browser matrix                                                 | Chromium, WebKit, Firefox × 4 widths × dark/light: 24/24, three runs                                                         |
+| Accessibility                                                  | axe WCAG 2.0/2.1/2.2 A and AA: 8 pages × 2 themes × desktop/mobile, plus scripted keyboard, reflow and reduced-motion checks |
+| Layout stability                                               | worst CLS 0.018 across pages (mobile list was 0.21 before the fix)                                                           |
+| CSS shipped                                                    | 35 kB (197 kB before Bootstrap was removed)                                                                                  |
+| Native app                                                     | Maestro flows on the iOS simulator and the Android emulator (not on physical devices)                                        |
 
 **Ask: smart search with grounded answers.** The Ask page turns a
 question into a typed filter ("fast water creatures" → type water, speed
@@ -133,17 +148,17 @@ the checked answer replaces it. **Stop** (keyboard reachable) aborts the
 request through the API to the model and keeps the matches. If the model
 gives up, the page says so instead of leaving a gap.
 
-| Streamed answer, live (local qwen3:1.7b, warm, 3 runs, this Mac) | Result |
-|---|---|
-| Matches on screen | 36–122 ms |
-| First words of the draft | 103–233 ms |
-| Checked answer | 282–453 ms |
+| Streamed answer, live (local qwen3:1.7b, warm, 3 runs, this Mac) | Result     |
+| ---------------------------------------------------------------- | ---------- |
+| Matches on screen                                                | 36–122 ms  |
+| First words of the draft                                         | 103–233 ms |
+| Checked answer                                                   | 282–453 ms |
 
-| Measure (142 eval questions, this Mac) | Result |
-|---|---|
-| Facts answers grounded | 142/142 |
-| Local model answers grounded (rest fell back to facts) | 133/142 |
-| Local model latency p50 / p95 | 676 / 1223 ms |
+| Measure (142 eval questions, this Mac)                   | Result                                |
+| -------------------------------------------------------- | ------------------------------------- |
+| Facts answers grounded                                   | 142/142                               |
+| Local model answers grounded (rest fell back to facts)   | 133/142                               |
+| Local model latency p50 / p95                            | 676 / 1223 ms                         |
 | Browser tests (API + Python service, desktop and mobile) | 24 for Ask, 48 adapter tests in total |
 
 Details: [services/search/evals/results/search-rag.md](services/search/evals/results/search-rag.md).
@@ -160,13 +175,13 @@ until the user taps "Download model"; after that the model, its runtime
 and the embeddings are cached, so it works offline, and "Remove model"
 deletes all of it. The worker is not in the service worker's precache.
 
-| Measure (Chromium, this Mac, WebAssembly) | Result |
-|---|---|
-| Fixture evals, word match (135 queries) | recall@1 0.88, recall@5 1.00 |
-| First install: download, load, embed 1025 descriptions | 18.5 s |
-| Reload from cache / offline reload and a query | 0.8 s / 1.0 s |
-| Query, submit to merged results (p50 / p95) | 63 / 78 ms |
-| Real catalogue recall@5 (20 questions), words only / words + meaning | 90% / 90% |
+| Measure (Chromium, this Mac, WebAssembly)                                                                      | Result                                                                      |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Fixture evals, word match (135 queries)                                                                        | recall@1 0.88, recall@5 1.00                                                |
+| First install: download, load, embed 1025 descriptions                                                         | 18.5 s                                                                      |
+| Reload from cache / offline reload and a query                                                                 | 0.8 s / 1.0 s                                                               |
+| Query, submit to merged results (p50 / p95)                                                                    | 63 / 78 ms                                                                  |
+| Real catalogue recall@5 (20 questions), words only / words + meaning                                           | 90% / 90%                                                                   |
 | Real catalogue recall@5, word match, 26 questions (20 above + 6 by type, e.g. "lightning mouse-like creature") | 24/26 browser tier, 24/26 server tier (19 and 20 before types were indexed) |
 
 **Written answer (server RAG).** With the GraphQL API configured, "Get a
@@ -178,12 +193,12 @@ answer again and drops it if it cites or names a species it was not shown;
 the matches are always returned. Spans `describe.retrieve` and
 `describe.generate` record tokens, never the question text.
 
-| Measure (qwen3:1.7b via Ollama, 45 hand-written fixture queries) | Result |
-|---|---|
-| Answers that passed the grounding check | 100% |
-| Answer cites the expected species (first) | 93% (93%) |
-| Answer latency p50 / p95 | 428 / 581 ms |
-| Mean tokens in / out | 290 / 29 |
+| Measure (qwen3:1.7b via Ollama, 45 hand-written fixture queries) | Result       |
+| ---------------------------------------------------------------- | ------------ |
+| Answers that passed the grounding check                          | 100%         |
+| Answer cites the expected species (first)                        | 93% (93%)    |
+| Answer latency p50 / p95                                         | 428 / 581 ms |
+| Mean tokens in / out                                             | 290 / 29     |
 
 Details: [services/search/evals/results/describe-rag.md](services/search/evals/results/describe-rag.md).
 
@@ -247,11 +262,10 @@ CYPRESS_INSTALL_BINARY=0 pnpm install --frozen-lockfile   # skip Cypress binary 
 ### Run
 
 ```bash
-pnpm start:pokemon        # Pokédex app (packages/pokedex, Vite) http://localhost:3001/pokedex/
-pnpm start:pokemon:rest   # Pokédex REST refactor (pokedex-rest) http://localhost:3002/
-pnpm start:form           # Form example + json-server :4002     http://localhost:3005/
-pnpm start:type:mvc       # Vanilla TypeScript MVC example       http://localhost:3030/
-pnpm start                # every package that has a start script, in parallel
+pnpm dev                  # every service + web dev server, opens app and Ops dashboard
+pnpm dev:offline          # the same on fixture data
+pnpm start                # production web build on the same services
+pnpm start:pokemon        # only the web app (Vite), no services   http://localhost:3001/pokedex/
 ```
 
 The Pokédex app honours `PORT`, e.g. `PORT=5201 pnpm --filter @monorepo/pokemon-app run start`.
@@ -286,12 +300,12 @@ Each service starts only after the one before it answers its health check;
 logs go to `.stack/logs/<service>.log`. A service already running on its port
 is reused, not started twice.
 
-| Service | Language | Port | Health | Role |
-|---|---|---|---|---|
-| fixtures | Node | 5203 | `/api/v2/pokemon-species?limit=1` | PokeAPI-shaped catalogue of 30 invented creatures; offline web build |
-| search | Python (FastAPI) | 5310 | `/health` | question → filter, hybrid retrieval, grounded answers |
-| drops | Rust (axum) | 5222 | `/health` | spawns per map cell, server-side catch rules |
-| api | TypeScript (NestJS) | 5204 | `/health/ready` | REST + GraphQL gateway; cache, budgets, `traceparent` to every service |
+| Service  | Language            | Port | Health                            | Role                                                                   |
+| -------- | ------------------- | ---- | --------------------------------- | ---------------------------------------------------------------------- |
+| fixtures | Node                | 5203 | `/api/v2/pokemon-species?limit=1` | PokeAPI-shaped catalogue of 30 invented creatures; offline web build   |
+| search   | Python (FastAPI)    | 5310 | `/health`                         | question → filter, hybrid retrieval, grounded answers                  |
+| drops    | Rust (axum)         | 5222 | `/health`                         | spawns per map cell, server-side catch rules                           |
+| api      | TypeScript (NestJS) | 5204 | `/health/ready`                   | REST + GraphQL gateway; cache, budgets, `traceparent` to every service |
 
 Ports can be changed with `STACK_<NAME>_PORT`. `/health/ready` on the API
 reports each service behind it (see the
@@ -437,15 +451,15 @@ cd packages/pokedex && pnpm perf    # CHROME_PATH=<Chrome> if Chrome is not inst
 Lighthouse runs three times on Explore, a creature page and Compare, against
 the offline fixture build with mobile emulation and simulated throttling.
 
-| Budget | Fails at | Measured (3 pages × 3 runs) |
-|---|---|---|
-| Accessibility score | below 1.0 | 1.0 |
-| Best-practices score | below 1.0 | 1.0 |
-| Cumulative layout shift | above 0.1 | 0.000–0.063 |
-| Script transferred | above 280 KB | 255–264 KB |
-| Total transferred | above 500 KB | 431–478 KB |
-| Performance score | warns below 0.85 | 0.88–0.89 |
-| Largest contentful paint | warns above 4.5 s | 3.65–3.78 s |
+| Budget                   | Fails at          | Measured (3 pages × 3 runs) |
+| ------------------------ | ----------------- | --------------------------- |
+| Accessibility score      | below 1.0         | 1.0                         |
+| Best-practices score     | below 1.0         | 1.0                         |
+| Cumulative layout shift  | above 0.1         | 0.000–0.063                 |
+| Script transferred       | above 280 KB      | 255–264 KB                  |
+| Total transferred        | above 500 KB      | 431–478 KB                  |
+| Performance score        | warns below 0.85  | 0.88–0.89                   |
+| Largest contentful paint | warns above 4.5 s | 3.65–3.78 s                 |
 
 Score and LCP only warn: simulated timings moved with the load on the machine
 (LCP up to 4.7 s while it was overloaded); bytes, accessibility and layout
@@ -478,55 +492,45 @@ fail on purpose (`FIXTURE_FAULTS=1`, see `e2e/fixtures/server.js`).
 ## Technologies & Approaches:
 
 - [x] General:
-    - [x] Monorepo
-    - [x] pnpm
-    - [x] TypeScript and Typedoc
-    - [x] MVC on TS classes (in TypescriptMVC project)
-    - [x] Add modules aliases with Craco
-    - [x] Reusable components
-    - [x] Documentation:
-        - [x] ADd documents folder
-        - [x] Doc - how to start
-        - [x] Doc - how it works with architectural diagram
-        - [x] add structure description readme
-        - [x] Added troubleshooting doc
-        - [x] Add TypeDoc
+  - [x] Monorepo
+  - [x] pnpm
+  - [x] TypeScript and Typedoc
+  - [x] Reusable components
+  - [x] Documentation:
+    - [x] ADd documents folder
+    - [x] Doc - how to start
+    - [x] Doc - how it works with architectural diagram
+    - [x] add structure description readme
+    - [x] Added troubleshooting doc
+    - [x] Add TypeDoc
 - [x] Testing:
-    - [x] Storybook:
-    - [x] Cypress
-        - [x] lighthouse and a11y review
-        - [x] Visual Regression Testing
-        - [x] unit tests
+  - [x] Cypress
+    - [x] lighthouse and a11y review
+    - [x] Visual Regression Testing
+    - [x] unit tests
 - [x] Styles
   - [x] SCSS
-  - [x] Material UI and Bootstrap frameworks
-  - [x] Atomic Design
+  - [x] Forma design tokens (one release for web and React Native)
 - [x] DevOps and EngExcellence:
-    - [x] DotFiles:
-        - [x] add .nvmrc with version
-        - [x] Add .npmrc
-    - [x] Linters:
-        - [x] Move linter configs to separate files
-        - [x] Add Eslint, Prettier
-        - [x] Add Husky
-    - [x] Git Commit template
-    - [x] Git PR template
-    - [x] Git auto PR deployment
-    - [x] Eslint, Stylelint, Prettier, Husky precommit
-    - [x] Stylelint, scss support
-    - [x] GitHub issues templates and workflows action "Build to GitHub pages"
-    - [x] Browsers list with browser support: latest 2 versions of Chrome, Firefox, Safari, Edge, Opera.
-    - [x] Webpack
-      - [x] Webpack Bundle Analyzer
-
+  - [x] DotFiles:
+    - [x] add .nvmrc with version
+    - [x] Add .npmrc
+  - [x] Linters:
+    - [x] Move linter configs to separate files
+    - [x] Add Eslint, Prettier
+    - [x] Add Husky
+  - [x] Git Commit template
+  - [x] Git PR template
+  - [x] Git auto PR deployment
+  - [x] Eslint, Stylelint, Prettier, Husky precommit
+  - [x] Stylelint, scss support
+  - [x] GitHub issues templates and workflows action "Build to GitHub pages"
+  - [x] Browsers list with browser support: latest 2 versions of Chrome, Firefox, Safari, Edge, Opera.
+  - [x] Vite
 
 ## Next Plans
+
 - [ ] Add Mirage.js support
-- [ ] Move popular components to "components package"
-- [ ] Move storybook to separate components
 - [ ] Add TypeScript Decorators
-- [ ] docker
-- [ ] Add GraphQL Example
-- [ ] Add React Native example
 - [ ] Add Progressive Web Application support (Workbox)
 - [ ] export vscode configs extensions and settings

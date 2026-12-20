@@ -109,9 +109,9 @@ export interface DescribeAnswer {
   traceId: string;
 }
 
-const unavailable = (message: string, code = 'SEARCH_UNAVAILABLE') => new GraphQLError(message, { extensions: { code } });
+export const unavailable = (message: string, code = 'SEARCH_UNAVAILABLE') => new GraphQLError(message, { extensions: { code } });
 
-type Json = Record<string, any>;
+export type Json = Record<string, any>;
 
 /** Calls the search service (services/search) with a timeout and the caller's trace context. */
 @Injectable()
@@ -191,16 +191,36 @@ export class SearchClient {
    * went away); the timeout covers the wait for each next piece, not the
    * whole answer.
    */
-  async *stream(
+  stream(
     q: string,
     first: number,
     incomingTraceparent: unknown,
     options: { filter?: SearchRefine | null; abort?: AbortController } = {}
   ): AsyncGenerator<SearchStreamEvent> {
-    if (!this.config.searchServiceUrl) throw unavailable('Search is not configured on this server');
-    const trace = childOf(incomingTraceparent);
     const payload: Record<string, unknown> = { q, k: first };
     if (options.filter) payload.filter = toServiceFilter(options.filter);
+    return this.relay('/search/stream', payload, incomingTraceparent, toSearchAnswer, options);
+  }
+
+  /**
+   * Any of the service's answer streams (`hits`, `delta`, `final`) in this
+   * API's shape: `toHits` maps the first event. `rejected` may turn a
+   * non-200 answer into a specific error (an unknown catalogue is a 404,
+   * not an outage).
+   */
+  async *relay<H>(
+    path: string,
+    payload: Record<string, unknown>,
+    incomingTraceparent: unknown,
+    toHits: (body: Json, traceId: string) => H,
+    options: { abort?: AbortController; rejected?: (status: number, body: Json) => Error | undefined } = {}
+  ): AsyncGenerator<
+    | { event: 'hits'; data: H }
+    | { event: 'delta'; data: { text: string } }
+    | { event: 'final'; data: { answer: SearchAnswerText | null; answerStatus: string } }
+  > {
+    if (!this.config.searchServiceUrl) throw unavailable('Search is not configured on this server');
+    const trace = childOf(incomingTraceparent);
     const controller = options.abort ?? new AbortController();
     let timedOut = false;
     const stop = () => {
@@ -220,7 +240,7 @@ export class SearchClient {
     try {
       let res: Awaited<ReturnType<FetchLike>>;
       try {
-        res = await this.fetchFn(`${this.config.searchServiceUrl}/search/stream`, {
+        res = await this.fetchFn(`${this.config.searchServiceUrl}${path}`, {
           method: 'POST',
           headers: { 'content-type': 'application/json', accept: 'text/event-stream', traceparent: trace.traceparent },
           body: JSON.stringify(payload),
@@ -231,13 +251,18 @@ export class SearchClient {
           ? unavailable(`Search did not answer within ${this.config.searchTimeoutMs}ms`, 'SEARCH_TIMEOUT')
           : unavailable('Search is unreachable');
       }
+      if (res.status !== 200 && options.rejected) {
+        const body = (await res.json().catch(() => ({}))) as Json;
+        const error = options.rejected(res.status, body);
+        if (error) throw error;
+      }
       if (res.status !== 200 || !res.body) throw unavailable(`Search answered ${res.status}`);
       try {
         for await (const { event, data } of readEvents(res.body, idle)) {
           if (event === 'hits') {
             sawHits = true;
             idle();
-            yield { event, data: toSearchAnswer(data, typeof data.trace_id === 'string' ? data.trace_id : trace.traceId) };
+            yield { event, data: toHits(data, typeof data.trace_id === 'string' ? data.trace_id : trace.traceId) };
           } else if (event === 'delta') yield { event, data: { text: String(data.text ?? '') } };
           else if (event === 'final') {
             yield { event, data: { answer: data.answer ? toAnswerText(data.answer) : null, answerStatus: String(data.answer_status ?? 'ok') } };
@@ -284,7 +309,7 @@ export async function* readEvents(body: ReadableStream<Uint8Array>, onPiece: () 
   }
 }
 
-const toAnswerText = (a: Json): SearchAnswerText => ({
+export const toAnswerText = (a: Json): SearchAnswerText => ({
   text: String(a.text),
   cited: (a.cited ?? []).map(String),
   source: String(a.source),

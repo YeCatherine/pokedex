@@ -1,0 +1,210 @@
+# Pokédex on one host: web, api, search, drops and the offline catalogue.
+#
+#   cp deploy/.env.example deploy/.env          # then edit deploy/.env
+#   docker compose -f deploy/compose.yaml --env-file deploy/.env up -d --build --wait
+#   docker compose -f deploy/compose.yaml --env-file deploy/.env --profile local-llm up -d --build --wait
+#
+# Runbook: docs/runbook.md. Health endpoints probed below are the ones the code
+# serves (deploy/compose.test.mjs checks them against the source).
+
+name: pokedex
+
+x-hardening: &hardening
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp:size=16m]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  web:
+    <<: *hardening
+    image: ${IMAGE_REGISTRY:-pokedex}/web:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: packages/pokedex/Dockerfile
+      args:
+        BUILD_ID: ${IMAGE_TAG:-local}
+        SPRITE_BASE_URL: ${WEB_SPRITE_BASE_URL:-/sprites/pokemon}
+        LOGO_URL: ${WEB_LOGO_URL:-/fixtures/logo.svg}
+        VISUAL_INDEX_URL: ${WEB_VISUAL_INDEX_URL:-/fixtures/visual-index.json}
+        DROPS: ${WEB_DROPS:-1}
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api: { condition: service_healthy }
+      catalogue: { condition: service_healthy }
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    deploy:
+      resources:
+        limits: { cpus: "0.50", memory: 128M }
+
+  api:
+    <<: *hardening
+    image: ${IMAGE_REGISTRY:-pokedex}/api:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: packages/pokedex-api/Dockerfile
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3100"
+      POKEAPI_UPSTREAM_URL: ${POKEAPI_UPSTREAM_URL:-http://catalogue:5203/api/v2/}
+      SEARCH_SERVICE_URL: http://search:5310
+      # drops-rs binds 127.0.0.1 only, so it shares this container's network (see drops below).
+      DROPS_SERVICE_URL: http://127.0.0.1:5350
+      UPSTREAM_TIMEOUT_MS: ${UPSTREAM_TIMEOUT_MS:-5000}
+      CACHE_TTL_MS: ${CACHE_TTL_MS:-3600000}
+      RATE_LIMIT: ${RATE_LIMIT:-120}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-60000}
+      UPSTREAM_BUDGET: ${UPSTREAM_BUDGET:-1200}
+      SEARCH_TIMEOUT_MS: ${SEARCH_TIMEOUT_MS:-2000}
+      SEARCH_ANSWER_TIMEOUT_MS: ${SEARCH_ANSWER_TIMEOUT_MS:-20000}
+      DROPS_TIMEOUT_MS: ${DROPS_TIMEOUT_MS:-2000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    ports:
+      # Loopback only, for operators' probes; browsers reach the api through web.
+      - "127.0.0.1:${API_PORT:-3100}:3100"
+    depends_on:
+      search: { condition: service_healthy }
+      catalogue: { condition: service_healthy }
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3100/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 384M }
+
+  search:
+    <<: *hardening
+    image: ${IMAGE_REGISTRY:-pokedex}/search:${IMAGE_TAG:-local}
+    build:
+      context: ../services/search
+    environment:
+      PORT: "5310"
+      SEARCH_EMBEDDER: ${SEARCH_EMBEDDER:-hashing}
+      SEARCH_RERANKER: ${SEARCH_RERANKER:-}
+      SEARCH_ANSWER_LLM: ${SEARCH_ANSWER_LLM:-}
+      DESCRIBE_LLM: ${DESCRIBE_LLM:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434/v1}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_SERVICE_NAME: pokedex-search
+    depends_on:
+      ollama: { condition: service_healthy, required: false }
+      ollama-pull: { condition: service_completed_successfully, required: false }
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5310/health', timeout=2).status == 200 else 1)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 768M }
+
+  drops:
+    <<: *hardening
+    image: ${IMAGE_REGISTRY:-pokedex}/drops:${IMAGE_TAG:-local}
+    build:
+      context: ../services/drops-rs
+      additional_contexts:
+        catalogue: ../services/search/data
+    # The binary binds 127.0.0.1 (services/drops-rs/src/main.rs), so it joins the
+    # api's network namespace: the api reaches it on 127.0.0.1:5350, nothing else can.
+    # Recreate drops whenever the api container is recreated (docs/runbook.md).
+    network_mode: service:api
+    environment:
+      PORT: "5350"
+      DROPS_SEED: ${DROPS_SEED:?set DROPS_SEED in deploy/.env (any long random string)}
+      DROPS_DB: /data/drops.sqlite
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    volumes:
+      - drops-data:/data
+    stop_signal: SIGINT
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5350 && printf 'GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits: { cpus: "0.50", memory: 128M }
+
+  catalogue:
+    <<: *hardening
+    image: ${IMAGE_REGISTRY:-pokedex}/catalogue:${IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: deploy/catalogue/Dockerfile
+    environment:
+      HOST: 0.0.0.0
+      PORT: "5203"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5203/api/v2/pokemon-species?limit=1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 96M }
+
+  # Optional: a local model for written answers. Enable with --profile local-llm and
+  # SEARCH_ANSWER_LLM=ollama:qwen3:1.7b in deploy/.env. Models download on first use.
+  ollama:
+    image: ollama/ollama:0.13.5
+    profiles: [local-llm]
+    init: true
+    security_opt: [no-new-privileges:true]
+    environment:
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits: { cpus: "4.0", memory: 8G }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  # One-shot: pulls the models named in OLLAMA_MODELS into the ollama volume, then exits.
+  ollama-pull:
+    image: ollama/ollama:0.13.5
+    profiles: [local-llm]
+    entrypoint: ["/bin/sh", "-c", "for m in $$OLLAMA_MODELS; do ollama pull $$m || exit 1; done"]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODELS: ${OLLAMA_MODELS:-qwen3:1.7b}
+    depends_on:
+      ollama: { condition: service_healthy }
+    restart: "no"
+    deploy:
+      resources:
+        limits: { cpus: "0.50", memory: 256M }
+
+volumes:
+  drops-data:
+  ollama-models:

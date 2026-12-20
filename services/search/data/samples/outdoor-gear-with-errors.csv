@@ -1,0 +1,7 @@
+sku,name,category,price_eur,weight_kg,description
+GX-1,Ridge Lantern,headlamp,24,0.2,Hanging lantern for the tent.
+GX-2,,stove,30,0.4,A stove whose name is missing.
+GX-3,Trail Mug,kitchen,12,about 0.1,Enamel mug for hot drinks.
+GX-1,Ridge Lantern Mini,headlamp,18,0.1,Same sku as the first row.
+GX-5,Camp Chair,furniture,45,1.4,Folding chair with a cup holder.
+GX-6,Map Case,accessory,15,0.1,Clear waterproof case for paper maps.

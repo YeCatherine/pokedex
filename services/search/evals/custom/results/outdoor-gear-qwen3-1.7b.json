@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-20",
+  "machine": "Apple M3 Max (local)",
+  "command": "uv run python -m pokedex_search.catalogues.evals --llm ollama:qwen3:1.7b",
+  "load_average_1m": {
+    "start": 25.59,
+    "end": 46.35
+  },
+  "note": "latency is the whole answer call per question (not streamed), first call includes loading the model",
+  "llm": "ollama:qwen3:1.7b",
+  "answers_grounded": 1,
+  "model_answers": 32,
+  "statuses": {
+    "ok": 32,
+    "ungrounded": 2
+  },
+  "p50_ms": 3001.9,
+  "p95_ms": 5302.6
+}

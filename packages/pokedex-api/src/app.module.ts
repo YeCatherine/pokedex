@@ -13,6 +13,8 @@ import { FetchLike, SEARCH_FETCH, SearchClient } from './search/search.client';
 import { DropsClient } from './drops/drops.client';
 import { SearchStreamController } from './search/search-stream.controller';
 import { ReadinessService } from './health/readiness';
+import { CatalogueClient } from './catalogues/catalogue.client';
+import { CataloguesController } from './catalogues/catalogues.controller';
 
 @Module({})
 export class AppModule {
@@ -28,13 +30,14 @@ export class AppModule {
           generateKey: (_context, tracker, name) => `${name}:${tracker}`
         })
       ],
-      controllers: [PokedexController, GraphQLController, HealthController, SearchStreamController],
+      controllers: [PokedexController, GraphQLController, HealthController, SearchStreamController, CataloguesController],
       providers: [
         { provide: API_CONFIG, useValue: config },
         { provide: UPSTREAM_HTTP, useValue: http },
         { provide: SEARCH_FETCH, useValue: searchFetch },
         PokeApiClient,
         SearchClient,
+        CatalogueClient,
         DropsClient,
         ReadinessService,
         GraphQLService,

@@ -1,0 +1,9 @@
+# Build context: services/drops-rs. Only Cargo.toml, Cargo.lock and src/ are copied.
+target/
+tests/
+*.sqlite
+.env
+.env.*
+README.md
+Dockerfile
+.dockerignore

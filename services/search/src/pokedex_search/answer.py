@@ -139,6 +139,30 @@ def question_terms(p: ParsedQuery) -> tuple[set[str], set[str]]:
     return names, {str(v) for v in p.min_stats.values()}
 
 
+def grounded_in_facts(
+    text: str,
+    cited: list[str],
+    facts_by_name: dict[str, str],
+    mentioned: set[str],
+    question_names: set[str],
+    question_numbers: set[str] = frozenset(),
+) -> bool:
+    """The grounding check for any catalogue, given each hit's line of facts.
+
+    Citations must be hits (keys of facts_by_name), every catalogue name the
+    text mentions must be cited or asked about, and every number in the text
+    must be in the cited facts or in the question.
+    """
+    if not cited or any(n not in facts_by_name for n in cited):
+        return False
+    if not mentioned <= set(cited) | question_names:
+        return False
+    allowed = set(question_numbers)
+    for n in cited:
+        allowed |= set(_NUMBER.findall(facts_by_name[n]))
+    return set(_NUMBER.findall(text)) <= allowed
+
+
 def grounded(
     text: str,
     cited: list[str],
@@ -151,46 +175,32 @@ def grounded(
 
     Every number must be in the cited facts or in the question's filter.
     """
-    by_name = {c.name: c for c in context}
-    if not cited or any(n not in by_name for n in cited):
-        return False
     mentioned = {w for w in _WORD.findall(text.lower()) if w in catalogue and len(w) > 3}
-    if not mentioned <= set(cited) | question_names:
-        return False
-    allowed = set(question_numbers)
-    for n in cited:
-        allowed |= set(_NUMBER.findall(facts(by_name[n])))
-    return set(_NUMBER.findall(text)) <= allowed
+    return grounded_in_facts(
+        text, cited, {c.name: facts(c) for c in context}, mentioned, question_names, question_numbers
+    )
 
 
-@dataclass
-class SearchAnswerer:
-    catalogue: list[Creature]
-    #: The local model; None means facts answers only.
-    model: Answerer | None = None
-    #: How many hits the answer may use.
-    context: int = 5
+class GroundedAnswering:
+    """Facts answer, optional model answer, grounding check and streaming, for any catalogue.
 
-    def __post_init__(self) -> None:
-        self.by_name = {c.name: c for c in self.catalogue}
-        self.names = set(self.by_name)
+    A subclass says what the context is: `_prepare` (the top hits and the
+    facts answer), `_hits` (the lines the model reads) and `_checked` (the
+    grounding check). It has the attributes `model` (an Answerer or None).
+    """
 
-    def _prepare(self, result: SearchResult):
-        top = [self.by_name[h.name] for h in result.hits[: self.context] if h.name in self.by_name]
-        if not top:
-            return None, None
-        text, cited = facts_answer(result.parsed, top)
-        return top, SearchAnswerText(text=text, cited=cited, source="facts")
+    model: Answerer | None
 
-    def _checked(self, result: SearchResult, top: list[Creature], text: str, cited: list[str]):
-        question_names, question_numbers = question_terms(result.parsed)
-        cited = list(dict.fromkeys(cited))
-        return cited, grounded(text, cited, top, self.names, question_names, question_numbers)
+    def _prepare(self, result) -> tuple[list | None, SearchAnswerText | None]:
+        raise NotImplementedError
 
-    def _hits(self, top: list[Creature]) -> list[DescribeHit]:
-        return [DescribeHit(id=c.id, name=c.name, score=0.0, description=facts(c)) for c in top]
+    def _checked(self, result, top: list, text: str, cited: list[str]) -> tuple[list[str], bool]:
+        raise NotImplementedError
 
-    def answer(self, question: str, result: SearchResult) -> tuple[SearchAnswerText | None, str]:
+    def _hits(self, top: list) -> list[DescribeHit]:
+        raise NotImplementedError
+
+    def answer(self, question: str, result) -> tuple[SearchAnswerText | None, str]:
         """The answer and its status: ok, no-matches, or why the model answer was not used."""
         top, fallback = self._prepare(result)
         if top is None:
@@ -232,9 +242,7 @@ class SearchAnswerer:
             latency_ms=ms,
         )
 
-    def stream(
-        self, question: str, result: SearchResult, context: Context | None = None
-    ) -> Iterator[tuple[str, dict]]:
+    def stream(self, question: str, result, context: Context | None = None) -> Iterator[tuple[str, dict]]:
         """("delta", {"text"}) as the model writes, then one ("final", {"answer", "answer_status"}).
 
         The deltas are a draft. The final answer is the checked one: the model's
@@ -297,3 +305,31 @@ class SearchAnswerer:
             raise
         finally:
             span.end()
+
+
+@dataclass
+class SearchAnswerer(GroundedAnswering):
+    catalogue: list[Creature]
+    #: The local model; None means facts answers only.
+    model: Answerer | None = None
+    #: How many hits the answer may use.
+    context: int = 5
+
+    def __post_init__(self) -> None:
+        self.by_name = {c.name: c for c in self.catalogue}
+        self.names = set(self.by_name)
+
+    def _prepare(self, result: SearchResult):
+        top = [self.by_name[h.name] for h in result.hits[: self.context] if h.name in self.by_name]
+        if not top:
+            return None, None
+        text, cited = facts_answer(result.parsed, top)
+        return top, SearchAnswerText(text=text, cited=cited, source="facts")
+
+    def _checked(self, result: SearchResult, top: list[Creature], text: str, cited: list[str]):
+        question_names, question_numbers = question_terms(result.parsed)
+        cited = list(dict.fromkeys(cited))
+        return cited, grounded(text, cited, top, self.names, question_names, question_numbers)
+
+    def _hits(self, top: list[Creature]) -> list[DescribeHit]:
+        return [DescribeHit(id=c.id, name=c.name, score=0.0, description=facts(c)) for c in top]

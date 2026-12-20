@@ -37,6 +37,10 @@ export interface ApiConfig {
   searchTimeoutMs: number;
   /** Streamed answers: the longest wait for the model's next piece once the matches are sent. */
   searchAnswerTimeoutMs: number;
+  /** Bring your own catalogue: the largest file accepted (the search service's own limit is 1,000,000). */
+  catalogueMaxBytes: number;
+  /** Uploads index the whole file before answering, so they get longer than a search. */
+  catalogueTimeoutMs: number;
   /** Base URL of the drops service (services/drops-rs); empty turns Drops nearby off. */
   dropsServiceUrl: string;
   dropsTimeoutMs: number;
@@ -82,6 +86,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     searchServiceUrl: (env.SEARCH_SERVICE_URL || '').replace(/\/+$/, ''),
     searchTimeoutMs: int(env, 'SEARCH_TIMEOUT_MS', 2000, 1),
     searchAnswerTimeoutMs: int(env, 'SEARCH_ANSWER_TIMEOUT_MS', 20000, 1),
+    catalogueMaxBytes: int(env, 'CATALOGUE_MAX_BYTES', 1_000_000, 1, 1_000_000),
+    catalogueTimeoutMs: int(env, 'CATALOGUE_TIMEOUT_MS', 15000, 1),
     dropsServiceUrl: (env.DROPS_SERVICE_URL || '').replace(/\/+$/, ''),
     dropsTimeoutMs: int(env, 'DROPS_TIMEOUT_MS', 2000, 1),
     corsOrigins: (env.CORS_ORIGINS || '')

@@ -1,0 +1,61 @@
+sku,name,category,brand,price_eur,weight_kg,rating,capacity_l,season,waterproof,description
+TN-101,Tarnfell Hollow 1,tent,Tarnfell,189,1.1,4.3,,3-season,yes,One-person trekking tent that pitches with a single pole; small pack size for solo hikers.
+TN-102,Tarnfell Hollow 2,tent,Tarnfell,249,1.6,4.5,,3-season,yes,Two-person version of the Hollow with two doors and two porches for gear.
+TN-103,Corrie Stormdome 2,tent,Corrie,429,2.9,4.8,,4-season,yes,Geodesic dome built for snow loads and strong wind on exposed mountain camps.
+TN-104,Lowmoss Meadow 3,tent,Lowmoss,159,3.4,4,,3-season,yes,"Roomy family tent for campsites, easy to pitch and tall enough to sit up in."
+TN-105,Ghyll Featherpitch,tent,Ghyll,379,0.7,4.4,,3-season,yes,Ultralight single-wall shelter pitched with trekking poles instead of tent poles.
+TN-106,Lowmoss Beach Shade,tent,Lowmoss,49,1.2,3.6,,summer,no,"Pop-up sun shelter for the beach or the park with UV protection, not for rain."
+TN-107,Corrie Basecamp 4,tent,Corrie,689,5.8,4.6,,4-season,yes,Expedition tunnel tent for four with a large vestibule for cooking out of the wind.
+TN-108,Bracken Bivvy Shell,tent,Bracken,139,0.5,3.9,,3-season,yes,Breathable bivouac bag that goes over a sleeping bag for a night under the stars.
+SB-201,Ouzel Down 0,sleeping bag,Ouzel,319,0.9,4.7,,3-season,no,"Goose down mummy bag rated to a comfort of zero degrees, packs to the size of a melon."
+SB-202,Ouzel Down -10,sleeping bag,Ouzel,459,1.3,4.8,,4-season,no,Winter down bag with a draught collar that keeps you warm well below freezing.
+SB-203,Lowmoss Cosy Rectangle,sleeping bag,Lowmoss,59,1.8,3.8,,summer,no,Synthetic rectangular bag that unzips into a quilt; good for sleepovers and warm nights.
+SB-204,Tarnfell Synth 5,sleeping bag,Tarnfell,129,1.4,4.2,,3-season,no,"Synthetic fill that stays warm when damp, a sensible choice for wet climates."
+SB-205,Ghyll Summer Quilt,sleeping bag,Ghyll,199,0.45,4.4,,summer,no,Backless down quilt for fast-and-light trips in the warm months.
+SB-206,Corrie Polar -25,sleeping bag,Corrie,749,2.2,4.9,,4-season,no,Expedition bag for polar and high-altitude nights far below freezing.
+SB-207,Bracken Liner Silk,sleeping bag,Bracken,45,0.13,4.1,,summer,no,Silk liner that adds a little warmth and keeps the inside of your bag clean.
+SM-301,Ouzel Airlite Mat,sleeping mat,Ouzel,159,0.35,4.5,,3-season,no,Inflatable mat with reflective layers; very light and packs as small as a water bottle.
+SM-302,Lowmoss Foam Roll,sleeping mat,Lowmoss,19,0.4,3.7,,3-season,no,Closed-cell foam roll that can never puncture; cheap insulation from the ground.
+SM-303,Corrie Winter Pad,sleeping mat,Corrie,219,0.7,4.7,,4-season,no,Thick insulated pad for sleeping on snow and frozen ground.
+SM-304,Tarnfell Self-Inflator,sleeping mat,Tarnfell,89,1.1,4.2,,3-season,no,"Self-inflating foam mat, comfortable for car camping and short treks."
+SM-305,Ghyll Camp Cot,sleeping mat,Ghyll,139,2.6,4,,summer,no,Folding raised camp bed that keeps you off cold or uneven ground at a campsite.
+BP-401,Bracken Daypack 22,backpack,Bracken,69,0.6,4.3,22,,no,Light daypack with a hydration sleeve and a rain cover pocket for short walks.
+BP-402,Bracken Trail 38,backpack,Bracken,129,1.2,4.4,38,,no,Weekend pack with an adjustable back length and hip-belt pockets.
+BP-403,Tarnfell Trek 55,backpack,Tarnfell,189,1.7,4.6,55,,no,Multi-day trekking pack with a ventilated mesh back and a separate sleeping bag compartment.
+BP-404,Corrie Expedition 75,backpack,Corrie,289,2.4,4.7,75,,no,Large load hauler for expeditions with ice axe loops and a removable lid.
+BP-405,Ghyll Frameless 40,backpack,Ghyll,179,0.55,4.5,40,,no,Frameless ultralight pack made of laminated sailcloth for long thru-hikes.
+BP-406,Lowmoss Kids 15,backpack,Lowmoss,35,0.4,4.1,15,,no,Small rucksack sized for children with a whistle on the chest strap.
+BP-407,Ouzel Drybag Roll 30,backpack,Ouzel,99,0.8,4.2,30,,yes,Roll-top waterproof pack for kayaking and canoe trips that keeps everything dry.
+BP-408,Bracken Commuter 26,backpack,Bracken,89,0.9,4,26,,no,Everyday pack with a padded laptop sleeve and reflective details for cycling to work.
+JK-501,Corrie Summit Shell,jacket,Corrie,399,0.45,4.8,,4-season,yes,Three-layer waterproof shell with a helmet-compatible hood for alpine climbing.
+JK-502,Tarnfell Rain Light,jacket,Tarnfell,119,0.25,4.2,,3-season,yes,Packable rain jacket that folds into its own pocket for showers on long hikes.
+JK-503,Ouzel Down Hoody,jacket,Ouzel,249,0.38,4.6,,4-season,no,Warm down hoody for cold belays and chilly evenings in camp.
+JK-504,Lowmoss Fleece Zip,jacket,Lowmoss,49,0.4,4.1,,3-season,no,Classic fleece mid layer that stays warm and dries quickly.
+JK-505,Ghyll Wind Smock,jacket,Ghyll,89,0.1,4.3,,3-season,no,Featherweight windproof smock for running and fast hiking on breezy ridges.
+JK-506,Bracken Insulated Parka,jacket,Bracken,299,1.1,4.4,,4-season,yes,Long insulated parka with a waterproof outer for winter city days and snowy walks.
+JK-507,Tarnfell Softshell,jacket,Tarnfell,159,0.55,4,,3-season,no,Stretchy softshell that resists wind and light drizzle while you climb.
+JK-508,Corrie Storm Poncho,jacket,Corrie,39,0.3,3.5,,3-season,yes,Simple rain poncho that also covers your backpack in a downpour.
+BT-601,Corrie Alpine GTX,boots,Corrie,329,1.9,4.7,,4-season,yes,Stiff mountaineering boots that take step-in crampons for glaciers and snow.
+BT-602,Tarnfell Trail Mid,boots,Tarnfell,169,1.1,4.4,,3-season,yes,Mid-cut hiking boots with a waterproof membrane and good ankle support.
+BT-603,Ghyll Trail Runner,boots,Ghyll,139,0.6,4.5,,3-season,no,Light trail running shoes with a grippy sole that drain fast after river crossings.
+BT-604,Lowmoss Walker,boots,Lowmoss,79,1.3,3.9,,3-season,yes,Leather walking boots for everyday countryside walks at a friendly price.
+BT-605,Bracken Camp Slipper,boots,Bracken,39,0.3,4.2,,summer,no,Insulated camp slippers to wear around the tent after a long day.
+BT-606,Ouzel Approach,boots,Ouzel,149,0.9,4.3,,3-season,no,Approach shoes with sticky rubber for scrambling on rock on the way to a climb.
+ST-701,Ouzel Titan Burner,stove,Ouzel,49,0.08,4.4,,3-season,no,Tiny screw-on gas burner that boils half a litre of water in about three minutes.
+ST-702,Corrie Integrated Pot,stove,Corrie,149,0.5,4.6,,4-season,no,Integrated stove and pot system with a heat exchanger that is efficient in wind and cold.
+ST-703,Lowmoss Twin Burner,stove,Lowmoss,89,3.9,4.1,,summer,no,Two-burner camp kitchen for cooking family meals at a campsite.
+ST-704,Ghyll Alcohol Can,stove,Ghyll,25,0.03,3.8,,3-season,no,Silent spirit stove made from a can; no moving parts and burns methylated spirit.
+ST-705,Bracken Woodburner,stove,Bracken,69,0.9,4,,3-season,no,"Folding stove that burns twigs and pine cones, so you carry no fuel."
+HL-801,Ghyll Beam 400,headlamp,Ghyll,39,0.07,4.3,,3-season,yes,Rechargeable 400 lumen headlamp with a red night mode that keeps your night vision.
+HL-802,Corrie Nightfall 900,headlamp,Corrie,99,0.15,4.7,,4-season,yes,Bright 900 lumen headlamp for night climbing with a battery that copes with the cold.
+HL-803,Lowmoss Tent Lantern,headlamp,Lowmoss,29,0.2,4,,summer,no,"Soft lantern light that hangs from the tent ceiling, with a hook and a clip."
+HL-804,Ouzel Pocket Torch,headlamp,Ouzel,19,0.05,3.9,,3-season,no,Key-ring torch for finding things in your pack; runs on one coin cell.
+HL-805,Tarnfell Solar Lamp,headlamp,Tarnfell,49,0.3,4.1,,summer,no,Lamp with a solar panel that recharges in daylight and doubles as a phone power bank.
+WF-901,Ouzel Squeeze Filter,water filter,Ouzel,39,0.09,4.6,,3-season,no,Squeeze filter that removes bacteria and protozoa from stream water as you drink.
+WF-902,Corrie Pump Purifier,water filter,Corrie,179,0.5,4.5,,4-season,no,"Pump purifier that also removes viruses, for treating water from murky sources abroad."
+WF-903,Lowmoss Gravity Bag,water filter,Lowmoss,89,0.35,4.3,10,,no,Hang-up gravity filter that cleans ten litres of lake water for a whole group.
+WF-904,Ghyll Purifier Tablets,water filter,Ghyll,12,0.02,3.9,,3-season,no,Chlorine dioxide tablets that make river water safe to drink after thirty minutes.
+PL-1001,Ghyll Carbon Z,trekking poles,Ghyll,149,0.29,4.6,,3-season,no,Folding carbon poles that collapse into three sections for fast hiking and running.
+PL-1002,Tarnfell Alu Trek,trekking poles,Tarnfell,59,0.52,4.2,,3-season,no,Telescopic aluminium poles with cork grips that save your knees on descents.
+PL-1003,Corrie Winter Poles,trekking poles,Corrie,99,0.6,4.4,,4-season,no,Sturdy poles with large snow baskets for snowshoeing and ski touring.
+PL-1004,Lowmoss Walking Stick,trekking poles,Lowmoss,25,0.3,3.6,,3-season,no,A single adjustable walking stick with a wrist strap for easy country walks.

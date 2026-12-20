@@ -1,0 +1,42 @@
+# BuildKit reads this file for packages/pokedex-api/Dockerfile (context: repository root).
+# Version control, editors, local state
+.git
+.github
+.husky
+.agents
+.claude
+.codex
+.cursor
+.jellybot
+.stack
+.tasks
+.ruff_cache
+.pnpm-store
+**/.DS_Store
+
+# Secrets and local configuration
+.env
+.env.*
+**/.env
+**/.env.*
+!deploy/.env.example
+
+# Dependencies and build output (rebuilt inside the image)
+**/node_modules
+**/dist
+**/build
+packages/pokedex/build-e2e*
+packages/pokedex/build-measure
+packages/pokedex/build-remote
+**/coverage
+**/test-results*
+**/.lighthouseci
+**/target
+**/.venv
+**/__pycache__
+
+# Parts of the monorepo no image needs
+desktop
+mobile
+services
+docs

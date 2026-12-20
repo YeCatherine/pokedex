@@ -1,0 +1,34 @@
+{"id":"g01","kind":"name","q":"Corrie Stormdome 2","relevant":["Corrie Stormdome 2"]}
+{"id":"g02","kind":"name","q":"ouzel down hoody","relevant":["Ouzel Down Hoody"]}
+{"id":"g03","kind":"typo","q":"ghyll fetherpitch","relevant":["Ghyll Featherpitch"]}
+{"id":"g04","kind":"typo","q":"tarnfel trail mid boots","relevant":["Tarnfell Trail Mid"]}
+{"id":"g05","kind":"category","q":"headlamps","relevant":["Ghyll Beam 400","Corrie Nightfall 900","Lowmoss Tent Lantern","Ouzel Pocket Torch","Tarnfell Solar Lamp"]}
+{"id":"g06","kind":"category","q":"water filters","relevant":["Ouzel Squeeze Filter","Corrie Pump Purifier","Lowmoss Gravity Bag","Ghyll Purifier Tablets"]}
+{"id":"g07","kind":"category","q":"trekking poles","relevant":["Ghyll Carbon Z","Tarnfell Alu Trek","Corrie Winter Poles","Lowmoss Walking Stick"]}
+{"id":"g08","kind":"category+flag","q":"waterproof jackets","relevant":["Corrie Summit Shell","Tarnfell Rain Light","Bracken Insulated Parka","Corrie Storm Poncho"]}
+{"id":"g09","kind":"category+flag","q":"jackets that are not waterproof","relevant":["Ouzel Down Hoody","Lowmoss Fleece Zip","Ghyll Wind Smock","Tarnfell Softshell"]}
+{"id":"g10","kind":"category+season","q":"4-season tents","relevant":["Corrie Stormdome 2","Corrie Basecamp 4"]}
+{"id":"g11","kind":"category+season","q":"summer sleeping bags","relevant":["Lowmoss Cosy Rectangle","Ghyll Summer Quilt","Bracken Liner Silk"]}
+{"id":"g12","kind":"brand","q":"Ghyll backpacks","relevant":["Ghyll Frameless 40"]}
+{"id":"g13","kind":"range","q":"tents under 200","relevant":["Tarnfell Hollow 1","Lowmoss Meadow 3","Lowmoss Beach Shade","Bracken Bivvy Shell"]}
+{"id":"g14","kind":"range","q":"sleeping mats lighter than 0.5 kg","relevant":["Ouzel Airlite Mat","Lowmoss Foam Roll"]}
+{"id":"g15","kind":"range","q":"backpacks between 50 and 100 litres","relevant":["Tarnfell Trek 55","Corrie Expedition 75"]}
+{"id":"g16","kind":"range","q":"boots over 300 euros","relevant":["Corrie Alpine GTX"]}
+{"id":"g17","kind":"range","q":"stoves with a rating of at least 4.5","relevant":["Corrie Integrated Pot"]}
+{"id":"g18","kind":"superlative","q":"cheapest sleeping bag","relevant":["Bracken Liner Silk"]}
+{"id":"g19","kind":"superlative","q":"lightest backpack","relevant":["Lowmoss Kids 15"]}
+{"id":"g20","kind":"superlative","q":"highest rated boots","relevant":["Corrie Alpine GTX"]}
+{"id":"g21","kind":"superlative","q":"most expensive tent","relevant":["Corrie Basecamp 4"]}
+{"id":"g22","kind":"superlative","q":"heaviest stove","relevant":["Lowmoss Twin Burner"]}
+{"id":"g23","kind":"superlative","q":"biggest backpack","relevant":["Corrie Expedition 75"]}
+{"id":"g24","kind":"description","q":"something to make stream water safe to drink","relevant":["Ouzel Squeeze Filter","Ghyll Purifier Tablets","Corrie Pump Purifier","Lowmoss Gravity Bag"]}
+{"id":"g25","kind":"description","q":"a lamp to hang inside the tent","relevant":["Lowmoss Tent Lantern"]}
+{"id":"g26","kind":"description","q":"stove that needs no fuel to carry","relevant":["Bracken Woodburner"]}
+{"id":"g27","kind":"description","q":"keeps you warm well below freezing","relevant":["Ouzel Down -10","Corrie Polar -25"]}
+{"id":"g28","kind":"description","q":"shoes for scrambling on rock","relevant":["Ouzel Approach"]}
+{"id":"g29","kind":"description","q":"pack that keeps everything dry on a kayak trip","relevant":["Ouzel Drybag Roll 30"]}
+{"id":"g30","kind":"description","q":"laptop bag for cycling to work","relevant":["Bracken Commuter 26"]}
+{"id":"g31","kind":"description","q":"sleep off the cold ground at a campsite","relevant":["Ghyll Camp Cot"]}
+{"id":"g32","kind":"description","q":"poles with snow baskets for ski touring","relevant":["Corrie Winter Poles"]}
+{"id":"g33","kind":"paraphrase","q":"something to see with at night","relevant":["Ghyll Beam 400","Corrie Nightfall 900"]}
+{"id":"g34","kind":"paraphrase","q":"light rain shell for showers on a long hike","relevant":["Tarnfell Rain Light"]}

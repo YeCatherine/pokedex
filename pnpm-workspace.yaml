@@ -1,7 +1,7 @@
 packages:
   - 'packages/*'
 
-# Legacy CRA, Storybook and Vite packages share the hoisted layout.
+# The web app, the API and the shared core share the hoisted layout.
 onlyBuiltDependencies:
   - '@nestjs/core'
   - cypress

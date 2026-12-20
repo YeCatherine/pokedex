@@ -30,6 +30,13 @@ export const DescribeIcon = () => (
   </Icon>
 );
 
+export const DataIcon = () => (
+  <Icon>
+    <ellipse cx="12" cy="6" rx="7" ry="3" />
+    <path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" />
+  </Icon>
+);
+
 export const NearbyIcon = () => (
   <Icon>
     <path d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z" />

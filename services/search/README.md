@@ -85,6 +85,30 @@ Answers are retrieval-augmented over the hits (`answer.py`):
 Results over the 142 eval questions: [evals/results/search-rag.md](evals/results/search-rag.md)
 (local model: 133/142 grounded, p50 675.7 ms).
 
+## Bring your own catalogue
+
+Any CSV or JSON of items (not creatures) goes through the same pipeline:
+hybrid retrieval (BM25 + embedder, RRF), filters the columns allow,
+grounded answers and streaming. Code: `src/pokedex_search/catalogues/`;
+the full write-up with limits and measured results is
+[docs/custom-catalogue.md](../../docs/custom-catalogue.md).
+
+| Endpoint | What it does |
+|---|---|
+| `POST /catalogues` | `{name, content, format?, mapping?}` → 201 with the id, the column mapping (inferred unless given) and every row error; 413 over 1,000,000 bytes, 422 for an unusable file |
+| `GET /catalogues/{id}` | the same summary; 404 once the catalogue is gone (8 are held in memory) |
+| `POST /catalogues/{id}/search` | `{q, k, answer}` → hits with their row values, the understood filter, facets, the answer |
+| `POST /catalogues/{id}/search/stream` | the `/search/stream` events: `hits`, `delta`, `final` |
+
+```bash
+uv run python -m pokedex_search.catalogues.evals          # exit 1 below evals/custom/thresholds.json
+uv run python -m pokedex_search.catalogues.evals --ablate
+```
+
+The sample is an invented outdoor-gear shop (`data/samples/outdoor-gear.csv`,
+60 rows; `outdoor-gear-with-errors.csv` shows the row errors), with 34
+labelled questions in `evals/custom/outdoor-gear.jsonl`.
+
 ## Model Gateway
 
 One contract per model job, several providers behind each, picked by one

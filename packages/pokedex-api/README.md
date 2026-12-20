@@ -67,6 +67,27 @@ Two limits apply to each wait for the next piece, never to the whole answer:
 because a local model can need seconds to load before its first word
 (`test/search-stream.timeout.spec.ts`). The caller's `traceparent` is continued.
 
+## Bring your own catalogue
+
+The routes under `/catalogues` relay the search service's uploads
+(services/search, [docs/custom-catalogue.md](../../docs/custom-catalogue.md)):
+
+| Route | Body | Answer |
+|---|---|---|
+| `POST /catalogues` | `{ name, content, format?, mapping? }` (the file as text) | 201: id, `mapping`, `errors` (row, column, message, skipped or kept), `errorCount`, `limits` |
+| `GET /catalogues/:id` | | the same summary |
+| `POST /catalogues/:id/search` | `{ q, first?, answer? }` | hits with their row `fields`, the understood `filter`, `facets`, the answer |
+| `POST /catalogues/:id/search/stream` | `{ q, first? }` | server-sent events `hits`, `delta`, `final`, as `/search/stream` |
+
+Uploads have their own JSON body limit (twice `CATALOGUE_MAX_BYTES`, for
+escaping) instead of the default 100 kB; a file over `CATALOGUE_MAX_BYTES`
+(default and maximum 1,000,000) is a 413 `{ code: "too_large", message }`
+before the service is called, readable cross-origin. Bad input is a 400
+`{ code, message }`; the service's 404, 413 and 422 pass through as they
+are; an unreachable service is a 503. Column names are the customer's own
+and are never camel-cased. Uploads wait up to `CATALOGUE_TIMEOUT_MS`
+(15 s); searches and streams use the search timeouts.
+
 ## Behaviour
 
 - **Input:** names are lower-cased and must match `[a-z0-9-]{1,64}`. Anything else gets a 400 before any upstream call is made.
