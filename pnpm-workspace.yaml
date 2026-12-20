@@ -1,0 +1,10 @@
+packages:
+  - 'packages/*'
+
+# Legacy CRA, Storybook and Vite packages share the hoisted layout.
+onlyBuiltDependencies:
+  - '@nestjs/core'
+  - cypress
+  - esbuild
+  - nx
+  - sharp

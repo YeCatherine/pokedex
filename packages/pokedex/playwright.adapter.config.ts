@@ -24,7 +24,7 @@ if (existsSync(assets)) {
   const bundles = readdirSync(assets).filter((file) => file.endsWith('.js'));
   if (!bundles.some((file) => readFileSync(join(assets, file), 'utf8').includes(`${ADAPTER_ORIGIN}/graphql`))) {
     throw new Error(
-      `${BUILD_DIR} was not built for ${ADAPTER_ORIGIN}; run "E2E_ADAPTER_PORT=${ADAPTER_PORT} yarn e2e:adapter:build" first.`
+      `${BUILD_DIR} was not built for ${ADAPTER_ORIGIN}; run "E2E_ADAPTER_PORT=${ADAPTER_PORT} pnpm e2e:adapter:build" first.`
     );
   }
 }
@@ -38,7 +38,7 @@ if (existsSync(assets)) {
  *   pokedex-api -> SEARCH_ORIGIN       services/search (Python, uv) for the Ask page
  *   pokedex-api -> DROPS_ORIGIN        services/drops-rs (Rust) for Drops nearby, clock pinned
  *
- * `yarn e2e:adapter` builds the adapter and an app build pointed at it, then
+ * `pnpm e2e:adapter` builds the adapter and an app build pointed at it, then
  * runs these specs. Ports come from E2E_APP_PORT / E2E_ADAPTER_PORT (default
  * 5203 / 5204). Faults are injected into the upstream, so tests run one
  * at a time; adapter caching is off so every page load reaches the upstream.

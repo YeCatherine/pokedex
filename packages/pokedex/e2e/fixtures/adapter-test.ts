@@ -3,7 +3,7 @@ import { expect, test as base, APIRequestContext } from '@playwright/test';
 /**
  * Ports for the fixture server and the adapter, from E2E_APP_PORT and
  * E2E_ADAPTER_PORT so runs can sit side by side. The adapter port is baked
- * into the build by `yarn e2e:adapter:build`, which reads the same variable;
+ * into the build by `pnpm e2e:adapter:build`, which reads the same variable;
  * playwright.adapter.config.ts refuses a build made for another port.
  */
 const port = (name: string, fallback: number): number => {

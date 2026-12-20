@@ -10,7 +10,7 @@ pids=()
 cleanup() { for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done; }
 trap cleanup EXIT
 trap 'exit 0' TERM INT
-[ -f packages/pokedex-api/dist/main.js ] || yarn workspace @monorepo/pokedex-api build
+[ -f packages/pokedex-api/dist/main.js ] || pnpm --filter @monorepo/pokedex-api run build
 PORT="$fixture_port" node packages/pokedex/e2e/fixtures/server.js &
 pids+=($!)
 POKEAPI_UPSTREAM_URL="http://127.0.0.1:$fixture_port/api/v2/" PORT="$api_port" HOST=127.0.0.1 \

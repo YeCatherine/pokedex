@@ -6,7 +6,7 @@
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node -e \"require('fs').cpSync('src/graphql/schema.graphql', 'dist/graphql/schema.graphql')\"",
-    "prestart": "yarn build",
+    "prestart": "pnpm run build",
     "start": "node dist/main.js",
     "test": "jest",
     "typecheck": "tsc -p tsconfig.json --noEmit"

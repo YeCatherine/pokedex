@@ -3,6 +3,9 @@ module.exports = {
     browser: true,
     es2021: true
   },
+  overrides: [
+    { files: ['**/*.test.tsx', '**/*.test.ts'], env: { jest: true } }
+  ],
   extends: [
     'plugin:react/recommended',
     'airbnb',
@@ -26,6 +29,7 @@ module.exports = {
   },
   plugins: ['react', '@typescript-eslint', 'prettier', 'jest'],
   rules: {
+    'react/require-default-props': ['error', { functions: 'defaultArguments' }],
     'prettier/prettier': ['error'],
     'react/prop-types': 'off',
     'react/jsx-no-constructed-context-values': 'off',
@@ -46,7 +50,7 @@ module.exports = {
     'import/no-extraneous-dependencies': [
       'error',
       {
-        devDependencies: ['**/*.stories.*', '**/.storybook/**/*.*'],
+        devDependencies: ['**/*.test.tsx', '**/*.test.ts', '**/setupTests.ts', '**/*.stories.*', '**/.storybook/**/*.*'],
         peerDependencies: true
       }
     ],

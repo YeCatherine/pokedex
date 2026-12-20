@@ -1,4 +1,4 @@
-// Run with: yarn test:bench
+// Run with: pnpm test:bench
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { median, parseArgs, roundOrder, summarise, targetsFrom } = require('./compare.bench.cjs');

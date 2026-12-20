@@ -7,10 +7,10 @@
     "build-storybook": "build-storybook"
   },
   "dependencies": {
-    "@monorepo/components": "*",
-    "@monorepo/form": "*",
-    "@monorepo/pokemon-app": "*",
-    "@monorepo/typescript-mvc": "*",
+    "@monorepo/components": "workspace:*",
+    "@monorepo/form": "workspace:*",
+    "@monorepo/pokemon-app": "workspace:*",
+    "@monorepo/typescript-mvc": "workspace:*",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-scripts": "5.0.1"

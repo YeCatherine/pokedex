@@ -1,34 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { SearchBox, useLocalStorage } from '@monorepo/components';
-// eslint-disable-next-line import/extensions
 import { pokemonListService } from '@/services';
 import IPokemonData from '@/types/IPokemonData';
 import Grid from '@mui/material/Grid';
 import { getIdFromURL } from '@/services/Common';
-import { styled } from '@mui/material/styles';
-import Paper from '@mui/material/Paper';
-import PokemonCard from '../../02-Organisms/PokemonCard/PokemonCard';
 
 import { makeStyles } from '@material-ui/core/styles';
 import Typography from '@material-ui/core/Typography';
+import PokemonCard from '../../02-Organisms/PokemonCard/PokemonCard';
 
 const useStyles = makeStyles((theme) => ({
   root: {
-    flexGrow: 1
+    flexGrow: 1,
   },
   noResultsContainer: {
-    textAlign: 'center'
+    textAlign: 'center',
   },
   noResults: {
-    color: '#FFF',
+    color: '#10243a',
     fontSize: 24,
     textTransform: 'uppercase',
-    marginTop: theme.spacing(6)
-  }
+    marginTop: theme.spacing(6),
+  },
 }));
-
-// import { LanguageSwitcher } from
-// '../01-Atoms/Form/LanguageSwitcher/LanguageSwitcher';
 
 enum SortDirection {
   SortIDAsc = 'SortIDAsc',
@@ -37,25 +31,10 @@ enum SortDirection {
   SortNameZA = 'SortNameZA',
 }
 
-const Item = styled(Paper)(({ theme }) => ({
-  backgroundColor: theme.palette.mode === 'dark' ? '#1A2027' : '#fff',
-  ...theme.typography.body2,
-  padding: theme.spacing(1),
-  textAlign: 'center',
-  color: theme.palette.text.secondary
-}));
-/**
- * Generates the list of pokemon.
- *
- * @param props The list of pokemon.
- *
- * @constructor The functional component of PokemonList.
- */
-export const PokemonList: React.FC = (props) => {
+export const PokemonList: React.FC = () => {
   const classes = useStyles();
 
-  const [pokemons, setPokemons] = useLocalStorage<Array<IPokemonData>>(
-    'pokemonsList', []);
+  const [pokemons, setPokemons] = useLocalStorage<Array<IPokemonData>>('pokemonsList', []);
   const [searchPokemon, setSearchPokemon] = useState<string>('');
   const [sortStatus, setSortStatus] = useState<string>(SortDirection.SortIDAsc);
 
@@ -70,11 +49,7 @@ export const PokemonList: React.FC = (props) => {
     pokemonListService
       .getAll()
       .then((response: any) => {
-        const responsePoke = response.data.results.map((poke) => {
-          poke.id = getIdFromURL(poke.url);
-          return poke;
-        });
-        setPokemons(responsePoke);
+        setPokemons(response.data.results.map((poke) => ({ ...poke, id: getIdFromURL(poke.url) })));
       })
       .catch((e: any) => {
         console.warn(e);
@@ -93,8 +68,7 @@ export const PokemonList: React.FC = (props) => {
    * Filter pokemon by name in SearchBox.
    * @param pokemon All pokemons.
    */
-  const filterPokemon = (pokemon) => pokemon.name.toLowerCase()
-    .includes(searchPokemon);
+  const filterPokemon = (pokemon) => pokemon.name.toLowerCase().includes(searchPokemon);
 
   /**
    * Sorts pokemon by ID or Name Desc and Asc.
@@ -104,95 +78,54 @@ export const PokemonList: React.FC = (props) => {
    */
   const sortingLogic = (a: IPokemonData, b: IPokemonData) => {
     switch (sortStatus) {
-      case SortDirection.SortIDAsc:
-        if (a.id > b.id) {
-          return 1;
-        }
-        if (a.id < b.id) {
-          return -1;
-        }
-        break;
-
       case SortDirection.SortIDDesc:
-        if (a.id < b.id) {
-          return 1;
-        }
-        if (a.id > b.id) {
-          return -1;
-        }
-        break;
-
+        return b.id - a.id;
       case SortDirection.SortNameAZ:
-        if (a.name > b.name) {
-          return 1;
-        }
-        if (a.name < b.name) {
-          return -1;
-        }
-        break;
-
+        return a.name.localeCompare(b.name);
       case SortDirection.SortNameZA:
-        if (a.name < b.name) {
-          return 1;
-        }
-        if (a.name > b.name) {
-          return -1;
-        }
-
-        break;
+        return b.name.localeCompare(a.name);
+      default:
+        return a.id - b.id;
     }
-
-    return 0;
   };
 
-  if (!pokemons || typeof pokemons === 'undefined') {
-    return;
-    (
-      <div className={classes.noResultsContainer}>
-        <Typography className={classes.noResults}>
-          No results. Please try a different filter value.
-        </Typography>
-      </div>
-    );
-  }
-
+  const results = pokemons.filter(filterPokemon).sort(sortingLogic);
   const handleSortChange = (event) => {
     setSortStatus(event.target.value);
   };
 
   return (
     <>
-      {/* <LanguageSwitcher/> */}
       <Grid container>
-        {/*<Filters/>*/}
-        <SearchBox placeholder="Pokemon name" handleSearch={handleSearch}/>
-        <select onChange={handleSortChange}>
+        <SearchBox placeholder="Pokemon name" handleSearch={handleSearch} />
+        <select aria-label="Sort Pokémon" onChange={handleSortChange}>
           <option key={SortDirection.SortIDAsc} value={SortDirection.SortIDAsc}>
             Sort by Id: start-end
           </option>
-          <option key={SortDirection.SortIDDesc}
-                  value={SortDirection.SortIDDesc}>
+          <option key={SortDirection.SortIDDesc} value={SortDirection.SortIDDesc}>
             Sort by Id: end-start
           </option>
-          <option key={SortDirection.SortNameAZ}
-                  value={SortDirection.SortNameAZ}>
+          <option key={SortDirection.SortNameAZ} value={SortDirection.SortNameAZ}>
             Sort by Name: A-Z
           </option>
-          <option key={SortDirection.SortNameZA}
-                  value={SortDirection.SortNameZA}>
+          <option key={SortDirection.SortNameZA} value={SortDirection.SortNameZA}>
             Sort by Name: Z-A
           </option>
         </select>
       </Grid>
       <Grid container className={classes.root} spacing={4}>
-        {pokemons
-          .filter(filterPokemon)
-          .sort(sortingLogic)
-          .map((pokemon, index) => (
-            <Grid key={pokemon.name} item xs={12} sm={12} md={6} lg={4}>
-              <PokemonCard key={index} pokemon={pokemon}/>
-            </Grid>
-          ))}
+        {searchPokemon && results.length === 0 && (
+          <Grid item xs={12} className={classes.noResultsContainer}>
+            <Typography role="status" className={classes.noResults}>
+              No results. Please try a different filter value.
+            </Typography>
+          </Grid>
+        )}
+        {results.map((pokemon) => (
+          <Grid key={pokemon.name} item xs={12} sm={12} md={6} lg={4}>
+            <PokemonCard pokemon={pokemon} />
+          </Grid>
+        ))}
       </Grid>
     </>
   );

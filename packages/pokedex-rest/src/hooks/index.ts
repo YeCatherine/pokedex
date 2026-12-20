@@ -1,1 +1,1 @@
-export * from './usePokemonCapture';
+export { default as usePokemonCapture } from './usePokemonCapture';

@@ -1,13 +1,14 @@
+import React from 'react';
 import Box, { BoxProps } from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import { Header } from '../Header/Header';
 
 type Props = BoxProps & {
   headerProps?: BoxProps;
-  children: JSX.Element | JSX.Element[];
+  children: React.ReactNode;
 };
 
-export function Main({ headerProps, children, ...props }: Props) {
+export function Main({ headerProps = undefined, children, ...props }: Props) {
   return (
     <Box {...props}>
       <Header {...headerProps} />

@@ -66,7 +66,7 @@ Justification:
 Husky is a EngX standard that comes together with prettier and eslint
 integration. It was set up for "program_list_website" section only. later it
 should be discussed separate or general styling rules for both projects and
-discuss possible monorepo solutions like lerna or npm/yarn workspaces to work
+discuss possible monorepo solutions like lerna or npm/pnpm workspaces to work
 together. Mac & Sourcetree could have issue . Please take a look into
 troubleshooting section.
 

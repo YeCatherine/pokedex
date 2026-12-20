@@ -1,4 +1,4 @@
-// Run with: yarn test:bench
+// Run with: pnpm test:bench
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { diffRows, interleaved, leaks, mismatches, toMarkdown, unsized, verdict } = require('./compare-diff.cjs');

@@ -9,12 +9,12 @@ storage, no runtime dependencies. Each app keeps its own UI and its own storage.
 | `collection.ts` | `CollectionEntry` and `normalise`: how stored or synced collections are cleaned |
 | `compare.ts` | `COMPARE_MAX`, `normaliseNames`, `bestIndexes` |
 | `graphqlClient.ts`, `dataError.ts` | typed GraphQL over HTTP and the error vocabulary both apps show |
-| `queries.ts`, `gql/` | the typed queries; `gql/` is generated from the pokedex-api schema by `yarn codegen` in `packages/pokedex` |
+| `queries.ts`, `gql/` | the typed queries; `gql/` is generated from the pokedex-api schema by `pnpm codegen` in `packages/pokedex` |
 
-The web app depends on it as a Yarn workspace package; the native app (npm)
+The web app depends on it as a pnpm workspace package; the native app (npm)
 through `file:../packages/pokedex-core`, with Metro watching this folder.
 
 ```bash
-yarn workspace @pokedex/core test       # vitest
-yarn workspace @pokedex/core typecheck
+pnpm --filter @pokedex/core run test       # vitest
+pnpm --filter @pokedex/core run typecheck
 ```

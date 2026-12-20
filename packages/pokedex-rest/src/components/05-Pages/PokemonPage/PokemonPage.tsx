@@ -4,7 +4,6 @@ import { pokemonListService } from '@/services';
 import { List as Ul, ListItemText as Li } from '@mui/material';
 import Box from '@mui/material/Box';
 import Container from '@mui/material/Container';
-import { useGlobalContext } from '@/context/LanguageContext';
 import { Spinner } from '@monorepo/components';
 import EvolutionChain from '../../02-Organisms/EvolutionChain/EvolutionChain';
 import PokemonCard from '../../02-Organisms/PokemonCard/PokemonCard';
@@ -16,12 +15,10 @@ import IPokemonData from '../../../types/IPokemonData';
  * @param props The pokemon.
  * @constructor Functional component of pokemon page.
  */
-export const PokemonPage: React.FC = (props) => {
+export const PokemonPage: React.FC = () => {
   const params = useParams<any>();
   const [pokemon, setPokemon] = useState<IPokemonData>();
   const [pokemonSpecies, setPokemonSpecies] = useState<IPokemonData>();
-  const [name, setName] = useState<string>('');
-  const { language } = useGlobalContext();
 
   useEffect(() => {
     pokemonListService
@@ -37,20 +34,16 @@ export const PokemonPage: React.FC = (props) => {
       .getSpecies(params.name)
       .then((response: any) => {
         setPokemonSpecies(response.data);
-        const translatedName = response.data.names.filter(
-          (lang) => lang.language.name === language
-        );
-        setName(translatedName[0].name ? translatedName[0].name : params.name);
       })
       .catch((e: any) => {
         console.warn(e);
       });
-  }, [language, params.name]);
+  }, [params.name]);
 
   if (typeof pokemon === 'undefined' || typeof pokemonSpecies === 'undefined') {
     return (
       <h1>
-        <Spinner/>
+        <Spinner />
         Loading...
       </h1>
     );
@@ -61,7 +54,7 @@ export const PokemonPage: React.FC = (props) => {
       <Box className="row">
         <Box className="pokemon">
           <h1>{`My name is "${pokemon.name}"`}</h1>
-          <PokemonCard pokemon={pokemon}/>
+          <PokemonCard pokemon={pokemon} />
         </Box>
         <Box className="card card-header text-dark text-center">
           <h3>Base stats</h3>
@@ -72,33 +65,33 @@ export const PokemonPage: React.FC = (props) => {
               </Li>
             ))}
           </Ul>
-          <hr/>
+          <hr />
           <h3>Abilities</h3>
           <Ul className="pokemon-abilities flex-wrap">
             {pokemon.abilities.map((ability) => (
               <Li key={ability.ability.name}>{ability.ability.name}</Li>
             ))}
           </Ul>
-          <hr/>
+          <hr />
           <h3>Properties</h3>
           <Ul className="pokemon-properties flex-wrap">
             <Li>{`weight - ${pokemon.weight}`}</Li>
             <Li>{`height - ${pokemon.height}`}</Li>
             <Li>{`order - ${pokemon.order}`}</Li>
           </Ul>
-          <hr/>
+          <hr />
           <h3>Types</h3>
           <Ul className="pokemon-types flex-wrap">
             {pokemon.types.map((typ) => (
               <Li key={typ.type.name}>{typ.type.name}</Li>
             ))}
           </Ul>
-          <hr/>
+          <hr />
         </Box>
       </Box>
       <Box className="row">
         <Box>
-          <EvolutionChain pokemon={pokemon} pokemonSpecies={pokemonSpecies}/>
+          <EvolutionChain pokemonSpecies={pokemonSpecies} />
         </Box>
       </Box>
       <Box className="row">

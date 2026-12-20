@@ -5,7 +5,7 @@ import adapter from './playwright.adapter.config';
  * The recorded product tour: the same offline stack as the adapter tests
  * (fixture server, pokedex-api, the Python search service and the Rust
  * drops service), one desktop browser with video on, and a phone-size pass
- * for screenshots. `yarn demo:record` runs it and writes docs/demo/.
+ * for screenshots. `pnpm demo:record` runs it and writes docs/demo/.
  */
 export default defineConfig({
   ...adapter,

@@ -19,14 +19,12 @@ export const CaptureToggler = ({ pokemon }) => {
  * @param props The button status.
  * @constructor of CaptureButton.
  */
-export const CaptureButton: React.FC<IPokemonSimpleComponent> = (props) => {
+export const CaptureButton: React.FC<IPokemonSimpleComponent> = ({ pokemon }) => {
   const { setCapturedPokemons } = usePokemonCapture();
-  const { pokemon } = props;
 
   return (
-    <Button className="capture-free-button"
-            onClick={() => setCapturedPokemons(pokemon)}>
-      <CaptureToggler pokemon={pokemon}/>
+    <Button className="capture-free-button" onClick={() => setCapturedPokemons(pokemon)}>
+      <CaptureToggler pokemon={pokemon} />
     </Button>
   );
 };

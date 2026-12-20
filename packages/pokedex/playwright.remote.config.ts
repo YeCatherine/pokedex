@@ -10,7 +10,7 @@ import type { GuardOptions } from './e2e/fixtures/test';
  *   browser -> APP_ORIGIN     fixture server: host build (build-e2e-remote), data, sprites
  *   browser -> REMOTE_ORIGIN  remote server: the Compare remote (build-remote), with faults
  *
- * `yarn e2e:remote` builds the remote and a host build pointed at it, then
+ * `pnpm e2e:remote` builds the remote and a host build pointed at it, then
  * runs the Compare specs (the same behaviour as the local feature) and the
  * remote's own specs (outage, timeout, retry, catalog during failure).
  * Faults are global to the remote server, so tests run one at a time.
@@ -28,7 +28,7 @@ if (existsSync(assets)) {
   const bundles = readdirSync(assets).filter((file) => file.endsWith('.js'));
   if (!bundles.some((file) => readFileSync(join(assets, file), 'utf8').includes(`${REMOTE_ORIGIN}/remoteEntry.js`))) {
     throw new Error(
-      `${BUILD_DIR} was not built for ${REMOTE_ORIGIN}; run "E2E_REMOTE_PORT=${REMOTE_PORT} yarn e2e:remote:build" first.`
+      `${BUILD_DIR} was not built for ${REMOTE_ORIGIN}; run "E2E_REMOTE_PORT=${REMOTE_PORT} pnpm e2e:remote:build" first.`
     );
   }
 }

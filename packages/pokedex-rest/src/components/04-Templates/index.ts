@@ -1,6 +1,6 @@
 export * from './Header/Header';
-export * from './Layout/Layout';
+export { default as Layout } from './Layout/Layout';
 export * from './Main/Main';
-export * from './Meta/Meta';
-export * from './RightSidebar/RightSidebar';
+export { default as Meta } from './Meta/Meta';
+export { default as RightSidebar } from './RightSidebar/RightSidebar';
 export * from './Sidebar/Sidebar';

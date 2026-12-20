@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 import { getIdFromURL } from '@/services/Common';
 import IPokemonSimpleComponent from '@/types/IPokemonSimpleComponent';
@@ -9,47 +9,26 @@ import CardMedia from '@mui/material/CardMedia';
  * @param props
  * @constructor The functional component for PokemonImage.
  */
-const PokemonImage: React.FC<IPokemonSimpleComponent> = (props) => {
-  const { pokemon } = props;
-  /**
-   * Pokemon Id.
-   */
-  const [pokemonImageURL, setPokemonImageURL] = useState<string>('');
-  const [pokemonFallbackImageURL, setFallbackPokemonImageURL] = useState<string>(
-    '');
-
-  useEffect(() => {
-    let pokemonId: number | undefined;
-    if (typeof pokemon.id !== 'undefined') {
-      pokemonId = pokemon.id;
-    }
-    else {
-      pokemonId = getIdFromURL(pokemon.url);
-    }
-
-    if (typeof pokemon.sprites?.other?.front_default?.front_default !==
-      'undefined') {
-      setPokemonImageURL(pokemon.sprites.other.front_default.front_default);
-    }
-    else {
-      setPokemonImageURL(
-        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemonId}.png`
-      );
-    }
-
-    if (typeof pokemon.sprites?.other?.front_default?.front_default !==
-      'undefined') {
-      setPokemonImageURL(pokemon.sprites.front_default);
-    }
-    else {
-      setFallbackPokemonImageURL(
-        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`
-      );
-    }
-  }, [pokemon]);
-
-  return <CardMedia component="img" height="200" image={pokemonImageURL}
-                    alt={pokemon.name}/>;
+const PokemonImage: React.FC<IPokemonSimpleComponent> = ({ pokemon }) => {
+  const id = pokemon.id ?? getIdFromURL(pokemon.url);
+  const pokemonImageURL =
+    pokemon.sprites?.other?.front_default?.front_default ??
+    `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+  return (
+    <CardMedia
+      component="img"
+      height="200"
+      image={pokemonImageURL}
+      alt={pokemon.name}
+      onError={(event) => {
+        const image = event.currentTarget;
+        const fallback =
+          pokemon.sprites?.front_default ??
+          `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+        if (image.getAttribute('src') !== fallback) image.setAttribute('src', fallback);
+      }}
+    />
+  );
 };
 
 export default PokemonImage;

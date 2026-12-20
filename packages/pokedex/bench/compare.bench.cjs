@@ -9,7 +9,7 @@
  *
  * Each --target is a label and the origin of a host build served under
  * /pokedex/ with the fixture data, e.g.
- *   yarn e2e:build && PORT=5208 BUILD_DIR=build-e2e node e2e/fixtures/server.js
+ *   pnpm e2e:build && PORT=5208 BUILD_DIR=build-e2e node e2e/fixtures/server.js
  * --allow adds origins that target may also load from (the remote's), and
  * --chunk overrides the pattern of its feature script(s) (default
  * /assets/compare-<hash>.js). Results go to <out-dir>/<label>.json (one file

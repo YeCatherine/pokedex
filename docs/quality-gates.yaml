@@ -1,0 +1,26 @@
+gates:
+  fast:
+    scripts: pnpm check:scripts
+    types: pnpm typecheck
+  unit:
+    tests: pnpm run verify:tests
+  full:
+    build: pnpm build
+    coverage: pnpm --filter @monorepo/pokemon-app run test:unit
+    e2e: pnpm run verify:e2e
+    visual: pnpm run verify:visual
+quality:
+  build:
+    gate: build
+  tests:
+    gate: tests
+  coverage:
+    gate: coverage
+    artifact: packages/pokedex/coverage/coverage-final.json
+  e2e:
+    gate: e2e
+  visual:
+    gate: visual
+    artifact: packages/pokedex/test-results/visual/report.json
+  test-review:
+    artifact: .tasks/pnpm-test-review.md

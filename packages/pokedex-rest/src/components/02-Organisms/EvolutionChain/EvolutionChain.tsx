@@ -15,7 +15,6 @@ interface IEvolutionChainItem {
 }
 
 interface IEvolutionComponent {
-  pokemon: IPokemonData;
   pokemonSpecies: IPokemonData;
 }
 
@@ -24,8 +23,7 @@ interface IEvolutionComponent {
  * @param props The pokemon.
  * @constructor The functional component of EvolutionChain.
  */
-const EvolutionChain: React.FC<IEvolutionComponent> = (props) => {
-  const { pokemonSpecies } = props;
+const EvolutionChain: React.FC<IEvolutionComponent> = ({ pokemonSpecies }) => {
   const [evolution, setEvolution] = useState<Array<IPokemonData>>([]);
 
   useEffect(() => {
@@ -33,7 +31,7 @@ const EvolutionChain: React.FC<IEvolutionComponent> = (props) => {
     if (pokemonSpecies.evolution_chain?.url) {
       const evolutionId = getIdFromURL(pokemonSpecies.evolution_chain?.url);
       if (typeof evolutionId === 'undefined') {
-        return undefined;
+        return;
       }
 
       pokemonListService
@@ -78,10 +76,10 @@ const EvolutionChain: React.FC<IEvolutionComponent> = (props) => {
       <h3>Evolution Chain</h3>
       <List>
         {/* <Ul horizontal className="card text-dark text-center"> */}
-        {evolution.map((currentPokemon, index) => {
+        {evolution.map((currentPokemon) => {
           return (
-            <ListItemText>
-              <PokemonCard key={index} pokemon={currentPokemon}/>
+            <ListItemText key={currentPokemon.name}>
+              <PokemonCard pokemon={currentPokemon} />
             </ListItemText>
           );
         })}

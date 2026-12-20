@@ -27,17 +27,18 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node 🔧
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
-          node-version: '14'
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v4
 
       - name: Test 🔎
         run: |
-          yarn install
-          yarn test
+          pnpm install --frozen-lockfile
+          pnpm test
 
       - name: Build 👷
-        run: yarn run build
+        run: pnpm run build
 
       - name: Deploy 🚀
         uses: JamesIves/github-pages-deploy-action@releases/v3

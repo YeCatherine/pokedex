@@ -10,7 +10,7 @@ import PokemonCard from '../PokemonCard/PokemonCard';
  * @param props Captured pokemon.
  * @constructor of NotCapturedPokemon.
  */
-const RandomPokemon: React.FC = (props) => {
+const RandomPokemon: React.FC = () => {
   const [pokemons, setPokemons] = useState<Array<IPokemonData>>([]);
   const { capturedPokemons } = usePokemonCapture();
   const [randomPokemon, setRandomPokemon] = useState<IPokemonData>();
@@ -33,34 +33,20 @@ const RandomPokemon: React.FC = (props) => {
    * Gets the random pokemon.
    */
   useEffect(() => {
-    let captured: Array<IPokemonData> = Array.from(capturedPokemons);
-
-    const freePokemons = pokemons.filter((x) => {
-      for (const capturedIndex in captured) {
-        if (captured[capturedIndex].name === x.name) {
-          // Remove captured from the list of comparison to reduce task
-          // complexity.
-          captured = captured.splice(0, 1);
-          return false;
-        }
-      }
-      return x;
-    });
-
-    setRandomPokemon(
-      freePokemons[Math.floor(Math.random() * freePokemons.length)]);
+    const captured = new Set(capturedPokemons.map(({ name }) => name));
+    const freePokemons = pokemons.filter(({ name }) => !captured.has(name));
+    setRandomPokemon(freePokemons[Math.floor(Math.random() * freePokemons.length)]);
   }, [capturedPokemons, pokemons]);
 
   if (!randomPokemon) {
-    return <Spinner/>;
+    return <Spinner />;
   }
 
   return (
     <>
       <h4>See also</h4>
-      <div
-        className="list-group d-flex flex-wrap flex-row justify-content-center">
-        <PokemonCard pokemon={randomPokemon}/>
+      <div className="list-group d-flex flex-wrap flex-row justify-content-center">
+        <PokemonCard pokemon={randomPokemon} />
       </div>
     </>
   );

@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
  * 360, 390, 768 and 1440 CSS px, in both themes, against the offline
  * fixture build. Screenshots go to MATRIX_SHOTS when it is set.
  *
- *   yarn e2e:build:current && npx playwright install chromium webkit firefox
+ *   pnpm e2e:build:current && npx playwright install chromium webkit firefox
  *   npx playwright test -c playwright.matrix.config.ts
  */
 const PORT = Number(process.env.E2E_PORT || 5207);

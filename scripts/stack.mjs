@@ -3,10 +3,10 @@
  * The Pokédex services on one machine, started in dependency order, each
  * gated on its health check, stopped together with Ctrl-C.
  *
- *   yarn stack                 offline: fixture catalogue, search, drops, API
- *   yarn stack --live          catalogue from PokeAPI instead of the fixtures
- *   yarn stack --llm ollama:qwen3:1.7b   answers written by a local model
- *   yarn stack --check         probe a running stack and exit 0 / 1
+ *   pnpm stack                 offline: fixture catalogue, search, drops, API
+ *   pnpm stack --live          catalogue from PokeAPI instead of the fixtures
+ *   pnpm stack --llm ollama:qwen3:1.7b   answers written by a local model
+ *   pnpm stack --check         probe a running stack and exit 0 / 1
  *
  * Ports (override with STACK_<NAME>_PORT): fixtures 5203, search 5310,
  * drops 5222, api 5204. Logs: .stack/logs/<service>.log.
@@ -166,7 +166,7 @@ async function up() {
 Pokédex stack ready (${live ? 'live PokeAPI' : 'offline fixtures'}${llm ? `, answers by ${llm}` : ''}).
   GraphQL      ${url(PORTS.api)}/graphql
   Readiness    ${url(PORTS.api)}/health/ready
-  Web (dev)    REACT_APP_GRAPHQL_URL=${url(PORTS.api)}/graphql PORT=5201 yarn workspace @monorepo/pokemon-app start
+  Web (dev)    REACT_APP_GRAPHQL_URL=${url(PORTS.api)}/graphql PORT=5201 pnpm --filter @monorepo/pokemon-app run start
   Mobile       cd mobile && EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=${url(PORTS.api)}/graphql npx expo start
 Ctrl-C stops every service started here.`);
 }

@@ -1,5 +1,7 @@
 # Pokédex: AI search on web, phone and desktop
 
+See [AI development](AGENTS.md) and [pnpm setup and rollback](docs/pnpm.md).
+
 ![Product tour: Explore, Ask, Describe it, Detail, Compare, Drops nearby, Collection, light theme](docs/demo/pokedex-tour.gif)
 
 A catalogue app built as a small product platform: a React + TypeScript PWA,
@@ -14,7 +16,7 @@ drives the real local stack, and each step's expectations must pass before
 it is recorded. Re-record after any change:
 
 ```bash
-yarn workspace @monorepo/pokemon-app demo:record   # needs uv, cargo and ffmpeg; writes docs/demo/
+pnpm --filter @monorepo/pokemon-app run demo:record   # needs uv, cargo and ffmpeg; writes docs/demo/
 ```
 
 [MP4 version (0.4 MiB)](docs/demo/pokedex-tour.mp4) · stills in [docs/demo](docs/demo)
@@ -87,7 +89,7 @@ flowchart LR
   DR -.-> OT
 ```
 
-`yarn stack` starts the fixture catalogue, search, drops and the gateway in this order (see [Every service with one command](#every-service-with-one-command)).
+`pnpm stack` starts the fixture catalogue, search, drops and the gateway in this order (see [Every service with one command](#every-service-with-one-command)).
 
 - **Offline:** a service worker answers data network-first and artwork
   cache-first; captured species live in their own cache that browsing cannot
@@ -203,69 +205,69 @@ The native app has the same list ("Drops nearby" on the home screen): location i
 ## Demo in five minutes (offline, no PokeAPI)
 
 ```bash
-nvm use && npm i -g yarn@1.22.19 && yarn install --frozen-lockfile
-yarn workspace @monorepo/pokemon-app e2e:build:current   # production build against local fixtures
-yarn workspace @monorepo/pokemon-app e2e:serve           # http://127.0.0.1:5207/pokedex/
+nvm use && corepack enable pnpm && pnpm install --frozen-lockfile
+pnpm --filter @monorepo/pokemon-app run e2e:build:current   # production build against local fixtures
+pnpm --filter @monorepo/pokemon-app run e2e:serve           # http://127.0.0.1:5207/pokedex/
 ```
 
 Then: search "lynx", open Fernlynx, capture it, open Collection, and open
 Compare (`/pokedex/compare?names=fernlynx,cloudseal,ripplet`). Switch the theme
 in the header. Everything runs from the fixture server; no request leaves it.
 
-- Recorded tour of the full stack (search, drops and the gateway included): `yarn workspace @monorepo/pokemon-app demo:record`, written to [docs/demo](docs/demo).
+- Recorded tour of the full stack (search, drops and the gateway included): `pnpm --filter @monorepo/pokemon-app run demo:record`, written to [docs/demo](docs/demo).
 - CI, the same checks locally: `bash scripts/ci.sh` (also `.github/workflows/ci.yml`).
 - Architecture decisions: [docs/architecture/decisions.md](docs/architecture/decisions.md).
 - Rollback: [docs/rollback.md](docs/rollback.md).
 
 ## Getting started
 
-Pinned toolchain: **Node 24.14.1** (`.nvmrc`, LTS, supported until April 2028) and **Yarn 1.22.19** (`packageManager` in `package.json`).
+Pinned toolchain: **Node 24.14.1** (`.nvmrc`, LTS, supported until April 2028) and **pnpm 10.33.0** (`packageManager` in `package.json`).
 The workspace moved from Node 16, which reached end of life in 2023 and blocks current build tools (Vite and recent Playwright need Node 18 or newer). On a fresh clone, every package builds and tests the same on Node 24 as on Node 16.
-The root `yarn.lock` is the only lockfile used by the workspaces.
+The root `pnpm-lock.yaml` is the only lockfile used by the workspaces.
 
 ```bash
 nvm install && nvm use                      # reads .nvmrc -> 24.14.1
-npm i -g yarn@1.22.19                       # or: corepack enable
-yarn install --frozen-lockfile              # never rewrites yarn.lock
-CYPRESS_INSTALL_BINARY=0 yarn install --frozen-lockfile   # offline / no Cypress binary
+corepack enable pnpm
+pnpm install --frozen-lockfile              # never rewrites pnpm-lock.yaml
+CYPRESS_INSTALL_BINARY=0 pnpm install --frozen-lockfile   # skip Cypress binary download
 ```
 
 ### Run
 
 ```bash
-yarn start:pokemon        # Pokédex app (packages/pokedex, Vite) http://localhost:3001/pokedex/
-yarn start:pokemon:rest   # Pokédex REST refactor (pokedex-rest) http://localhost:3002/
-yarn start:form           # Form example + json-server :4002     http://localhost:3005/
-yarn start:type:mvc       # Vanilla TypeScript MVC example       http://localhost:3030/
-yarn start                # every package that has a start script, in parallel
+pnpm start:pokemon        # Pokédex app (packages/pokedex, Vite) http://localhost:3001/pokedex/
+pnpm start:pokemon:rest   # Pokédex REST refactor (pokedex-rest) http://localhost:3002/
+pnpm start:form           # Form example + json-server :4002     http://localhost:3005/
+pnpm start:type:mvc       # Vanilla TypeScript MVC example       http://localhost:3030/
+pnpm start                # every package that has a start script, in parallel
 ```
 
-The Pokédex app honours `PORT`, e.g. `PORT=5201 yarn workspace @monorepo/pokemon-app start`.
+The Pokédex app honours `PORT`, e.g. `PORT=5201 pnpm --filter @monorepo/pokemon-app run start`.
 It is built with Vite and served under `/pokedex/`. Build-time settings keep their `REACT_APP_*` names (`REACT_APP_POKEAPI_BASE_URL`, `REACT_APP_SPRITE_BASE_URL`, `REACT_APP_LOGO_URL`, `REACT_APP_RANDOM_SEED`, `REACT_APP_GRAPHQL_URL`) and are read from the environment or `.env` files.
 Every build also writes `404.html`, a copy of `index.html`. GitHub Pages (the deploy target, published by hand with `.github/workflows/pages.yml`; see [docs/rollback.md](docs/rollback.md)) has no SPA fallback and serves that page, with status 404, for any path without a file. So `/pokedex/pokemon/<name>` boots the app and renders on a first visit, before the service worker is installed. The `github-pages` Playwright project serves the build without fallback (`STATIC_HOST=gh-pages`, port `E2E_PAGES_PORT`, default 5206) and checks every route on a first load and a reload.
-With `REACT_APP_GRAPHQL_URL` set (for example `http://127.0.0.1:3100/graphql`), the catalog and detail pages load through the pokedex-api GraphQL endpoint; otherwise they use the REST API. The typed queries in `src/Services/queries.ts` are compiled against the API schema by `yarn workspace @monorepo/pokemon-app codegen` into `src/gql/`, and `typecheck` fails when that output is stale.
+With `REACT_APP_GRAPHQL_URL` set (for example `http://127.0.0.1:3100/graphql`), the catalog and detail pages load through the pokedex-api GraphQL endpoint; otherwise they use the REST API. The typed queries in `src/Services/queries.ts` are compiled against the API schema by `pnpm --filter @monorepo/pokemon-app run codegen` into `packages/pokedex-core/src/gql/`, and `typecheck` fails when that output is stale.
 
 ### Build, test, check
 
 ```bash
-yarn build                # lerna run build (all packages)
-yarn test                 # lerna run test (Jest, then Cypress where configured)
-yarn typecheck            # tsc in packages that define it
-yarn lint                 # ESLint in packages that define it
-yarn check:scripts        # verifies every root script and command in this README resolves
-yarn workspace @monorepo/pokemon-app build     # type-check, then Vite production build -> packages/pokedex/build
-yarn workspace @monorepo/pokemon-app preview   # serve that build under /pokedex/ (PORT, default 3001)
-yarn workspace @monorepo/pokemon-app test:unit       # Vitest + coverage
+pnpm build                # pnpm -r run build (all packages)
+pnpm test                 # pnpm -r run test (Jest, then Cypress where configured)
+pnpm typecheck            # tsc in packages that define it
+pnpm lint                 # ESLint in packages that define it
+pnpm check:scripts        # verifies every root script and command in this README resolves
+pnpm --filter @monorepo/pokemon-app run build     # type-check, then Vite production build -> packages/pokedex/build
+pnpm --filter @monorepo/pokemon-app run preview   # serve that build under /pokedex/ (PORT, default 3001)
+pnpm --filter @monorepo/pokemon-app run test:unit       # Vitest + coverage
 ```
 
 ### Every service with one command
 
 ```bash
-yarn workspace @monorepo/pokedex-api build   # once
-yarn stack                 # offline fixtures, search, drops, API; Ctrl-C stops them
-yarn stack --live          # catalogue from PokeAPI instead of the fixtures
-yarn stack --llm ollama:qwen3:1.7b   # answers written by a local model (Ollama running)
-yarn stack:check           # probe a running stack; exit 1 if a service is not ready
+pnpm --filter @monorepo/pokedex-api run build   # once
+pnpm stack                 # offline fixtures, search, drops, API; Ctrl-C stops them
+pnpm stack --live          # catalogue from PokeAPI instead of the fixtures
+pnpm stack --llm ollama:qwen3:1.7b   # answers written by a local model (Ollama running)
+pnpm stack:check           # probe a running stack; exit 1 if a service is not ready
 ```
 
 Each service starts only after the one before it answers its health check;
@@ -288,9 +290,9 @@ reports each service behind it (see the
 `packages/pokedex-api` is a NestJS 10 adapter in front of PokeAPI. It adds timeouts, caching, response validation and rate limiting. See its [README](packages/pokedex-api/README.md).
 
 ```bash
-yarn workspace @monorepo/pokedex-api test
-yarn workspace @monorepo/pokedex-api build
-yarn workspace @monorepo/pokedex-api start   # http://127.0.0.1:3100/api/v2/
+pnpm --filter @monorepo/pokedex-api run test
+pnpm --filter @monorepo/pokedex-api run build
+pnpm --filter @monorepo/pokedex-api run start   # http://127.0.0.1:3100/api/v2/
 ```
 
 ### Native app (`mobile/`, Expo)
@@ -316,7 +318,7 @@ Forma native components from `mobile/vendor/forma-ui-0.2.0.tgz`.
 Run it against the offline fixtures (no PokeAPI):
 
 ```bash
-yarn workspace pokedex-api build            # once
+pnpm --filter @monorepo/pokedex-api run build            # once
 bash mobile/scripts/serve-fixtures.sh       # fixtures :5231, GraphQL :5232
 cd mobile && npm ci && npm test             # unit tests (vitest)
 EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://127.0.0.1:5232/graphql \
@@ -336,7 +338,7 @@ the detail picture is labelled "Picture of <name>" for screen readers.
 the sprite host unreachable it fails, as it should).
 
 Expo Go on Android caches pictures by URL. After the fixture artwork changes
-(`yarn workspace @monorepo/pokemon-app fixtures:sprites`), start Metro once
+(`pnpm --filter @monorepo/pokemon-app run fixtures:sprites`), start Metro once
 with `EXPO_PUBLIC_POKEDEX_SPRITE_BASE_URL=http://localhost:5231/sprites/pokemon`
 (a new cache key), or the emulator keeps showing the old pictures.
 
@@ -390,13 +392,13 @@ would. That first failed on iOS: the tap only closed the keyboard. The
 screen now keeps taps while the keyboard is open and closes the keyboard
 when it loads drops, so the list is not hidden under it. After that fix:
 iOS simulator 3/3, Android emulator 3/3 (each run on a freshly started,
-pinned drops service: `DROPS_FIXED_NOW=1800000000 DROPS_SEED=e2e yarn stack`).
+pinned drops service: `DROPS_FIXED_NOW=1800000000 DROPS_SEED=e2e pnpm stack`).
 
 Ask (a question, the grounded answer and its sources, removing a part of
 how it was understood, narrowing by a type, a catch from the results):
 
 ```bash
-yarn stack                                     # terminal 1
+pnpm stack                                     # terminal 1
 cd mobile && EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://127.0.0.1:5204/graphql npx expo start --port 8092
 xcrun simctl terminate booted host.exp.Exponent   # Android: adb shell am force-stop host.exp.exponent
 maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/7-ask.yaml
@@ -415,8 +417,8 @@ devices.
 ### Performance budgets (Lighthouse CI)
 
 ```bash
-yarn workspace @monorepo/pokemon-app e2e:build:current
-cd packages/pokedex && yarn perf    # CHROME_PATH=<Chrome> if Chrome is not installed
+pnpm --filter @monorepo/pokemon-app run e2e:build:current
+cd packages/pokedex && pnpm perf    # CHROME_PATH=<Chrome> if Chrome is not installed
 ```
 
 Lighthouse runs three times on Explore, a creature page and Compare, against
@@ -443,10 +445,10 @@ service worker is blocked during these runs; with it, Lighthouse waits out its
 ### Offline browser tests (Pokédex)
 
 ```bash
-yarn workspace @monorepo/pokemon-app e2e:install   # once: Playwright Chromium
-yarn workspace @monorepo/pokemon-app e2e           # build against fixtures + run Playwright
-yarn workspace @monorepo/pokemon-app e2e:serve     # browse the fixture build at http://127.0.0.1:5207/pokedex/
-yarn workspace @monorepo/pokemon-app e2e:adapter   # the app through pokedex-api (GraphQL), with injected upstream faults
+pnpm --filter @monorepo/pokemon-app run e2e:install   # once: Playwright Chromium
+pnpm --filter @monorepo/pokemon-app run e2e           # build against fixtures + run Playwright
+pnpm --filter @monorepo/pokemon-app run e2e:serve     # browse the fixture build at http://127.0.0.1:5207/pokedex/
+pnpm --filter @monorepo/pokemon-app run e2e:adapter   # the app through pokedex-api (GraphQL), with injected upstream faults
 ```
 
 `e2e` builds the app with `REACT_APP_POKEAPI_BASE_URL`, `REACT_APP_SPRITE_BASE_URL`,
@@ -455,7 +457,7 @@ yarn workspace @monorepo/pokemon-app e2e:adapter   # the app through pokedex-api
 Any request that leaves the fixture origin fails the test.
 
 `e2e:adapter` builds pokedex-api and an app build that reads the catalog and detail through its GraphQL endpoint.
-The browser may reach exactly two origins: the fixture server on :5203 (app, sprites) and the adapter on :5204 (`E2E_APP_PORT` / `E2E_ADAPTER_PORT` move them, e.g. `E2E_APP_PORT=5208 E2E_ADAPTER_PORT=5209 yarn workspace @monorepo/pokemon-app e2e:adapter`);
+The browser may reach exactly two origins: the fixture server on :5203 (app, sprites) and the adapter on :5204 (`E2E_APP_PORT` / `E2E_ADAPTER_PORT` move them, e.g. `E2E_APP_PORT=5208 E2E_ADAPTER_PORT=5209 pnpm --filter @monorepo/pokemon-app run e2e:adapter`);
 the adapter uses the fixture server's `/api/v2/` as its upstream. A browser request to any other origin, or for data
 on the fixture origin (bypassing the adapter), fails the test. Error states are exercised by making upstream paths
 fail on purpose (`FIXTURE_FAULTS=1`, see `e2e/fixtures/server.js`).
@@ -464,7 +466,7 @@ fail on purpose (`FIXTURE_FAULTS=1`, see `e2e/fixtures/server.js`).
 
 - [x] General:
     - [x] Monorepo
-    - [x] yarn
+    - [x] pnpm
     - [x] TypeScript and Typedoc
     - [x] MVC on TS classes (in TypescriptMVC project)
     - [x] Add modules aliases with Craco

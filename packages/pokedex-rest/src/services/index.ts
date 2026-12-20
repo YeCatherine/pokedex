@@ -1,2 +1,2 @@
 export * from './pokemonListService';
-export * from './prepareUrlLink';
+export { default as prepareUrlLink } from './prepareUrlLink';

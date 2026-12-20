@@ -29,27 +29,27 @@ jobs:
           ref: ${{ inputs.ref }}
           persist-credentials: false
 
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: yarn
+          cache: pnpm
 
-      - run: npm i -g yarn@1.22.19
 
       - name: Install
-        run: yarn install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Check the app (lint, unit tests)
         working-directory: packages/pokedex
         run: |
-          yarn lint
-          yarn test:unit
+          pnpm lint
+          pnpm test:unit
 
       - name: Build (type check, then vite build into packages/pokedex/build)
         working-directory: packages/pokedex
         env:
           REACT_APP_BUILD_ID: ${{ github.sha }}
-        run: yarn build
+        run: pnpm build
 
       - uses: actions/upload-pages-artifact@v3
         with:

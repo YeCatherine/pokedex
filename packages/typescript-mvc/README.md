@@ -9,8 +9,8 @@
 
 ```
 nvm use
-yarn install
-yarn run start
+pnpm install
+pnpm run start
 ```
 
 It will launch the app in the 3030 port
@@ -19,20 +19,20 @@ It will launch the app in the 3030 port
 
 ```
 nvm use
-yarn test
+pnpm test
 ```
 
 It will launch Jest Unit Testing with reporting and Cypress E2E testing with
 lighthouse checking and visual regression testing.
 
-`yarn run test:open` to run cypress in visual mode. Keep in mind that redita
+`pnpm run test:cy:open` to run cypress in visual mode. Keep in mind that redita
 display will have issues with twice screenshot size.
 
 ## Documentation
 
 ```
 nvm use
-yarn docs
+pnpm docs
 ```
 
 It will add auto generated md files to "/docs/generated" folder
@@ -41,7 +41,7 @@ It will add auto generated md files to "/docs/generated" folder
 
 ```
 nvm use
-yarn build
+pnpm build
 npx serve dist
 ```
 
@@ -56,12 +56,12 @@ reporting (should be also enabled on Jira side)
 
 ## to run cypress
 
-- `yarn run test` - in desktop mode
-- `yarn run test:open` in terminal view
+- `pnpm run test` - in desktop mode
+- `pnpm run test:cy:open` in terminal view
 
 ## to run documentation
 
-- `yarn docs` it will generate the docs to docs/generated folder
+- `pnpm docs` it will generate the docs to docs/generated folder
 
 ---
 

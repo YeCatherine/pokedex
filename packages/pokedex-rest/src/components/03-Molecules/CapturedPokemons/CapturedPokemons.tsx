@@ -7,18 +7,16 @@ import usePokemonCapture from '../../../hooks/usePokemonCapture';
  * @param props Captured pokemon.
  * @constructor of CapturedPokemons.
  */
-const CapturedPokemons: React.FC = (props) => {
+const CapturedPokemons: React.FC = () => {
   const { capturedPokemons } = usePokemonCapture();
-  console.log({ capturedPokemons });
-  const list = capturedPokemons.map((currentPokemon, index) => (
-    <PokemonCard key={index} pokemon={currentPokemon}/>
+  const list = capturedPokemons.map((currentPokemon) => (
+    <PokemonCard key={currentPokemon.name} pokemon={currentPokemon} />
   ));
 
   return (
     <>
       <h4>Captured</h4>
-      <div
-        className="list-group d-flex flex-wrap flex-row justify-content-center">{list}</div>
+      <div className="list-group d-flex flex-wrap flex-row justify-content-center">{list}</div>
     </>
   );
 };

@@ -1,7 +1,7 @@
 # Ask: a question in plain words, a grounded answer that says who wrote
 # it, the understood filter edited both ways (remove a part, narrow by a
 # type), a catch from the results, and a source that opens its page.
-# Needs the stack (yarn stack) and Metro on that API; end Expo Go first
+# Needs the stack (pnpm stack) and Metro on that API; end Expo Go first
 # (it keeps the last bundle across stopApp; see README).
 appId: host.exp.exponent # replaced by the platform wrapper
 ---

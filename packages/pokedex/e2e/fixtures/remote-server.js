@@ -72,7 +72,7 @@ const server = http.createServer((req, res) => {
 });
 
 if (!fs.existsSync(path.join(ROOT, 'remoteEntry.js'))) {
-  console.error(`No remote build in ${ROOT}; run "yarn build:remote" first.`);
+  console.error(`No remote build in ${ROOT}; run "pnpm build:remote" first.`);
   process.exit(1);
 }
 server.listen(PORT, HOST, () => console.log(`compare remote on http://${HOST}:${PORT}/ (build: ${ROOT})`));

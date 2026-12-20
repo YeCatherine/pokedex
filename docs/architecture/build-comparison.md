@@ -22,9 +22,9 @@ they say nothing about field performance.
 
 Sources: legacy from `evidence/pokedex/P03` and the Node 16 matrix in
 `P06`; modular and federated from the interleaved bench in `P13/bench`
-(`yarn bench:compare` with both targets, then `yarn bench:compare:diff`),
-build times measured with `yarn e2e:build:current` and
-`yarn build:remote && yarn e2e:remote:build`. The legacy row was measured
+(`pnpm bench:compare` with both targets, then `pnpm bench:compare:diff`),
+build times measured with `pnpm e2e:build:current` and
+`pnpm build:remote && pnpm e2e:remote:build`. The legacy row was measured
 with the same harness settings on the same machine but on an earlier day,
 and cannot run the Compare benchmark because it has no Compare page.
 
@@ -46,6 +46,6 @@ and cannot run the Compare benchmark because it has no Compare page.
 Ship the **modular** build. The Pokédex has one team and one release
 cadence, so the federated remote buys independence nobody needs yet, at a
 measurable cost in bytes, latency, offline support and operations. Keep the
-federated build and its tests (`yarn e2e:remote`) as the proven path for
+federated build and its tests (`pnpm e2e:remote`) as the proven path for
 the day Compare gets its own owner or release schedule; the contract and
 failure handling already exist. Retire the legacy CRA build.

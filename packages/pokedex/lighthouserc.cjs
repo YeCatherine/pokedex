@@ -3,12 +3,12 @@
  * (build-e2e, 30 original creatures, no network) served by the e2e fixture
  * server, three runs per page, mobile emulation with simulated throttling.
  * Budgets sit just above what this build measured. A change that makes a
- * page heavier, shifts its layout or loses accessibility fails `yarn perf`;
+ * page heavier, shifts its layout or loses accessibility fails `pnpm perf`;
  * score and LCP only warn because simulated timings vary with machine load.
  *
- *   yarn e2e:build:current && yarn perf
+ *   pnpm e2e:build:current && pnpm perf
  *
- * Chrome: CHROME_PATH, or Playwright's Chromium (yarn e2e:install).
+ * Chrome: CHROME_PATH, or Playwright's Chromium (pnpm e2e:install).
  */
 const port = process.env.LHCI_PORT || '5231';
 const base = `http://127.0.0.1:${port}/pokedex`;

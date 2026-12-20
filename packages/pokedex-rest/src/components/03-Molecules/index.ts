@@ -1,1 +1,1 @@
-export * from './CapturedPokemons/CapturedPokemons';
+export { default as CapturedPokemons } from './CapturedPokemons/CapturedPokemons';

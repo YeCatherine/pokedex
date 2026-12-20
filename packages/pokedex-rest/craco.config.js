@@ -5,6 +5,12 @@ const packages = []
 packages.push(path.join(__dirname, '../components'))
 
 module.exports = {
+  jest: {
+    configure: (config) => ({
+      ...config,
+      moduleNameMapper: { ...config.moduleNameMapper, '^@/(.*)$': '<rootDir>/src/$1' }
+    })
+  },
   webpack: {
     alias: {
       '@': path.resolve(__dirname, 'src')

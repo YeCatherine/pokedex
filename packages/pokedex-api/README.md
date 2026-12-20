@@ -87,23 +87,23 @@ Values must be whole numbers in range: `UPSTREAM_TIMEOUT_MS`, `UPSTREAM_STALE_TI
 ## Commands
 
 ```bash
-yarn workspace @monorepo/pokedex-api test        # unit + HTTP contract tests, no network
-yarn workspace @monorepo/pokedex-api typecheck
-yarn workspace @monorepo/pokedex-api build       # -> dist/
-yarn workspace @monorepo/pokedex-api start       # node dist/main.js
+pnpm --filter @monorepo/pokedex-api run test        # unit + HTTP contract tests, no network
+pnpm --filter @monorepo/pokedex-api run typecheck
+pnpm --filter @monorepo/pokedex-api run build       # -> dist/
+pnpm --filter @monorepo/pokedex-api run start       # node dist/main.js
 ```
 
 To run it fully offline against the Pokédex fixtures:
 
 ```bash
-yarn workspace @monorepo/pokemon-app e2e:build
-PORT=5208 yarn workspace @monorepo/pokemon-app e2e:serve
-PORT=5209 POKEAPI_UPSTREAM_URL=http://127.0.0.1:5208/api/v2/ yarn workspace @monorepo/pokedex-api start
+pnpm --filter @monorepo/pokemon-app run e2e:build
+PORT=5208 pnpm --filter @monorepo/pokemon-app run e2e:serve
+PORT=5209 POKEAPI_UPSTREAM_URL=http://127.0.0.1:5208/api/v2/ pnpm --filter @monorepo/pokedex-api run start
 ```
 
 ## Runtime choice
 
-The package runs on the workspace's **Node 24** (`.nvmrc`), with one `yarn install --frozen-lockfile` for every package.
+The package runs on the workspace's **Node 24** (`.nvmrc`), with one `pnpm install --frozen-lockfile` for every package.
 It was written while the workspace was still on Node 16, which is why the versions are what they are:
 
 - **NestJS 10** was the newest major that supported Node 16 (NestJS 11 needs Node 20).

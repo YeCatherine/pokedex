@@ -2,9 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Visual regression: full-page screenshots of the main screens on the
- * offline fixture build (yarn e2e:build:current first), compared pixel for
+ * offline fixture build (pnpm e2e:build:current first), compared pixel for
  * pixel with the committed baselines (one set per OS: fonts differ).
- * yarn test:visual:update rewrites the baselines after a deliberate change.
+ * pnpm test:visual:update rewrites the baselines after a deliberate change.
  */
 const PORT = Number(process.env.E2E_VISUAL_PORT || 5227);
 const ORIGIN = `http://127.0.0.1:${PORT}`;
@@ -15,7 +15,7 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/__screenshots__/{platform}/{projectName}/{arg}{ext}',
   fullyParallel: true,
   retries: 0,
-  reporter: [['list']],
+  reporter: [['list'], ['json', { outputFile: 'test-results/visual/report.json' }]],
   expect: { toHaveScreenshot: { maxDiffPixels: 0, animations: 'disabled', caret: 'hide' } },
   use: { baseURL: `${ORIGIN}/pokedex/`, serviceWorkers: 'block', timezoneId: 'UTC', locale: 'en-US' },
   projects: [

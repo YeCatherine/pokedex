@@ -12,7 +12,7 @@ PokeAPI catalogue still needs the internet, as on the web.
 | Offline | service worker | files inside the binary; no service worker |
 
 ```bash
-yarn install                     # once, at the repo root (the web build)
+pnpm install                     # once, at the repo root (the web build)
 npm ci
 npm run build                    # web build + release .app (src-tauri/target/release/bundle/macos)
 (cd src-tauri && cargo test)     # the command, on the bundled catalogue (needs dist/ from build:web)

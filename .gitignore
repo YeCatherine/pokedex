@@ -131,7 +131,11 @@ dist
 
 # TernJS port file
 .tern-port
-# Lighthouse CI output (yarn perf)
+# Lighthouse CI output (pnpm perf)
 .lighthouseci/
-# yarn stack logs
+# pnpm stack logs
 .stack/
+
+.jellybot/
+.pnpm-store/
+.nx/

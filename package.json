@@ -1,45 +1,51 @@
 {
   "name": "@monorepo/root",
   "private": true,
-  "packageManager": "yarn@1.22.19",
+  "packageManager": "pnpm@10.33.0",
   "devDependencies": {
     "craco": "^0.0.3",
-    "lerna": "^5.5.1"
+    "lerna": "^5.5.1",
+    "nx": "14.7.5",
+    "@monorepo/components": "workspace:*",
+    "@monorepo/form": "workspace:*",
+    "eslint": "8.23.1"
   },
   "scripts": {
-    "start0": "concurrently \"yarn run start:pokemon:rest\" \"yarn run start:form\" \"yarn run graph\"",
-
-    "start": "lerna run start --parallel",
-    "build": "lerna run build --parallel",
-    "test": "CI=true lerna run test --parallel",
-    "typecheck": "lerna run typecheck --parallel",
-    "start:form": "lerna exec --scope @monorepo/form -- yarn start",
-    "start:type:mvc": "lerna exec --scope @monorepo/typescript-mvc -- yarn start",
-    "start:form:storybook": "lerna exec --scope @monorepo/form -- yarn storybook",
-    "start:form:cyperss": "lerna exec --scope @monorepo/form -- yarn test:cy",
-    "start:cypress:open": "lerna exec --scope @monorepo/pokemon-app -- yarn test:cy:open",
-
-    "start:pokemon": "lerna exec --scope @monorepo/pokemon-app -- yarn start",
-    "start:pokemon:rest": "lerna exec --scope @monorepo/pokedex-rest -- yarn start",
-    "start:storybook": "lerna exec --scope @monorepo/storybook -- yarn storybook",
-    "format": "lerna run format",
-    "lint": "lerna run lint --parallel",
-    "lint:fix": "lerna run format --parallel",
+    "start0": "concurrently \"pnpm run start:pokemon:rest\" \"pnpm run start:form\" \"pnpm run graph\"",
+    "start": "pnpm -r --parallel run start",
+    "build": "pnpm -r run build",
+    "test": "CI=true pnpm -r --parallel run test",
+    "typecheck": "pnpm -r --parallel run typecheck",
+    "start:form": "pnpm --filter @monorepo/form run start",
+    "start:type:mvc": "pnpm --filter @monorepo/typescript-mvc run start",
+    "start:form:storybook": "pnpm --filter @monorepo/form run storybook",
+    "start:form:cyperss": "pnpm --filter @monorepo/form run test:cy",
+    "start:cypress:open": "pnpm --filter @monorepo/pokemon-app run test:cy:open",
+    "start:pokemon": "pnpm --filter @monorepo/pokemon-app run start",
+    "start:pokemon:rest": "pnpm --filter @monorepo/pokedex-rest run start",
+    "start:storybook": "pnpm --filter @monorepo/storybook run storybook",
+    "format": "pnpm -r run format",
+    "lint": "pnpm -r --parallel run lint",
+    "lint:fix": "pnpm -r --parallel run format",
     "graph": "nx graph",
     "clean": "lerna clean",
-    "clean:update": "lerna clean && lerna bootstrap",
-    "docs": "lerna run docs",
-    "check:scripts": "node scripts/check-scripts.js",
+    "clean:update": "pnpm run clean && pnpm install --frozen-lockfile",
+    "docs": "pnpm -r run docs",
+    "check:scripts": "node scripts/check-scripts.js && pnpm run check:agents",
     "stack": "node scripts/stack.mjs",
-    "stack:check": "node scripts/stack.mjs --check"
-  },
-  "workspaces": {
-    "packages": [
-      "packages/**"
-    ]
+    "stack:check": "node scripts/stack.mjs --check",
+    "check:agents": "node --test scripts/agents.test.mjs",
+    "verify:rest": "pnpm --filter @monorepo/pokedex-rest run lint && pnpm --filter @monorepo/pokedex-rest run test:jest --watchAll=false --watchman=false --runInBand",
+    "verify:tests": "pnpm run verify:rest && pnpm --filter @pokedex/core run test && pnpm --filter @monorepo/pokedex-api run test --ci && pnpm --filter @monorepo/pokemon-app run test:bench && pnpm --filter @monorepo/pokemon-app exec vitest run src && pnpm --dir mobile run test",
+    "verify:e2e": "pnpm --filter @monorepo/pokemon-app run e2e && pnpm --filter @monorepo/pokemon-app run e2e:remote && pnpm --filter @monorepo/pokemon-app run e2e:adapter",
+    "verify:visual": "pnpm --filter @monorepo/pokemon-app run e2e:build:current && pnpm --filter @monorepo/pokemon-app run test:visual"
   },
   "dependencies": {
     "axios": "^0.27.2",
     "concurrently": "^7.4.0"
+  },
+  "engines": {
+    "node": "24.14.1",
+    "pnpm": "10.33.0"
   }
 }

@@ -12,7 +12,7 @@ module.exports = () => ({
     new HtmlWebpackPlugin({
       template: 'src/index.html'
     }),
-    new BundleAnalyzerPlugin(),
+    ...(process.env.ANALYZE ? [new BundleAnalyzerPlugin()] : []),
     new CopyPlugin({
       patterns: [
         {

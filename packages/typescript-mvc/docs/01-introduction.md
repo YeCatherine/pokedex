@@ -11,8 +11,8 @@
 
 ```
 nvm use
-yarn install
-yarn run start
+pnpm install
+pnpm run start
 ```
 
 It will launch the app in the 3030 port
@@ -28,11 +28,11 @@ reporting (should be also enabled on Jira side)
 
 ## to run cypress
 
-- `yarn run test` - in desktop mode
-- `yarn run test:open` in terminal view
+- `pnpm run test` - in desktop mode
+- `pnpm run test:cy:open` in terminal view
 
 ## to run documentation
 
-- `yarn docs` it will generate the docs to docs/generated folder
+- `pnpm docs` it will generate the docs to docs/generated folder
 
 ---

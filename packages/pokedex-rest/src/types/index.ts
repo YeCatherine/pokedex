@@ -3,7 +3,7 @@
  *
  * @module
  */
-export * from './ICaptureButton';
-export * from './iGeneralPokemonDataItem';
+export type { default as ICaptureButton } from './ICaptureButton';
+export type { default as IGeneralPokemonDataItem } from './iGeneralPokemonDataItem';
 export * from './IPokemonData';
-export * from './IPokemonSimpleComponent';
+export type { default as IPokemonSimpleComponent } from './IPokemonSimpleComponent';

@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Offline browser tests for the Pokédex app.
  *
- * `yarn e2e` builds the app against the local fixture server (see
+ * `pnpm e2e` builds the app against the local fixture server (see
  * e2e/fixtures/server.js) and runs these specs. Every request that leaves
  * the fixture origin fails the test (see e2e/fixtures/test.ts).
  */

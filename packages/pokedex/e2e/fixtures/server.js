@@ -122,7 +122,7 @@ function serveBuild(res, pathname, dir) {
     file = path.join(dir, 'index.html');
   }
   if (!fs.existsSync(file)) {
-    return send(res, 500, 'text/plain', `No build at ${dir}; run "yarn e2e:build" first.`);
+    return send(res, 500, 'text/plain', `No build at ${dir}; run "pnpm e2e:build" first.`);
   }
   return send(res, 200, MIME[path.extname(file)] || 'application/octet-stream', fs.readFileSync(file));
 }

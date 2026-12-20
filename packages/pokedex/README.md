@@ -4,11 +4,11 @@
 
 ```
 nvm use
-yarn install
-yarn run start
+pnpm install
+pnpm run start
 ```
 
-It will launch the app in the 3002 port, and a server in the 4002 port.
+The Vite app runs at http://localhost:3001/pokedex/
 
 ---
 
@@ -21,17 +21,17 @@ reporting (should be also enabled on Jira side)
 
 ## to run cypress
 
-- `yarn run cy:open` - in desktop mode
-- `yarn run cy` in terminal view
+- `pnpm run test:cy:open` - in desktop mode
+- `pnpm run test:cy` in terminal view
 
 ## to run documentation
 
-- `yarn documentation` it will generate the docs to docs/generated folder
+- `pnpm docs` it will generate the docs to docs/generated folder
 
 ## Technologies
 
 - [ ] General:
-  - [x] added to yarn
+  - [x] added to pnpm
   - [x] TypeScript : Typescript: move jsconfig to tsconfig
   - [x] Add modules aliases
   - [x] Documentation:
@@ -61,6 +61,6 @@ reporting (should be also enabled on Jira side)
 - [ ] Proposals and recommendations for future
   - [ ] Add Progressive Web Application support (Workbox)
   - [ ] Change JSON-SERVER to Mirage.js with content generator
-  - [ ] `yarn run exect`.Refactor start script . move to web pack (as
+  - [ ] `pnpm exec`.Refactor start script . move to web pack (as
         development standard)
   - [ ] export vscode configs extensions and settings

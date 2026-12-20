@@ -2,7 +2,7 @@ import type { CodegenConfig } from '@graphql-codegen/cli';
 
 /**
  * Typed GraphQL documents for the app. The schema is the pokedex-api
- * contract; `yarn codegen` regenerates ../pokedex-core/src/gql/, `yarn codegen:check` fails
+ * contract; `pnpm codegen` regenerates ../pokedex-core/src/gql/, `pnpm codegen:check` fails
  * when a query or the schema changed without regenerating.
  */
 const config: CodegenConfig = {
