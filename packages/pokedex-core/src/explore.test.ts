@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import {
   activeFacets,
   createExplore,
+  exploreSearch,
   ExploreEntry,
   generationOf,
   isDescriptive,
@@ -388,5 +389,40 @@ describe('the real catalogue (public/visual-index.json, 1025 species)', () => {
       `explore keystroke: median ${times[times.length >> 1].toFixed(2)} ms, p95 ${p95.toFixed(2)} ms, max ${times[times.length - 1].toFixed(2)} ms`
     );
     expect(p95).toBeLessThan(16);
+  });
+});
+
+describe('exploreSearch: the one-call engine other surfaces reuse', () => {
+  test('returns the interpretation, ranked results and counts for an index, a query and facets', () => {
+    const out = exploreSearch(real, 'lightning mouse-like creature', {});
+    expect(out.interpretation.interpreted.map((i) => `${i.kind}:${i.value}`)).toEqual(['type:electric', 'like:mouse']);
+    expect(out.results[0].name).toBe('pikachu');
+    expect(out.ranked).toBe(true);
+    expect(out.counts.type.electric).toBeGreaterThan(0);
+    expect(out.active).toEqual({ type: ['electric'] });
+  });
+
+  test('applies selected facets and the captured callback, and accepts a VisualIndex', () => {
+    const index = { version: 1, source: 'test', entries: small };
+    const out = exploreSearch(
+      index,
+      '',
+      { type: ['water'] },
+      {
+        isCaptured: (name) => name === 'ripplet'
+      }
+    );
+    expect(out.results.map((e) => e.name)).toEqual(['ripplet', 'tidewhisk']);
+    expect(out.counts.captured).toEqual({ yes: 1, no: 1 });
+  });
+
+  test('prepares an index once and reuses it', () => {
+    const first = performance.now();
+    exploreSearch(real, 'fire dog', {});
+    const cold = performance.now() - first;
+    const again = performance.now();
+    for (let i = 0; i < 20; i++) exploreSearch(real, 'fire dog', {});
+    const warm = (performance.now() - again) / 20;
+    expect(warm).toBeLessThan(Math.max(cold, 5));
   });
 });

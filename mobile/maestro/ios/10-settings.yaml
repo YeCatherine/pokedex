@@ -1,0 +1,4 @@
+# Expo Go on the iOS simulator; steps in ../steps/10-settings.yaml.
+appId: host.exp.Exponent
+---
+- runFlow: ../steps/10-settings.yaml

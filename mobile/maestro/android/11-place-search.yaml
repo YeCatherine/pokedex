@@ -1,0 +1,4 @@
+# Expo Go on the Android emulator; steps in ../steps/11-place-search.yaml.
+appId: host.exp.exponent
+---
+- runFlow: ../steps/11-place-search.yaml

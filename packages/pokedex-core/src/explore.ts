@@ -617,3 +617,50 @@ export const createExplore = (entries: ExploreEntry[]) => {
 };
 
 export type Explore = ReturnType<typeof createExplore>;
+
+export interface ExploreSearchResult {
+  /** How the query was read: facets, looks-like hints, ranking words, a number. */
+  interpretation: ParsedQuery;
+  /** The selected facets plus the interpreted ones: what was applied. */
+  active: FacetSelection;
+  /** Matching species, by relevance when there were words to rank, else by number. */
+  results: ExploreEntry[];
+  scores: Map<string, number>;
+  ranked: boolean;
+  counts: FacetCounts;
+  /** Values the catalogue has per facet, in display order. */
+  values: Explore['values'];
+}
+
+const prepared = new WeakMap<object, Explore>();
+
+/**
+ * The local search engine in one pure call, for any surface (Explore, the
+ * Smart search popup, the Expo app): an index (or its entries), a query and
+ * the selected facets in; the interpretation, results and facet counts out.
+ * The index is prepared once per entries array and reused.
+ */
+export const exploreSearch = (
+  index: ExploreEntry[] | { entries: ExploreEntry[] },
+  query: string,
+  selected: FacetSelection = {},
+  options: { isCaptured?: (name: string) => boolean } = {}
+): ExploreSearchResult => {
+  const entries = Array.isArray(index) ? index : index.entries;
+  let engine = prepared.get(entries);
+  if (!engine) {
+    engine = createExplore(entries);
+    prepared.set(entries, engine);
+  }
+  const interpretation = engine.parse(query);
+  const result = engine.run({ parsed: interpretation, selected, isCaptured: options.isCaptured });
+  return {
+    interpretation,
+    active: activeFacets(selected, interpretation),
+    results: result.entries,
+    scores: result.scores,
+    ranked: result.ranked,
+    counts: result.counts,
+    values: engine.values
+  };
+};

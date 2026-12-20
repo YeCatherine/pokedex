@@ -9,6 +9,7 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { loadDetail, titleCase } from "../../src/api";
+import { useSettings } from "../../src/settingsStore";
 import type { Detail } from "../../src/api";
 import { COMPARE_MAX, isCaught } from "../../src/model";
 import { CreatureImage } from "../../src/CreatureImage";
@@ -21,6 +22,7 @@ const STAT_MAX = 255;
 export default function PokemonScreen() {
   const { name = "" } = useLocalSearchParams<{ name: string }>();
   const { saved, ready, catchToggle, compareToggle, remember } = useStore();
+  const { settings, nameOf } = useSettings();
   const [detail, setDetail] = useState<Detail | null | undefined>(undefined);
   const [failed, setFailed] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -66,6 +68,9 @@ export default function PokemonScreen() {
     return <LoadingState label="Loading details" />;
   }
 
+  // English keeps the API's display name; other languages use the names data.
+  const title =
+    settings.language === "en" ? shown.displayName : nameOf(shown);
   const caught = isCaught(saved, shown.name);
   const comparing = saved.compare.includes(shown.name);
 
@@ -74,9 +79,9 @@ export default function PokemonScreen() {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.page}
     >
-      <Stack.Screen options={{ title: shown.displayName }} />
+      <Stack.Screen options={{ title }} />
       <FormaText variant="heading" accessibilityRole="header">
-        {`${shown.displayName} #${String(shown.id).padStart(3, "0")}`}
+        {`${title} #${String(shown.id).padStart(3, "0")}`}
       </FormaText>
       <CreatureImage id={shown.id} name={shown.name} size={200} />
       {failed && (

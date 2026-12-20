@@ -1,28 +1,38 @@
 import { FormaProvider, ToastProvider, useFormaTheme } from "@forma/ui/native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useColorScheme } from "react-native";
+import type { ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { HeaderActions } from "../src/HeaderActions";
 import { stackAnimation } from "../src/model";
 import { useReduceMotion } from "../src/motion";
+import { SettingsProvider, useSettings } from "../src/settingsStore";
 import { StoreProvider } from "../src/store";
 
 export default function RootLayout() {
-  const scheme = useColorScheme();
   const reduceMotion = useReduceMotion();
   return (
     <SafeAreaProvider>
-      <FormaProvider
-        brand="pokedex"
-        mode={scheme === "dark" ? "dark" : "light"}
-      >
-        <ToastProvider>
-          <StoreProvider>
-            <ThemedStack reduceMotion={reduceMotion} />
-          </StoreProvider>
-        </ToastProvider>
-      </FormaProvider>
+      <SettingsProvider>
+        <ThemedForma>
+          <ToastProvider>
+            <StoreProvider>
+              <ThemedStack reduceMotion={reduceMotion} />
+            </StoreProvider>
+          </ToastProvider>
+        </ThemedForma>
+      </SettingsProvider>
     </SafeAreaProvider>
+  );
+}
+
+/** Forma in the theme chosen in Settings (Dark, Light, or the system's). */
+function ThemedForma({ children }: { children: ReactNode }) {
+  const { mode } = useSettings();
+  return (
+    <FormaProvider brand="pokedex" mode={mode}>
+      {children}
+    </FormaProvider>
   );
 }
 
@@ -46,7 +56,11 @@ function ThemedStack({ reduceMotion }: { reduceMotion: boolean }) {
           headerTitleStyle: { color: color.text },
         }}
       >
-        <Stack.Screen name="index" options={{ title: "Pokédex" }} />
+        <Stack.Screen
+          name="index"
+          options={{ title: "Pokédex", headerRight: () => <HeaderActions /> }}
+        />
+        <Stack.Screen name="search" options={{ title: "Search" }} />
         <Stack.Screen name="pokemon/[name]" options={{ title: "Details" }} />
         <Stack.Screen name="collection" options={{ title: "Collection" }} />
         <Stack.Screen name="compare" options={{ title: "Compare" }} />

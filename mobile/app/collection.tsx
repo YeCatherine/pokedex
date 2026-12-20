@@ -2,12 +2,14 @@ import { Button, Card, EmptyState, FormaText } from "@forma/ui/native";
 import { router } from "expo-router";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { titleCase } from "../src/api";
+import { useSettings } from "../src/settingsStore";
 import { useStore } from "../src/store";
 import { APP_VERSION } from "../src/version";
 
 /** Caught creatures, from the device: works offline and after a restart. */
 export default function Collection() {
   const { saved, persistent, locked, catchToggle } = useStore();
+  const { settings, nameOf } = useSettings();
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
@@ -29,7 +31,10 @@ export default function Collection() {
       ) : (
         saved.collection.map((entry) => {
           const d = saved.details[entry.name];
-          const name = d?.displayName ?? titleCase(entry.name);
+          const name =
+            settings.language === "en"
+              ? (d?.displayName ?? titleCase(entry.name))
+              : nameOf({ id: entry.id ?? d?.id, name: entry.name });
           return (
             <Card key={entry.name}>
               <View style={styles.item}>

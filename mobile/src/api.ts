@@ -38,12 +38,8 @@ export type Detail = {
   stats: Stat[];
 };
 
-/** "fern-lynx" -> "Fern Lynx". */
-export const titleCase = (name: string) =>
-  name
-    .split("-")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+export { titleCase } from "./titleCase";
+import { titleCase } from "./titleCase";
 
 /** Every species, a page at a time. */
 export async function loadCatalog(): Promise<CatalogEntry[]> {

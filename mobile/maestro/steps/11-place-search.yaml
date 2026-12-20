@@ -1,0 +1,37 @@
+# Drops nearby, place search: a place by name from OpenStreetMap's
+# Nominatim (LIVE network: nominatim.openstreetmap.org, or the server in
+# EXPO_PUBLIC_NOMINATIM_URL; answers in the app's language, here English),
+# chosen from the results, moves the map and
+# lists the drops there. Run it rarely: Nominatim allows 1 request/s.
+appId: host.exp.exponent # replaced by the platform wrapper
+---
+- retry:
+    maxRetries: 3
+    commands:
+      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - extendedWaitUntil:
+          visible: 'Collection \(\d+\)'
+          timeout: 30000
+- openLink: ${APP_URL}/--/nearby
+- extendedWaitUntil:
+    visible: 'Around Berlin, Alexanderplatz'
+    timeout: 20000
+# Too short: explained, nothing sent. Submitted with the keyboard's Search
+# key (the Find place button sits under the keyboard).
+- tapOn: 'Search for a place.*'
+- inputText: 'Be'
+- pressKey: Enter
+- assertVisible: '.*Type at least 3 letters of a place.*'
+- tapOn: 'Search for a place.*'
+- inputText: 'rliner Dom'
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: 'Show drops at Berlin Cathedral.*'
+    timeout: 20000
+- tapOn: 'Show drops at Berlin Cathedral.*'
+- extendedWaitUntil:
+    visible: 'Around Berlin Cathedral.*'
+    timeout: 15000
+- extendedWaitUntil:
+    visible: '\d+ creatures nearby\.'
+    timeout: 15000

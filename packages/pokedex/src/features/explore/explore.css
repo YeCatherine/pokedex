@@ -1,0 +1,432 @@
+/* Explore: smart search, facets and chips. Tokens only (dark and light follow). */
+
+/* Toolbar: title and count, then one bar holding search, sort and (phones) filters. */
+.explore-toolbar {
+  display: grid;
+  gap: var(--forma-space-3);
+}
+
+.explore-toolbar__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--forma-space-2) var(--forma-space-4);
+  min-width: 0;
+}
+
+.explore-toolbar__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--forma-space-3);
+  margin: 0;
+  font-family: var(--forma-font-heading);
+  font-size: var(--forma-font-size-xxxl);
+  font-style: italic;
+  font-weight: var(--forma-font-weight-bold);
+  line-height: var(--forma-font-line-height-tight);
+  letter-spacing: var(--heading-tracking, 0.01em);
+  text-transform: uppercase;
+}
+
+.explore-toolbar__count {
+  min-width: 2.25rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: var(--forma-radius-pill);
+  background: var(--forma-color-subtle);
+  color: var(--forma-color-text);
+  font-family: var(--forma-font-body);
+  font-size: var(--forma-font-size-sm);
+  font-style: normal;
+  font-weight: var(--forma-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.explore-toolbar__count:empty {
+  display: none;
+}
+
+.explore-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--forma-space-2);
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 var(--forma-space-3);
+  border: 1px solid var(--forma-color-accent);
+  border-radius: var(--forma-radius-pill);
+  background: var(--forma-color-accent-subtle);
+  color: var(--forma-color-text);
+  font-size: var(--forma-font-size-sm);
+  font-weight: var(--forma-font-weight-semibold);
+  text-decoration: none;
+}
+
+.explore-ask svg {
+  flex: none;
+  color: var(--forma-color-accent-text);
+}
+
+.explore-ask__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.explore-ask:hover {
+  border-color: var(--forma-color-accent-hover);
+}
+
+.explore-ask:focus-visible {
+  outline: 2px solid var(--forma-color-focus-ring);
+  outline-offset: 2px;
+}
+
+.explore-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  border: 1px solid var(--forma-color-border);
+  border-radius: var(--forma-radius-card);
+  background: var(--forma-color-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+  overflow: hidden;
+  transition: border-color var(--forma-motion-duration-fast) var(--forma-motion-easing);
+}
+
+.explore-bar:focus-within {
+  border-color: var(--forma-color-focus-ring);
+}
+
+.explore-bar__search {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: var(--forma-space-2);
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 var(--forma-space-4);
+  color: var(--forma-color-text-muted);
+}
+
+.explore-bar__search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--forma-color-text);
+  font: inherit;
+  font-size: var(--forma-font-size-md);
+}
+
+.explore-bar__search input::placeholder {
+  color: var(--forma-color-text-muted);
+}
+
+.explore-bar__search input:focus-visible,
+.explore-bar__sort select:focus-visible {
+  outline: none;
+}
+
+/* Keyboard focus: a ring inside the bar around the segment that has it. */
+.explore-bar__search:has(:focus-visible),
+.explore-bar__sort:has(:focus-visible),
+.explore-bar__filters:focus-visible {
+  outline: 2px solid var(--forma-color-focus-ring);
+  outline-offset: -3px;
+  border-radius: var(--forma-radius-card);
+}
+
+.explore-bar__controls {
+  display: flex;
+  flex: 1 1 100%;
+  border-top: 1px solid var(--forma-color-border);
+}
+
+.explore-bar__sort {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--forma-space-2);
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 var(--forma-space-3) 0 var(--forma-space-4);
+  color: var(--forma-color-text-muted);
+}
+
+.explore-bar__label {
+  font-size: var(--forma-font-size-sm);
+}
+
+.explore-bar__sort select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--forma-color-text);
+  font: inherit;
+  font-size: var(--forma-font-size-md);
+  font-weight: var(--forma-font-weight-medium);
+  cursor: pointer;
+}
+
+.explore-bar__sort option {
+  background: var(--forma-color-surface);
+  color: var(--forma-color-text);
+}
+
+.explore-bar__filters {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--forma-space-2);
+  min-height: 48px;
+  padding: 0 var(--forma-space-4);
+  border: 0;
+  border-left: 1px solid var(--forma-color-border);
+  background: transparent;
+  color: var(--forma-color-text);
+  font: inherit;
+  font-weight: var(--forma-font-weight-semibold);
+  cursor: pointer;
+}
+
+.explore-bar__filters:hover {
+  background: var(--forma-color-subtle);
+}
+
+.explore-bar__badge {
+  min-width: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: var(--forma-radius-pill);
+  background: var(--forma-color-accent);
+  color: var(--forma-color-text-on-accent);
+  font-size: var(--forma-font-size-xs);
+  line-height: 1.5rem;
+  text-align: center;
+}
+
+/* Wider screens: one row, search first, a divider before sort. */
+@media (min-width: 768px) {
+  .explore-bar {
+    flex-wrap: nowrap;
+    border-radius: var(--forma-radius-pill);
+  }
+
+  .explore-bar__search {
+    flex: 1 1 auto;
+    padding-left: var(--forma-space-5, 20px);
+  }
+
+  .explore-bar__controls {
+    flex: 0 0 auto;
+    border-top: 0;
+    border-left: 1px solid var(--forma-color-border);
+  }
+
+  .explore-bar__sort select {
+    flex: none;
+    width: 12.5rem;
+  }
+
+  .explore-bar__search:has(:focus-visible),
+  .explore-bar__sort:has(:focus-visible),
+  .explore-bar__filters:focus-visible {
+    border-radius: var(--forma-radius-pill);
+  }
+}
+
+.explore-hint {
+  margin: calc(-1 * var(--forma-space-2)) 0 0;
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+/* Facets beside the results on wide screens; a sheet behind a button on phones. */
+.explore-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--forma-space-6);
+  align-items: start;
+}
+
+.explore-facets {
+  display: none;
+}
+
+.explore-results {
+  display: grid;
+  gap: var(--forma-space-4);
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .explore-layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .explore-facets {
+    display: block;
+    position: sticky;
+    top: var(--forma-space-4);
+    max-height: calc(100vh - 2 * var(--forma-space-4));
+    overflow: auto;
+    padding: var(--forma-space-4);
+    border: 1px solid var(--forma-color-border);
+    border-radius: var(--forma-radius-card);
+    background: var(--forma-color-surface);
+  }
+
+  .explore-bar__filters {
+    display: none;
+  }
+}
+
+.explore-facets__title {
+  margin: 0 0 var(--forma-space-3);
+  font-family: var(--forma-font-heading);
+  font-size: var(--forma-font-size-xl);
+}
+
+.facets {
+  display: grid;
+  gap: var(--forma-space-4);
+}
+
+.facets__note {
+  margin: 0;
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+.facet {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.facet__legend {
+  margin-bottom: var(--forma-space-2);
+  padding: 0;
+  color: var(--forma-color-text);
+  font-size: var(--forma-font-size-sm);
+  font-weight: var(--forma-font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.facet__options {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facet__options li {
+  position: relative;
+}
+
+/* The native box stays (keyboard, forms, screen readers), drawn over by the label's own box. */
+.facet__checkbox {
+  position: absolute;
+  top: 50%;
+  left: var(--forma-space-2);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  transform: translateY(-50%);
+  accent-color: var(--forma-color-accent);
+  cursor: pointer;
+}
+
+.facet__option {
+  display: flex;
+  align-items: center;
+  gap: var(--forma-space-2);
+  min-height: 36px;
+  padding: 0 var(--forma-space-2) 0 calc(var(--forma-space-2) + 18px + var(--forma-space-2));
+  border-radius: var(--forma-radius-control);
+  color: var(--forma-color-text);
+  font-size: var(--forma-font-size-sm);
+  cursor: pointer;
+}
+
+.facet__option:hover {
+  background: var(--forma-color-subtle);
+}
+
+.facet__checkbox:focus-visible + .facet__option {
+  box-shadow: 0 0 0 2px var(--forma-color-focus-ring);
+}
+
+.facet__checkbox:checked + .facet__option {
+  background: var(--forma-color-accent-subtle);
+  font-weight: var(--forma-font-weight-semibold);
+}
+
+.facet__swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--forma-color-border-strong);
+  border-radius: 50%;
+}
+
+.facet__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.facet__count {
+  color: var(--forma-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.facet__checkbox:checked + .facet__option .facet__count {
+  color: var(--forma-color-text);
+}
+
+/* Active filters and what the query was understood as. */
+.explore-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forma-space-2);
+}
+
+.explore-chips__lead {
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+.explore-chip--understood {
+  border-style: dashed;
+}
+
+.explore-meaning {
+  margin: 0;
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+/* Phone sheet */
+.explore-sheet {
+  display: grid;
+  gap: var(--forma-space-4);
+}
+
+.explore-sheet__actions {
+  position: sticky;
+  bottom: calc(-1 * var(--forma-space-4));
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--forma-space-2);
+  padding: var(--forma-space-3) 0;
+  background: var(--forma-component-sheet-bg, var(--forma-color-surface));
+}

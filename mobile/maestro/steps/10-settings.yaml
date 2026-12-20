@@ -1,0 +1,45 @@
+# Settings (the ⋮ menu): language and theme are radio groups, applied at
+# once and kept on the device across a restart. Ends on English + System.
+# The ids end in ":selected" on the chosen option (Maestro on iOS cannot
+# read a radio's checked state).
+appId: host.exp.exponent # replaced by the platform wrapper
+---
+- retry:
+    maxRetries: 3
+    commands:
+      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - extendedWaitUntil:
+          visible: 'Collection \(\d+\)'
+          timeout: 30000
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: 'Saved on this device.'
+    timeout: 10000
+- tapOn: 'Deutsch'
+- assertVisible:
+    id: 'Language:de:selected'
+- tapOn: 'Dark'
+- assertVisible:
+    id: 'Theme:dark:selected'
+- tapOn: 'Close'
+- assertNotVisible: 'Saved on this device.'
+# Kept across a restart.
+- stopApp
+- openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+- extendedWaitUntil:
+    visible: 'Collection \(\d+\)'
+    timeout: 30000
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: 'Saved on this device.'
+    timeout: 10000
+- assertVisible:
+    id: 'Language:de:selected'
+- assertVisible:
+    id: 'Theme:dark:selected'
+# Back to the defaults for the other flows.
+- tapOn: 'English'
+- tapOn: 'System'
+- assertVisible:
+    id: 'Theme:system:selected'
+- tapOn: 'Close'

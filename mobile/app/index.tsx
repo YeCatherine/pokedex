@@ -8,9 +8,11 @@ import {
 import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, View } from "react-native";
-import { loadCatalog, titleCase } from "../src/api";
+import { loadCatalog } from "../src/api";
 import { CreatureImage } from "../src/CreatureImage";
-import { isCaught, search } from "../src/model";
+import { findLocal } from "../src/find";
+import { isCaught } from "../src/model";
+import { useSettings } from "../src/settingsStore";
 import { useStore } from "../src/store";
 
 const ROW = 72;
@@ -22,6 +24,7 @@ const ROW = 72;
  */
 export default function Discover() {
   const { saved, ready, update, catchToggle } = useStore();
+  const { nameOf } = useSettings();
   const [query, setQuery] = useState("");
   const [state, setState] = useState<"loading" | "online" | "offline">(
     "loading",
@@ -46,8 +49,8 @@ export default function Discover() {
   }, [ready, refresh]);
 
   const entries = useMemo(
-    () => search(saved.catalog?.entries ?? [], query),
-    [saved.catalog, query],
+    () => findLocal(saved.catalog?.entries ?? [], query, nameOf),
+    [saved.catalog, query, nameOf],
   );
 
   if (!ready || (state === "loading" && !saved.catalog))
@@ -130,7 +133,7 @@ export default function Discover() {
       }
       renderItem={({ item }) => {
         const caught = isCaught(saved, item.name);
-        const name = titleCase(item.name);
+        const name = nameOf(item);
         return (
           <View style={[styles.item, { height: ROW }]}>
             <CreatureImage

@@ -12,22 +12,49 @@ import {
 } from "@pokedex/core";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Button, Card, EmptyState, FormaText, Input } from "@forma/ui/native";
+import * as Haptics from "expo-haptics";
 import * as Location from "expo-location";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Keyboard,
+  Pressable,
   ScrollView,
   StyleSheet,
   View,
 } from "react-native";
-import { GRAPHQL_URL, titleCase } from "../src/api";
+import { GRAPHQL_URL } from "../src/api";
+import { DropsMap } from "../src/DropsMap";
+import {
+  createPlaceSearch,
+  DEFAULT_PLACE,
+  NOMINATIM_URL,
+  type NamedPlace,
+} from "../src/geo";
+import { useReduceMotion } from "../src/motion";
+import { useSettings } from "../src/settingsStore";
 import { useStore } from "../src/store";
 
 type Drop = NonNullable<DropsNearbyQuery["dropsNearby"]>["drops"][number];
-type Place = { lat: number; lng: number };
 
 const DEVICE_KEY = "pokedex-device";
+
+/** One place search for the app: its cache and rate gate outlive the screen. */
+const places = createPlaceSearch({
+  fetchFn: fetch as unknown as Parameters<
+    typeof createPlaceSearch
+  >[0]["fetchFn"],
+  baseUrl: process.env.EXPO_PUBLIC_NOMINATIM_URL ?? NOMINATIM_URL,
+});
+
+/** Drop coordinates when the API sends them (older APIs do not). */
+const coordsOf = (d: Drop) => {
+  const { lat, lng } = d as Drop & {
+    lat?: number | null;
+    lng?: number | null;
+  };
+  return { lat, lng };
+};
 
 /** This install's random token; only its hash reaches the server's store. */
 async function deviceToken() {
@@ -39,13 +66,18 @@ async function deviceToken() {
 }
 
 /**
- * Drops nearby: creatures that appear for 15 minutes around a place. The
- * location is read only while this screen is open, on request, and never
- * stored; a typed place works the same way.
+ * Drops nearby: creatures that appear for 15 minutes around a place. It
+ * opens on a default place, so nothing asks for permission until "Use my
+ * location" is pressed; the location is then read once and never stored.
+ * A place can be searched by name (OpenStreetMap's Nominatim) or typed as
+ * coordinates. The OpenStreetMap map pictures the list; the list is the
+ * accessible primary view.
  */
 export default function Nearby() {
   const { saved, catchToggle } = useStore();
-  const [place, setPlace] = useState<Place | null>(null);
+  const { settings, nameOf } = useSettings();
+  const reduceMotion = useReduceMotion();
+  const [place, setPlace] = useState<NamedPlace>(DEFAULT_PLACE);
   const [drops, setDrops] = useState<Drop[] | null>(null);
   // The service's clock (seconds) when the list was read: time left is
   // counted from it, not from this device's clock.
@@ -55,13 +87,18 @@ export default function Nearby() {
   const [typedError, setTypedError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const latest = useRef(0);
+  const [placeQuery, setPlaceQuery] = useState("");
+  const [placeResults, setPlaceResults] = useState<NamedPlace[] | null>(null);
+  const [placeError, setPlaceError] = useState<string | undefined>();
+  const [searching, setSearching] = useState(false);
+  const placeAbort = useRef<AbortController | null>(null);
 
   const tell = (text: string) => {
     setStatus(text);
     AccessibilityInfo.announceForAccessibility(text);
   };
 
-  const load = async (at: Place) => {
+  const load = async (at: NamedPlace) => {
     const ticket = ++latest.current;
     setPlace(at);
     setBusy(true);
@@ -69,7 +106,7 @@ export default function Nearby() {
       const { data, errors } = await graphqlRequest(
         GRAPHQL_URL,
         DROPS_NEARBY,
-        at,
+        { lat: at.lat, lng: at.lng },
       );
       if (ticket !== latest.current) return;
       if (!data?.dropsNearby) throw new Error(errors[0]?.message ?? "No drops");
@@ -84,40 +121,102 @@ export default function Nearby() {
     }
   };
 
+  // The default place, straight away: no permission prompt on opening.
+  useEffect(() => {
+    void load(DEFAULT_PLACE);
+    return () => placeAbort.current?.abort();
+    // Once, on opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const locateMe = async () => {
     const { status: granted } =
       await Location.requestForegroundPermissionsAsync();
     if (granted !== "granted") {
-      tell("Location is off for this app. Type a place instead.");
+      tell("Location is off for this app. Search for a place instead.");
       return;
     }
     const at = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.Balanced,
     });
-    await load({ lat: at.coords.latitude, lng: at.coords.longitude });
+    await load({
+      lat: at.coords.latitude,
+      lng: at.coords.longitude,
+      label: "your location",
+    });
+  };
+
+  /**
+   * Nominatim on request only: its usage policy forbids search-as-you-type.
+   * The client waits a second between requests and remembers answers.
+   */
+  const findPlace = async () => {
+    const q = placeQuery.trim();
+    if (q.length < 3) {
+      setPlaceError("Type at least 3 letters of a place.");
+      return;
+    }
+    Keyboard.dismiss();
+    placeAbort.current?.abort();
+    const controller = new AbortController();
+    placeAbort.current = controller;
+    setPlaceError(undefined);
+    setSearching(true);
+    try {
+      const found = await places.search(
+        q,
+        settings.language,
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      setPlaceResults(found);
+      tell(
+        found.length === 0
+          ? `No place called ${q}.`
+          : found.length === 1
+            ? "1 place found."
+            : `${found.length} places found.`,
+      );
+    } catch {
+      if (controller.signal.aborted) return;
+      setPlaceResults(null);
+      setPlaceError(
+        "Place search cannot be reached. Try again, or enter coordinates below.",
+      );
+    } finally {
+      if (!controller.signal.aborted) setSearching(false);
+    }
   };
 
   const catchOne = async (drop: Drop) => {
-    if (!place) return;
     setBusy(true);
     try {
       const { data } = await graphqlRequest(GRAPHQL_URL, CATCH_DROP, {
         dropId: drop.id,
-        ...place,
+        lat: place.lat,
+        lng: place.lng,
         device: await deviceToken(),
       });
       const result = data?.catchDrop;
       if (!result) throw new Error("no answer");
       const species = result.species ?? "";
-      const name = titleCase(species);
+      const name = nameOf({ id: result.speciesId, name: species });
       if (result.caught && species) {
         if (!saved.collection.some((e) => e.name === species))
           catchToggle({ id: result.speciesId ?? undefined, name: species });
+        // Haptics only for the outcome of a catch: the moment that matters.
+        void Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Success,
+        ).catch(() => undefined);
         tell(`You caught ${name}. It is in your collection.`);
-      } else
+      } else {
+        void Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Warning,
+        ).catch(() => undefined);
         tell(
           REASON_TEXT[result.reason ?? ""] ?? "That did not work. Try again.",
         );
+      }
     } catch {
       tell("Drops nearby cannot be reached. Nothing was caught.");
     } finally {
@@ -132,48 +231,69 @@ export default function Nearby() {
       // One tap on a button while the keyboard is up must act, not only
       // close the keyboard.
       keyboardShouldPersistTaps="handled"
+      // The coordinates are last on the page: scroll them above the keyboard.
+      automaticallyAdjustKeyboardInsets
     >
       <FormaText variant="caption">
         Creatures drop around you every 15 minutes. Your location is used for
         this request only and is not stored.
       </FormaText>
+      <FormaText variant="label" accessibilityRole="header">
+        {`Around ${place.label}`}
+      </FormaText>
+      <DropsMap
+        place={place}
+        label={place.label}
+        reduceMotion={reduceMotion}
+        drops={(drops ?? []).map((d) => ({
+          id: d.id,
+          label: nameOf({ id: d.speciesId, name: d.species }),
+          ...coordsOf(d),
+        }))}
+      />
       <Button onPress={() => void locateMe()} disabled={busy}>
         Use my location
       </Button>
       <Card>
-        <FormaText variant="label">Or type a place</FormaText>
-        <Input
-          label="Latitude"
-          value={typed.lat}
-          onChangeText={(lat) => setTyped((t) => ({ ...t, lat }))}
-          keyboardType="numbers-and-punctuation"
-        />
-        <Input
-          label="Longitude"
-          value={typed.lng}
-          onChangeText={(lng) => setTyped((t) => ({ ...t, lng }))}
-          keyboardType="numbers-and-punctuation"
-          error={typedError}
-        />
-        <Button
-          variant="secondary"
-          disabled={busy}
-          onPress={() => {
-            const at = parseLatLng(typed.lat, typed.lng);
-            setTypedError(
-              at
-                ? undefined
-                : "Enter a latitude from -90 to 90 and a longitude from -180 to 180.",
-            );
-            if (at) {
-              // The results appear below the fields: show them, not the keyboard.
-              Keyboard.dismiss();
-              void load(at);
-            }
-          }}
-        >
-          Show drops here
-        </Button>
+        <View style={styles.group}>
+          <Input
+            label="Search for a place"
+            type="search"
+            value={placeQuery}
+            onChangeText={setPlaceQuery}
+            returnKeyType="search"
+            onSubmitEditing={() => void findPlace()}
+            error={placeError}
+            hint="A street, a park or a town, from OpenStreetMap."
+          />
+          <Button
+            variant="secondary"
+            loading={searching}
+            disabled={busy}
+            onPress={() => void findPlace()}
+          >
+            Find place
+          </Button>
+          {placeResults?.length === 0 && (
+            <FormaText variant="caption">No place by that name.</FormaText>
+          )}
+          {placeResults?.map((p) => (
+            <Pressable
+              key={`${p.lat},${p.lng}`}
+              accessibilityRole="button"
+              accessibilityLabel={`Show drops at ${p.label}`}
+              onPress={() => {
+                setPlaceResults(null);
+                void load(p);
+              }}
+              style={styles.place}
+            >
+              <FormaText variant="label" numberOfLines={2}>
+                {p.label}
+              </FormaText>
+            </Pressable>
+          ))}
+        </View>
       </Card>
       <FormaText accessibilityLiveRegion="polite" testID="nearby-status">
         {status}
@@ -182,7 +302,7 @@ export default function Nearby() {
         <EmptyState title="Nothing nearby right now" headingLevel={2} />
       )}
       {drops?.map((d) => {
-        const name = titleCase(d.species);
+        const name = nameOf({ id: d.speciesId, name: d.species });
         const left = d.expiresAt - now;
         return (
           <Card key={d.id}>
@@ -208,11 +328,54 @@ export default function Nearby() {
           </Card>
         );
       })}
+      <Card>
+        <View style={styles.group}>
+          <FormaText variant="label" accessibilityRole="header">
+            Or enter coordinates
+          </FormaText>
+          <Input
+            label="Latitude"
+            value={typed.lat}
+            onChangeText={(lat) => setTyped((t) => ({ ...t, lat }))}
+            keyboardType="numbers-and-punctuation"
+          />
+          <Input
+            label="Longitude"
+            value={typed.lng}
+            onChangeText={(lng) => setTyped((t) => ({ ...t, lng }))}
+            keyboardType="numbers-and-punctuation"
+            error={typedError}
+          />
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onPress={() => {
+              const at = parseLatLng(typed.lat, typed.lng);
+              setTypedError(
+                at
+                  ? undefined
+                  : "Enter a latitude from -90 to 90 and a longitude from -180 to 180.",
+              );
+              if (at) {
+                Keyboard.dismiss();
+                void load({
+                  ...at,
+                  label: `${at.lat.toFixed(4)}, ${at.lng.toFixed(4)}`,
+                });
+              }
+            }}
+          >
+            Show drops here
+          </Button>
+        </View>
+      </Card>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 12 },
+  group: { gap: 8 },
   item: { gap: 6 },
+  place: { minHeight: 44, justifyContent: "center", paddingVertical: 6 },
 });

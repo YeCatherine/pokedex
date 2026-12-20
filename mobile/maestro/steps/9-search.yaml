@@ -1,0 +1,77 @@
+# Search: one entry in the header opens a full-screen search with Find
+# (names on the device plus the search service), Ask (the streamed,
+# grounded answer), Agent (the plan and each step, then the answer and its
+# sources) and Describe (by looks). Needs the stack (pnpm stack) and Metro on
+# that API; end Expo Go first (it keeps the last bundle; see README).
+appId: host.exp.exponent # replaced by the platform wrapper
+---
+- retry:
+    maxRetries: 3
+    commands:
+      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - extendedWaitUntil:
+          visible: 'Collection \(\d+\)'
+          timeout: 30000
+- tapOn: 'Search'
+- extendedWaitUntil:
+    visible: 'Find a creature'
+    timeout: 15000
+- assertVisible: 'Find'
+- assertVisible: 'Describe'
+- assertVisible: 'Agent'
+# Find: names on the device rank first, as you type.
+- tapOn: 'Search the Pokédex'
+- inputText: 'lynx'
+- extendedWaitUntil:
+    visible: 'Fernlynx.*'
+    timeout: 10000
+- assertVisible: 'Grovelynx.*'
+- assertVisible: '\d+ results?.*'
+# Ask: the same field, the streamed answer and its matches.
+- eraseText: 10
+- inputText: 'fastest water creature'
+- tapOn: 'Ask'
+- extendedWaitUntil:
+    visible: 'reefray has the highest speed among water types.*'
+    timeout: 25000
+- assertVisible: 'type: water'
+- assertVisible: '5 matches'
+# Agent: the same question, answered in steps.
+- scrollUntilVisible:
+    element: 'Agent'
+    direction: UP
+- tapOn: 'Agent'
+- extendedWaitUntil:
+    visible: '1\. Search the catalogue with the filter'
+    timeout: 25000
+- assertVisible: 'Step 1, search, Done'
+- assertVisible: 'reefray has the highest speed among water types.*'
+- scrollUntilVisible:
+    element: 'Source: Reefray'
+    direction: DOWN
+# Describe: by looks.
+- scrollUntilVisible:
+    element: 'Search the Pokédex'
+    direction: UP
+- tapOn: 'Search the Pokédex'
+- eraseText: 30
+- inputText: 'small blue fish'
+- tapOn: 'Describe'
+- extendedWaitUntil:
+    visible: '\d+ match(es)?'
+    timeout: 25000
+# A result opens its page.
+- tapOn: 'Ripplet.*'
+- extendedWaitUntil:
+    visible: 'Base stats'
+    timeout: 20000
+# A deep link opens Search in its mode and asks at once; a second link
+# while Search is open replaces the mode and the question.
+- openLink: ${APP_URL}/--/search?mode=ask&q=fastest%20water%20creature
+- extendedWaitUntil:
+    visible: '5 matches'
+    timeout: 25000
+- openLink: ${APP_URL}/--/search?mode=describe&q=small%20blue%20fish
+- extendedWaitUntil:
+    visible: 'Ripplet, #007 · Ripplet: a medium-sized blue.*'
+    timeout: 25000

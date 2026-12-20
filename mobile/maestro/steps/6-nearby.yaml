@@ -1,6 +1,7 @@
-# Drops nearby: type a place, see what dropped there, catch one, find it
-# in the collection; a second catch of the same drop is refused by the
-# server. Needs pokedex-api with DROPS_SERVICE_URL and drops-rs pinned and
+# Drops nearby: opens on the default place (no permission prompt) with the
+# OpenStreetMap map and its attribution; type coordinates, see what dropped
+# there, catch one, find it in the collection; a second catch of the same
+# drop is refused by the server. Needs pokedex-api with DROPS_SERVICE_URL and drops-rs pinned and
 # freshly started (it remembers catches):
 #   DROPS_FIXED_NOW=1800000000 DROPS_SEED=e2e DROPS_DB=:memory:
 #   (ripplet drops within 40 m of 52.52, 13.405)
@@ -30,16 +31,35 @@ appId: host.exp.exponent # replaced by the platform wrapper
 - extendedWaitUntil:
     visible: 'Creatures drop around you every 15 minutes.*'
     timeout: 20000
-- tapOn: 'Latitude'
-- inputText: '52.52'
-- tapOn: 'Longitude'
-- inputText: '13.405'
-# One tap with the keyboard still up must act, not only close the keyboard.
-- tapOn: 'Show drops here'
+# The default place loads at once, without asking for the location.
+- assertVisible: 'Around Berlin, Alexanderplatz'
 - extendedWaitUntil:
     visible: '\d+ creatures nearby\.'
     timeout: 15000
-- assertVisible: 'Ripplet'
+- assertVisible: 'Map data © OpenStreetMap contributors'
+- assertVisible: 'Use my location'
+- scrollUntilVisible:
+    element: 'Latitude'
+    direction: DOWN
+- tapOn: 'Latitude'
+- inputText: '52.52'
+# Maestro counts a view under the keyboard as visible: scroll the next
+# field and the button above the keyboard first, as a person would.
+- scroll
+- tapOn: 'Longitude'
+- inputText: '13.405'
+# One tap with the keyboard still up must act, not only close the keyboard.
+- scroll
+- tapOn: 'Show drops here'
+- scrollUntilVisible:
+    element: 'Around 52.5200, 13.4050'
+    direction: UP
+- extendedWaitUntil:
+    visible: '\d+ creatures nearby\.'
+    timeout: 15000
+- scrollUntilVisible:
+    element: 'Ripplet'
+    direction: DOWN
 - scrollUntilVisible:
     element: 'Catch Ripplet'
     direction: DOWN
