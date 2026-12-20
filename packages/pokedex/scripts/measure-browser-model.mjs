@@ -15,6 +15,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const arg = (name, fallback) => {
@@ -26,29 +27,17 @@ const PORT = Number(arg('port', '5221'));
 const BASE = `http://127.0.0.1:${PORT}/pokedex/`;
 const OUT = path.resolve('../../services/search/evals/results');
 
-/** Real-catalogue questions with the species a person would accept. */
-const QUALITY = [
-  ['yellow mouse', ['pikachu', 'raichu', 'pichu']],
-  ['tiny blue turtle', ['squirtle']],
-  ['green seed creature', ['bulbasaur']],
-  ['pink balloon', ['jigglypuff', 'igglybuff', 'wigglytuff']],
-  ['purple ghost made of gas', ['gastly', 'haunter']],
-  ['red lizard with a flame', ['charmander', 'charmeleon']],
-  ['brown fox', ['vulpix', 'eevee']],
-  ['big sleeping creature', ['snorlax', 'munchlax']],
-  ['blue dragon serpent', ['dratini', 'dragonair']],
-  ['yellow electric chick', ['pichu', 'elekid', 'electabuzz']],
-  ['white seal', ['seel', 'dewgong']],
-  ['psychic purple cat', ['espeon', 'mew']],
-  ['gray rock snake', ['onix']],
-  ['bat in a cave', ['zubat', 'golbat', 'crobat', 'noibat', 'woobat']],
-  ['pink fairy', ['clefairy', 'clefable', 'cleffa']],
-  ['orange dragon with wings', ['charizard', 'dragonite']],
-  ['jellyfish in the sea', ['tentacool', 'tentacruel']],
-  ['small green bug', ['caterpie', 'metapod']],
-  ['penguin', ['piplup', 'prinplup', 'empoleon']],
-  ['owl', ['hoothoot', 'noctowl', 'rowlet']]
-];
+/** Real-catalogue questions with the species a person would accept (the original 20; the typed ones are gated in unit tests). */
+const QUALITY = fs
+  .readFileSync(
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../services/search/evals/visual_real.jsonl'),
+    'utf8'
+  )
+  .trim()
+  .split('\n')
+  .map((line) => JSON.parse(line))
+  .filter((c) => c.source === 'quality-20')
+  .map((c) => [c.q, c.accept]);
 
 const server = spawn(
   'npx',

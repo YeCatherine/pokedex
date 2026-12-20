@@ -1,12 +1,44 @@
-# Monorepo with examples
+# Pokédex: AI search on web, phone and desktop
+
+![Product tour: Explore, Ask, Describe it, Detail, Compare, Drops nearby, Collection, light theme](docs/demo/pokedex-tour.gif)
+
+A catalogue app built as a small product platform: a React + TypeScript PWA,
+an Expo React Native app and a Tauri desktop app share one domain package
+and the Forma design system; a NestJS GraphQL gateway sits in front of a
+Python search service (hybrid retrieval, a decision model, grounded answers,
+local models) and two Rust services (search parity port, location drops).
+Everything above runs offline on fixture data.
+
+The tour is code, not a screen capture: [`e2e/demo/tour.spec.ts`](packages/pokedex/e2e/demo/tour.spec.ts)
+drives the real local stack, and each step's expectations must pass before
+it is recorded. Re-record after any change:
+
+```bash
+yarn workspace @monorepo/pokemon-app demo:record   # needs uv, cargo and ffmpeg; writes docs/demo/
+```
+
+[MP4 version (0.4 MiB)](docs/demo/pokedex-tour.mp4) · stills in [docs/demo](docs/demo)
+
+| Ask: smart search | Describe it: search by looks | Drops nearby (Rust service) |
+|---|---|---|
+| <img src="docs/demo/02-ask.png" width="300" alt="Ask page: lightning mouse-like creature understood as type spark, a grounded answer and three matches"> | <img src="docs/demo/03-describe.png" width="300" alt="Describe it page with on-device matches and the optional model card"> | <img src="docs/demo/06-nearby.png" width="300" alt="Drops nearby: creatures within walking distance with direction and time left"> |
+
+| Phone web | Phone web | iOS app (simulator) | Android app (emulator) |
+|---|---|---|---|
+| <img src="docs/demo/phone-explore.png" width="180" alt="Explore on a phone"> | <img src="docs/demo/phone-ask.png" width="180" alt="Ask on a phone"> | <img src="docs/demo/native-ios-list.png" width="180" alt="Expo app on the iOS simulator: list with sprites"> | <img src="docs/demo/native-android-detail.png" width="180" alt="Expo app on the Android emulator: detail with artwork"> |
+
+Native screenshots come from the Maestro flows on the iOS simulator and the
+Android emulator, not from physical devices.
+
+Which Pokédex package is canonical, and what works in each package: [docs/architecture/packages-audit.md](docs/architecture/packages-audit.md).
+
+### Other packages in this monorepo
 
 | Image  | Name  | Link  | Description  |
 |---|---|---|---|
 ![react form](docs/assets/pokedex-rest.png) | React Typescript Pokedex Rest | [http://localhost:3001/pokedex](http://localhost:3001/pokedex) | [Readme](./packages/pokedex/README.md) |
 ![react form](docs/assets/typescript-mvc.png) | Vanilla TypeScript MVC | [http://localhost:3030/](http://localhost:3030/) | [Readme](./packages/typescript-mvc/README.md) |
 ![react form](docs/assets/react-form.png) | Form| [http://localhost:3005/](http://localhost:3005/) |[Readme](./packages/form/README.md)  |
-
-Which Pokédex package is canonical, and what works in each package: [docs/architecture/packages-audit.md](docs/architecture/packages-audit.md).
 
 ## Pokédex in one page
 
@@ -104,8 +136,10 @@ Details: [services/search/evals/results/search-rag.md](services/search/evals/res
 
 **Describe it: find a creature by its looks, on the device.** The
 Describe page searches a visual index (PokeAPI colour, shape, habitat,
-genus and size for all 1025 species, 132 KiB) with word matching that
-knows synonyms ("golden" → yellow) and typos, and explains every result.
+genus, size and types for all 1025 species, 155 KiB) with word matching
+that knows synonyms ("golden" → yellow, "lightning" → electric), typos
+and comparisons ("mouse-like"), and explains every result. Types are
+matched but never written into the description.
 An optional in-browser model (Transformers.js, all-MiniLM-L6-v2 q8,
 about 23 MB, in a Web Worker) adds ranking by meaning. Nothing downloads
 until the user taps "Download model"; after that the model, its runtime
@@ -119,6 +153,7 @@ deletes all of it. The worker is not in the service worker's precache.
 | Reload from cache / offline reload and a query | 0.8 s / 1.0 s |
 | Query, submit to merged results (p50 / p95) | 63 / 78 ms |
 | Real catalogue recall@5 (20 questions), words only / words + meaning | 90% / 90% |
+| Real catalogue recall@5, word match, 26 questions (20 above + 6 by type, e.g. "lightning mouse-like creature") | 24/26 browser tier, 24/26 server tier (19 and 20 before types were indexed) |
 
 **Written answer (server RAG).** With the GraphQL API configured, "Get a
 written answer" asks `describe` in pokedex-api, which calls the Python
@@ -177,6 +212,7 @@ Then: search "lynx", open Fernlynx, capture it, open Collection, and open
 Compare (`/pokedex/compare?names=fernlynx,cloudseal,ripplet`). Switch the theme
 in the header. Everything runs from the fixture server; no request leaves it.
 
+- Recorded tour of the full stack (search, drops and the gateway included): `yarn workspace @monorepo/pokemon-app demo:record`, written to [docs/demo](docs/demo).
 - CI, the same checks locally: `bash scripts/ci.sh` (also `.github/workflows/ci.yml`).
 - Architecture decisions: [docs/architecture/decisions.md](docs/architecture/decisions.md).
 - Rollback: [docs/rollback.md](docs/rollback.md).
@@ -283,8 +319,26 @@ Run it against the offline fixtures (no PokeAPI):
 yarn workspace pokedex-api build            # once
 bash mobile/scripts/serve-fixtures.sh       # fixtures :5231, GraphQL :5232
 cd mobile && npm ci && npm test             # unit tests (vitest)
-EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://127.0.0.1:5232/graphql npx expo start --port 8092
+EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://127.0.0.1:5232/graphql \
+  EXPO_PUBLIC_POKEDEX_SPRITE_BASE_URL=http://127.0.0.1:5231/sprites/pokemon \
+  npx expo start --port 8092
 ```
+
+Pictures: list rows show each creature's 96 px sprite, the detail page its
+official artwork, from PokeAPI's sprite repository by default
+(`@pokedex/core` `artworkSources`, shared with the web app). The fixtures
+mirror its paths and answer clients that cannot draw SVG (React Native)
+with a generated PNG. When no picture loads, a letter tile in Forma colours
+takes its place. Row pictures are decorative (the name is beside them);
+the detail picture is labelled "Picture of <name>" for screen readers.
+`8-images.yaml` checks the detail artwork is an image, not the letter tile
+(simulator/emulator only: iOS simulator 3/3, Android emulator 3/3; with
+the sprite host unreachable it fails, as it should).
+
+Expo Go on Android caches pictures by URL. After the fixture artwork changes
+(`yarn workspace @monorepo/pokemon-app fixtures:sprites`), start Metro once
+with `EXPO_PUBLIC_POKEDEX_SPRITE_BASE_URL=http://localhost:5231/sprites/pokemon`
+(a new cache key), or the emulator keeps showing the old pictures.
 
 The Android emulator reaches the host at `10.0.2.2` by default; with
 `adb reverse tcp:5232 tcp:5232` and `adb reverse tcp:8092 tcp:8092` the

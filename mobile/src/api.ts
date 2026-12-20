@@ -5,7 +5,17 @@ import {
   graphqlRequest,
   POKEMON_DETAIL,
   type CatalogPageQuery,
+  DEFAULT_SPRITE_BASE_URL,
 } from "@pokedex/core";
+
+/**
+ * Where pictures come from: PokeAPI's sprite repository, or the offline
+ * fixtures (`http://127.0.0.1:5231/sprites/pokemon`, which answer native
+ * clients with PNG).
+ */
+export const SPRITE_BASE_URL = (
+  process.env.EXPO_PUBLIC_POKEDEX_SPRITE_BASE_URL ?? DEFAULT_SPRITE_BASE_URL
+).replace(/\/+$/, "");
 
 /** pokedex-api's GraphQL endpoint; the Android emulator reaches the host at 10.0.2.2. */
 export const GRAPHQL_URL = (

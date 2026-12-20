@@ -77,6 +77,8 @@ class VisualEntry:
     text: str
     height: int
     weight: int
+    #: PokeAPI type names; matched, never shown (the description wording is pinned).
+    types: tuple[str, ...] = ()
 
     def describe(self) -> str:
         """Same wording as describeEntry in @pokedex/core (pinned by a golden test)."""
@@ -221,8 +223,11 @@ class Describer:
     def __post_init__(self) -> None:
         self.embedder = self.embedder or HashingEmbedder()
         self.texts = [e.describe() for e in self.entries]
-        self.bm25 = BM25([terms(t) for t in self.texts])
-        self.vectors = self.embedder.embed(self.texts)
+        # What is searched: the description plus the types ("lightning" finds
+        # electric species even though no description says so).
+        searched = [f"{t} {' '.join(e.types)}".strip() for t, e in zip(self.texts, self.entries, strict=True)]
+        self.bm25 = BM25([terms(t) for t in searched])
+        self.vectors = self.embedder.embed(searched)
         self.names = {e.name for e in self.entries}
 
     def retrieve(self, question: str, k: int = 10) -> list[DescribeHit]:

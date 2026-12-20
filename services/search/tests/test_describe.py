@@ -63,6 +63,34 @@ def test_retrieval_finds_the_described_creature(describer):
     assert top1 / len(cases) >= 0.80
 
 
+EVERYDAY = describe.DATA.parents[1] / "evals" / "visual_everyday.jsonl"
+REAL = describe.DATA.parents[1] / "evals" / "visual_real.jsonl"
+REAL_INDEX = describe.DATA.parents[3] / "packages" / "pokedex" / "public" / "visual-index.json"
+
+
+def test_real_catalogue_types_are_searched():
+    # The committed real index (1025 species, structured fields and types).
+    # Before types were searched: 20 of 26 at recall@5.
+    real = describe.Describer(*describe.load(REAL_INDEX))
+    top = [h.name for h in real.retrieve("lightning mouse-like creature", 5)]
+    assert {"pikachu", "pichu", "pawmi"} & set(top[:2])
+    cases = [json.loads(line) for line in REAL.read_text().splitlines() if line.strip()]
+    found = sum(any(h.name in c["accept"] for h in real.retrieve(c["q"], 5)) for c in cases)
+    assert len(cases) == 26
+    assert found >= 24
+
+
+def test_everyday_comparisons_find_the_creature(describer):
+    # Questions phrased the way people ask ("lightning mouse-like creature"),
+    # written by hand. Before "like" and "x-like" were dropped from the terms,
+    # the comparison word matched every "-like" description: 16 of 18 top-1.
+    cases = [json.loads(line) for line in EVERYDAY.read_text().splitlines() if line.strip()]
+    assert len(cases) == 18
+    assert describer.retrieve("lightning mouse-like creature", 3)[0].name == "sparkit"
+    top1 = sum(describer.retrieve(c["q"], 5)[0].name == c["expected"] for c in cases)
+    assert top1 == len(cases)
+
+
 def test_a_grounded_answer_is_returned_with_its_citations(index):
     d = describe.Describer(*index, answerer=fake_llm("That is fernlynx, a small leaf cat.", ["fernlynx"]))
     result = d.describe("small green cat with leaf ears")

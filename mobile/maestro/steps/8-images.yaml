@@ -1,0 +1,29 @@
+# Pictures: the detail page shows the creature's artwork (an image, not
+# the letter placeholder); list rows show the small sprite (screenshot).
+#   run through maestro/ios/ or maestro/android/ (the app id differs):
+#   maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/8-images.yaml
+# Needs Metro started with EXPO_PUBLIC_POKEDEX_SPRITE_BASE_URL pointing at
+# the fixtures (see README); with sprites unreachable it fails here, at
+# "artwork-image-1", and letter tiles show instead.
+appId: host.exp.exponent # replaced by the platform wrapper
+---
+- retry:
+    maxRetries: 3
+    commands:
+      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - extendedWaitUntil:
+          visible: 'Collection \(\d+\)'
+          timeout: 20000
+# List-row pictures are decorative (hidden from screen readers, so also
+# from iOS UI tests): checked by the screenshot, and on the detail page.
+- takeScreenshot: list-with-sprites
+- tapOn: 'Fernlynx, number 1'
+- assertVisible: 'Fernlynx #001'
+- extendedWaitUntil:
+    visible:
+      id: 'artwork-image-1'
+    timeout: 15000
+- assertVisible: 'Picture of Fernlynx'
+- assertNotVisible:
+    id: 'artwork-placeholder-1'
+- takeScreenshot: detail-with-artwork

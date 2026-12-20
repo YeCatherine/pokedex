@@ -69,6 +69,8 @@
     "bench:compare:diff": "node bench/compare-diff.cjs",
     "test:bench": "node --test bench/*.test.cjs",
     "e2e:adapter": "yarn workspace @monorepo/pokedex-api build && yarn e2e:adapter:build && playwright test -c playwright.adapter.config.ts",
+    "fixtures:sprites": "node scripts/render-fixture-sprites.mjs",
+    "demo:record": "yarn workspace @monorepo/pokedex-api build && yarn e2e:adapter:build && playwright test -c playwright.demo.config.ts && node scripts/demo-gif.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

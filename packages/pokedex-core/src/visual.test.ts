@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { createVisualSearch, describeEntry, editDistance, sizeClass, visualTerms, VisualEntry } from './visual';
 
@@ -86,5 +88,42 @@ describe('visual search', () => {
     const search = createVisualSearch(entries);
     expect(search('')).toEqual([]);
     expect(search('a creature with the')).toEqual([]);
+  });
+});
+
+describe('visual search, types', () => {
+  test('a type word finds species by their types, which the description never shows', () => {
+    const mouse = { ...e('pikachu', 'yellow', 'quadruped', 'forest', 'Mouse', '', 4), id: 25, types: ['electric'] };
+    const rat = { ...e('rattata', 'purple', 'quadruped', 'grassland', 'Mouse', '', 3), id: 19, types: ['normal'] };
+    const search = createVisualSearch([rat, mouse]);
+    const [first] = search('lightning mouse-like creature');
+    expect(first.entry.name).toBe('pikachu');
+    expect(first.matched).toContainEqual({ term: 'lightning', feature: 'electric', kind: 'type' });
+    expect(describeEntry(mouse)).not.toContain('electric');
+  });
+});
+
+// The same hand-written everyday questions the server tier is held to
+// (services/search/evals/visual_everyday.jsonl), over the same fixture index.
+describe('visual search, everyday phrasing', () => {
+  const search = resolve(__dirname, '../../../services/search');
+  const index = JSON.parse(readFileSync(resolve(search, 'data/visual-index.json'), 'utf8')) as {
+    entries: VisualEntry[];
+  };
+  const cases = readFileSync(resolve(search, 'evals/visual_everyday.jsonl'), 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as { q: string; expected: string });
+  const find = createVisualSearch(index.entries);
+
+  test('"lightning mouse-like creature" finds the electric fox kit first', () => {
+    expect(find('lightning mouse-like creature', 3)[0]?.entry.name).toBe('sparkit');
+  });
+
+  test('every everyday question puts the described creature first', () => {
+    const misses = cases
+      .map((c) => ({ ...c, got: find(c.q, 5).map((h) => h.entry.name) }))
+      .filter((c) => c.got[0] !== c.expected);
+    expect(misses).toEqual([]);
   });
 });

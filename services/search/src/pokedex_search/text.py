@@ -90,6 +90,14 @@ STOP = {
     "it",
     "its",
     "by",
+    # How people describe a look ("mouse-like", "looks like a rock"): the
+    # comparison word itself matches every "-like" description in the index.
+    "like",
+    "looks",
+    "looking",
+    "similar",
+    "resembles",
+    "resembling",
 }
 
 _WORD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -107,7 +115,9 @@ def words(text: str) -> list[str]:
 
 def terms(text: str) -> list[str]:
     """Index terms: words minus stop words, with everyday type words mapped to the catalogue's types."""
-    return [TYPE_WORDS.get(w, w) for w in words(text) if w not in STOP]
+    # "snake-like" keeps its part "snake"; the whole compound would share
+    # "-like" letters with every other "x-like" description.
+    return [TYPE_WORDS.get(w, w) for w in words(text) if w not in STOP and not w.endswith("-like")]
 
 
 def edit_distance(a: str, b: str, limit: int = 3) -> int:

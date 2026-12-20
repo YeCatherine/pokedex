@@ -51,3 +51,31 @@ describe('describe-it fuzzy tier, fixture evals', () => {
     expect(report.all.r1).toBeGreaterThanOrEqual(0.7);
   });
 });
+
+// The committed real index (all 1025 species, PokeAPI structured fields and
+// types) against questions with the species a person would accept:
+// services/search/evals/visual_real.jsonl. Before types were in the index,
+// word match found 19 of 26 and "lightning mouse-like creature" no mouse.
+describe('describe-it fuzzy tier, real catalogue', () => {
+  const REAL = path.resolve(__dirname, '../../../../../services/search/evals/visual_real.jsonl');
+  const INDEX = path.resolve(__dirname, '../../../public/visual-index.json');
+  const real: VisualEntry[] = JSON.parse(fs.readFileSync(INDEX, 'utf8')).entries;
+  const questions: Array<{ q: string; accept: string[] }> = fs
+    .readFileSync(REAL, 'utf8')
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
+  const search = createVisualSearch(real);
+
+  test('"lightning mouse-like creature" puts an electric mouse first', () => {
+    expect(['pikachu', 'raichu', 'pichu', 'pawmi']).toContain(
+      search('lightning mouse-like creature', 1)[0]?.entry.name
+    );
+  });
+
+  test('recall@5 stays at 24 of 26 or better', () => {
+    const found = questions.filter((c) => search(c.q, 5).some((h) => c.accept.includes(h.entry.name)));
+    expect(questions).toHaveLength(26);
+    expect(found.length).toBeGreaterThanOrEqual(24);
+  });
+});

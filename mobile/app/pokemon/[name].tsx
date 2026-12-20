@@ -11,6 +11,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { loadDetail, titleCase } from "../../src/api";
 import type { Detail } from "../../src/api";
 import { COMPARE_MAX, isCaught } from "../../src/model";
+import { CreatureImage } from "../../src/CreatureImage";
 import { Screen } from "../../src/Screen";
 import { useStore } from "../../src/store";
 
@@ -77,6 +78,7 @@ export default function PokemonScreen() {
       <FormaText variant="heading" accessibilityRole="header">
         {`${shown.displayName} #${String(shown.id).padStart(3, "0")}`}
       </FormaText>
+      <CreatureImage id={shown.id} name={shown.name} size={200} />
       {failed && (
         <FormaText accessibilityRole="alert">
           Offline: showing the details saved on this device.

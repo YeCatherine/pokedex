@@ -9,6 +9,7 @@ import { router } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, StyleSheet, View } from "react-native";
 import { loadCatalog, titleCase } from "../src/api";
+import { CreatureImage } from "../src/CreatureImage";
 import { isCaught, search } from "../src/model";
 import { useStore } from "../src/store";
 
@@ -132,6 +133,12 @@ export default function Discover() {
         const name = titleCase(item.name);
         return (
           <View style={[styles.item, { height: ROW }]}>
+            <CreatureImage
+              id={item.id}
+              name={item.name}
+              size={48}
+              variant="small"
+            />
             <Pressable
               style={styles.link}
               accessibilityRole="button"

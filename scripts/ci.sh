@@ -18,9 +18,15 @@ cd ../pokedex
 step "web: lint (errors fail; 6 known hook-deps warnings)" npx eslint src
 step "web: typecheck (incl. GraphQL codegen drift)" yarn -s typecheck
 step "web: unit" npx vitest run src
+step "web: fixture sprite PNG for every creature" node scripts/render-fixture-sprites.mjs --check
 step "web: bench helpers" yarn -s test:bench
 step "web: browsers" npx playwright install chromium
 step "web: e2e (two release builds, offline fixtures)" bash -c 'yarn -s e2e:build && npx playwright test'
 step "web: e2e against the federated Compare remote" yarn -s e2e:remote
 step "web: e2e against the API adapter (REST + GraphQL)" yarn -s e2e:adapter
+cd ../../mobile
+step "mobile: install (npm lockfile)" npm ci --no-audit --no-fund
+step "mobile: typecheck" npm run -s typecheck
+step "mobile: lint" npm run -s lint
+step "mobile: unit" npm test --silent
 echo; echo "CI passed"

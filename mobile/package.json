@@ -8,6 +8,7 @@
     "ios": "expo start --ios",
     "android": "expo start --android",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
     "test": "vitest run"
   },
   "dependencies": {
@@ -29,9 +30,14 @@
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@graphql-typed-document-node/core": "^3.2.0",
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^15.15.0",
     "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
     "vitest": "^3.2.7"
   }
 }

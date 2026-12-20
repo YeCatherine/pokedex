@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getIdFromURL } from '../../Services/Common';
 import IPokemonSimpleComponent from '../../Types/IPokemonSimpleComponent';
+import { artworkSources as sourcesFor } from '@pokedex/core';
 import { SPRITE_BASE_URL } from '../../config';
 import artworkPlaceholder from '../../assets/artwork-placeholder.svg';
 
@@ -11,7 +12,7 @@ export const ARTWORK_SIZE = 240;
 export const artworkSources = (pokemon: IPokemonSimpleComponent['pokemon']): string[] => {
   const id = typeof pokemon.id !== 'undefined' ? pokemon.id : getIdFromURL(pokemon.url);
   if (typeof id === 'undefined') return [artworkPlaceholder];
-  return [`${SPRITE_BASE_URL}/other/official-artwork/${id}.png`, `${SPRITE_BASE_URL}/${id}.png`, artworkPlaceholder];
+  return [...sourcesFor(Number(id), SPRITE_BASE_URL), artworkPlaceholder];
 };
 
 /**

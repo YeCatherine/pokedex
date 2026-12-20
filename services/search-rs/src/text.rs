@@ -52,7 +52,7 @@ const TYPE_WORD_PAIRS: [(&str, &str); 41] = [
     ("night", "shade"),
 ];
 
-pub const STOP: [&str; 37] = [
+pub const STOP: [&str; 43] = [
     "a",
     "an",
     "the",
@@ -90,6 +90,13 @@ pub const STOP: [&str; 37] = [
     "it",
     "its",
     "by",
+    // How people describe a look ("mouse-like", "looks like a rock").
+    "like",
+    "looks",
+    "looking",
+    "similar",
+    "resembles",
+    "resembling",
 ];
 
 static WORD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[a-z0-9]+(?:-[a-z0-9]+)*").unwrap());
@@ -127,7 +134,9 @@ pub fn words(text: &str) -> Vec<String> {
 pub fn terms(text: &str) -> Vec<String> {
     words(text)
         .into_iter()
-        .filter(|w| !is_stop(w))
+        // "snake-like" keeps its part "snake"; the compound would share "-like"
+        // letters with every other "x-like" description.
+        .filter(|w| !is_stop(w) && !w.ends_with("-like"))
         .map(|w| type_word(&w).map(str::to_string).unwrap_or(w))
         .collect()
 }
@@ -162,6 +171,15 @@ pub fn edit_distance(a: &str, b: &str, limit: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn comparison_words_are_not_terms() {
+        assert_eq!(
+            terms("lightning mouse-like creature"),
+            vec!["spark", "mouse"]
+        );
+        assert_eq!(terms("looks like a rock"), vec!["earth"]);
+    }
 
     #[test]
     fn words_split_hyphens_and_terms_map_types() {

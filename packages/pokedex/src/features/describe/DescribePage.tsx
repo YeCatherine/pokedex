@@ -20,6 +20,7 @@ const KIND_LABEL: Record<FeatureKind, string> = {
   size: 'size',
   habitat: 'habitat',
   kind: 'kind',
+  type: 'type',
   name: 'name',
   description: 'description'
 };

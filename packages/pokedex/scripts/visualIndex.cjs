@@ -27,7 +27,13 @@ function entryFrom(species, pokemon) {
     genus: clean(english(species.genera, 'genus')).replace(/\s*Pok[eé]mon$/i, ''),
     text: clean(english(species.flavor_text_entries, 'flavor_text')),
     height: pokemon.height,
-    weight: pokemon.weight
+    weight: pokemon.weight,
+    // Types in slot order ("electric"), for matching only: the description
+    // wording stays the visual fields above.
+    types: (pokemon.types || [])
+      .slice()
+      .sort((a, b) => a.slot - b.slot)
+      .map((t) => t.type.name)
   };
 }
 

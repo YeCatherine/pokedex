@@ -7,6 +7,8 @@
  * language), so the app's data model is unchanged.
  */
 
+const { creatureSvg } = require('./art');
+
 /** [id, name, display name, types, chain id, evolves from (default: the previous member of the chain), evolution detail] */
 const CREATURES = [
   [1, 'fernlynx', 'Fernlynx', ['forest', 'earth'], 1],
@@ -426,18 +428,67 @@ function languages() {
   };
 }
 
-/** Locally generated placeholder artwork (SVG), coloured by primary type. */
+/**
+ * Original artwork (SVG) drawn from the creature's own data: shape, colour,
+ * habitat and genus pick the body plan; the second type (or a lighter tone
+ * of the first) is the accent. See ./art.js.
+ */
 function artwork(id) {
   const c = byId.get(String(id));
-  const colour = c ? TYPE_COLOURS[c[3][0]] : '#888888';
-  const accent = c && c[3][1] ? TYPE_COLOURS[c[3][1]] : '#ffffff';
-  const label = c ? c[2] : `#${id}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-<rect width="240" height="240" rx="24" fill="#1f1f1f"/>
-<circle cx="120" cy="108" r="72" fill="${colour}"/>
-<circle cx="150" cy="84" r="22" fill="${accent}" opacity="0.8"/>
-<text x="120" y="212" font-family="Arial, sans-serif" font-size="22" text-anchor="middle" fill="#ffffff">${label}</text>
-</svg>`;
+  if (!c) return creatureSvg({ id, colour: 'gray', shape: 'ball', habitat: '', genus: '', accent: '#ffffff' });
+  const [colour, shape, habitat, genus] = VISUALS[c[1]] || [];
+  const accent = c[3][1] ? TYPE_COLOURS[c[3][1]] : TYPE_COLOURS[c[3][0]];
+  // Later evolution stages are drawn larger.
+  const family = CREATURES.filter((x) => x[4] === c[4]);
+  const stage = family.indexOf(c);
+  const scale = family.length > 1 ? 0.8 + (0.2 * stage) / (family.length - 1) : 1;
+  return creatureSvg({ id: c[0], colour, shape, habitat, genus, accent, scale });
+}
+
+/**
+ * The same artwork as a PNG, for clients that cannot draw SVG (React
+ * Native's Image): the 192×192 render committed in ./sprites (see
+ * scripts/render-fixture-sprites.mjs). An id without one gets a generated
+ * 96×96 tile: circle in the primary type's colour, accent dot in the second's.
+ */
+function artworkPng(id) {
+  const fs = require('fs');
+  const rendered = require('path').join(__dirname, 'sprites', `${Number(id)}.png`);
+  if (fs.existsSync(rendered)) return fs.readFileSync(rendered);
+  const zlib = require('zlib');
+  const c = byId.get(String(id));
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const colour = hex(c ? TYPE_COLOURS[c[3][0]] : '#888888');
+  const accent = hex(c && c[3][1] ? TYPE_COLOURS[c[3][1]] : '#ffffff');
+  const size = 96;
+  const raw = Buffer.alloc((size * 4 + 1) * size);
+  for (let y = 0; y < size; y++) {
+    raw[y * (size * 4 + 1)] = 0; // filter: none
+    for (let x = 0; x < size; x++) {
+      const inMain = (x - 48) ** 2 + (y - 44) ** 2 <= 29 ** 2;
+      const inAccent = (x - 60) ** 2 + (y - 34) ** 2 <= 9 ** 2;
+      const px = inAccent ? accent : inMain ? colour : [31, 31, 31];
+      raw.set([...px, 255], y * (size * 4 + 1) + 1 + x * 4);
+    }
+  }
+  const chunk = (type, data) => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(data.length, 0);
+    head.write(type, 4, 'ascii');
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(zlib.crc32(Buffer.concat([head.subarray(4), data])) >>> 0, 0);
+    return Buffer.concat([head, data, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(size, 0);
+  ihdr.writeUInt32BE(size, 4);
+  ihdr.set([8, 6, 0, 0, 0], 8); // 8-bit RGBA
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', zlib.deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0))
+  ]);
 }
 
 const logo = () => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="40" viewBox="0 0 160 40">
@@ -446,6 +497,7 @@ const logo = () => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="
 </svg>`;
 
 module.exports = {
+  artworkPng,
   CREATURES,
   speciesList,
   pokemon,

@@ -25,6 +25,8 @@ export interface VisualEntry {
   /** Decimetres and hectograms, as PokeAPI gives them. */
   height: number;
   weight: number;
+  /** PokeAPI type names in slot order ("electric"); matched, never shown in the description. Absent in older indexes. */
+  types?: string[];
 }
 
 export interface VisualIndex {
@@ -34,7 +36,7 @@ export interface VisualIndex {
   entries: VisualEntry[];
 }
 
-export type FeatureKind = 'colour' | 'shape' | 'size' | 'habitat' | 'kind' | 'description' | 'name';
+export type FeatureKind = 'colour' | 'shape' | 'size' | 'habitat' | 'kind' | 'type' | 'description' | 'name';
 
 export interface Match {
   /** The word in the question. */
@@ -172,6 +174,22 @@ const SYNONYMS: Record<string, string> = {
   medium: 'medium-sized'
 };
 
+/**
+ * Words that also count as these, the asked word kept too; the best match wins.
+ * Electric words mirror the server's type words: without them "lightning"
+ * only prefix-matches "light" and finds the Light Puff.
+ */
+const ELECTRIC = ['electric', 'spark', 'static'];
+const ALSO: Record<string, string[]> = {
+  lightning: ELECTRIC,
+  electric: ELECTRIC,
+  electricity: ELECTRIC,
+  thunder: ELECTRIC,
+  rock: ['stone'],
+  stone: ['rock'],
+  pebble: ['stone']
+};
+
 const STOP = new Set(
   'a an the and or with of in on at to that it its is are was has have who which what for from by like looks look find show me some any one creature creatures pokemon pokémon thing animal'.split(
     ' '
@@ -222,6 +240,7 @@ const WEIGHT: Record<FeatureKind, number> = {
   size: 1.5,
   habitat: 1.5,
   kind: 2,
+  type: 2,
   name: 3,
   description: 1
 };
@@ -238,6 +257,7 @@ const featuresOf = (e: VisualEntry): Feature[] => [
   { word: sizeClass(e.height), kind: 'size' },
   ...(e.habitat ? [{ word: e.habitat, kind: 'habitat' as const }] : []),
   ...visualTerms(e.genus).map((word) => ({ word, kind: 'kind' as const })),
+  ...(e.types ?? []).map((word) => ({ word, kind: 'type' as const })),
   ...visualTerms(e.name).map((word) => ({ word, kind: 'name' as const })),
   ...visualTerms(e.text).map((word) => ({ word, kind: 'description' as const }))
 ];
@@ -264,13 +284,17 @@ export const createVisualSearch = (entries: VisualEntry[]) => {
         const normal = SYNONYMS[term] ?? term;
         let best = 0;
         let bestFeature: Feature | undefined;
-        for (const f of features) {
-          const s = similarity(normal, f.word) * WEIGHT[f.kind] * idf(f.word);
-          if (s > best) {
-            best = s;
-            bestFeature = f;
+        for (const word of [normal, ...(ALSO[normal] ?? [])])
+          for (const f of features) {
+            // Only the asked word gets prefix and typo matching; an added word
+            // must match exactly ("volt" is not the start of "voltorb").
+            const near = word === normal ? similarity(word, f.word) : word === f.word ? 1 : 0;
+            const s = near * WEIGHT[f.kind] * idf(f.word);
+            if (s > best) {
+              best = s;
+              bestFeature = f;
+            }
           }
-        }
         if (bestFeature) {
           score += best;
           matched.push({ term, feature: bestFeature.word, kind: bestFeature.kind });

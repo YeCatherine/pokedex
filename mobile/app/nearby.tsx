@@ -84,7 +84,7 @@ export default function Nearby() {
     }
   };
 
-  const useMyLocation = async () => {
+  const locateMe = async () => {
     const { status: granted } =
       await Location.requestForegroundPermissionsAsync();
     if (granted !== "granted") {
@@ -137,7 +137,7 @@ export default function Nearby() {
         Creatures drop around you every 15 minutes. Your location is used for
         this request only and is not stored.
       </FormaText>
-      <Button onPress={() => void useMyLocation()} disabled={busy}>
+      <Button onPress={() => void locateMe()} disabled={busy}>
         Use my location
       </Button>
       <Card>

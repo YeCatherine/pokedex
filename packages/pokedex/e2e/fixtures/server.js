@@ -3,7 +3,9 @@
  * Offline fixture server for tests and demos.
  *
  *   /api/v2/...          PokeAPI-shaped JSON built from ./creatures.js
- *   /sprites/pokemon/... generated SVG artwork (served for the .png paths the app requests)
+ *   /sprites/pokemon/... generated artwork for the .png paths the app requests:
+ *                        SVG for browsers, a real PNG for clients whose Accept
+ *                        header leaves SVG out (React Native)
  *   /fixtures/logo.svg   header logo
  *   /fixtures/visual-index.json  "describe it" index of the fixture catalogue
  *   /pokedex/...         the production build in BUILD_DIR, with SPA fallback
@@ -157,6 +159,9 @@ const server = http.createServer((req, res) => {
   }
   const sprite = pathname.match(/^\/sprites\/pokemon\/(?:other\/official-artwork\/)?(\d+)\.png$/);
   if (sprite) {
+    if (!String(req.headers.accept || '').includes('image/svg+xml')) {
+      return send(res, 200, 'image/png', data.artworkPng(sprite[1]));
+    }
     return send(res, 200, 'image/svg+xml', data.artwork(sprite[1]));
   }
   if (pathname === '/fixtures/logo.svg') {
