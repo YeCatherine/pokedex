@@ -133,3 +133,5 @@ dist
 .tern-port
 # Lighthouse CI output (yarn perf)
 .lighthouseci/
+# yarn stack logs
+.stack/

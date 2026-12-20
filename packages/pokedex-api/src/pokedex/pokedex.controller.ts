@@ -3,6 +3,7 @@ import type { Response } from 'express';
 import { SkipThrottle } from '@nestjs/throttler';
 import { PokeApiClient, UpstreamRead } from '../upstream/pokeapi.client';
 import type { Resource } from '../upstream/validators';
+import { ReadinessService } from '../health/readiness';
 
 const KEY = /^[a-z0-9-]{1,64}$/;
 
@@ -87,8 +88,18 @@ export class PokedexController {
 @Controller('health')
 @SkipThrottle()
 export class HealthController {
+  constructor(private readonly readiness: ReadinessService) {}
+
+  /** Liveness: the process answers. */
   @Get()
   health() {
     return { status: 'ok' };
+  }
+
+  /** Readiness of the services behind the gateway (search, drops), never cached. */
+  @Get('ready')
+  @Header('Cache-Control', 'no-store')
+  ready() {
+    return this.readiness.check();
   }
 }

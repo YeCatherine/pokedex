@@ -116,3 +116,17 @@ On Node 24 these constraints no longer apply. Moving to a newer NestJS is a sepa
 - The contract tests inject requests in-process with `light-my-request` and open no sockets. An earlier version
   used supertest's ephemeral ports, and on a busy machine another process answered some of those requests, which
   made the tests flaky.
+
+## Health
+
+- `GET /health`: liveness; the process answers.
+- `GET /health/ready`: readiness of the services behind the gateway. Each
+  configured service (`SEARCH_SERVICE_URL`, `DROPS_SERVICE_URL`) is probed
+  at its own `/health` with a 1 s limit. `status` is `ok` when every
+  configured service answers 200 and `degraded` otherwise; the response
+  stays 200 because the catalogue keeps working without them. A service
+  that is not configured is reported with `configured: false`. Never cached.
+
+```json
+{"status":"ok","dependencies":{"search":{"configured":true,"ok":true,"latencyMs":1},"drops":{"configured":true,"ok":true,"latencyMs":0}}}
+```

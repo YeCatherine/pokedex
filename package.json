@@ -29,7 +29,9 @@
     "clean": "lerna clean",
     "clean:update": "lerna clean && lerna bootstrap",
     "docs": "lerna run docs",
-    "check:scripts": "node scripts/check-scripts.js"
+    "check:scripts": "node scripts/check-scripts.js",
+    "stack": "node scripts/stack.mjs",
+    "stack:check": "node scripts/stack.mjs --check"
   },
   "workspaces": {
     "packages": [

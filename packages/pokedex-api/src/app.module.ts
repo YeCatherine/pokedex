@@ -11,6 +11,7 @@ import { GraphQLService } from './graphql/graphql.service';
 import { AxiosUpstreamHttp, UPSTREAM_HTTP, UpstreamHttp } from './upstream/upstream-http';
 import { FetchLike, SEARCH_FETCH, SearchClient } from './search/search.client';
 import { DropsClient } from './drops/drops.client';
+import { ReadinessService } from './health/readiness';
 
 @Module({})
 export class AppModule {
@@ -34,6 +35,7 @@ export class AppModule {
         PokeApiClient,
         SearchClient,
         DropsClient,
+        ReadinessService,
         GraphQLService,
         { provide: APP_GUARD, useClass: ThrottlerGuard },
         { provide: APP_FILTER, useClass: ApiErrorFilter }

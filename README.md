@@ -20,13 +20,13 @@ usable on a bad network, keep what they collected through every release
 flowchart LR
   subgraph Clients
     W["Web app / PWA<br/>packages/pokedex<br/>Explore, Ask, Describe, Nearby"]
-    M["React Native app<br/>mobile/"]
+    M["React Native app (Expo)<br/>mobile/<br/>Ask, Nearby, Compare, Collection"]
     D["Desktop app (Tauri)<br/>desktop/"]
     C["Compare remote<br/>module federation"]
     TB["In-browser model<br/>Transformers.js (opt-in, offline)"]
   end
-  Core["@pokedex/core<br/>rules, typed GraphQL client"]
-  API["pokedex-api (NestJS)<br/>REST + GraphQL<br/>cache, read budgets, traceparent"]
+  Core["@pokedex/core<br/>rules, Ask filter edits,<br/>typed GraphQL client"]
+  API["pokedex-api (NestJS)<br/>REST + GraphQL gateway<br/>cache, read budgets, traceparent<br/>/health/ready probes search + drops"]
   PA[("PokeAPI")]
   subgraph Search["services/search (Python, FastAPI)"]
     PY["parser, filters, BM25 + vectors, RRF<br/>visual index, grounded answers"]
@@ -36,7 +36,7 @@ flowchart LR
   RS["search-rs (Rust, axum)<br/>same answers, parity-tested"]
   DR["drops-rs (Rust, axum)<br/>H3 cells, deterministic spawns,<br/>server-side catch rules"]
   DB[("SQLite<br/>catches only")]
-  OT[["OpenTelemetry trace<br/>web, API, search"]]
+  OT[["OpenTelemetry trace<br/>web, API, search, drops"]]
   W --> Core
   M --> Core
   W -. optional .-> C
@@ -52,7 +52,10 @@ flowchart LR
   D -->|"in-process, offline"| RS
   API -.-> OT
   PY -.-> OT
+  DR -.-> OT
 ```
+
+`yarn stack` starts the fixture catalogue, search, drops and the gateway in this order (see [Every service with one command](#every-service-with-one-command)).
 
 - **Offline:** a service worker answers data network-first and artwork
   cache-first; captured species live in their own cache that browsing cannot
@@ -219,6 +222,31 @@ yarn workspace @monorepo/pokemon-app preview   # serve that build under /pokedex
 yarn workspace @monorepo/pokemon-app test:unit       # Vitest + coverage
 ```
 
+### Every service with one command
+
+```bash
+yarn workspace @monorepo/pokedex-api build   # once
+yarn stack                 # offline fixtures, search, drops, API; Ctrl-C stops them
+yarn stack --live          # catalogue from PokeAPI instead of the fixtures
+yarn stack --llm ollama:qwen3:1.7b   # answers written by a local model (Ollama running)
+yarn stack:check           # probe a running stack; exit 1 if a service is not ready
+```
+
+Each service starts only after the one before it answers its health check;
+logs go to `.stack/logs/<service>.log`. A service already running on its port
+is reused, not started twice.
+
+| Service | Language | Port | Health | Role |
+|---|---|---|---|---|
+| fixtures | Node | 5203 | `/api/v2/pokemon-species?limit=1` | PokeAPI-shaped catalogue of 30 invented creatures; offline web build |
+| search | Python (FastAPI) | 5310 | `/health` | question → filter, hybrid retrieval, grounded answers |
+| drops | Rust (axum) | 5222 | `/health` | spawns per map cell, server-side catch rules |
+| api | TypeScript (NestJS) | 5204 | `/health/ready` | REST + GraphQL gateway; cache, budgets, `traceparent` to every service |
+
+Ports can be changed with `STACK_<NAME>_PORT`. `/health/ready` on the API
+reports each service behind it (see the
+[API README](packages/pokedex-api/README.md#health)).
+
 ### Pokédex API adapter
 
 `packages/pokedex-api` is a NestJS 10 adapter in front of PokeAPI. It adds timeouts, caching, response validation and rate limiting. See its [README](packages/pokedex-api/README.md).
@@ -307,8 +335,21 @@ The flow taps "Show drops here" with the keyboard still up, as a person
 would. That first failed on iOS: the tap only closed the keyboard. The
 screen now keeps taps while the keyboard is open and closes the keyboard
 when it loads drops, so the list is not hidden under it. After that fix:
-iOS simulator 3/3. Android emulator 3/3 with the tap fix alone; the run of
-the final version on Android was not done (the emulator stopped booting).
+iOS simulator 3/3, Android emulator 3/3 (each run on a freshly started,
+pinned drops service: `DROPS_FIXED_NOW=1800000000 DROPS_SEED=e2e yarn stack`).
+
+Ask (a question, the grounded answer and its sources, removing a part of
+how it was understood, narrowing by a type, a catch from the results):
+
+```bash
+yarn stack                                     # terminal 1
+cd mobile && EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://127.0.0.1:5204/graphql npx expo start --port 8092
+xcrun simctl terminate booted host.exp.Exponent   # Android: adb shell am force-stop host.exp.exponent
+maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/7-ask.yaml
+```
+
+Results (simulator/emulator only): iOS simulator 3/3, Android emulator 3/3.
+With "Remove" made a no-op the flow fails at "12 matches".
 
 "Upgrade" is a new JavaScript bundle (1.0.0 → 1.0.1, shown as "Version …"
 under the collection) opening over the data 1.0.0 kept, in Expo Go; installing
