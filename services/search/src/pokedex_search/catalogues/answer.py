@@ -116,7 +116,9 @@ class CatalogueAnswerer(GroundedAnswering):
         cited = list(dict.fromkeys(cited))
         lines = {i.name: facts(i, self.index.mapping) for i in top}
         numbers = set(_NUMBER.findall(result.query))
-        ok = grounded_in_facts(text, cited, lines, self.mentioned(text), set(result.parsed.names), numbers)
+        ok = grounded_in_facts(
+            text, cited, lines, self.mentioned(text), set(result.parsed.names), numbers, creature_stats=False
+        )
         return cited, ok
 
     def _hits(self, top: list[Item]) -> list[DescribeHit]:

@@ -7,9 +7,9 @@ stats, abilities, evolution, moves) taken from the catalogue. Two writers:
   no model, used by evals and as the fallback.
 * `model`: a local model (SEARCH_ANSWER_LLM, e.g. `ollama:qwen3:1.7b`) given
   the same facts, constrained to JSON whose citations are an enum of the hit
-  names. Its answer is checked before anyone sees it: citations must be hits,
+  names. Its final answer is checked: citations must be hits,
   any catalogue name in the text must be cited (or named in the question), and
-  every number in the text must appear in the cited facts. A failed check
+  explicit stat values must match the creature they describe. A failed check
   falls back to the facts answer and says why in `answer_status`.
 """
 
@@ -133,6 +133,40 @@ _WORD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 _NUMBER = re.compile(r"\d+")
 
 
+# Match both "speed of 95" and "95 speed". Keep special stats distinct from
+# attack and defense. The agent also writes ordered comparisons like "hp 80/65".
+_STAT = r"hp|(?:special[- ])?(?:attack|defense)|speed|height|weight"
+_FACT_VALUE = re.compile(rf"(?<![-\w])({_STAT}) (\d+)\b")
+_CLAIM = re.compile(
+    rf"\b(?:(?P<label>{_STAT}|fastest)\s*(?:(?:is|of|:|=)\s*)?\(?(?P<values>\d+(?:/\d+)*)"
+    rf"|(?P<value>\d+)\s+(?P<suffix>{_STAT}))\b",
+)
+
+
+def _stats_match(text: str, cited: list[str], facts_by_name: dict[str, str], names: set[str]) -> bool:
+    """Check explicit stat claims against the subject, never the pooled citation numbers."""
+    evidence = {n.lower(): set(_FACT_VALUE.findall(facts_by_name[n].lower())) for n in cited}
+    text = text.lower()
+    subjects: list[str] = []
+    end = 0
+    for claim in _CLAIM.finditer(text):
+        subjects.extend(word for word in _WORD.findall(text[end : claim.start()]) if word in names)
+        end = claim.end()
+        stat = (claim["label"] or claim["suffix"]).replace(" ", "-")
+        if stat == "fastest":
+            stat = "speed"
+        values = (claim["values"] or claim["value"]).split("/")
+        # Comparisons follow mention order. A single claim refers to the last
+        # named subject, or the sole citation when the subject is implicit.
+        owners = list(dict.fromkeys(subjects)) if len(values) > 1 else subjects[-1:] or list(evidence)
+        if len(owners) != len(values):
+            return False
+        for owner, value in zip(owners, values, strict=True):
+            if (stat, value) not in evidence.get(owner, set()):
+                return False
+    return True
+
+
 def question_terms(p: ParsedQuery) -> tuple[set[str], set[str]]:
     """Creature names and numbers the question itself gave; an answer may repeat them."""
     names = set(p.names) | {n for n in (p.evolves_from, p.evolves_into) if n}
@@ -146,12 +180,15 @@ def grounded_in_facts(
     mentioned: set[str],
     question_names: set[str],
     question_numbers: set[str] = frozenset(),
+    *,
+    creature_stats: bool = True,
 ) -> bool:
     """The grounding check for any catalogue, given each hit's line of facts.
 
     Citations must be hits (keys of facts_by_name), every catalogue name the
     text mentions must be cited or asked about, and every number in the text
-    must be in the cited facts or in the question.
+    must be in the cited facts or in the question. Explicit creature stats
+    must also match the cited subject and field.
     """
     if not cited or any(n not in facts_by_name for n in cited):
         return False
@@ -160,7 +197,10 @@ def grounded_in_facts(
     allowed = set(question_numbers)
     for n in cited:
         allowed |= set(_NUMBER.findall(facts_by_name[n]))
-    return set(_NUMBER.findall(text)) <= allowed
+    if not set(_NUMBER.findall(text)) <= allowed:
+        return False
+    names = {name.lower() for name in mentioned | set(cited)}
+    return not creature_stats or _stats_match(text, cited, facts_by_name, names)
 
 
 def grounded(

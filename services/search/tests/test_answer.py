@@ -73,6 +73,38 @@ def test_grounding_rejects_foreign_names_bad_citations_and_invented_numbers(cata
     assert not answers.grounded(ok, [], context, names, set())
 
 
+@pytest.mark.parametrize(
+    ("claim", "valid"),
+    [
+        ("Reefray has 80 HP and 95 speed.", True),
+        ("Reefray has 95 HP and 80 speed.", False),
+        ("Reefray's HP is 95 and speed is 80.", False),
+        ("Reefray has special attack: 61, special-defense (78).", True),
+        ("Reefray has special attack 97.", False),
+        ("Reefray has height 700 and weight 12.", False),
+        ("Reefray has speed 75.", False),  # filter threshold, not its speed
+        ("Reefray has speed 95 and ripplet has speed 94.", True),
+        ("Reefray has speed 94 and ripplet has speed 95.", False),
+        ("Reefray is the fastest (80).", False),
+        ("Reefray and ripplet side by side: speed 95/94.", True),
+        ("Reefray and ripplet side by side: speed 94/95.", False),
+        ("Speed 95.", False),  # ambiguous subject
+    ],
+)
+def test_stat_claims_belong_to_the_named_creature(catalogue, claim, valid):
+    names = {"reefray", "ripplet"}
+    context = [c for c in catalogue if c.name in names]
+    assert answers.grounded(claim, sorted(names), context, names, set(), {"75"}) is valid
+
+
+def test_swapped_stats_trigger_facts_fallback(searcher, catalogue):
+    result = searcher.search("reefray", 10)
+    m = model({"answer": "Reefray has 95 HP and 80 speed.", "cited": ["reefray"]})
+    text, status = answers.SearchAnswerer(catalogue, model=m).answer("reefray", result)
+    assert status == "ungrounded"
+    assert text.source == "facts" and text.cited == ["reefray"]
+
+
 def test_a_grounded_model_answer_is_used(searcher, catalogue):
     result = searcher.search("fast water creatures", 10)
     top = {c.name: c for c in catalogue}[result.hits[0].name]

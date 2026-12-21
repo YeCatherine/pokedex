@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from pokedex_search import answer as answers
@@ -102,16 +103,19 @@ def test_hits_come_first_then_the_draft_then_the_checked_answer(searcher, catalo
     assert span.attributes["gen_ai.usage.output_tokens"] == 31
 
 
-def test_an_ungrounded_draft_is_replaced_by_the_facts(searcher, catalogue):
+@pytest.mark.parametrize("draft", ["speed 999", "94 HP and 79 speed"])
+def test_an_ungrounded_draft_is_replaced_by_the_facts(searcher, catalogue, draft):
     result = searcher.search("fast water creatures", 10)
     top = result.hits[0].name
-    m = streaming_model(Upstream({"answer": f"{top} has speed 999.", "cited": [top]}))
+    assert top == "ripplet"  # 79 HP, speed 94
+    m = streaming_model(Upstream({"answer": f"{top} has {draft}.", "cited": [top]}))
     client = TestClient(create_app(searcher=searcher, answerer=answers.SearchAnswerer(catalogue, model=m)))
     with client.stream("POST", "/search/stream", json={"q": "fast water creatures"}) as res:
         got = events(res)
     assert any(k == "delta" for k, _ in got)
     final = got[-1][1]
     assert final["answer_status"] == "ungrounded"
+    assert draft not in final["answer"]["text"]
     assert final["answer"]["source"] == "facts" and "999" not in final["answer"]["text"]
 
 

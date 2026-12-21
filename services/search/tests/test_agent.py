@@ -263,14 +263,17 @@ def test_the_model_planner_calls_tools_and_its_grounded_answer_is_used(catalogue
     assert planner.seen[2]["messages"][-1]["role"] == "tool"
 
 
-def test_an_ungrounded_model_answer_falls_back_to_the_facts(catalogue, searcher, guard):
+@pytest.mark.parametrize(
+    "claim", ["Reefray has speed 120 and beats everything.", "Reefray has speed 94 and ripplet has speed 95."]
+)
+def test_an_ungrounded_model_answer_falls_back_to_the_facts(catalogue, searcher, guard, claim):
     planner = fake_model(
         [
             {
                 "content": "",
                 "tool_calls": [tool_call("search", {"types": ["water"], "sort_by": "speed", "limit": 2})],
             },
-            {"content": "Reefray has speed 120 and beats everything."},
+            {"content": claim},
         ]
     )
     evs = run(Agent(catalogue, searcher, guard=guard, model=planner), "compare the two fastest water types")

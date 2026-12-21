@@ -88,9 +88,12 @@ Answers are retrieval-augmented over the hits (`answer.py`):
    (95), then ripplet (94)…"). Always available, deterministic, no model.
 2. With `SEARCH_ANSWER_LLM=ollama:qwen3:1.7b` (or `llamacpp:…`) a local model
    writes the answer from the same facts through the Model Gateway.
-3. Every model answer goes through `grounded()` before it is returned; one that
-   fails falls back to the facts answer. The span `search.answer` records the
-   provider, model, tokens, latency and status.
+3. The final answer passes through `grounded()`. It checks citations, catalogue
+   names and numbers. For explicit claims such as "80 HP" or "speed 95" it
+   checks the value against that creature's stat. This rule covers common
+   English phrasing and does not verify every natural-language assertion.
+   Streamed drafts are provisional. A failed check replaces the draft with facts.
+   The span `search.answer` records the provider, model, tokens, latency and status.
 
 Results over the 142 eval questions: [evals/results/search-rag.md](evals/results/search-rag.md)
 (local model: 133/142 grounded, p50 675.7 ms).
