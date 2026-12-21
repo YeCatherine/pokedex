@@ -2,7 +2,8 @@
 /**
  * Verifies that every command the monorepo documents resolves to a real script.
  *
- * Resolve pnpm workspace filters, root scripts and README examples.
+ * Resolve pnpm workspace filters, root scripts and the shell examples in the
+ * README and in every Markdown file under docs/.
  * Exits 1 and lists the broken references when anything does not resolve.
  */
 const fs = require('fs');
@@ -62,14 +63,32 @@ function check(command, origin) {
 
 for (const [name, cmd] of Object.entries(rootPkg.scripts)) check(cmd, `package.json#${name}`);
 
-const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+/** README.md, then every Markdown file under docs/ (when there is a docs/ folder). */
+function documents() {
+  const files = ['README.md'];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const rel = path.posix.join(dir, entry.name);
+      if (entry.isDirectory()) walk(rel);
+      else if (entry.name.endsWith('.md')) files.push(rel);
+    }
+  };
+  if (fs.existsSync(path.join(root, 'docs'))) walk('docs');
+  return files;
+}
+
 let documented = 0;
-for (const block of readme.matchAll(/```(?:bash|sh)\n([\s\S]*?)```/g)) {
-  for (const line of block[1].split('\n')) {
-    const cmd = line.replace(/#.*$/, '').trim();
-    if (/^(CI=\S+\s+|CYPRESS_INSTALL_BINARY=\S+\s+)*pnpm\b/.test(cmd)) {
-      documented += 1;
-      check(cmd.replace(/^(\S+=\S+\s+)+/, ''), `README: ${cmd}`);
+const files = documents();
+for (const file of files) {
+  const text = fs.readFileSync(path.join(root, file), 'utf8');
+  for (const block of text.matchAll(/```(?:bash|sh)\n([\s\S]*?)```/g)) {
+    for (const line of block[1].split('\n')) {
+      const cmd = line.replace(/#.*$/, '').trim();
+      // commands may start with environment settings (NAME=value pnpm ...)
+      if (/^([A-Za-z_][A-Za-z0-9_]*=\S+\s+)*pnpm\b/.test(cmd)) {
+        documented += 1;
+        check(cmd.replace(/^(\S+=\S+\s+)+/, ''), `${file}: ${cmd}`);
+      }
     }
   }
 }
@@ -80,5 +99,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `check-scripts: ${Object.keys(rootPkg.scripts).length} root scripts and ${documented} README commands resolve`
+  `check-scripts: ${Object.keys(rootPkg.scripts).length} root scripts and ${documented} commands in ${files.length} documents resolve`
 );

@@ -7,7 +7,7 @@ PokeAPI catalogue still needs the internet, as on the web.
 
 | | Web | Desktop |
 |---|---|---|
-| UI | `packages/pokedex` | the same build, served from the app (`PUBLIC_BASE=/`, `REACT_APP_DESKTOP=1`) |
+| UI | `packages/pokedex` | the same build, served from the app (`PUBLIC_BASE=/`, `VITE_DESKTOP=1`) |
 | Ask | GraphQL → pokedex-api → search service | Tauri command `search` → same Rust engine, in-process |
 | Offline | service worker | files inside the binary; no service worker |
 

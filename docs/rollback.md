@@ -27,10 +27,10 @@ the next visit then loads from the network. Saved captures stay in localStorage.
 ## Compare remote
 
 If the federated Compare remote is bad, deploy the previous remote build to its
-origin, or build the host without `REACT_APP_COMPARE_REMOTE_URL`, which ships
+origin, or build the host without `VITE_COMPARE_REMOTE_URL`, which ships
 the local Compare chunk instead. A broken remote only affects the Compare page.
 
 ## API adapter
 
 `pokedex-api` is stateless: roll back by redeploying the previous build. The
-app falls back to REST when built without `REACT_APP_GRAPHQL_URL`.
+app falls back to REST when built without `VITE_GRAPHQL_URL`.

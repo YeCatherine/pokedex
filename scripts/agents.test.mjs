@@ -117,4 +117,16 @@ test('command checker catches broken scripts after non-shell examples', async t 
   assert.match(check('pnpm --filter missing run build').stderr, /unknown workspace/);
   assert.match(check('pnpm --filter app run missing').stderr, /has no script/);
   assert.match(check('pnpm run missing').stderr, /root has no script/);
+  assert.match(check('PORT=5201 pnpm run missing').stderr, /root has no script/);
+  // Commands in docs/ (any depth) are checked too, and named by their file.
+  check('pnpm run build');
+  mkdirSync(join(root, 'docs/guides'), { recursive: true });
+  const docs = command => {
+    writeFileSync(join(root, 'docs/guides/run.md'), ['# Run', '', '```bash', command, '```'].join('\n'));
+    return spawnSync(process.execPath, ['scripts/check-scripts.js'], { cwd: root, encoding: 'utf8' });
+  };
+  assert.equal(docs('pnpm --filter app run build').status, 0);
+  const broken = docs('pnpm --filter app run missing');
+  assert.equal(broken.status, 1);
+  assert.match(broken.stderr, /docs\/guides\/run\.md: pnpm --filter app run missing: app has no script "missing"/);
 });

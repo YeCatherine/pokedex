@@ -7,7 +7,6 @@ ARG NODE_IMAGE=node:24.14.1-alpine3.22
 
 FROM ${NODE_IMAGE} AS build
 ENV CI=true \
-    CYPRESS_INSTALL_BINARY=0 \
     npm_config_store_dir=/pnpm/store
 RUN corepack enable pnpm
 WORKDIR /repo

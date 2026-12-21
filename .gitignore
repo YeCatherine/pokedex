@@ -140,3 +140,6 @@ dist
 .tasks/
 .pnpm-store/
 .nx/
+
+# local bundle measurements
+packages/pokedex/build-measure/

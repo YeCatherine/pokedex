@@ -1,8 +1,8 @@
 # @monorepo/pokedex-api
 
-A NestJS 10 adapter that sits in front of the PokeAPI REST data source. It exposes the same
+A NestJS 12 adapter that sits in front of the PokeAPI REST data source. It exposes the same
 `/api/v2/...` routes and response shapes that the Pokédex app already consumes. The app can point
-`REACT_APP_POKEAPI_BASE_URL` at this adapter without any code changes.
+`VITE_POKEAPI_BASE_URL` at this adapter without any code changes.
 
 | Route | Upstream |
 |---|---|
@@ -202,18 +202,14 @@ PORT=5209 POKEAPI_UPSTREAM_URL=http://127.0.0.1:5208/api/v2/ pnpm --filter @mono
 ## Runtime choice
 
 The package runs on the workspace's **Node 24** (`.nvmrc`), with one `pnpm install --frozen-lockfile` for every package.
-It was written while the workspace was still on Node 16, which is why the versions are what they are:
 
-- **NestJS 10** was the newest major that supported Node 16 (NestJS 11 needs Node 20).
-- `@nestjs/*` is pinned to **10.4.16**. Releases 10.4.17 and later add `file-type@20`, which requires Node 18, and Yarn 1
-  refused to install it.
-- The HTTP platform is **Express**. `@nestjs/platform-fastify` 10.4.x pulls in `cookie@1`, which also required Node 18.
-
-On Node 24 these constraints no longer apply. Moving to a newer NestJS is a separate, explicit upgrade.
-
-- The contract tests inject requests in-process with `light-my-request` and open no sockets. An earlier version
-  used supertest's ephemeral ports, and on a busy machine another process answered some of those requests, which
-  made the tests flaky.
+- **NestJS 12** (`@nestjs/*` 12.7.3) on **Express 5** (`@nestjs/platform-express`). It was first written on NestJS 10,
+  the newest major that still ran on Node 16; the move to 12 came once the workspace was on Node 24.
+- NestJS 12 ships as ES modules only. The package stays CommonJS and loads Nest through Node 24's `require(esm)`, so
+  Jest 30 runs with `NODE_OPTIONS=--experimental-vm-modules` (the `test` script sets it).
+- Express 5's JSON parser no longer skips a body that was already read, so `src/create-app.ts` registers the JSON parser
+  itself and skips the catalogue upload route, which reads its own body (`src/catalogues/upload-body.ts`).
+- Tests run with a coverage gate (`jest.config.js`): statements 98, branches 85, functions 97, lines 98.
 
 ## Health
 

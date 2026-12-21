@@ -43,7 +43,7 @@ merges the gateway's counters with the search service's metrics.
 ## Consequences
 
 New backends are added behind the gateway, never called by clients. Builds
-without `REACT_APP_GRAPHQL_URL` use REST to PokeAPI directly and lose the
+without `VITE_GRAPHQL_URL` use REST to PokeAPI directly and lose the
 AI features.
 
 ## Implemented in

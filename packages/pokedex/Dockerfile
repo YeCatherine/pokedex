@@ -12,7 +12,6 @@ ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.29-alpine
 
 FROM ${NODE_IMAGE} AS build
 ENV CI=true \
-    CYPRESS_INSTALL_BINARY=0 \
     npm_config_store_dir=/pnpm/store
 RUN corepack enable pnpm
 WORKDIR /repo

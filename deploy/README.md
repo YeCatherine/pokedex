@@ -76,7 +76,7 @@ Dockerfile, so the root needs none).
   token: injecting it there would open the summary to every visitor again.
   With it set, the web Ops page shows a 401 and operators read
   `127.0.0.1:${API_PORT}/ops/summary` with the bearer token.
-- **The web build is configured at build time** (`REACT_APP_*` are baked into
+- **The web build is configured at build time** (`VITE_*` are baked into
   the bundle by Vite). Changing a `WEB_*` setting means `up -d --build web`.
 
 ## Checks
@@ -98,11 +98,12 @@ generated CSP, and that nginx proxies every endpoint the web app calls
 (`features/*/api.ts`, `askStreamUrl`, `agentStreamUrl`): each one lands on a
 `proxy_pass $api` location, streams have buffering off, and the upload
 location accepts the api's own body limit. The CSP is checked against every
-URL setting the web bundle reads (`REACT_APP_*` in `config.ts` and
+URL setting the web bundle reads (`VITE_*` in `config.ts` and
 `nearbyConfig.ts`, at the values the image builds with): the Nearby map tiles
 (`img-src`) and place search (`connect-src`) default to OpenStreetMap, and
-`csp.mjs` takes `REACT_APP_MAP_TILE_URL` / `REACT_APP_GEOCODER_URL` from its
-environment when a build overrides them.
+`csp.mjs` takes `VITE_MAP_TILE_URL` / `VITE_GEOCODER_URL` from its
+environment when a build overrides them (and, for one release, the old
+`REACT_APP_*` names when the `VITE_*` ones are not set).
 
 ### Verified in this change (2026-12-20)
 

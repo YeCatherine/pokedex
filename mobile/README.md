@@ -1,7 +1,7 @@
 # Pokédex native app (Expo)
 
 How to run the app, its unit tests and the Maestro flows:
-[Native app in the root README](../README.md#native-app-mobile-expo).
+[docs/mobile.md](../docs/mobile.md).
 
 ## Map on Android: Google Maps key
 

@@ -6,7 +6,7 @@ feature code runs in either mode without changes.
 
 | | Local (default) | Remote |
 |---|---|---|
-| Build | `pnpm build` (the app) | `pnpm build:remote` (the feature) + the app built with `REACT_APP_COMPARE_REMOTE_URL` |
+| Build | `pnpm build` (the app) | `pnpm build:remote` (the feature) + the app built with `VITE_COMPARE_REMOTE_URL` |
 | Where the code lives | `assets/compare-<hash>.js` and `.css` in the app build | a separately served Module Federation remote (`remoteEntry.js`, `mf-manifest.json`, `assets/`) |
 | Loaded | on first visit to `/compare` | on first visit to `/compare`, from the remote's origin |
 | Federation runtime | none | `@module-federation/runtime` in the host (runtime only, no host build plugin) |
@@ -32,9 +32,9 @@ feature code runs in either mode without changes.
 
 ## Failure behaviour (remote mode)
 
-`src/Services/compareModule.ts` and `src/Hooks/useCompareModule.ts`:
+`src/features/compare/compareModule.ts` and `src/features/compare/useCompareModule.ts`:
 
-- Each attempt has a time limit (`REACT_APP_COMPARE_REMOTE_TIMEOUT_MS`,
+- Each attempt has a time limit (`VITE_COMPARE_REMOTE_TIMEOUT_MS`,
   default 8000 ms).
 - A failed or timed-out attempt is retried once, automatically, after one
   second. After that the page says what happened (not available, too slow,
@@ -51,8 +51,7 @@ feature code runs in either mode without changes.
 ## Run it locally
 
 ```sh
-cd packages/pokedex
-pnpm e2e:remote          # builds the remote and a host pointed at it, runs the Compare specs against the remote plus outage, timeout and retry specs
+pnpm --filter @monorepo/pokemon-app run e2e:remote   # builds the remote and a host pointed at it, runs the Compare specs against the remote plus outage, timeout and retry specs
 ```
 
 `e2e/fixtures/remote-server.js` serves the remote with CORS and

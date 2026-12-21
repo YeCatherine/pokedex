@@ -62,7 +62,6 @@ gateway, search services in Python and Rust, and one Nx monorepo around them.
   Your data (upload a catalogue and ask it), Ops (latency, fallbacks, errors,
   cost; can be built out with `OPS=0`), and Drops nearby on an OpenStreetMap
   map with place search.
-- Strict TypeScript in the web app.
 
 #### Mobile (`mobile/`)
 
@@ -100,8 +99,10 @@ gateway, search services in Python and Rust, and one Nx monorepo around them.
   `scripts/workspace.test.mjs` enforces the boundaries.
 - `pnpm dev`, `pnpm dev:offline` and `pnpm start` run every service with a
   live terminal panel.
-- Toolchain on Node 24 with TypeScript 6.0.3, React 19.3.0 in web and mobile,
-  NestJS 12 with Express 5, and axios 1.22.0.
+- Toolchain on Node 24 (versions under Changed).
+- `@nx/enforce-module-boundaries` in the ESLint configs of the web app, the
+  API, `@pokedex/core` (which gets its own ESLint config) and the Expo app,
+  with the same tag rules as `scripts/workspace.test.mjs`.
 
 #### Deploy and compose
 
@@ -136,6 +137,39 @@ gateway, search services in Python and Rust, and one Nx monorepo around them.
 - Offline Playwright suite with synthetic fixtures, a cross-browser and
   cross-width matrix (including Firefox), visual regression for the main
   screens, and adapter suites that run the app through the API.
+- Coverage gates at the measured level, rounded down, in every test target:
+  web 92/85/88/92, API 98/85/97/98, `@pokedex/core` 97/93/95/97, Expo app
+  15/81/58/15 (statements/branches/functions/lines) and Python lines 85
+  (pytest-cov). CI runs the web unit tests through the gate.
+- `pnpm check:scripts` also checks every `pnpm` command in `docs/`.
+
+### Changed
+
+- TypeScript 6.0.3 in every TypeScript project (typedoc 0.28, ts-jest 29.4);
+  the web app targets ES2020 with `moduleResolution: bundler`.
+- React 19.3.0 in the web app, the same React as the Expo app (`createRoot`,
+  React Testing Library 16, react-leaflet 5).
+- The API on NestJS 12 and Express 5. Nest 12 is ES modules only: the API
+  stays CommonJS and loads it through Node 24's `require(esm)`; Jest 30 runs
+  with `--experimental-vm-modules`.
+- axios 1.22.0 in the web app and the API.
+- Strict type checking in the web app.
+- Web build settings are named `VITE_*` (they were `REACT_APP_*` from Create
+  React App) in the Vite configs, the app, the e2e builds, `scripts/dev.mjs`,
+  `scripts/stack.mjs`, the web Dockerfile, the CSP script, the desktop build
+  and the Pages workflow.
+- Web sources moved from `Components/`, `Services/` and `Hooks/` into
+  `src/features/<feature>/` and `src/shared/` (`layout`, `ui`, `hooks`,
+  `data`), with `git mv` so history follows.
+- README is a short landing page; the reference material moved to
+  `docs/features.md`, `docs/development.md`, `docs/testing.md` and
+  `docs/mobile.md`.
+
+### Deprecated
+
+- `REACT_APP_*` build settings: still read for one release when the
+  `VITE_*` name is not set (the build warns, and `VITE_` wins when both are
+  set); they stop working in the release after.
 
 ### Removed
 
@@ -148,3 +182,10 @@ gateway, search services in Python and Rust, and one Nx monorepo around them.
 - Lerna 5 and Nx 14.7.5 (`lerna.json`), replaced by Nx 24; Yarn and
   `yarn.lock`, replaced by pnpm; unused root eslint 8, axios and concurrently.
 - react-helmet, enzyme and react-testing-library from the web app.
+- The unused Cypress download switch (`CYPRESS_INSTALL_BINARY`) in the
+  Dockerfiles.
+
+### Fixed
+
+- Compare's species picker shows the active row in the same render that
+  names it, instead of one animation frame later.
