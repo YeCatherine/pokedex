@@ -49,7 +49,60 @@ export function MoreIcon({ color, size = 20 }: { color: string; size?: number })
   );
 }
 
+/**
+ * A ball outline that fills when the creature is caught: the catch toggle on
+ * each Discover card. Decorative; the button holding it says Catch / Release.
+ */
+export function BallIcon({
+  color,
+  fill,
+  caught,
+  size = 22,
+}: {
+  color: string;
+  fill: string;
+  caught: boolean;
+  size?: number;
+}) {
+  const band = 2;
+  const dot = size * 0.34;
+  return (
+    <View
+      importantForAccessibility="no"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        borderWidth: 2,
+        borderColor: color,
+        overflow: "hidden",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      {caught && (
+        <View
+          style={[styles.top, { height: size / 2 - band, backgroundColor: fill }]}
+        />
+      )}
+      <View style={[styles.band, { height: band, backgroundColor: color }]} />
+      <View
+        style={{
+          width: dot,
+          height: dot,
+          borderRadius: dot / 2,
+          borderWidth: 2,
+          borderColor: color,
+          backgroundColor: caught ? fill : "transparent",
+        }}
+      />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  top: { position: "absolute", top: 0, left: 0, right: 0 },
+  band: { position: "absolute", left: 0, right: 0 },
   handle: {
     position: "absolute",
     height: 2,

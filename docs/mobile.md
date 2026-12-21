@@ -12,10 +12,34 @@ uses.
   with `@pokedex/core`, merged with the search service's matches), Ask (the
   streamed answer, with Stop), Describe and Agent (plan, steps and the cited
   answer). Deep links `search?mode=&q=` work also while Search is open.
-- **Discover:** a virtualised list of every species with search; each row
-  opens the creature and has its own Catch/Release button.
-- **Details:** types, size, abilities and base stats; add to or remove from
-  the comparison (a fourth is refused with a message, not dropped).
+- **Discover:** a virtualised grid of cards for every species (two columns on
+  a phone, up to five on wide screens) with pull to refresh. Cards follow the
+  web home page hero: the first type's colour as a gradient, the number large
+  and faint behind the artwork, the name in bold italic capitals and the
+  types as outlined pills. A ball toggle in the corner catches or releases
+  (with a pop and a haptic tap); a caught card gets an accent border and
+  "CAUGHT" by its number. Both targets are at least 44 pt and keep their
+  screen-reader names ("Pikachu, number 25", "Catch Pikachu").
+- **One search box:** a name ("pika", in any app language) matches names; a
+  description ("fire dog", "gen 1 water", "electric") is read by the shared
+  explore engine in `@pokedex/core`, and the words it understood show as
+  "Read as" chips. **Filters** opens a sheet with type, generation, colour
+  and caught/not caught, each value with its count. With nothing found, the
+  empty state offers to ask the Pokédex about the same words.
+- **Types on cards** come from the visual index (`assets/visual-index.json`,
+  a copy of the web app's `public/visual-index.json`, checked by a test). To
+  use another index, such as the fixture catalogue's, set
+  `EXPO_PUBLIC_POKEDEX_VISUAL_INDEX_URL` (for example
+  `http://127.0.0.1:8080/fixtures/visual-index.json`).
+- **Images** load through `expo-image` with a memory and disk cache, so
+  scrolling back and reopening the app does not refetch the artwork.
+- **Details:** a hero in the same style (number, name, types, artwork) that
+  fades and lifts in, height, weight and abilities as tiles, and base stats
+  whose bars grow in the type's colour; add to or remove from the comparison
+  (a fourth is refused with a message, not dropped).
+- **Motion:** cards cascade in on first show (first eight only), sink a
+  little while pressed, and the detail page eases in. All of it is skipped
+  when the system asks for reduced motion.
 - **Collection and comparison** are kept on the device (AsyncStorage) and
   survive the app being closed. A caught creature's details are saved too,
   so the collection, its pages and the comparison open with no connection.
@@ -36,7 +60,16 @@ EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://127.0.0.1:5232/graphql \
   npx expo start --port 8092
 ```
 
-Pictures: list rows show each creature's 96 px sprite, the detail page its
+Run it on real Pokémon: point the GraphQL gateway at PokéAPI and leave the
+sprite variable unset, so pictures come from PokeAPI's sprite repository:
+
+```bash
+POKEAPI_UPSTREAM_URL=https://pokeapi.co/api/v2/ PORT=5232 HOST=127.0.0.1 \
+  node packages/pokedex-api/dist/main.js
+EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://127.0.0.1:5232/graphql npx expo start --port 8092
+```
+
+Pictures: Discover cards and the detail page show each creature's
 official artwork, from PokeAPI's sprite repository by default
 (`@pokedex/core` `artworkSources`, shared with the web app). The fixtures
 mirror its paths and answer clients that cannot draw SVG (React Native)

@@ -14,6 +14,7 @@ export * from './drops';
 export * from './explore';
 export * from './graphqlClient';
 export * from './queries';
+export * from './typeHues';
 export * from './url';
 export * from './gql/graphql';
 export * from './visual';

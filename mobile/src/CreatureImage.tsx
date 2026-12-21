@@ -1,7 +1,8 @@
 import { FormaText, useFormaTheme } from "@forma/ui/native";
 import { artworkSources, type ArtworkSize } from "@pokedex/core";
 import { useState } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { Image } from "expo-image";
+import { StyleSheet, View } from "react-native";
 import { SPRITE_BASE_URL, titleCase } from "./api";
 
 type Status = "loading" | "image" | "placeholder";
@@ -17,6 +18,8 @@ type Props = {
    * testID: iOS exposes only accessible views to UI tests).
    */
   decorative?: boolean;
+  /** No tile behind the picture: the caller already draws one (Discover cards). */
+  plain?: boolean;
 };
 
 /**
@@ -35,6 +38,7 @@ function Picture({
   size,
   variant = "large",
   decorative = variant === "small",
+  plain = false,
 }: Props) {
   const { theme } = useFormaTheme();
   const sources = artworkSources(id, SPRITE_BASE_URL, variant);
@@ -47,7 +51,7 @@ function Picture({
     width: size,
     height: size,
     borderRadius: Math.round(size / 6),
-    backgroundColor: theme.color.surfaceRaised,
+    backgroundColor: plain ? "transparent" : theme.color.surfaceRaised,
   };
   const label =
     status === "placeholder"
@@ -81,7 +85,11 @@ function Picture({
         <Image
           source={{ uri: sources[index] }}
           style={{ width: size, height: size }}
-          resizeMode="contain"
+          contentFit="contain"
+          // Memory and disk: artwork seen once shows offline and on fast scrolls.
+          cachePolicy="memory-disk"
+          transition={120}
+          recyclingKey={`${id}-${index}`}
           accessibilityIgnoresInvertColors
           onLoad={() => setStatus("image")}
           onError={() => {
