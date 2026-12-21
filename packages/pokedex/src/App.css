@@ -283,6 +283,32 @@ main:focus {
   text-decoration: none;
 }
 
+/* Compare's empty slots already animate their own press. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, .forma-button, .forma-icon-button):not(
+    :disabled,
+    [aria-disabled='true'],
+    [aria-busy='true'],
+    .compare-slot--empty
+  ) {
+    transition:
+      background-color var(--forma-motion-duration-fast) var(--forma-motion-easing),
+      border-color var(--forma-motion-duration-fast) var(--forma-motion-easing),
+      scale var(--forma-motion-duration-fast) var(--forma-motion-easing-emphasized);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        scale: 1.03;
+      }
+    }
+
+    &:active {
+      scale: 0.95;
+      transition-duration: 60ms;
+    }
+  }
+}
+
 .forma-chip {
   border-color: var(--forma-color-border-strong);
   font-size: var(--forma-font-size-sm);
