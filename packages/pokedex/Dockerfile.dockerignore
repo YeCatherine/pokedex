@@ -39,4 +39,6 @@ packages/pokedex/build-remote
 desktop
 mobile
 services
+# ...except the sample shop CSV the "Your data" page bundles (CataloguePage.tsx).
+!services/search/data/samples
 docs

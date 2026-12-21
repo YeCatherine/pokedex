@@ -19,8 +19,18 @@ evolve into`, `glimerfin`, `a move that strikes from the shadows`.
    for names; superlatives (`fastest`) sort by the stat. Every hit says why
    it matched, and every stage is timed and traced.
 
-The corpus (`data/creatures.json`) is exported from the app's original
-fixture creatures by `scripts/export-corpus.cjs`.
+Two corpora share one shape:
+
+| Corpus | Species | Used by | Built by |
+| --- | --- | --- | --- |
+| `data/creatures.json` (default) | 30 fixture creatures | tests, evals, Rust parity, `pnpm dev:offline` | `scripts/export-corpus.cjs` |
+| `data/pokeapi-corpus.json` | 1025 real species: types, abilities, base stats, the last 6 level-up moves with PokeAPI's short effects, evolutions and evolution items | `pnpm dev` (live) | `uv run python -m pokedex_search.live_corpus` (about 40 s, about 3,000 PokeAPI requests) |
+
+`SEARCH_CORPUS` picks the corpus and `DESCRIBE_INDEX` the visual index;
+`pnpm dev` sets both (and the drops service's `CATALOGUE_PATH`) to the real
+files, so Find, Ask, Agent, Describe and Drops nearby all answer about real
+species. Everyday type words resolve against the catalogue's own types:
+"fire" is the fixtures' `ember` and PokeAPI's `fire`.
 
 ## Run
 

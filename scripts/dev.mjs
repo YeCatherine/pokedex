@@ -45,9 +45,14 @@ export function plan(argv, { ollamaModels = [], env = process.env } = {}) {
     REACT_APP_GRAPHQL_URL: `${api}/graphql`,
     REACT_APP_POKEAPI_BASE_URL: `${api}/api/v2/`,
     REACT_APP_DROPS: "1",
+    // Offline, everything about the catalogue comes from the fixtures server,
+    // like the e2e builds: never the real tables the dev server ships.
     ...(offline
       ? {
           REACT_APP_SPRITE_BASE_URL: `http://127.0.0.1:${PORTS.fixtures}/sprites/pokemon`,
+          REACT_APP_LOGO_URL: `http://127.0.0.1:${PORTS.fixtures}/fixtures/logo.svg`,
+          REACT_APP_VISUAL_INDEX_URL: `http://127.0.0.1:${PORTS.fixtures}/fixtures/visual-index.json`,
+          REACT_APP_SPECIES_NAMES_URL: `http://127.0.0.1:${PORTS.fixtures}/fixtures/species-names.json`,
         }
       : {}),
   };

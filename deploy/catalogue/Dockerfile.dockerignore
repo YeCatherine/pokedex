@@ -3,5 +3,6 @@
 *
 !packages/pokedex/e2e/fixtures
 !packages/pokedex/scripts/visualIndex.cjs
+!packages/pokedex/scripts/speciesNames.cjs
 packages/pokedex/e2e/fixtures/*.ts
 .env

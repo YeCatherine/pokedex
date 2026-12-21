@@ -61,6 +61,32 @@ test("pnpm dev:offline uses the fixtures and their pictures", () => {
     p.webEnv.REACT_APP_SPRITE_BASE_URL,
     "http://127.0.0.1:5203/sprites/pokemon",
   );
+  // The logo, the "describe it" index and the names per language all come
+  // from the fixture catalogue, not the real tables the dev server ships.
+  assert.equal(
+    p.webEnv.REACT_APP_LOGO_URL,
+    "http://127.0.0.1:5203/fixtures/logo.svg",
+  );
+  assert.equal(
+    p.webEnv.REACT_APP_VISUAL_INDEX_URL,
+    "http://127.0.0.1:5203/fixtures/visual-index.json",
+  );
+  assert.equal(
+    p.webEnv.REACT_APP_SPECIES_NAMES_URL,
+    "http://127.0.0.1:5203/fixtures/species-names.json",
+  );
+  const online = plan([]).webEnv;
+  for (const key of [
+    "REACT_APP_LOGO_URL",
+    "REACT_APP_VISUAL_INDEX_URL",
+    "REACT_APP_SPECIES_NAMES_URL",
+  ]) {
+    assert.equal(
+      online[key],
+      undefined,
+      `${key} stays the real default online`,
+    );
+  }
 });
 
 test("pnpm start builds and serves the production web app on its own port", () => {
@@ -98,6 +124,10 @@ test("the panel probes the ports STACK_<NAME>_PORT moves the services to", () =>
     p.webEnv.REACT_APP_SPRITE_BASE_URL,
     "http://127.0.0.1:7400/sprites/pokemon",
   );
+  assert.equal(
+    p.webEnv.REACT_APP_SPECIES_NAMES_URL,
+    "http://127.0.0.1:7400/fixtures/species-names.json",
+  );
   assert.ok(p.web.serve[1].includes("7404"));
   assert.match(p.stackEnv.CORS_ORIGINS, /localhost:7404/);
   assert.equal(plan(["--prod"], { env: MOVED }).webPort, 7405);
@@ -120,6 +150,41 @@ test("pnpm stack starts the services on the same ports the panel probes", () => 
   );
   for (const s of plan(["--offline"], { env: MOVED }).services)
     if (s.name !== "web") assert.equal(stackHealth[s.name], s.health, s.name);
+});
+
+test("pnpm dev (live) points search and drops at the real catalogue; offline keeps the fixtures", () => {
+  const envOf = (extra) =>
+    JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          "const { SERVICES } = await import('./scripts/stack.mjs'); console.log(JSON.stringify(Object.fromEntries(SERVICES.map((s) => [s.name, s.env]))));",
+          // node -e puts the first argument where a script path would be.
+          "--",
+          "stack.mjs",
+          ...extra,
+        ],
+        { cwd: new URL("..", import.meta.url) },
+      ).toString(),
+    );
+  const live = envOf(["--live"]);
+  assert.match(
+    live.search.SEARCH_CORPUS,
+    /services\/search\/data\/pokeapi-corpus\.json$/,
+  );
+  assert.match(
+    live.search.DESCRIBE_INDEX,
+    /packages\/pokedex\/public\/visual-index\.json$/,
+  );
+  assert.equal(live.drops.CATALOGUE_PATH, live.search.SEARCH_CORPUS);
+  for (const file of [live.search.SEARCH_CORPUS, live.search.DESCRIBE_INDEX])
+    assert.ok(existsSync(file), `${file} is committed`);
+  const offline = envOf([]);
+  assert.equal(offline.search.SEARCH_CORPUS, undefined);
+  assert.equal(offline.search.DESCRIBE_INDEX, undefined);
+  assert.equal(offline.drops.CATALOGUE_PATH, undefined);
 });
 
 test("a build step runs without blocking the event loop, so the panel keeps answering keys", async () => {

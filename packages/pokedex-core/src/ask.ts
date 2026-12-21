@@ -6,13 +6,17 @@ export type AskResult = NonNullable<AskQuery['search']>;
 export type AskFilter = AskResult['filter'];
 export type AskAnswer = NonNullable<AskResult['answer']>;
 
-/** Questions that show what the search understands; shared by web and mobile. */
+/**
+ * Questions that show what the search understands; shared by web and mobile.
+ * None names a species, so each works on the fixture catalogue and on the
+ * real one (pnpm dev) alike.
+ */
 export const ASK_EXAMPLES = [
   'fastest water creature',
   'fast water creatures',
-  'what does ripplet evolve into',
-  'a move that strikes from the shadows',
-  'glimerfin'
+  'strong fire creatures',
+  'creatures that evolve with an item',
+  'a move that strikes from the shadows'
 ] as const;
 
 export const STATS = ['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed'] as const;

@@ -8,9 +8,15 @@
  *                        header leaves SVG out (React Native)
  *   /fixtures/logo.svg   header logo
  *   /fixtures/visual-index.json  "describe it" index of the fixture catalogue
- *   /pokedex/species-names.json  creature names per UI language for the fixture
- *                        catalogue (scripts/speciesNames.cjs --fixtures), in
- *                        place of the real table the build ships
+ *   /fixtures/species-names.json creature names per UI language for the fixture
+ *                        catalogue (scripts/speciesNames.cjs --fixtures); the
+ *                        e2e builds and pnpm dev:offline point
+ *                        REACT_APP_SPECIES_NAMES_URL here
+ *   /pokedex/species-names.json  the same table in place of the real one the
+ *                        build ships, for the service worker's precache
+ *
+ * /fixtures/* and the sprites allow any origin (CORS), so a Vite dev server on
+ * another port (pnpm dev:offline) can fetch them.
  *   /pokedex/...         the production build in BUILD_DIR, with SPA fallback
  *
  * With STATIC_HOST=gh-pages there is no SPA fallback; the build is served the
@@ -71,10 +77,13 @@ const MIME = {
   '.txt': 'text/plain'
 };
 
-function send(res, status, type, body) {
-  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' });
+function send(res, status, type, body, headers = {}) {
+  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', ...headers });
   res.end(body);
 }
+
+/** For the fixture assets other origins load (pnpm dev:offline runs the app on its own port). */
+const ANY_ORIGIN = { 'Access-Control-Allow-Origin': '*' };
 
 const json = (res, body) =>
   body ? send(res, 200, 'application/json', JSON.stringify(body)) : send(res, 404, 'text/plain', 'Not Found');
@@ -164,18 +173,21 @@ const server = http.createServer((req, res) => {
   const sprite = pathname.match(/^\/sprites\/pokemon\/(?:other\/official-artwork\/)?(\d+)\.png$/);
   if (sprite) {
     if (!String(req.headers.accept || '').includes('image/svg+xml')) {
-      return send(res, 200, 'image/png', data.artworkPng(sprite[1]));
+      return send(res, 200, 'image/png', data.artworkPng(sprite[1]), ANY_ORIGIN);
     }
-    return send(res, 200, 'image/svg+xml', data.artwork(sprite[1]));
+    return send(res, 200, 'image/svg+xml', data.artwork(sprite[1]), ANY_ORIGIN);
   }
   if (pathname === '/fixtures/logo.svg') {
-    return send(res, 200, 'image/svg+xml', data.logo());
+    return send(res, 200, 'image/svg+xml', data.logo(), ANY_ORIGIN);
   }
   if (pathname === '/fixtures/visual-index.json') {
-    return send(res, 200, MIME['.json'], JSON.stringify(visualIndex()));
+    return send(res, 200, MIME['.json'], JSON.stringify(visualIndex()), ANY_ORIGIN);
   }
-  if (pathname === `${BASE}species-names.json`) {
-    return send(res, 200, MIME['.json'], JSON.stringify(fixtureNames(data)));
+  if (pathname === '/fixtures/species-names.json' || pathname === `${BASE}species-names.json`) {
+    return send(res, 200, MIME['.json'], JSON.stringify(fixtureNames(data)), ANY_ORIGIN);
+  }
+  if (pathname.startsWith('/fixtures/')) {
+    return send(res, 404, 'text/plain', 'Not Found', ANY_ORIGIN);
   }
   if (pathname === '/' || pathname === '/pokedex') {
     res.writeHead(302, { Location: BASE });

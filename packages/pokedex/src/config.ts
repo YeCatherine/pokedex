@@ -18,9 +18,7 @@ export const SPRITE_BASE_URL = withoutTrailingSlash(
 );
 
 /** Header logo. */
-export const LOGO_URL =
-  import.meta.env.REACT_APP_LOGO_URL ||
-  'https://raw.githubusercontent.com/PokeAPI/media/master/logo/pokeapi.svg?sanitize=true';
+export const LOGO_URL = import.meta.env.REACT_APP_LOGO_URL || `${import.meta.env.BASE_URL}logo.svg`;
 
 /**
  * Optional seed for the "See also" suggestion. When set, the suggestion is

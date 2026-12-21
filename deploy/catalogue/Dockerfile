@@ -15,6 +15,7 @@ ENV NODE_ENV=production \
 WORKDIR /app/packages/pokedex
 COPY packages/pokedex/e2e/fixtures ./e2e/fixtures
 COPY packages/pokedex/scripts/visualIndex.cjs ./scripts/visualIndex.cjs
+COPY packages/pokedex/scripts/speciesNames.cjs ./scripts/speciesNames.cjs
 USER node
 EXPOSE 5203
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \

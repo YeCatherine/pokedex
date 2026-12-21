@@ -13,7 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from .corpus import Creature
-from .text import STOP, TYPE_WORDS, edit_distance, words
+from .text import STOP, catalogue_type, edit_distance, words
 
 Stat = Literal["hp", "attack", "defense", "special-attack", "special-defense", "speed", "weight", "height"]
 
@@ -107,12 +107,16 @@ def parse(query: str, catalogue: list[Creature]) -> ParsedQuery:
         out.evolves_with_item = True
         used.update({"with", "using", "by", "a", "an", "item", "stone", "evolve", "evolves", "evolution"})
 
+    types = {t for c in catalogue for t in c.types}
     tokens = words(q)
     for token in tokens:
         if token in used or token in STOP:
             continue
-        if token in TYPE_WORDS and TYPE_WORDS[token] not in out.types:
-            out.types.append(TYPE_WORDS[token])
+        kind = catalogue_type(token, types)
+        if kind is not None and kind not in out.types:
+            out.types.append(kind)
+            used.add(token)
+        elif kind is not None:
             used.add(token)
         elif token in SUPERLATIVES:
             out.sort_by = SUPERLATIVES[token]

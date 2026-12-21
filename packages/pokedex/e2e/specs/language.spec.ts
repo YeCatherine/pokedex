@@ -98,3 +98,31 @@ test('choosing Deutsch with the keyboard translates the page and is remembered',
   await expect(page.getByRole('table', { name: 'Basiswerte von Fernlynx (de)' })).toBeAttached();
   expect(await axeViolations(page)).toEqual([]);
 });
+
+test('in Deutsch the fixture creatures keep their own names, never the real catalogue’s', async ({ page, request }) => {
+  // The fixture server owns the names table of the fixture catalogue, and a
+  // dev server on another port (pnpm dev:offline) may fetch it too.
+  const table = await request.get('/fixtures/species-names.json');
+  expect(table.ok()).toBe(true);
+  expect(table.headers()['access-control-allow-origin']).toBe('*');
+  const body = await table.json();
+  expect(body.version).toBe(1);
+  expect(body.languages).toEqual(['en', 'de', 'fr', 'es', 'it', 'ja', 'ko', 'zh-Hans']);
+  expect(body.names['33']).toEqual(expect.arrayContaining(['Glimmerfin (de)']));
+
+  const loaded: string[] = [];
+  page.on('request', (req) => {
+    if (/species-names\.json$/.test(req.url())) loaded.push(new URL(req.url()).pathname);
+  });
+  await page.goto('pokemon/cloudseal');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cloudseal');
+  await page.getByRole('banner').getByRole('button', { name: 'More options' }).click();
+  await page.locator('select[name="languages"]').selectOption('de');
+  // #27 is Sandan in the real table; the fixture's own name wins.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cloudseal (de)');
+  expect(loaded).toEqual(['/fixtures/species-names.json']);
+
+  await page.goto('pokemon/glimmerfin');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Glimmerfin (de)');
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/Nidorino/);
+});

@@ -1,8 +1,15 @@
-"""The searchable catalogue: data/creatures.json, exported from the app's fixtures."""
+"""The searchable catalogue.
+
+data/creatures.json (the app's 30 fixture creatures) is the default, used by
+tests, evals and `pnpm dev:offline`. SEARCH_CORPUS names another file of the same
+shape: `pnpm dev` sets it to data/pokeapi-corpus.json, the real catalogue built by
+`python -m pokedex_search.live_corpus`.
+"""
 
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -47,8 +54,8 @@ class Creature:
         return " ".join(parts)
 
 
-def load(path: Path = DATA) -> list[Creature]:
-    raw = json.loads(path.read_text())
+def load(path: Path | str | None = None) -> list[Creature]:
+    raw = json.loads(Path(path or os.environ.get("SEARCH_CORPUS") or DATA).read_text())
     return [
         Creature(
             id=c["id"],

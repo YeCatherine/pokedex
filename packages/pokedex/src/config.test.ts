@@ -23,6 +23,12 @@ describe('config', () => {
     expect(config.RANDOM_SEED).toBeUndefined();
   });
 
+  test('the header logo is the bundled Pokédex wordmark, not a third-party brand', async () => {
+    const config = await loadConfig({ REACT_APP_LOGO_URL: '' });
+    expect(config.LOGO_URL).toBe(`${import.meta.env.BASE_URL}logo.svg`);
+    expect(config.LOGO_URL).not.toMatch(/^https?:/);
+  });
+
   test('normalises overridden URLs and parses the seed', async () => {
     const config = await loadConfig({
       REACT_APP_POKEAPI_BASE_URL: 'http://127.0.0.1:5208/api/v2',

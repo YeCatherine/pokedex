@@ -52,6 +52,60 @@ TYPE_WORDS: dict[str, str] = {
     "night": "shade",
 }
 
+#: Everyday words for PokeAPI's own types, used when the catalogue is the real one
+#: (its type names, "fire" or "grass", match themselves first).
+REAL_TYPE_WORDS: dict[str, str] = {
+    "flame": "fire",
+    "flames": "fire",
+    "burning": "fire",
+    "hot": "fire",
+    "plant": "grass",
+    "plants": "grass",
+    "leafy": "grass",
+    "woods": "grass",
+    "rocky": "rock",
+    "stone": "rock",
+    "bird": "flying",
+    "birds": "flying",
+    "wings": "flying",
+    "wind": "flying",
+    "sea": "water",
+    "ocean": "water",
+    "aquatic": "water",
+    "swimming": "water",
+    "icy": "ice",
+    "frozen": "ice",
+    "electricity": "electric",
+    "lightning": "electric",
+    "thunder": "electric",
+    "shadow": "ghost",
+    "shadows": "ghost",
+    "night": "dark",
+    "metal": "steel",
+    "poisonous": "poison",
+    "toxic": "poison",
+    "bug": "bug",
+    "insect": "bug",
+    "insects": "bug",
+}
+
+
+def catalogue_type(token: str, types: set[str]) -> str | None:
+    """The catalogue type an everyday word means, or None.
+
+    A word that is one of the catalogue's types means itself; otherwise its
+    fixture synonym or its PokeAPI synonym, whichever the catalogue has. So
+    "fire" is the fixtures' ember and PokeAPI's fire.
+    """
+    if token in types:
+        return token
+    for table in (TYPE_WORDS, REAL_TYPE_WORDS):
+        target = table.get(token)
+        if target in types:
+            return target
+    return None
+
+
 STOP = {
     "a",
     "an",

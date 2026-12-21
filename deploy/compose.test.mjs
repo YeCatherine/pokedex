@@ -276,6 +276,71 @@ test("each build context has an ignore file that keeps build output and secrets 
   );
 });
 
+test("the web image's build context has every repository file the web source imports", () => {
+  // The web build runs inside the image, so a file outside packages/ that the
+  // source imports (the sample shop CSV) must survive Dockerfile.dockerignore.
+  const ignore = read("packages/pokedex/Dockerfile.dockerignore")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#"));
+  const excluded = (path) => {
+    let out = false;
+    for (const rule of ignore) {
+      const negate = rule.startsWith("!");
+      const pattern = (negate ? rule.slice(1) : rule).replace(/\/$/, "");
+      if (path === pattern || path.startsWith(`${pattern}/`)) out = !negate;
+    }
+    return out;
+  };
+  const walk = (dir) =>
+    readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+    );
+  const imported = walk("packages/pokedex/src")
+    .filter((f) => /\.(ts|tsx)$/.test(f) && !/\.test\.tsx?$/.test(f))
+    .flatMap((f) =>
+      [...read(f).matchAll(/['"]((?:\.\.\/)+[^'"?]+)/g)]
+        .map((m) => join(dirname(f), m[1]))
+        .filter((p) => !p.startsWith("packages/")),
+    );
+  assert.ok(
+    imported.length > 0,
+    "the source imports at least one repository file",
+  );
+  for (const path of imported)
+    assert.equal(excluded(path), false, `${path} is in the web build context`);
+});
+
+test("the catalogue image copies every file its fixture server requires", () => {
+  // server.js starts with require() of sibling and scripts/ files; one left out
+  // of the image crashes the container at start (MODULE_NOT_FOUND).
+  const dockerfile = read("deploy/catalogue/Dockerfile");
+  const ignore = read("deploy/catalogue/Dockerfile.dockerignore");
+  const copied = [...dockerfile.matchAll(/^COPY\s+(\S+)\s+/gm)].map(
+    (m) => m[1],
+  );
+  const seen = new Set();
+  const visit = (file) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    for (const m of read(file).matchAll(/require\('(\.{1,2}\/[^']+)'\)/g)) {
+      let target = join(dirname(file), m[1]);
+      if (!/\.c?js$/.test(target)) target += ".js";
+      if (existsSync(join(ROOT, target))) visit(target);
+    }
+  };
+  visit("packages/pokedex/e2e/fixtures/server.js");
+  for (const file of seen) {
+    const by = copied.find((src) => file === src || file.startsWith(`${src}/`));
+    assert.ok(by, `${file} is copied by deploy/catalogue/Dockerfile`);
+    assert.match(
+      ignore,
+      new RegExp(`^!${by.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "m"),
+      `${by} is in the build context`,
+    );
+  }
+});
+
 test("the web CSP allows exactly the inline scripts of index.html", async () => {
   const { createHash } = await import("node:crypto");
   const { inlineScriptHashes, policy, snippet } = await import("./web/csp.mjs");
@@ -812,7 +877,11 @@ test("the Ops page can be built out, and .env.example says to when OPS_TOKEN is 
     /OPS_AVAILABLE[^\n]*import\.meta\.env\.REACT_APP_OPS !== '0'/,
   );
   const dockerfile = read("packages/pokedex/Dockerfile");
-  assert.match(dockerfile, /^ARG OPS=1$/m, "the Dockerfile has ARG OPS, on by default");
+  assert.match(
+    dockerfile,
+    /^ARG OPS=1$/m,
+    "the Dockerfile has ARG OPS, on by default",
+  );
   assert.match(
     dockerfile,
     /REACT_APP_OPS="\$\{OPS\}"/,
@@ -830,5 +899,9 @@ test("the Ops page can be built out, and .env.example says to when OPS_TOKEN is 
     example.lastIndexOf("\n\n", example.indexOf("\nOPS_TOKEN=")),
     example.indexOf("\nOPS_TOKEN=") + 1,
   );
-  assert.match(tokenBlock, /WEB_OPS=0/, "the OPS_TOKEN notes say to set WEB_OPS=0 with it");
+  assert.match(
+    tokenBlock,
+    /WEB_OPS=0/,
+    "the OPS_TOKEN notes say to set WEB_OPS=0 with it",
+  );
 });

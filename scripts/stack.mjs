@@ -4,7 +4,9 @@
  * gated on its health check, stopped together with Ctrl-C.
  *
  *   pnpm stack                 offline: fixture catalogue, search, drops, API
- *   pnpm stack --live          catalogue from PokeAPI instead of the fixtures
+ *   pnpm stack --live          catalogue from PokeAPI instead of the fixtures; search
+ *                              and drops use the real corpus (data/pokeapi-corpus.json)
+ *                              and the real visual index, not the 30 fixture creatures
  *   pnpm stack --llm ollama:qwen3:1.7b   answers written by a local model
  *   pnpm stack --check         probe a running stack and exit 0 / 1
  *
@@ -31,6 +33,10 @@ const live = flag('live');
 const llm = option('llm');
 // The binary `cargo build --release` makes: the [[bin]] name in services/drops-rs/Cargo.toml.
 export const DROPS_BIN = join(ROOT, 'services/drops-rs/target/release/pokedex-drops-rs');
+// Live, every service answers about the real species: the search corpus built by
+// `python -m pokedex_search.live_corpus` and the visual index the web app ships.
+export const LIVE_CORPUS = join(ROOT, 'services/search/data/pokeapi-corpus.json');
+export const LIVE_VISUAL_INDEX = join(ROOT, 'packages/pokedex/public/visual-index.json');
 
 /** Each service: how to start it and how to know it is ready. */
 export const SERVICES = [
@@ -47,7 +53,10 @@ export const SERVICES = [
     role: 'Python (FastAPI): NL question → filter, hybrid retrieval, grounded answers',
     cwd: 'services/search',
     cmd: ['uv', ['run', 'uvicorn', 'pokedex_search.app:app', '--host', '127.0.0.1', '--port', String(PORTS.search)]],
-    env: llm ? { SEARCH_ANSWER_LLM: llm } : {},
+    env: {
+      ...(llm ? { SEARCH_ANSWER_LLM: llm } : {}),
+      ...(live ? { SEARCH_CORPUS: LIVE_CORPUS, DESCRIBE_INDEX: LIVE_VISUAL_INDEX } : {})
+    },
     health: `${url(PORTS.search)}/health`,
     timeoutMs: 120_000
   },
@@ -57,7 +66,11 @@ export const SERVICES = [
     cmd: existsSync(DROPS_BIN)
       ? [DROPS_BIN, []]
       : ['cargo', ['run', '--release', '--quiet', '--manifest-path', 'services/drops-rs/Cargo.toml']],
-    env: { PORT: PORTS.drops, DROPS_DB: process.env.DROPS_DB || ':memory:' },
+    env: {
+      PORT: PORTS.drops,
+      DROPS_DB: process.env.DROPS_DB || ':memory:',
+      ...(live ? { CATALOGUE_PATH: LIVE_CORPUS } : {})
+    },
     health: `${url(PORTS.drops)}/health`,
     timeoutMs: 600_000
   },
