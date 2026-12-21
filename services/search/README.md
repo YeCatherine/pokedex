@@ -96,9 +96,18 @@ the full write-up with limits and measured results is
 | Endpoint | What it does |
 |---|---|
 | `POST /catalogues` | `{name, content, format?, mapping?}` → 201 with the id, the column mapping (inferred unless given) and every row error; 413 over 1,000,000 bytes, 422 for an unusable file |
-| `GET /catalogues/{id}` | the same summary; 404 once the catalogue is gone (8 are held in memory) |
+| `GET /catalogues/{id}` | the same summary; 404 once the catalogue is gone, or for another client's catalogue |
 | `POST /catalogues/{id}/search` | `{q, k, answer}` → hits with their row values, the understood filter, facets, the answer |
 | `POST /catalogues/{id}/search/stream` | the `/search/stream` events: `hits`, `delta`, `final` |
+
+Catalogues are held per client: every route reads the `x-catalogue-owner`
+header (pokedex-api sets it from its opaque client id; a caller without it
+uses the `""` namespace) and only that namespace can read a catalogue. A
+client holds 4 (`limits.max_catalogues`; its next upload drops its own least
+recently used one); the process holds 16, and when full drops the least
+recently used catalogue of the client holding the most. The store is locked
+across FastAPI's worker threads; indexing runs outside the lock.
+[ADR 0011](../../docs/adr/0011-catalogues-per-client.md).
 
 ```bash
 uv run python -m pokedex_search.catalogues.evals          # exit 1 below evals/custom/thresholds.json

@@ -44,13 +44,17 @@ export const parsePlaceSetting = (raw: string | undefined): Omit<Place, 'source'
 };
 
 /** Text for a place the person picked, so a stored label never holds precise coordinates. */
+/** The stored labels of a device or picked place (English in storage; the page words them). */
+export const LAST_DEVICE_LABEL = 'your last location';
+export const LAST_PICKED_LABEL = 'the place you picked last time';
+
 const storedLabel = (place: Place): string => {
   switch (place.source) {
     case 'device':
-      return 'your last location';
+      return LAST_DEVICE_LABEL;
     case 'map':
     case 'typed':
-      return 'the place you picked last time';
+      return LAST_PICKED_LABEL;
     default:
       return place.label;
   }

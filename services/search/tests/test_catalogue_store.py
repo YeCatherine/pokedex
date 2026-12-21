@@ -80,3 +80,41 @@ def test_many_threads_reading_and_uploading_never_fail():
     with ThreadPoolExecutor(8) as pool:
         list(pool.map(work, range(400)))
     assert len(store._held) <= 2
+
+
+# --- one namespace per client -----------------------------------------------------------------
+
+
+def test_a_client_cannot_read_another_clients_catalogue():
+    store = CatalogueStore()
+    mine = store.add("gear", "name\nx\n", owner="alice")
+    assert store.get(mine.id, owner="alice") is mine
+    assert store.get(mine.id, owner="bob") is None
+    assert store.get(mine.id) is None
+
+
+def test_the_same_file_from_two_clients_is_two_catalogues():
+    store = CatalogueStore()
+    a = store.add("gear", "name\nx\n", owner="alice")
+    b = store.add("gear", "name\nx\n", owner="bob")
+    assert a.id != b.id and a is not b
+
+
+def test_a_client_over_its_share_evicts_only_its_own_catalogues():
+    store = CatalogueStore(capacity=8, per_client=2)
+    bobs = store.add("bob", "name\nb\n", owner="bob")
+    for i in range(8):
+        store.add(f"f{i}", f"name\nitem{i}\n", owner="alice")
+    assert store.get(bobs.id, owner="bob") is bobs
+    assert sum(1 for c in store._held.values() if c.owner == "alice") == 2
+
+
+def test_a_full_store_evicts_from_the_client_holding_the_most():
+    store = CatalogueStore(capacity=4, per_client=3)
+    bobs = store.add("bob", "name\nb\n", owner="bob")
+    for i in range(3):
+        store.add(f"a{i}", f"name\na{i}\n", owner="alice")
+    # Full (4). Carol's upload evicts alice's oldest, not bob's single catalogue, though bob's is older.
+    store.add("carol", "name\nc\n", owner="carol")
+    assert store.get(bobs.id, owner="bob") is bobs
+    assert sum(1 for c in store._held.values() if c.owner == "alice") == 2

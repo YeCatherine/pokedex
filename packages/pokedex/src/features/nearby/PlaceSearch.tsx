@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
+import { useI18n } from '../../i18n';
 import { Geocoder, MIN_QUERY_LENGTH, PlaceHit, usePlaceSearch } from './nominatim';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
  * the active place is pointed to with aria-activedescendant.
  */
 const PlaceSearch: React.FC<Props> = ({ geocoder, onChoose }) => {
+  const { t, plural } = useI18n();
   const id = useId();
   const listId = `${id}-places`;
   const hintId = `${id}-hint`;
@@ -71,16 +73,14 @@ const PlaceSearch: React.FC<Props> = ({ geocoder, onChoose }) => {
   const hint = (() => {
     const q = text.trim();
     if (!q || (chosen !== undefined && q === chosen.trim())) return '';
-    if (q.length < MIN_QUERY_LENGTH) return `Type at least ${MIN_QUERY_LENGTH} letters.`;
+    if (q.length < MIN_QUERY_LENGTH) return t('place.tooShort', { count: MIN_QUERY_LENGTH });
     switch (search.status) {
       case 'searching':
-        return 'Searching…';
+        return t('place.searching');
       case 'error':
-        return 'Place search is not available right now. Try again in a moment, or use your location.';
+        return t('place.error');
       case 'done':
-        return search.hits.length
-          ? `${search.hits.length} ${search.hits.length === 1 ? 'place' : 'places'} found. Use the arrow keys to pick one.`
-          : 'No places found. Try another name.';
+        return search.hits.length ? plural('place.found', search.hits.length) : t('place.none');
       default:
         return '';
     }
@@ -89,7 +89,7 @@ const PlaceSearch: React.FC<Props> = ({ geocoder, onChoose }) => {
   return (
     <div className="nearby-search">
       <label htmlFor={id} className="nearby-search__label">
-        Search for a place
+        {t('place.label')}
       </label>
       <input
         id={id}
@@ -99,7 +99,7 @@ const PlaceSearch: React.FC<Props> = ({ geocoder, onChoose }) => {
         autoComplete="off"
         spellCheck={false}
         enterKeyHint="search"
-        placeholder="A street, station or city"
+        placeholder={t('place.placeholder')}
         aria-autocomplete="list"
         aria-expanded={expanded}
         aria-controls={listId}
@@ -115,7 +115,7 @@ const PlaceSearch: React.FC<Props> = ({ geocoder, onChoose }) => {
         onBlur={() => setOpen(false)}
         onFocus={() => hits.length && setOpen(true)}
       />
-      <ul id={listId} role="listbox" aria-label="Places" className="nearby-search__list" hidden={!expanded}>
+      <ul id={listId} role="listbox" aria-label={t('place.list')} className="nearby-search__list" hidden={!expanded}>
         {hits.map((hit, i) => (
           // Keyboard choice happens in the combobox input (aria-activedescendant); the click is for pointers.
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events

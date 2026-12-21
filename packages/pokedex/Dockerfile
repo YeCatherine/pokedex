@@ -29,6 +29,12 @@ ARG SPRITE_BASE_URL=/sprites/pokemon
 ARG LOGO_URL=/fixtures/logo.svg
 ARG VISUAL_INDEX_URL=/fixtures/visual-index.json
 ARG DROPS=1
+# Nearby map tiles and place search; empty: OpenStreetMap. Set with ENV, not on the RUN
+# line, because csp.mjs needs them too: the CSP allows exactly the origins the bundle uses.
+ARG MAP_TILE_URL=""
+ARG GEOCODER_URL=""
+ENV REACT_APP_MAP_TILE_URL="${MAP_TILE_URL}" \
+    REACT_APP_GEOCODER_URL="${GEOCODER_URL}"
 RUN PUBLIC_BASE=/ \
     BUILD_PATH=/out \
     GENERATE_SOURCEMAP=false \

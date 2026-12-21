@@ -5,22 +5,23 @@ import {
   AgentStreamError,
   agentStreamUrl,
   applyAgentEvent,
-  describeDataError,
   stopAgent,
   toDataError,
   type AgentStreamState,
   type StreamFetch
 } from '@pokedex/core';
 import { GRAPHQL_URL } from '../../../config';
+import { useT, type MessageKey } from '../../../i18n';
 import { agentAnnouncement } from './agentModel';
 
-const errorMessage = (err: unknown): string => {
+/** The sentence for a failed run; translated when shown, so a language change reaches it. */
+const errorKey = (err: unknown): MessageKey => {
   if (err instanceof AgentStreamError) {
-    if (err.status === 404) return 'This Pokédex service does not offer the agent yet. Ask and Find still work.';
-    return describeDataError(err.status === 429 ? 'rate_limited' : err.status >= 500 ? 'unavailable' : 'bad_request');
+    if (err.status === 404) return 'agent.notOffered';
+    return err.status === 429 ? 'error.rate_limited' : err.status >= 500 ? 'error.unavailable' : 'error.bad_request';
   }
   // fetch rejects with a TypeError when the server cannot be reached.
-  return describeDataError(err instanceof TypeError ? 'network' : toDataError(err).kind);
+  return `error.${err instanceof TypeError ? 'network' : toDataError(err).kind}`;
 };
 
 /**
@@ -29,8 +30,12 @@ const errorMessage = (err: unknown): string => {
  * keeps the steps so far. A newer task cancels the older one.
  */
 export function useAgentStream(q: string) {
+  const t = useT();
+  /** The current translator for the running stream, without restarting it on a language change. */
+  const words = useRef(t);
+  words.current = t;
   const [state, setState] = useState<AgentStreamState | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const current = useRef<AbortController | null>(null);
 
@@ -50,7 +55,7 @@ export function useAgentStream(q: string) {
       try {
         for await (const e of agentStream(agentStreamUrl(GRAPHQL_URL), { q }, fetchFn, controller.signal)) {
           const next = applyAgentEvent(s, e);
-          const said = agentAnnouncement(s, next);
+          const said = agentAnnouncement(s, next, words.current);
           s = next;
           if (controller.signal.aborted) return;
           setState(s);
@@ -60,7 +65,7 @@ export function useAgentStream(q: string) {
       } catch (err) {
         if (controller.signal.aborted) return;
         setState({ ...s, streaming: false });
-        setError(errorMessage(err));
+        setError(errorKey(err));
       }
     })();
     return () => controller.abort();
@@ -69,8 +74,8 @@ export function useAgentStream(q: string) {
   const stop = useCallback(() => {
     current.current?.abort();
     setState((s) => (s ? stopAgent(s) : s));
-    setAnnouncement('Agent stopped.');
+    setAnnouncement(words.current('agent.stopped'));
   }, []);
 
-  return { state, error, announcement, stop };
+  return { state, error: error && t(error), announcement, stop };
 }

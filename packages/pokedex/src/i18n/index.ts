@@ -17,7 +17,9 @@ export { I18nProvider, useI18n, useT } from './I18nProvider';
 export type { I18n } from './I18nProvider';
 export { LANGUAGES, NATIVE_NAMES, DEFAULT_LANGUAGE, isLanguage } from './languages';
 export type { Language } from './languages';
-export type { MessageKey, PluralKey, Params } from './translate';
+export type { MessageKey, PluralKey, Params, Translator, Wording } from './translate';
+export { EN } from './translate';
+export { rich } from './rich';
 
 /** Section keys for the navigation (NavItems): translate with t(navLabel('explore')). */
 export type NavKey = 'explore' | 'ask' | 'describe' | 'nearby' | 'collection' | 'compare' | 'data' | 'ops';

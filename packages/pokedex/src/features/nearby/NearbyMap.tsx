@@ -10,6 +10,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { useT } from '../../i18n';
 import { DEFAULT_ZOOM, OSM_ATTRIBUTION } from './nearbyConfig';
 
 export interface LatLng {
@@ -67,6 +68,7 @@ const Behaviour: React.FC<Pick<NearbyMapProps, 'center' | 'drops' | 'fitKey' | '
   onPick,
   onCentre
 }) => {
+  const t = useT();
   const map = useMapEvents({
     click: (e) => onPick({ lat: e.latlng.lat, lng: e.latlng.lng }),
     contextmenu: (e) => onPick({ lat: e.latlng.lat, lng: e.latlng.lng }),
@@ -79,8 +81,8 @@ const Behaviour: React.FC<Pick<NearbyMapProps, 'center' | 'drops' | 'fitKey' | '
   useEffect(() => {
     const el = map.getContainer();
     el.setAttribute('role', 'region');
-    el.setAttribute('aria-label', 'Map of drops. Arrow keys move the map, plus and minus zoom.');
-  }, [map]);
+    el.setAttribute('aria-label', t('nearby.mapLabel'));
+  }, [map, t]);
 
   // A new point: go there (a jump instead of a flight when motion is reduced).
   const first = useRef(true);

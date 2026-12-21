@@ -88,6 +88,18 @@ are; an unreachable service is a 503. Column names are the customer's own
 and are never camel-cased. Uploads wait up to `CATALOGUE_TIMEOUT_MS`
 (15 s); searches and streams use the search timeouts.
 
+**One namespace per client.** Every `/catalogues` response carries the
+caller's opaque client id in `X-Pokedex-Client` (exposed to CORS callers). A
+client that sends it back in the same header keeps its catalogues from any
+address; one that sends none, or an id this server did not sign, acts as
+the id of its own address. The search service only sees a hash of the id
+(`x-catalogue-owner`) and answers 404 for another client's catalogue. Ids
+are signed with `CLIENT_ID_SECRET` (random per process when empty, so ids
+change on restart, as the in-memory catalogues do anyway). Uploads have a
+tighter limit of their own: `CATALOGUE_UPLOAD_LIMIT` (10) a minute per
+client, then **429** with `Retry-After-upload`. Design and what is left:
+[ADR 0011](../../docs/adr/0011-catalogues-per-client.md).
+
 ## Ops summary
 
 `GET /ops/summary` is what the web app's Ops page reads: is the AI working,
@@ -132,7 +144,7 @@ through an internal proxy that adds the header, or with `curl`.
   - 404 → **404**
   - 429 → **503**, with the upstream `Retry-After` passed through
   - other non-200 statuses or an unreachable upstream → **502**
-- **Rate limiting:** each client IP gets `RATE_LIMIT` requests per `RATE_LIMIT_WINDOW_MS`. The budget is shared across all routes. Once it is used up the adapter answers **429** with `Retry-After`.
+- **Rate limiting:** each client IP gets `RATE_LIMIT` requests per `RATE_LIMIT_WINDOW_MS`. The budget is shared across all routes. Once it is used up the adapter answers **429** with `Retry-After`. Behind a proxy, set `TRUST_PROXY_HOPS` to the number of proxies (1 behind the compose nginx): the client IP is then read from the `X-Forwarded-For` entries they add, so every browser gets its own bucket instead of sharing the proxy's. Leave it at 0 when clients connect directly, or a client could pick its own address with that header.
 - **Read budget (GraphQL):** a request count alone would let one query that reads 200 resources upstream cost the same as one that reads one. So each client IP also has `READ_BUDGET` upstream reads per `RATE_LIMIT_WINDOW_MS`, and every query is charged its worst-case estimate (the same estimate that rejects queries above 201 reads; a list of names given as a variable counts 50). Over budget: **429** with `Retry-After`, nothing is read.
 - **Upstream budget:** the whole server sends at most `UPSTREAM_BUDGET` requests to PokeAPI per `UPSTREAM_BUDGET_WINDOW_MS`, however many clients there are. Past it, reads fail as `rate_limited` (or serve a stale copy when one exists).
 - **Search:** `search(q, first)` forwards a natural-language question to the search service (`services/search`) with a time limit and returns its hits, the filter it understood and a `traceId`. The adapter continues the caller's W3C `traceparent` (or starts a trace) and passes a child span id downstream, so the search service's spans land in the same trace. The adapter itself does not export spans yet.
@@ -150,6 +162,9 @@ through an internal proxy that adds the header, or with `curl`.
 | `CACHE_STALE_IF_ERROR_MS` | `86400000` (24 h) |
 | `UPSTREAM_STALE_TIMEOUT_MS` / `UPSTREAM_FAILURE_BACKOFF_MS` | `300` / `10000` |
 | `RATE_LIMIT` / `RATE_LIMIT_WINDOW_MS` | `120` / `60000` |
+| `TRUST_PROXY_HOPS` | `0` (0–5; 1 behind the compose nginx) |
+| `CATALOGUE_UPLOAD_LIMIT` | `10` (catalogue uploads per client per minute) |
+| `CLIENT_ID_SECRET` | empty: a random secret per process signs the catalogue client ids |
 | `READ_BUDGET` | `600` |
 | `UPSTREAM_BUDGET` / `UPSTREAM_BUDGET_WINDOW_MS` | `1200` / `60000` |
 | `NOT_FOUND_TTL_MS` | `60000` (0 turns it off) |

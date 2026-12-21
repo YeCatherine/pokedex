@@ -3,8 +3,8 @@ import { SearchClient, type SearchRefine } from '../search/search.client';
 import { DropsClient } from '../drops/drops.client';
 import { badInput } from './errors';
 import { KEY, Loaders } from './loaders';
+import type { Json } from '../json';
 
-type Json = Record<string, any>;
 
 /** Per-request context handed to every resolver. */
 export interface GraphQLContext {

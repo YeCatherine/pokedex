@@ -15,7 +15,8 @@ import useDiscoveryFilters, { SortId, SORTS } from '../../Hooks/useDiscoveryFilt
 import useExploreSearch, { useSettled } from '../../features/explore/useExploreSearch';
 import FacetPanel from '../../features/explore/FacetPanel';
 import ActiveFilters from '../../features/explore/ActiveFilters';
-import { STRINGS } from '../../features/explore/strings';
+import { SEARCH_EXAMPLES, useExploreStrings } from '../../features/explore/strings';
+import { rich } from '../../i18n';
 import '../../features/explore/explore.css';
 
 /** Cards shown per page; one types request covers a page. */
@@ -86,6 +87,7 @@ const FiltersIcon = () => (
  * written answers.
  */
 const PokemonList: React.FC = () => {
+  const STRINGS = useExploreStrings();
   const { pokemons, error, loading, retry } = useCatalog();
   const { query, sort, sortChosen, facets, setQuery, setSort, toggleFacet, update } = useDiscoveryFilters();
   const collection = useCollection();
@@ -234,7 +236,12 @@ const PokemonList: React.FC = () => {
           </div>
         </div>
         <p id="explore-search-hint" className={filtering ? 'visually-hidden' : 'explore-hint'}>
-          {STRINGS.searchHint}
+          {/* The example queries stay English (the parser reads English), marked so. */}
+          {rich(STRINGS.searchHintTemplate, {
+            a: <span lang="en">{SEARCH_EXAMPLES[0]}</span>,
+            b: <span lang="en">{SEARCH_EXAMPLES[1]}</span>,
+            c: <span lang="en">{SEARCH_EXAMPLES[2]}</span>
+          })}
         </p>
         <ActiveFilters
           interpreted={parsed.interpreted}

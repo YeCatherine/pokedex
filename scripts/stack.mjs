@@ -29,7 +29,8 @@ const PORTS = stackPorts();
 const url = (p) => `http://127.0.0.1:${p}`;
 const live = flag('live');
 const llm = option('llm');
-const dropsBin = join(ROOT, 'services/drops-rs/target/release/drops-rs');
+// The binary `cargo build --release` makes: the [[bin]] name in services/drops-rs/Cargo.toml.
+export const DROPS_BIN = join(ROOT, 'services/drops-rs/target/release/pokedex-drops-rs');
 
 /** Each service: how to start it and how to know it is ready. */
 export const SERVICES = [
@@ -53,8 +54,8 @@ export const SERVICES = [
   {
     name: 'drops',
     role: 'Rust (axum): deterministic spawns per map cell, server-side catch rules',
-    cmd: existsSync(dropsBin)
-      ? [dropsBin, []]
+    cmd: existsSync(DROPS_BIN)
+      ? [DROPS_BIN, []]
       : ['cargo', ['run', '--release', '--quiet', '--manifest-path', 'services/drops-rs/Cargo.toml']],
     env: { PORT: PORTS.drops, DROPS_DB: process.env.DROPS_DB || ':memory:' },
     health: `${url(PORTS.drops)}/health`,

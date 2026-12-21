@@ -17,6 +17,7 @@ record.
 | [0008](0008-offline-fixtures-for-tests.md)                 | Every test runs on offline fixtures                                     |
 | [0009](0009-own-catalogue-column-mapping.md)               | Bring your own catalogue through an inferred, editable column mapping   |
 | [0010](0010-agent-mode-bounded-tool-loop.md)               | Agent mode is a bounded tool loop with a rules planner by default       |
+| [0011](0011-catalogues-per-client.md)                      | Catalogues and rate limits per client, without accounts                 |
 
 Older records, still valid:
 

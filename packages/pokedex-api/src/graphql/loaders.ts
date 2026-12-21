@@ -1,8 +1,8 @@
 import DataLoader from 'dataloader';
 import { PokeApiClient, UpstreamError } from '../upstream/pokeapi.client';
 import { Resource } from '../upstream/validators';
+import type { Json } from '../json';
 
-type Json = Record<string, any>;
 
 /** A PokeAPI name or numeric id; anything else must not reach an upstream path. */
 export const KEY = /^[a-z0-9-]{1,64}$/;

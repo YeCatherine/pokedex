@@ -4,10 +4,20 @@ import type { OpsSummary } from './types';
 
 export const REFRESH_MS = 5000;
 
+/** Why a load failed; the page says it in the chosen language. */
+export type OpsProblem = { kind: 'network' | 'shape' | 'failed' } | { kind: 'status'; status: number };
+
 export type OpsState =
   | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; data: OpsSummary; updatedAt: Date; refreshError: string | null };
+  | { status: 'error'; problem: OpsProblem }
+  | { status: 'ready'; data: OpsSummary; updatedAt: Date; refreshError: OpsProblem | null };
+
+const problemOf = (error: unknown): OpsProblem =>
+  error instanceof OpsError
+    ? error.kind === 'status'
+      ? { kind: 'status', status: error.status }
+      : { kind: error.kind }
+    : { kind: 'failed' };
 
 const prefersReducedMotion = (): boolean =>
   typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -37,8 +47,8 @@ export function useOpsSummary(base: string, intervalMs = REFRESH_MS) {
       return true;
     } catch (error) {
       if (current.signal.aborted) return false;
-      const message = error instanceof OpsError ? error.message : 'the request failed';
-      setState((prev) => (prev.status === 'ready' ? { ...prev, refreshError: message } : { status: 'error', message }));
+      const problem = problemOf(error);
+      setState((prev) => (prev.status === 'ready' ? { ...prev, refreshError: problem } : { status: 'error', problem }));
       return false;
     }
   }, [base]);

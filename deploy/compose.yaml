@@ -32,6 +32,8 @@ services:
         LOGO_URL: ${WEB_LOGO_URL:-/fixtures/logo.svg}
         VISUAL_INDEX_URL: ${WEB_VISUAL_INDEX_URL:-/fixtures/visual-index.json}
         DROPS: ${WEB_DROPS:-1}
+        MAP_TILE_URL: ${WEB_MAP_TILE_URL:-}
+        GEOCODER_URL: ${WEB_GEOCODER_URL:-}
     ports:
       - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
     depends_on:
@@ -61,14 +63,34 @@ services:
       SEARCH_SERVICE_URL: http://search:5310
       # drops-rs binds 127.0.0.1 only, so it shares this container's network (see drops below).
       DROPS_SERVICE_URL: http://127.0.0.1:5350
+      # Every setting the api reads is passed (deploy/compose.test.mjs checks it), with the code's defaults.
       UPSTREAM_TIMEOUT_MS: ${UPSTREAM_TIMEOUT_MS:-5000}
+      UPSTREAM_STALE_TIMEOUT_MS: ${UPSTREAM_STALE_TIMEOUT_MS:-300}
+      UPSTREAM_FAILURE_BACKOFF_MS: ${UPSTREAM_FAILURE_BACKOFF_MS:-10000}
       CACHE_TTL_MS: ${CACHE_TTL_MS:-3600000}
+      CACHE_STALE_IF_ERROR_MS: ${CACHE_STALE_IF_ERROR_MS:-86400000}
+      CACHE_MAX_ENTRIES: ${CACHE_MAX_ENTRIES:-500}
+      NOT_FOUND_TTL_MS: ${NOT_FOUND_TTL_MS:-60000}
+      GRAPHQL_BATCH_SIZE: ${GRAPHQL_BATCH_SIZE:-10}
+      # Proxies in front of the api whose X-Forwarded-For is trusted: web's nginx. Add one per
+      # proxy that appends X-Forwarded-For in front of web (a TLS terminator), never more.
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       RATE_LIMIT: ${RATE_LIMIT:-120}
       RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-60000}
+      READ_BUDGET: ${READ_BUDGET:-600}
       UPSTREAM_BUDGET: ${UPSTREAM_BUDGET:-1200}
+      UPSTREAM_BUDGET_WINDOW_MS: ${UPSTREAM_BUDGET_WINDOW_MS:-60000}
       SEARCH_TIMEOUT_MS: ${SEARCH_TIMEOUT_MS:-2000}
       SEARCH_ANSWER_TIMEOUT_MS: ${SEARCH_ANSWER_TIMEOUT_MS:-20000}
+      CATALOGUE_MAX_BYTES: ${CATALOGUE_MAX_BYTES:-1000000}
+      CATALOGUE_TIMEOUT_MS: ${CATALOGUE_TIMEOUT_MS:-15000}
+      CATALOGUE_UPLOAD_LIMIT: ${CATALOGUE_UPLOAD_LIMIT:-10}
+      # Signs catalogue client ids; empty: a random secret per start (every id changes on restart).
+      CLIENT_ID_SECRET: ${CLIENT_ID_SECRET:-}
       DROPS_TIMEOUT_MS: ${DROPS_TIMEOUT_MS:-2000}
+      OPS_RATE_LIMIT: ${OPS_RATE_LIMIT:-30}
+      OPS_SEARCH_CACHE_MS: ${OPS_SEARCH_CACHE_MS:-1500}
+      OPS_TOKEN: ${OPS_TOKEN:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
     ports:
       # Loopback only, for operators' probes; browsers reach the api through web.

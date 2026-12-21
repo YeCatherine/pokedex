@@ -149,6 +149,15 @@ def _info(held: Catalogue) -> CatalogueInfo:
     )
 
 
+#: The client namespace a catalogue request belongs to, set by pokedex-api from its opaque client id.
+OWNER_HEADER = "x-catalogue-owner"
+
+
+def _owner(request: Request) -> str:
+    """The caller's namespace; "" for callers that send none (tests, evals, operators on the host)."""
+    return request.headers.get(OWNER_HEADER, "")[:64]
+
+
 def _problem(status: int, code: str, message: str) -> JSONResponse:
     return JSONResponse(
         {"code": code, "message": message}, status_code=status, headers={"cache-control": "no-store"}
@@ -468,7 +477,7 @@ def create_app(
         with tracer.start_as_current_span("catalogue.create", context=context) as span:
             span.set_attribute("catalogue.bytes", len(body.content.encode()))
             try:
-                held = store.add(body.name, body.content, body.format, body.mapping)
+                held = store.add(body.name, body.content, body.format, body.mapping, owner=_owner(request))
             except CatalogueFileError as e:
                 span.set_attribute("error.type", e.code)
                 return _problem(e.status, e.code, e.message)
@@ -476,14 +485,14 @@ def create_app(
         return _info(held)
 
     @app.get("/catalogues/{catalogue_id}", response_model=CatalogueInfo)
-    def catalogue_info(catalogue_id: str):
-        held = store.get(catalogue_id)
+    def catalogue_info(catalogue_id: str, request: Request):
+        held = store.get(catalogue_id, _owner(request))
         if held is None:
             return _problem(404, "not_found", "No catalogue with this id here. Upload the file again.")
         return _info(held)
 
     def _catalogue_search(catalogue_id: str, body: CatalogueSearchRequest, request: Request, streamed: bool):
-        held = store.get(catalogue_id)
+        held = store.get(catalogue_id, _owner(request))
         if held is None:
             return None, None, None
         context = propagator.extract(carrier=dict(request.headers))

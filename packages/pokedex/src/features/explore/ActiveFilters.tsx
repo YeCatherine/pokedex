@@ -1,7 +1,7 @@
 import React from 'react';
 import { FACET_IDS, type FacetId, type FacetSelection, type Interpretation } from '@pokedex/core';
 import { Button, Chip } from '../../Components/UI/kit';
-import { chipLabel, interpretationLabel, STRINGS } from './strings';
+import { useExploreStrings } from './strings';
 
 interface ActiveFiltersProps {
   interpreted: Interpretation[];
@@ -23,6 +23,8 @@ const ActiveFilters: React.FC<ActiveFiltersProps> = ({
   onRemoveFacet,
   onClearAll
 }) => {
+  const STRINGS = useExploreStrings();
+  const { chipLabel, interpretationLabel } = STRINGS;
   const ticked = FACET_IDS.flatMap((facet) => (selected[facet] ?? []).map((value) => ({ facet, value })));
   if (!interpreted.length && !ticked.length) return null;
   return (

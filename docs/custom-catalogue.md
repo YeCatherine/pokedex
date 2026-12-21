@@ -114,11 +114,19 @@ ungrounded`).
 | rows                       | 5,000 (422 `too_many_rows`)                | service                                                                       |
 | columns                    | 40                                         | service                                                                       |
 | cell                       | 2,000 characters (cut, reported)           | service                                                                       |
-| catalogues held            | 8, least recently used dropped first       | service memory; a dropped id answers 404 and the page asks for the file again |
+| catalogues held            | 4 per client, 16 per process (see below)   | service memory; a dropped id answers 404 and the page asks for the file again |
+| uploads                    | 10 a minute per client (429)               | API (`CATALOGUE_UPLOAD_LIMIT`, on top of `RATE_LIMIT`)                        |
 | row errors listed          | first 50, `error_count` counts all         | service                                                                       |
 
-An upload of the same name, file and mapping returns the same id (a hash),
-so it is not stored twice. Nothing is written to disk.
+Each catalogue belongs to the client that uploaded it
+([ADR 0011](adr/0011-catalogues-per-client.md)): the API names the client
+by a signed id (`X-Pokedex-Client`, else the client's address) and passes a
+hash of it to the service, which answers 404 to every other client. A
+client's fifth upload drops its own least recently used catalogue; when the
+process holds 16, the oldest catalogue of the client holding the most goes.
+The same client uploading the same name, file and mapping gets the same id
+(a hash that includes the client), so it is not stored twice. Nothing is
+written to disk.
 
 ## Measured results
 

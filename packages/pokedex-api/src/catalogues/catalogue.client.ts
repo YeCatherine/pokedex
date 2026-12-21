@@ -4,6 +4,7 @@ import { OpsMetrics } from '../ops/ops-metrics';
 import { API_CONFIG } from '../tokens';
 import { FetchLike, Json, SEARCH_FETCH, SearchAnswerText, SearchClient, toAnswerText, unavailable } from '../search/search.client';
 import { childOf } from '../search/trace-context';
+import { OWNER_HEADER } from './client-id';
 
 /** Which column plays which part; the same keys in the API and the service. */
 export interface CatalogueMapping {
@@ -163,7 +164,14 @@ export class CatalogueClient {
     @Optional() private readonly metrics: OpsMetrics = new OpsMetrics()
   ) {}
 
-  private async call(method: 'GET' | 'POST', path: string, payload: unknown, incomingTraceparent: unknown, timeoutMs: number): Promise<{ body: Json; traceId: string }> {
+  private async call(
+    method: 'GET' | 'POST',
+    path: string,
+    payload: unknown,
+    owner: string,
+    incomingTraceparent: unknown,
+    timeoutMs: number
+  ): Promise<{ body: Json; traceId: string }> {
     if (!this.config.searchServiceUrl) throw down(new Error('Search is not configured on this server'));
     const trace = childOf(incomingTraceparent);
     const controller = new AbortController();
@@ -173,7 +181,7 @@ export class CatalogueClient {
     try {
       const res = await this.fetchFn(`${this.config.searchServiceUrl}${path}`, {
         method,
-        headers: { 'content-type': 'application/json', traceparent: trace.traceparent },
+        headers: { 'content-type': 'application/json', traceparent: trace.traceparent, [OWNER_HEADER]: owner },
         body: payload === undefined ? undefined : JSON.stringify(payload),
         signal: controller.signal
       });
@@ -192,21 +200,23 @@ export class CatalogueClient {
     throw down(new Error(`Search answered ${status}`));
   }
 
-  async upload(upload: CatalogueUpload, incomingTraceparent?: unknown): Promise<CatalogueInfo> {
-    const { body } = await this.call('POST', '/catalogues', upload, incomingTraceparent, this.config.catalogueTimeoutMs);
+  /** Every call names the client's namespace (`owner`): the service keeps one client's catalogues from another. */
+  async upload(upload: CatalogueUpload, owner: string, incomingTraceparent?: unknown): Promise<CatalogueInfo> {
+    const { body } = await this.call('POST', '/catalogues', upload, owner, incomingTraceparent, this.config.catalogueTimeoutMs);
     return toCatalogueInfo(body);
   }
 
-  async info(id: string, incomingTraceparent?: unknown): Promise<CatalogueInfo> {
-    const { body } = await this.call('GET', `/catalogues/${id}`, undefined, incomingTraceparent, this.config.searchTimeoutMs);
+  async info(id: string, owner: string, incomingTraceparent?: unknown): Promise<CatalogueInfo> {
+    const { body } = await this.call('GET', `/catalogues/${id}`, undefined, owner, incomingTraceparent, this.config.searchTimeoutMs);
     return toCatalogueInfo(body);
   }
 
-  async find(id: string, q: string, first: number, answer: boolean, incomingTraceparent?: unknown): Promise<CatalogueSearch> {
+  async find(id: string, owner: string, q: string, first: number, answer: boolean, incomingTraceparent?: unknown): Promise<CatalogueSearch> {
     const { body, traceId } = await this.call(
       'POST',
       `/catalogues/${id}/search`,
       { q, k: first, answer },
+      owner,
       incomingTraceparent,
       this.config.searchTimeoutMs
     );
@@ -214,10 +224,11 @@ export class CatalogueClient {
   }
 
   /** Hits, the draft and the checked answer, with the same timeouts and abort as /search/stream. */
-  stream(id: string, q: string, first: number, incomingTraceparent: unknown, abort: AbortController) {
+  stream(id: string, owner: string, q: string, first: number, incomingTraceparent: unknown, abort: AbortController) {
     return this.search.relay(`/catalogues/${id}/search/stream`, { q, k: first }, incomingTraceparent, toCatalogueSearch, {
       abort,
-      rejected: refused
+      rejected: refused,
+      headers: { [OWNER_HEADER]: owner }
     });
   }
 }

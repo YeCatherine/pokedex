@@ -1,18 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { answerProvenance } from '@pokedex/core';
 import { Button, PageState } from '../../Components/UI/kit';
 import { CATALOGUE_AVAILABLE, GRAPHQL_URL } from '../../config';
-import { apiBase, catalogueInfo, CatalogueError, readText, uploadCatalogue, UploadRequest } from './api';
+import { useI18n, useT } from '../../i18n';
+import {
+  apiBase,
+  catalogueErrorText,
+  catalogueInfo,
+  CatalogueError,
+  readText,
+  uploadCatalogue,
+  UploadRequest
+} from './api';
 import MappingEditor from './MappingEditor';
-import { bytes, catalogueChips, formatOf, hitDetails, matchAnchor, MAX_FILE_BYTES } from './model';
+import { bytes, catalogueChips, formatOf, hitDetails, matchAnchor, MAX_FILE_BYTES, provenance } from './model';
 import RowErrors from './RowErrors';
 import type { CatalogueInfo, CatalogueMapping, CatalogueSearch } from './types';
 import { useCatalogueAsk } from './useCatalogueAsk';
 import './catalogue.css';
 
 const SAMPLE_NAME = 'outdoor-gear';
-/** Questions for the invented sample shop; another file gets none. */
+/** Questions for the invented sample shop (its rows are English, so are they); another file gets none. */
 const SAMPLE_QUESTIONS = [
   'tents under 200',
   'cheapest sleeping bag',
@@ -24,26 +32,30 @@ type Upload =
   | { status: 'idle' }
   | { status: 'busy'; what: string }
   | { status: 'done'; info: CatalogueInfo }
-  | { status: 'error'; message: string };
+  /** english: the server's own words, not the chosen language. */
+  | { status: 'error'; message: string; english?: boolean };
 
 const loadSample = async (): Promise<string> =>
   (await import('../../../../../services/search/data/samples/outdoor-gear.csv?raw')).default;
 
 /** The checked answer, its provenance and the matches it rests on (links to them below). */
 const Answer: React.FC<{ result: CatalogueSearch }> = ({ result }) => {
+  const t = useT();
   const answer = result.answer!;
   const byName = new Map(result.hits.map((h) => [h.name, h.id]));
   return (
     <section className="ask-answer" aria-labelledby="catalogue-answer-title">
-      <h2 id="catalogue-answer-title">Answer</h2>
-      <p className="ask-answer__text">{answer.text}</p>
-      <p className="ask-answer__meta">{answerProvenance(answer, result.answerStatus)}</p>
+      <h2 id="catalogue-answer-title">{t('answer.title')}</h2>
+      <p className="ask-answer__text" lang="en">
+        {answer.text}
+      </p>
+      <p className="ask-answer__meta">{provenance(answer, result.answerStatus, t)}</p>
       {answer.cited.length > 0 && (
         <p className="ask-answer__sources">
-          Sources:{' '}
+          {t('answer.sources')}{' '}
           {answer.cited.map((name, i) => (
             <React.Fragment key={name}>
-              {i > 0 && ', '}
+              {i > 0 && t('answer.list')}
               {byName.has(name) ? <a href={`#${matchAnchor(byName.get(name)!)}`}>{name}</a> : name}
             </React.Fragment>
           ))}
@@ -60,6 +72,8 @@ const Answer: React.FC<{ result: CatalogueSearch }> = ({ result }) => {
  * and the question live in the URL; the server keeps the index in memory.
  */
 const CataloguePage: React.FC = () => {
+  const i18n = useI18n();
+  const { t, plural, formatNumber } = i18n;
   const [params, setParams] = useSearchParams();
   const id = params.get('c') ?? '';
   const q = params.get('q') ?? '';
@@ -80,11 +94,15 @@ const CataloguePage: React.FC = () => {
   useEffect(() => {
     if (!CATALOGUE_AVAILABLE || !id || (upload.status === 'done' && upload.info.id === id)) return undefined;
     const controller = new AbortController();
-    setUpload({ status: 'busy', what: 'Loading the catalogue…' });
+    setUpload({ status: 'busy', what: t('catalogue.loading') });
     catalogueInfo(base, id, controller.signal)
       .then((info) => setUpload({ status: 'done', info }))
       .catch((error: unknown) => {
-        if (!controller.signal.aborted) setUpload({ status: 'error', message: (error as Error).message });
+        if (controller.signal.aborted) return;
+        if (error instanceof CatalogueError) {
+          const { text, english } = catalogueErrorText(error, t);
+          setUpload({ status: 'error', message: text, english });
+        } else setUpload({ status: 'error', message: t('catalogue.uploadFailed') });
       });
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -103,16 +121,13 @@ const CataloguePage: React.FC = () => {
   if (!CATALOGUE_AVAILABLE) {
     return (
       <div className="page catalogue-page">
-        <PageState
-          title="Your data needs the Pokédex service"
-          description="Uploading a catalogue needs the API adapter and the search service."
-        />
+        <PageState title={t('catalogue.unavailable.title')} description={t('catalogue.unavailable.body')} />
       </div>
     );
   }
 
   const send = async (request: UploadRequest) => {
-    setUpload({ status: 'busy', what: `Reading ${request.name}…` });
+    setUpload({ status: 'busy', what: t('catalogue.reading', { name: request.name }) });
     try {
       const info = await uploadCatalogue(base, request);
       setFile(request);
@@ -120,10 +135,10 @@ const CataloguePage: React.FC = () => {
       setParams(new URLSearchParams({ c: info.id }));
       setFocusSummary(true);
     } catch (error) {
-      setUpload({
-        status: 'error',
-        message: error instanceof CatalogueError ? error.message : 'The upload failed. Try again.'
-      });
+      if (error instanceof CatalogueError) {
+        const { text, english } = catalogueErrorText(error, t);
+        setUpload({ status: 'error', message: text, english });
+      } else setUpload({ status: 'error', message: t('catalogue.uploadFailed') });
     }
   };
 
@@ -131,14 +146,14 @@ const CataloguePage: React.FC = () => {
     event.preventDefault();
     const chosen = fileInput.current?.files?.[0];
     if (!chosen) {
-      setUpload({ status: 'error', message: 'Choose a CSV or JSON file first.' });
+      setUpload({ status: 'error', message: t('catalogue.chooseFile') });
       fileInput.current?.focus();
       return;
     }
     if (chosen.size > MAX_FILE_BYTES) {
       setUpload({
         status: 'error',
-        message: `The file is ${bytes(chosen.size)}; the limit is ${bytes(MAX_FILE_BYTES)}.`
+        message: t('catalogue.tooBig', { size: bytes(chosen.size, i18n), limit: bytes(MAX_FILE_BYTES, i18n) })
       });
       return;
     }
@@ -166,29 +181,27 @@ const CataloguePage: React.FC = () => {
   const noAnswer = state.status === 'done' && !streaming && !stopped && result?.answerStatus === 'unavailable';
   const count = result?.hits.length ?? 0;
   let status = upload.status === 'busy' ? upload.what : '';
-  if (state.status === 'loading') status = 'Searching…';
-  if (result) status = count ? `${count} ${count === 1 ? 'match' : 'matches'} for “${q}”` : `Nothing matches “${q}”`;
-  if (result && streaming) status += '. Writing the answer…';
-  else if (result?.answer) status += '. Answer ready.';
-  else if (noAnswer && count) status += '. No written answer this time.';
-  const chips = result ? catalogueChips(result.filter) : [];
+  if (state.status === 'loading') status = t('catalogue.searching');
+  if (result) status = count ? plural('catalogue.matches', count, { q }) : t('catalogue.nothing', { q });
+  if (result && streaming) status = t('catalogue.status.writing', { status });
+  else if (result?.answer) status = t('catalogue.status.ready', { status });
+  else if (noAnswer && count) status = t('catalogue.status.noAnswer', { status });
+  const chips = result ? catalogueChips(result.filter, t) : [];
 
   return (
     <div className="page catalogue-page">
       <div className="page-heading">
-        <h1>Your data</h1>
+        <h1>{t('nav.data')}</h1>
       </div>
       <p className="catalogue-intro">
-        Upload a catalogue of anything (products, places, documents) as CSV or JSON and ask it questions. The same
-        search, filters and checked answers as Ask, on your rows. Up to {bytes(MAX_FILE_BYTES)} and 5,000 rows; the
-        server keeps it in memory only.
+        {t('catalogue.intro', { limit: bytes(MAX_FILE_BYTES, i18n), rows: formatNumber(5000) })}
       </p>
 
       <form className="catalogue-upload" onSubmit={chooseFile} aria-labelledby="catalogue-upload-title">
         <h2 id="catalogue-upload-title" className="visually-hidden">
-          Upload
+          {t('catalogue.uploadTitle')}
         </h2>
-        <label htmlFor="catalogue-file">CSV or JSON file</label>
+        <label htmlFor="catalogue-file">{t('catalogue.fileLabel')}</label>
         <div className="catalogue-upload__row">
           <input
             id="catalogue-file"
@@ -199,15 +212,14 @@ const CataloguePage: React.FC = () => {
             aria-describedby="catalogue-file-hint"
           />
           <Button variant="primary" type="submit" disabled={upload.status === 'busy'}>
-            Upload
+            {t('catalogue.upload')}
           </Button>
           <Button variant="secondary" onPress={useSample} disabled={upload.status === 'busy'}>
-            Try the sample shop
+            {t('catalogue.sample')}
           </Button>
         </div>
         <p id="catalogue-file-hint" className="catalogue-muted">
-          One row per item, with a header row (CSV) or a list of objects (JSON). A name column is needed; an id column
-          is used when there is one.
+          {t('catalogue.fileHint')}
         </p>
       </form>
 
@@ -215,7 +227,7 @@ const CataloguePage: React.FC = () => {
         {status}
       </p>
       {upload.status === 'error' && (
-        <p className="notice notice--warning" role="alert">
+        <p className="notice notice--warning" role="alert" lang={upload.english ? 'en' : undefined}>
           {upload.message}
         </p>
       )}
@@ -227,16 +239,18 @@ const CataloguePage: React.FC = () => {
               {info.name}
             </h2>
             <p>
-              {info.rows.toLocaleString('en')} {info.rows === 1 ? 'row' : 'rows'}, {info.items.toLocaleString('en')}{' '}
-              searchable
               {info.errorCount > 0
-                ? `, ${info.errorCount} ${info.errorCount === 1 ? 'problem' : 'problems'} (listed below).`
-                : ', no problems.'}
+                ? t('catalogue.summary.problems', {
+                    rows: plural('catalogue.rows', info.rows),
+                    items: info.items,
+                    problems: plural('catalogue.problems', info.errorCount)
+                  })
+                : t('catalogue.summary.clean', { rows: plural('catalogue.rows', info.rows), items: info.items })}
             </p>
           </section>
 
           <form role="search" className="ask-form" onSubmit={ask}>
-            <label htmlFor="catalogue-q">Question about {info.name}</label>
+            <label htmlFor="catalogue-q">{t('catalogue.question', { name: info.name })}</label>
             <div className="ask-form__row">
               <input
                 id="catalogue-q"
@@ -249,16 +263,17 @@ const CataloguePage: React.FC = () => {
                 onChange={(e) => setDraft(e.target.value)}
               />
               <button type="submit" className="forma-button">
-                Ask
+                {t('catalogue.ask')}
               </button>
             </div>
             {info.name === SAMPLE_NAME && (
               <p id="catalogue-q-hint" className="ask-form__hint">
-                Try:{' '}
+                {t('catalogue.try')}{' '}
                 {SAMPLE_QUESTIONS.map((example, i) => (
                   <React.Fragment key={example}>
-                    {i > 0 && ', '}
+                    {i > 0 && t('answer.list')}
                     <a
+                      lang="en"
                       href={`?${new URLSearchParams({ c: id, q: example })}`}
                       onClick={(e) => {
                         e.preventDefault();
@@ -280,7 +295,7 @@ const CataloguePage: React.FC = () => {
           )}
           {chips.length > 0 && (
             <div className="ask-understood">
-              <span id="catalogue-understood-label">Understood as:</span>
+              <span id="catalogue-understood-label">{t('answer.understoodAs')}</span>
               <ul className="ask-chips" aria-labelledby="catalogue-understood-label">
                 {chips.map((chip) => (
                   <li key={chip} className="ask-chip">
@@ -292,35 +307,27 @@ const CataloguePage: React.FC = () => {
           )}
           {state.status === 'done' && streaming && (
             <section className="ask-answer ask-answer--draft" aria-labelledby="catalogue-answer-title" aria-busy="true">
-              <h2 id="catalogue-answer-title">Answer</h2>
-              <p className="ask-answer__text">
-                {state.draft || 'Writing the answer…'}
+              <h2 id="catalogue-answer-title">{t('answer.title')}</h2>
+              <p className="ask-answer__text" lang={state.draft ? 'en' : undefined}>
+                {state.draft || t('answer.writing')}
                 <span className="ask-answer__caret" aria-hidden="true" />
               </p>
-              <p className="ask-answer__meta">Draft. It is checked against your rows when it is finished.</p>
+              <p className="ask-answer__meta">{t('catalogue.draftNote')}</p>
               <Button variant="secondary" size="sm" onPress={stop}>
-                Stop
+                {t('answer.stop')}
               </Button>
             </section>
           )}
           {stopped && (
             <p ref={note} tabIndex={-1} className="ask-answer__note">
-              Answer stopped. The matches below are complete.
+              {t('catalogue.stopped')}
             </p>
           )}
-          {noAnswer && count > 0 && (
-            <p className="ask-answer__note">
-              The answer could not be written this time. The matches below are complete.
-            </p>
-          )}
-          {replaced && (
-            <p className="ask-answer__note">
-              The model's draft did not match your rows, so this answer is built from the rows themselves.
-            </p>
-          )}
+          {noAnswer && count > 0 && <p className="ask-answer__note">{t('catalogue.noAnswer')}</p>}
+          {replaced && <p className="ask-answer__note">{t('catalogue.replaced')}</p>}
           {!streaming && result?.answer && <Answer result={result} />}
           {result && count > 0 && (
-            <ol className="ask-results catalogue-results" aria-label="Matches">
+            <ol className="ask-results catalogue-results" aria-label={t('catalogue.matchesLabel')}>
               {result.hits.map((hit) => (
                 <li key={hit.id} id={matchAnchor(hit.id)} tabIndex={-1} className="ask-hit catalogue-hit">
                   <span className="ask-hit__body">

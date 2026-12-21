@@ -617,15 +617,34 @@ function sourceDefault(file, env) {
   return "";
 }
 
-/** The value the web image builds with: compose's build arg, else the Dockerfile's ARG, else the source default. */
+/** The value the web image builds with: compose's build arg, else the Dockerfile's ARG; empty, the source default. */
 function builtValue({ env, arg, file }) {
   const dockerfile = read("packages/pokedex/Dockerfile");
   if (!dockerfile.includes(`${env}="\${${arg}}"`))
     return sourceDefault(file, env);
   const composeArg = compose().services.web.build.args?.[arg];
-  if (composeArg !== undefined)
-    return String(composeArg).replace(/^\$\{\w+:-(.*)\}$/, "$1");
-  return dockerfile.match(new RegExp(`^ARG ${arg}=(\\S*)`, "m"))?.[1] ?? "";
+  const value =
+    composeArg !== undefined
+      ? String(composeArg).replace(/^\$\{\w+:-(.*)\}$/, "$1")
+      : (dockerfile
+          .match(new RegExp(`^ARG ${arg}=(\\S*)`, "m"))?.[1]
+          ?.replace(/^"(.*)"$/, "$1") ?? "");
+  // The app treats an empty setting as unset (`|| default`).
+  return value || sourceDefault(file, env);
+}
+
+/** REACT_APP_* the web build stage sets with ENV, so the build and csp.mjs both see them. */
+function webBuildEnv() {
+  const dockerfile = read("packages/pokedex/Dockerfile");
+  const build = dockerfile.slice(0, dockerfile.lastIndexOf("\nFROM "));
+  const envText = [...build.matchAll(/^ENV (?:[^\n]*\\\n)*[^\n]*/gm)]
+    .map((m) => m[0])
+    .join("\n");
+  return Object.fromEntries(
+    WEB_URL_SETTINGS.filter((s) =>
+      envText.includes(`${s.env}="\${${s.arg}}"`),
+    ).map((s) => [s.env, builtValue(s)]),
+  );
 }
 
 /** Whether a CSP directive (or default-src) lets the page reach this URL. */
@@ -645,8 +664,8 @@ function cspAllows(csp, directive, url) {
 
 test("the web CSP allows every external origin the web build uses", async () => {
   const { policy } = await import("./web/csp.mjs");
-  // The Dockerfile runs csp.mjs after the build with no REACT_APP_* in its environment.
-  const csp = policy("<html></html>", {});
+  // csp.mjs runs in the build stage after the build, seeing only the REACT_APP_* set there with ENV.
+  const csp = policy("<html></html>", webBuildEnv());
   for (const setting of WEB_URL_SETTINGS) {
     const url = builtValue(setting);
     if (!url || url === "none") continue;
@@ -705,4 +724,83 @@ test("the web CSP follows the map and geocoder settings the build is given", asy
     REACT_APP_GEOCODER_URL: "/geocoder",
   });
   assert.doesNotMatch(local, /openstreetmap|geocoder/);
+});
+
+test("the settings csp.mjs reads are build args the web build and csp.mjs both get", () => {
+  const csp = read("deploy/web/csp.mjs");
+  const dockerfile = read("packages/pokedex/Dockerfile");
+  const args = compose().services.web.build.args;
+  const read_ = [
+    ...new Set([...csp.matchAll(/env\.(REACT_APP_\w+)/g)].map((m) => m[1])),
+  ];
+  assert.ok(read_.length >= 2, "csp.mjs reads the map and geocoder settings");
+  const env = webBuildEnv();
+  for (const name of read_) {
+    const setting = WEB_URL_SETTINGS.find((s) => s.env === name);
+    assert.ok(setting, `${name} is in WEB_URL_SETTINGS`);
+    assert.match(
+      dockerfile,
+      new RegExp(`^ARG ${setting.arg}=`, "m"),
+      `the Dockerfile has ARG ${setting.arg}`,
+    );
+    assert.ok(
+      name in env,
+      `the build stage sets ${name} with ENV, so csp.mjs sees it too`,
+    );
+    assert.match(
+      String(args?.[setting.arg] ?? ""),
+      new RegExp(`^\\$\\{WEB_${setting.arg}:-`),
+      `compose passes ${setting.arg} from WEB_${setting.arg}`,
+    );
+  }
+});
+
+/** Every environment variable pokedex-api reads, with its default when it is an integer. */
+function apiSettings() {
+  const config = read("packages/pokedex-api/src/config.ts");
+  const body = config.slice(config.indexOf("export function loadConfig"));
+  const names = new Map();
+  for (const [, name] of body.matchAll(/env\.([A-Z][A-Z0-9_]+)/g))
+    names.set(name, undefined);
+  for (const [, name, fallback] of body.matchAll(
+    /int\(env, '([A-Z0-9_]+)', ([^,]+),/g,
+  ))
+    names.set(name, Function(`return (${fallback.replace(/_/g, "")})`)());
+  return names;
+}
+
+test("compose passes every setting pokedex-api reads, with the code's own defaults", () => {
+  const settings = apiSettings();
+  assert.ok(
+    settings.size >= 25 &&
+      settings.has("TRUST_PROXY_HOPS") &&
+      settings.has("OPS_TOKEN"),
+    "found the api's settings",
+  );
+  const env = compose().services.api.environment;
+  for (const [name, fallback] of settings) {
+    assert.ok(
+      name in env,
+      `${name} is read by the api but not set in compose.yaml (so deploy/.env cannot change it)`,
+    );
+    const m = String(env[name]).match(/^\$\{(\w+):-(.*)\}$/);
+    if (m && fallback !== undefined && name !== "TRUST_PROXY_HOPS")
+      assert.equal(
+        Number(m[2]),
+        fallback,
+        `${name} defaults to ${fallback} in the api, ${m[2]} in compose`,
+      );
+  }
+  // nginx is one proxy in front of the api: its X-Forwarded-For entry is the real client.
+  assert.match(String(env.TRUST_PROXY_HOPS), /^\$\{TRUST_PROXY_HOPS:-1\}$|^1$/);
+  assert.match(
+    read("deploy/web/nginx.conf"),
+    /proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;/,
+  );
+  for (const secret of ["CLIENT_ID_SECRET", "OPS_TOKEN"])
+    assert.equal(
+      env[secret],
+      `\${${secret}:-}`,
+      `${secret} comes only from deploy/.env`,
+    );
 });

@@ -356,7 +356,9 @@ retrieval, streaming and grounding check
 ([ADR 0009](docs/adr/0009-own-catalogue-column-mapping.md)). On a 34-question
 eval over a 60-row outdoor-gear shop: recall@5 1.000, MRR 0.985 (gate 0.90),
 facts answers 34/34 grounded, local model 32/34 kept. Limits: 1 MB,
-5 000 rows, 8 catalogues, in one process's memory. Full write-up:
+5 000 rows, 4 catalogues per client and 16 per process, in one process's
+memory; each client reads only its own
+([ADR 0011](docs/adr/0011-catalogues-per-client.md)). Full write-up:
 [docs/custom-catalogue.md](docs/custom-catalogue.md).
 
 ### Drops nearby (Rust service) with an OpenStreetMap map
@@ -447,9 +449,18 @@ tokens, never question text or coordinates. See
 
 The Expo app's settings menu offers 8 languages (en, de, fr, es, it, ja, ko,
 zh-Hans) for the interface and creature names, and System/Light/Dark themes.
-On the web, creature names on detail pages follow a language chosen from
-PokeAPI's list; a full 8-language web interface is in progress and was not
-committed at the time of writing.
+The web app offers the same 8 languages from the toolbar's language menu
+(saved per device, or the browser's best match) and keeps `<html lang>` in
+step. Translated on the web: the shell and navigation, Smart search's Find
+and Agent modes, Explore (search, facets, filter chips), detail and move
+pages, Collection, Drops nearby, Your data and Ops; creature names follow the
+language too. Still English-only: Compare, the Describe and Ask result
+panels, and Explore's sort options. Text the services write (model answers,
+row problems in an upload, tool errors, refusals) and the example search
+queries (the query parser reads English) stay English; Explore, Your data and
+the agent mark them `lang="en"`. An ESLint rule
+(`packages/pokedex/eslint.config.mjs`) rejects bare JSX text in
+`src/features/`, with the English-only folders listed as exceptions.
 
 ### Offline, upstream safety and releases
 

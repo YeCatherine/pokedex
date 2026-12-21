@@ -1,18 +1,18 @@
+import type { AskAnswer } from '@pokedex/core';
+import { EN, type Translator, type Wording } from '../../i18n';
 import type { CatalogueFilter, CatalogueHit, CatalogueMapping } from './types';
+
+type T = Translator['t'];
 
 /** The largest file the API takes (CATALOGUE_MAX_BYTES); checked here first so nothing is sent in vain. */
 export const MAX_FILE_BYTES = 1_000_000;
 
 export type Role = 'id' | 'name' | 'text' | 'numeric' | 'categorical' | 'ignore';
 
-export const ROLE_LABELS: Record<Role, string> = {
-  id: 'Id',
-  name: 'Name',
-  text: 'Searchable text',
-  numeric: 'Number',
-  categorical: 'Category',
-  ignore: 'Not used'
-};
+export const ROLES: readonly Role[] = ['id', 'name', 'text', 'numeric', 'categorical', 'ignore'];
+
+/** "Searchable text", "Not used"… */
+export const roleLabel = (role: Role, t: T = EN.t): string => t(`role.${role}`);
 
 /** Each column's part in a mapping; columns it does not mention are not used. */
 export function rolesOf(mapping: CatalogueMapping, columns: string[]): Record<string, Role> {
@@ -35,12 +35,15 @@ export function rolesOf(mapping: CatalogueMapping, columns: string[]): Record<st
 }
 
 /** The mapping the roles describe, or why it cannot be one. */
-export function mappingOf(roles: Record<string, Role>): { mapping: CatalogueMapping } | { problem: string } {
+export function mappingOf(
+  roles: Record<string, Role>,
+  t: T = EN.t
+): { mapping: CatalogueMapping } | { problem: string } {
   const by = (role: Role) => Object.keys(roles).filter((c) => roles[c] === role);
   const names = by('name');
   const ids = by('id');
-  if (names.length !== 1) return { problem: 'Choose exactly one Name column.' };
-  if (ids.length > 1) return { problem: 'Choose at most one Id column.' };
+  if (names.length !== 1) return { problem: t('mapping.oneName') };
+  if (ids.length > 1) return { problem: t('mapping.oneId') };
   return {
     mapping: {
       id: ids[0] ?? null,
@@ -60,15 +63,18 @@ export const formatOf = (fileName: string): 'csv' | 'json' | undefined => {
 const num = (v: number): string => String(Number(v.toFixed(6)));
 
 /** "category: tent", "price_eur at most 200", "lowest price_eur first". */
-export function catalogueChips(f: CatalogueFilter): string[] {
-  const chips = f.names.map((n) => `name: ${n}`);
-  for (const c of f.categories) chips.push(`${c.column}: ${c.values.join(' or ')}`);
+export function catalogueChips(f: CatalogueFilter, t: T = EN.t): string[] {
+  const chips = f.names.map((n) => t('catalogue.chip.name', { value: n }));
+  for (const c of f.categories)
+    chips.push(t('catalogue.chip.category', { column: c.column, values: c.values.join(t('catalogue.chip.or')) }));
   for (const r of f.ranges) {
-    if (r.min != null && r.max != null) chips.push(`${r.column} ${num(r.min)} to ${num(r.max)}`);
-    else if (r.max != null) chips.push(`${r.column} at most ${num(r.max)}`);
-    else if (r.min != null) chips.push(`${r.column} at least ${num(r.min)}`);
+    const column = r.column;
+    if (r.min != null && r.max != null)
+      chips.push(t('catalogue.chip.between', { column, min: num(r.min), max: num(r.max) }));
+    else if (r.max != null) chips.push(t('catalogue.chip.atMost', { column, max: num(r.max) }));
+    else if (r.min != null) chips.push(t('catalogue.chip.atLeast', { column, min: num(r.min) }));
   }
-  if (f.sortBy) chips.push(`${f.descending ? 'highest' : 'lowest'} ${f.sortBy} first`);
+  if (f.sortBy) chips.push(t(f.descending ? 'catalogue.chip.highest' : 'catalogue.chip.lowest', { column: f.sortBy }));
   return chips;
 }
 
@@ -87,4 +93,10 @@ export function hitDetails(hit: CatalogueHit, mapping: CatalogueMapping): string
 /** For an in-page link to a match: ids can hold any character. */
 export const matchAnchor = (id: string): string => `match-${id.replace(/[^A-Za-z0-9_-]/g, '_')}`;
 
-export const bytes = (n: number): string => `${n.toLocaleString('en')} bytes`;
+export const bytes = (n: number, w: Wording = EN): string => w.t('catalogue.bytes', { count: n });
+
+/** Who wrote the answer, so a reader knows how far to trust it. */
+export const provenance = (answer: AskAnswer, status: string, t: T = EN.t): string => {
+  if (answer.source === 'model') return t('answer.byModel', { model: answer.model ?? t('answer.unknownModel') });
+  return t(status === 'ok' ? 'answer.fromFacts' : 'answer.fromFactsReplaced');
+};

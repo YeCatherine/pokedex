@@ -6,6 +6,7 @@ import type { ApiConfig } from '../config';
 import { OpsMetrics } from '../ops/ops-metrics';
 import { API_CONFIG } from '../tokens';
 import { childOf } from './trace-context';
+import type { Json } from '../json';
 
 export const SEARCH_FETCH = Symbol('SEARCH_FETCH');
 export type FetchLike = (
@@ -112,7 +113,7 @@ export interface DescribeAnswer {
 
 export const unavailable = (message: string, code = 'SEARCH_UNAVAILABLE') => new GraphQLError(message, { extensions: { code } });
 
-export type Json = Record<string, any>;
+export type { Json };
 
 /** Calls the search service (services/search) with a timeout and the caller's trace context. */
 @Injectable()
@@ -219,7 +220,7 @@ export class SearchClient {
     payload: Record<string, unknown>,
     incomingTraceparent: unknown,
     toHits: (body: Json, traceId: string) => H,
-    options: { abort?: AbortController; rejected?: (status: number, body: Json) => Error | undefined } = {}
+    options: { abort?: AbortController; rejected?: (status: number, body: Json) => Error | undefined; headers?: Record<string, string> } = {}
   ): AsyncGenerator<
     | { event: 'hits'; data: H }
     | { event: 'delta'; data: { text: string } }
@@ -246,7 +247,7 @@ export class SearchClient {
     path: string,
     payload: Record<string, unknown>,
     incomingTraceparent: unknown,
-    options: { abort?: AbortController; rejected?: (status: number, body: Json) => Error | undefined } = {}
+    options: { abort?: AbortController; rejected?: (status: number, body: Json) => Error | undefined; headers?: Record<string, string> } = {}
   ): AsyncGenerator<{ event: string; data: Json; traceId: string }> {
     if (!this.config.searchServiceUrl) throw unavailable('Search is not configured on this server');
     const trace = childOf(incomingTraceparent);
@@ -268,7 +269,7 @@ export class SearchClient {
       try {
         res = await this.fetchFn(`${this.config.searchServiceUrl}${path}`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json', accept: 'text/event-stream', traceparent: trace.traceparent },
+          headers: { ...options.headers, 'content-type': 'application/json', accept: 'text/event-stream', traceparent: trace.traceparent },
           body: JSON.stringify(payload),
           signal: controller.signal
         });

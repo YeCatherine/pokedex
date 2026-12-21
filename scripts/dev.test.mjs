@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { basename, dirname, sep } from "node:path";
 import { plan, runToExit } from "./dev.mjs";
 
 test("pnpm dev: real data, dev server, opens the app and the Ops dashboard", () => {
@@ -161,4 +163,34 @@ test("a build step hands its child to the caller, so quitting can stop it", asyn
   assert.equal(started.length, 1);
   started[0].kill("SIGTERM");
   assert.equal(await done, false);
+});
+
+test("pnpm stack starts the prebuilt drops binary that cargo build --release makes", () => {
+  const cargo = readFileSync(
+    new URL("../services/drops-rs/Cargo.toml", import.meta.url),
+    "utf8",
+  );
+  const bin = cargo.match(/\[\[bin\]\]\s*\nname\s*=\s*"([^"]+)"/)?.[1];
+  assert.ok(bin, "Cargo.toml names a [[bin]]");
+  const { dropsBin, dropsCmd } = JSON.parse(
+    execFileSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        "const { DROPS_BIN, SERVICES } = await import('./scripts/stack.mjs'); console.log(JSON.stringify({ dropsBin: DROPS_BIN, dropsCmd: SERVICES.find((s) => s.name === 'drops').cmd[0] }));",
+      ],
+      { cwd: new URL("..", import.meta.url) },
+    ).toString(),
+  );
+  assert.equal(basename(dropsBin), bin);
+  assert.equal(
+    dirname(dropsBin).split(sep).slice(-4).join("/"),
+    "services/drops-rs/target/release",
+  );
+  assert.equal(
+    dropsCmd,
+    existsSync(dropsBin) ? dropsBin : "cargo",
+    "the prebuilt binary when it exists, cargo run otherwise",
+  );
 });

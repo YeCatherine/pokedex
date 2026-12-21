@@ -66,6 +66,16 @@ Dockerfile, so the root needs none).
 - **No hosted model, by construction.** No API key is passed to any
   container, so the hosted re-ranker cannot be switched on from `.env`;
   model calls are local (Ollama) or none.
+- **The api trusts one proxy.** `TRUST_PROXY_HOPS=1`: the api takes the
+  client address from the `X-Forwarded-For` entry nginx appends, so rate
+  limits and catalogue namespaces are per browser address, not one bucket
+  for the site. Add one per extra proxy that appends the header (a TLS
+  terminator in front of web), never more. Set `CLIENT_ID_SECRET` so client
+  ids survive an api restart.
+- **`OPS_TOKEN` closes the Ops summary to the web.** nginx does not add the
+  token: injecting it there would open the summary to every visitor again.
+  With it set, the web Ops page shows a 401 and operators read
+  `127.0.0.1:${API_PORT}/ops/summary` with the bearer token.
 - **The web build is configured at build time** (`REACT_APP_*` are baked into
   the bundle by Vite). Changing a `WEB_*` setting means `up -d --build web`.
 
@@ -80,7 +90,9 @@ docker compose -f deploy/compose.yaml --env-file deploy/.env config --quiet
 the FastAPI routes, the axum router, the fixture server, nginx.conf) and fails
 when a health check probes a path or port the code does not serve, when a
 `depends_on` does not wait on health, a service has no limits or restart
-policy, a `${VAR}` is missing from `.env.example`, or an image is
+policy, a setting pokedex-api reads is not passed by compose (or defaults
+to another value than the code's), a `${VAR}` is missing from
+`.env.example`, or an image is
 single-stage, unpinned, root or without a `HEALTHCHECK`. It also checks the
 generated CSP, and that nginx proxies every endpoint the web app calls
 (`features/*/api.ts`, `askStreamUrl`, `agentStreamUrl`): each one lands on a

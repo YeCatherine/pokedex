@@ -15,6 +15,7 @@ import { SearchStreamController } from './search/search-stream.controller';
 import { ReadinessService } from './health/readiness';
 import { CatalogueClient } from './catalogues/catalogue.client';
 import { CataloguesController } from './catalogues/catalogues.controller';
+import { ClientIds } from './catalogues/client-id';
 import { OpsMetrics } from './ops/ops-metrics';
 import { OpsController } from './ops/ops.controller';
 import { AgentClient } from './agent/agent.client';
@@ -31,7 +32,14 @@ export class AppModule {
           throttlers: [
             { name: 'default', ttl: config.rateLimitWindowMs, limit: config.rateLimit },
             // GET /ops/summary is outside the client budget (an open Ops page polls it), so it has its own light limit.
-            { name: 'ops', ttl: 60 * 1000, limit: config.opsRateLimit, skipIf: (context) => context.getClass() !== OpsController }
+            { name: 'ops', ttl: 60 * 1000, limit: config.opsRateLimit, skipIf: (context) => context.getClass() !== OpsController },
+            // Each upload indexes a whole file in the search service: a tighter limit of its own.
+            {
+              name: 'upload',
+              ttl: 60 * 1000,
+              limit: config.catalogueUploadLimit,
+              skipIf: (context) => context.getHandler() !== CataloguesController.prototype.upload
+            }
           ],
           // One budget per client across all routes (the default keys per route),
           // because the limit exists to protect the shared upstream.
@@ -44,6 +52,7 @@ export class AppModule {
         { provide: UPSTREAM_HTTP, useValue: http },
         { provide: SEARCH_FETCH, useValue: searchFetch },
         { provide: OpsMetrics, useValue: new OpsMetrics() },
+        { provide: ClientIds, useValue: new ClientIds(config.clientIdSecret) },
         PokeApiClient,
         SearchClient,
         CatalogueClient,

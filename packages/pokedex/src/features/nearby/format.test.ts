@@ -1,4 +1,5 @@
-import { REASON_TEXT, deviceToken, distanceText, timeLeftText } from './format';
+import { createTranslator, DICTIONARIES } from '../../i18n/translate';
+import { REASONS, deviceToken, directionText, distanceText, reasonText, timeLeftText } from './format';
 
 describe('Nearby words', () => {
   test('distance and time left read naturally', () => {
@@ -11,8 +12,18 @@ describe('Nearby words', () => {
 
   test('every refusal reason from the service has a sentence', () => {
     for (const reason of ['out-of-range', 'expired', 'already-caught', 'too-fast', 'unknown-drop']) {
-      expect(REASON_TEXT[reason]).toMatch(/\.$/);
+      expect(reasonText(reason)).toMatch(/\.$/);
     }
+    expect(REASONS).toHaveLength(5);
+    expect(reasonText('something-new')).toBeUndefined();
+  });
+
+  test('read in the chosen language', () => {
+    const de = createTranslator('de', DICTIONARIES.de);
+    expect(distanceText(1530, de)).toBe('1,5 km');
+    expect(timeLeftText(14 * 60 + 5, de)).toBe(DICTIONARIES.de['nearby.minutesLeft'].replace('{count}', '14'));
+    expect(directionText('north-east', de)).toBe(DICTIONARIES.de['dir.north-east']);
+    expect(directionText('up', de)).toBe('up');
   });
 
   test('the device token is created once and reused', () => {

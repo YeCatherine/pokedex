@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 import { FACET_IDS, type FacetCounts, type FacetId, type FacetSelection } from '@pokedex/core';
-import { STRINGS, valueLabel } from './strings';
+import { useExploreStrings } from './strings';
 
 /** Swatches for PokeAPI's colour names. */
 const SWATCH: Record<string, string> = {
@@ -35,6 +35,8 @@ interface FacetPanelProps {
  */
 const FacetPanel: React.FC<FacetPanelProps> = ({ values, counts, active, onToggle, loading, unavailable }) => {
   const id = useId();
+  const STRINGS = useExploreStrings();
+  const { valueLabel } = STRINGS;
   return (
     <div className="facets">
       {loading && <p className="facets__note">{STRINGS.filtersLoading}</p>}

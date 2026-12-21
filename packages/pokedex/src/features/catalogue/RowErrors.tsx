@@ -1,27 +1,27 @@
 import React from 'react';
+import { useI18n } from '../../i18n';
 import type { CatalogueInfo } from './types';
 
 /** Every row the file could not use as it was, and what was done with it. */
 const RowErrors: React.FC<{ info: CatalogueInfo }> = ({ info }) => {
+  const { t, plural } = useI18n();
   if (info.errorCount === 0) return null;
   const shown = info.errors.length;
   return (
     <section className="catalogue-errors" aria-labelledby="catalogue-errors-title">
-      <h2 id="catalogue-errors-title">Rows with problems</h2>
+      <h2 id="catalogue-errors-title">{t('rowErrors.title')}</h2>
       <p className="catalogue-muted">
-        {info.skippedRows === 1 ? '1 row was' : `${info.skippedRows} rows were`} left out;{' '}
-        {shown < info.errorCount
-          ? `showing the first ${shown} of ${info.errorCount} problems.`
-          : 'the others are in, as noted.'}
+        {plural('rowErrors.skipped', info.skippedRows)}{' '}
+        {shown < info.errorCount ? t('rowErrors.first', { shown, total: info.errorCount }) : t('rowErrors.rest')}
       </p>
       <table className="catalogue-table">
-        <caption className="visually-hidden">Problems by row</caption>
+        <caption className="visually-hidden">{t('rowErrors.caption')}</caption>
         <thead>
           <tr>
-            <th scope="col">Row</th>
-            <th scope="col">Column</th>
-            <th scope="col">Problem</th>
-            <th scope="col">Result</th>
+            <th scope="col">{t('rowErrors.row')}</th>
+            <th scope="col">{t('rowErrors.column')}</th>
+            <th scope="col">{t('rowErrors.problem')}</th>
+            <th scope="col">{t('rowErrors.result')}</th>
           </tr>
         </thead>
         <tbody>
@@ -29,8 +29,9 @@ const RowErrors: React.FC<{ info: CatalogueInfo }> = ({ info }) => {
             <tr key={`${e.row}-${e.column ?? ''}-${i}`}>
               <td>{e.row}</td>
               <td>{e.column ? <code>{e.column}</code> : '—'}</td>
-              <td>{e.message}</td>
-              <td>{e.action === 'skipped' ? 'Left out' : 'Kept'}</td>
+              {/* The server's own words about the row. */}
+              <td lang="en">{e.message}</td>
+              <td>{t(e.action === 'skipped' ? 'rowErrors.skippedRow' : 'rowErrors.kept')}</td>
             </tr>
           ))}
         </tbody>

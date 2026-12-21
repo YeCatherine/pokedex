@@ -24,8 +24,11 @@ export interface Translator {
   plural: (key: PluralKey, count: number, params?: Params) => string;
   formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string;
   /** "0.4 m", "5,1 kg": a value with a short unit, at most one decimal. */
-  formatUnit: (value: number, unit: 'meter' | 'kilogram') => string;
+  formatUnit: (value: number, unit: 'meter' | 'kilometer' | 'kilogram') => string;
 }
+
+/** The parts of a Translator that code outside components takes (formatting, model text). */
+export type Wording = Pick<Translator, 't' | 'plural' | 'formatNumber' | 'formatUnit'>;
 
 const fill = (template: string, params: Params | undefined, format: (n: number) => string): string =>
   params
@@ -54,3 +57,9 @@ export const createTranslator = (language: Language, dictionary: Partial<Message
       formatNumber(value, { style: 'unit', unit, unitDisplay: 'short', maximumFractionDigits: 1 })
   };
 };
+
+/**
+ * English, for code that runs without a provider (and the default of helpers
+ * that take a Wording, so their English callers and tests read as before).
+ */
+export const EN: Translator = createTranslator('en', en);

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { applyAskEvent, ASK_STREAM_START, askStream, AskStreamError, describeDataError, stopAsk } from '@pokedex/core';
+import { applyAskEvent, ASK_STREAM_START, askStream, AskStreamError, stopAsk } from '@pokedex/core';
 import type { AskStreamState, StreamFetch } from '@pokedex/core';
-import { catalogueStreamUrl, GONE } from './api';
+import { useT, type MessageKey } from '../../i18n';
+import { catalogueStreamUrl, GONE_KEY } from './api';
+import { clientFetch } from './clientId';
 import type { CatalogueSearch } from './types';
 
 export type CatalogueAskState =
@@ -10,12 +12,13 @@ export type CatalogueAskState =
   | { status: 'done'; result: CatalogueSearch; draft: string; streaming: boolean; replaced: boolean; stopped: boolean }
   | { status: 'error'; message: string };
 
-const message = (err: unknown): string => {
+/** The sentence for a failed stream; translated when shown, so a language change reaches it. */
+const message = (err: unknown): MessageKey => {
   if (err instanceof AskStreamError) {
-    if (err.status === 404) return GONE;
-    return describeDataError(err.status === 429 ? 'rate_limited' : err.status >= 500 ? 'unavailable' : 'bad_request');
+    if (err.status === 404) return GONE_KEY;
+    return err.status === 429 ? 'error.rate_limited' : err.status >= 500 ? 'error.unavailable' : 'error.bad_request';
   }
-  return describeDataError(err instanceof TypeError ? 'network' : 'unavailable');
+  return err instanceof TypeError ? 'error.network' : 'error.unavailable';
 };
 
 /**
@@ -26,7 +29,8 @@ const message = (err: unknown): string => {
  */
 export function useCatalogueAsk(base: string, id: string, q: string): { state: CatalogueAskState; stop: () => void } {
   const [stream, setStream] = useState<AskStreamState | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const t = useT();
+  const [error, setError] = useState<MessageKey | null>(null);
   const current = useRef<AbortController | null>(null);
   useEffect(() => {
     setError(null);
@@ -38,7 +42,8 @@ export function useCatalogueAsk(base: string, id: string, q: string): { state: C
     current.current = controller;
     let s = ASK_STREAM_START;
     setStream(s);
-    const fetchFn = globalThis.fetch.bind(globalThis) as unknown as StreamFetch;
+    // Sends the catalogue client id and keeps the one the stream answers with.
+    const fetchFn = clientFetch as unknown as StreamFetch;
     (async () => {
       try {
         for await (const e of askStream(catalogueStreamUrl(base, id), { q, first: 10 }, fetchFn, controller.signal)) {
@@ -60,7 +65,7 @@ export function useCatalogueAsk(base: string, id: string, q: string): { state: C
     setStream((s) => (s ? stopAsk(s) : s));
   }, []);
   let state: CatalogueAskState;
-  if (error) state = { status: 'error', message: error };
+  if (error) state = { status: 'error', message: t(error) };
   else if (!stream) state = { status: 'idle' };
   else if (!stream.result) state = stream.streaming ? { status: 'loading' } : { status: 'idle' };
   else {

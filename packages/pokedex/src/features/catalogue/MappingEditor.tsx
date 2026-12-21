@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Button } from '../../Components/UI/kit';
-import { mappingOf, Role, ROLE_LABELS, rolesOf } from './model';
+import { useT } from '../../i18n';
+import { mappingOf, Role, roleLabel, ROLES, rolesOf } from './model';
 import type { CatalogueInfo, CatalogueMapping } from './types';
-
-const ROLES = Object.keys(ROLE_LABELS) as Role[];
 
 /**
  * How each column was read, and a way to change it. Applying sends the same
@@ -16,6 +15,7 @@ const MappingEditor: React.FC<{
   busy: boolean;
   onApply: (mapping: CatalogueMapping) => void;
 }> = ({ info, canEdit, busy, onApply }) => {
+  const t = useT();
   const [roles, setRoles] = useState(() => rolesOf(info.mapping, info.columns));
   const [problem, setProblem] = useState('');
   useEffect(() => {
@@ -25,7 +25,7 @@ const MappingEditor: React.FC<{
 
   const apply = (event: React.FormEvent) => {
     event.preventDefault();
-    const next = mappingOf(roles);
+    const next = mappingOf(roles, t);
     if ('problem' in next) {
       setProblem(next.problem);
       return;
@@ -36,19 +36,17 @@ const MappingEditor: React.FC<{
 
   return (
     <section className="catalogue-mapping" aria-labelledby="catalogue-mapping-title">
-      <h2 id="catalogue-mapping-title">How the columns were read</h2>
+      <h2 id="catalogue-mapping-title">{t('mapping.title')}</h2>
       <p className="catalogue-muted">
-        {info.inferred ? 'Read automatically from the column names and values.' : 'The mapping you chose.'} Name is what
-        answers cite; searchable text and categories are searched; numbers and categories can filter (“under 200”,
-        “tents”); the id must be unique.
+        {t(info.inferred ? 'mapping.inferred' : 'mapping.chosen')} {t('mapping.explain')}
       </p>
       <form onSubmit={apply} className="catalogue-mapping__form">
         <table className="catalogue-table">
-          <caption className="visually-hidden">Column roles</caption>
+          <caption className="visually-hidden">{t('mapping.caption')}</caption>
           <thead>
             <tr>
-              <th scope="col">Column</th>
-              <th scope="col">Role</th>
+              <th scope="col">{t('mapping.column')}</th>
+              <th scope="col">{t('mapping.role')}</th>
             </tr>
           </thead>
           <tbody>
@@ -61,18 +59,18 @@ const MappingEditor: React.FC<{
                   {canEdit ? (
                     <select
                       className="forma-input"
-                      aria-label={`Role of column ${column}`}
+                      aria-label={t('mapping.roleOf', { column })}
                       value={roles[column]}
                       onChange={(e) => setRoles({ ...roles, [column]: e.target.value as Role })}
                     >
                       {ROLES.map((r) => (
                         <option key={r} value={r}>
-                          {ROLE_LABELS[r]}
+                          {roleLabel(r, t)}
                         </option>
                       ))}
                     </select>
                   ) : (
-                    ROLE_LABELS[roles[column]]
+                    roleLabel(roles[column], t)
                   )}
                 </td>
               </tr>
@@ -86,10 +84,10 @@ const MappingEditor: React.FC<{
         )}
         {canEdit ? (
           <Button variant="secondary" type="submit" disabled={busy}>
-            Apply mapping
+            {t('mapping.apply')}
           </Button>
         ) : (
-          <p className="catalogue-muted">Upload the file again to change how its columns are read.</p>
+          <p className="catalogue-muted">{t('mapping.readOnly')}</p>
         )}
       </form>
     </section>

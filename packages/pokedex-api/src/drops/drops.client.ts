@@ -4,6 +4,7 @@ import type { ApiConfig } from '../config';
 import { API_CONFIG } from '../tokens';
 import { FetchLike, SEARCH_FETCH } from '../search/search.client';
 import { childOf } from '../search/trace-context';
+import type { Json } from '../json';
 
 export interface Drop {
   id: string;
@@ -31,7 +32,6 @@ export interface CatchResult {
   traceId: string;
 }
 
-type Json = Record<string, any>;
 
 const unavailable = (message: string, code = 'DROPS_UNAVAILABLE') => new GraphQLError(message, { extensions: { code } });
 

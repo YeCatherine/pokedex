@@ -285,3 +285,15 @@ def test_inference_needs_only_the_values():
     records = [{"Title": f"Thing {i}", "Cost": str(i), "Kind": "a" if i % 2 else "b"} for i in range(10)]
     m = infer_mapping(columns, records)
     assert (m.id, m.name, m.numeric, m.categorical) == (None, "Title", ["Cost"], ["Kind"])
+
+
+def test_a_catalogue_belongs_to_the_client_that_uploaded_it(client):
+    alice = {"x-catalogue-owner": "alice"}
+    cid = client.post("/catalogues", json={"name": "g", "content": GEAR}, headers=alice).json()["id"]
+    assert client.get(f"/catalogues/{cid}", headers=alice).status_code == 200
+    assert client.get(f"/catalogues/{cid}", headers={"x-catalogue-owner": "bob"}).status_code == 404
+    assert client.get(f"/catalogues/{cid}").status_code == 404
+    other = {"x-catalogue-owner": "bob"}
+    assert client.post(f"/catalogues/{cid}/search", json={"q": "tent"}, headers=other).status_code == 404
+    with client.stream("POST", f"/catalogues/{cid}/search/stream", json={"q": "tent"}, headers=other) as res:
+        assert res.status_code == 404

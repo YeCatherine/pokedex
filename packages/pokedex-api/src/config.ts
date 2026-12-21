@@ -19,6 +19,13 @@ export interface ApiConfig {
   cacheMaxEntries: number;
   /** GraphQL: most Pokémon/species keys per batch and upstream reads in flight per request. */
   graphqlBatchSize: number;
+  /**
+   * Proxies in front of this server whose X-Forwarded-For is trusted for the
+   * client address (rate limits, read budget, catalogue namespaces). 0 when
+   * clients reach it directly; 1 behind the compose nginx. Never more than
+   * the proxies really there, or a client can pick its own address.
+   */
+  trustProxyHops: number;
   /** Requests allowed per client within rateLimitWindowMs. */
   rateLimit: number;
   rateLimitWindowMs: number;
@@ -39,6 +46,10 @@ export interface ApiConfig {
   searchAnswerTimeoutMs: number;
   /** Bring your own catalogue: the largest file accepted (the search service's own limit is 1,000,000). */
   catalogueMaxBytes: number;
+  /** Catalogue uploads per client per minute, on top of rateLimit: each one indexes a whole file. */
+  catalogueUploadLimit: number;
+  /** Signs the opaque client ids of catalogue namespaces; empty means a random secret per process. */
+  clientIdSecret: string;
   /** Uploads index the whole file before answering, so they get longer than a search. */
   catalogueTimeoutMs: number;
   /** Base URL of the drops service (services/drops-rs); empty turns Drops nearby off. */
@@ -83,6 +94,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     failureBackoffMs: int(env, 'UPSTREAM_FAILURE_BACKOFF_MS', 10 * 1000, 0),
     cacheMaxEntries: int(env, 'CACHE_MAX_ENTRIES', 500, 0),
     graphqlBatchSize: int(env, 'GRAPHQL_BATCH_SIZE', 10, 1, 100),
+    trustProxyHops: int(env, 'TRUST_PROXY_HOPS', 0, 0, 5),
     rateLimit: int(env, 'RATE_LIMIT', 120, 1),
     rateLimitWindowMs: int(env, 'RATE_LIMIT_WINDOW_MS', 60 * 1000, 1),
     readBudget: int(env, 'READ_BUDGET', 600, 1),
@@ -94,6 +106,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     searchAnswerTimeoutMs: int(env, 'SEARCH_ANSWER_TIMEOUT_MS', 20000, 1),
     catalogueMaxBytes: int(env, 'CATALOGUE_MAX_BYTES', 1_000_000, 1, 1_000_000),
     catalogueTimeoutMs: int(env, 'CATALOGUE_TIMEOUT_MS', 15000, 1),
+    catalogueUploadLimit: int(env, 'CATALOGUE_UPLOAD_LIMIT', 10, 1),
+    clientIdSecret: env.CLIENT_ID_SECRET || '',
     dropsServiceUrl: (env.DROPS_SERVICE_URL || '').replace(/\/+$/, ''),
     dropsTimeoutMs: int(env, 'DROPS_TIMEOUT_MS', 2000, 1),
     opsRateLimit: int(env, 'OPS_RATE_LIMIT', 30, 1),

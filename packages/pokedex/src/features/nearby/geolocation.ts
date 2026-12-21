@@ -6,6 +6,7 @@
  * dismissed prompt without calling back.
  */
 import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { EN, type Translator } from '../../i18n';
 import { metresBetween } from './place';
 
 export type GeoStatus = 'idle' | 'asking' | 'granted' | 'denied' | 'unavailable' | 'timeout';
@@ -50,18 +51,24 @@ export const geoReducer = (state: GeoState, event: GeoEvent): GeoState => {
 };
 
 /** What each state means, in plain words. */
-export const GEO_TEXT: Record<GeoStatus | 'unsupported', string> = {
+/** What each state says, in the chosen language (English by default). */
+export const geoWords = (t: Translator['t'] = EN.t): Record<GeoStatus | 'unsupported', string> => ({
   idle: '',
-  asking: 'Asking the browser for your location…',
-  granted: 'Using your location.',
-  denied:
-    'Location is blocked for this site. To use it, allow Location in your browser’s site settings (the icon next to the address), then press “Use my location” again. You can search for a place meanwhile.',
-  unavailable: 'Your location could not be found right now. Try again, or search for a place.',
-  timeout: 'Finding your location took too long. Try again, or search for a place.',
-  unsupported: 'This browser cannot share a location here (it needs a secure https page). Search for a place instead.'
-};
+  asking: t('geo.asking'),
+  granted: t('geo.granted'),
+  denied: t('geo.denied'),
+  unavailable: t('geo.unavailable'),
+  timeout: t('geo.timeout'),
+  unsupported: t('geo.unsupported')
+});
 
-export const geoText = (state: GeoState): string => (state.unsupported ? GEO_TEXT.unsupported : GEO_TEXT[state.status]);
+/** The English sentences. */
+export const GEO_TEXT = geoWords();
+
+export const geoText = (state: GeoState, t: Translator['t'] = EN.t): string => {
+  const words = geoWords(t);
+  return state.unsupported ? words.unsupported : words[state.status];
+};
 
 /** A move smaller than this while watching does not reload the list. */
 export const MOVE_THRESHOLD_M = 25;
