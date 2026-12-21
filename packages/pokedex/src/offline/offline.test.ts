@@ -193,6 +193,25 @@ describe('saveForOffline', () => {
     expect(keys(SAVED_CACHE)).not.toContain(`${PROD_API}pokemon-species/fernlynx`);
   });
 
+  test('in the static demo, saves the records under the URLs of their JSON files (what the app requests)', async () => {
+    const { env, fetched, keys } = fakeEnv({
+      [`${PROD_API}pokemon/fernlynx.json`]: routes[`${PROD_API}pokemon/fernlynx`],
+      [`${PROD_API}pokemon-species/fernlynx.json`]: routes[`${PROD_API}pokemon-species/fernlynx`],
+      [`${PROD_API}evolution-chain/5.json`]: routes[`${PROD_API}evolution-chain/5`],
+      [`${PROD_SPRITES}/other/official-artwork/1.png`]: routes[`${PROD_SPRITES}/other/official-artwork/1.png`],
+      [`${PROD_SPRITES}/other/official-artwork/2.png`]: routes[`${PROD_SPRITES}/other/official-artwork/2.png`]
+    });
+    await expect(saveForOffline({ name: 'fernlynx', id: 1 }, { ...env, staticApi: true })).resolves.toBe(true);
+    expect(keys(SAVED_CACHE)).toEqual([
+      `${PROD_API}evolution-chain/5.json`,
+      `${PROD_API}pokemon-species/fernlynx.json`,
+      `${PROD_API}pokemon/fernlynx.json`,
+      `${PROD_SPRITES}/other/official-artwork/1.png`,
+      `${PROD_SPRITES}/other/official-artwork/2.png`
+    ]);
+    expect(fetched.map((f) => f.url).filter((url) => url.startsWith(PROD_API) && !url.endsWith('.json'))).toEqual([]);
+  });
+
   test('never throws: no network or no Cache Storage is just "not saved"', async () => {
     const { env } = fakeEnv({});
     await expect(saveForOffline({ name: 'fernlynx', id: 1 }, env)).resolves.toBe(false);

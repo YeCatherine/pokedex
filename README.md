@@ -1,3 +1,7 @@
+**Live demo:** [yecatherine.github.io/pokedex-monorepo](https://yecatherine.github.io/pokedex-monorepo/)
+
+The demo shows real Pokémon, read from [PokéAPI](https://pokeapi.co) by your browser, with Find, Describe, Explore, Compare, the Collection and a guided tour. Ask, the agent, drops nearby and your own data need the full local stack (`pnpm dev`, below).
+
 # Pokédex: AI search on web, phone and desktop
 
 An AI-first Pokédex. Ask a question in plain words and it answers with
@@ -24,6 +28,8 @@ runs offline on fixture data.
 | Phone web                                                                    | Phone web                                                            | iOS app (simulator)                                                                                          | Android app (emulator)                                                                                                  |
 | ---------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | <img src="docs/demo/phone-explore.png" width="180" alt="Explore on a phone"> | <img src="docs/demo/phone-ask.png" width="180" alt="Ask on a phone"> | <img src="docs/demo/native-ios-list.png" width="180" alt="Expo app on the iOS simulator: list with sprites"> | <img src="docs/demo/native-android-detail.png" width="180" alt="Expo app on the Android emulator: detail with artwork"> |
+
+![The live demo's guided tour: the Smart search step, spotlit, in the dark theme](docs/demo/pages-demo-tour.png)
 
 [MP4 version of the tour](docs/demo/pokedex-tour.mp4) · more stills in [docs/demo](docs/demo) · the tour is a Playwright script ([testing.md](docs/testing.md#recording-the-demo))
 
@@ -157,10 +163,20 @@ use Docker Compose ([deploy/README.md](deploy/README.md)).
   OrbStack at `991cd1e`. Later commits were checked with `docker build` of
   the web image and `deploy/compose.test.mjs`, not with another full stack
   run.
-- **GitHub Pages.** The Pages workflow (`.github/workflows/pages.yml`) has
-  not run on GitHub; its steps were run locally.
+- **GitHub Pages.** The Pages workflow (`.github/workflows/pages.yml`)
+  checks the demo on the offline fixtures
+  (`pnpm --filter @monorepo/pokemon-app run build:pages-demo`), then deploys
+  the live build on real Pokémon (`build:pages-demo:live`). It has not run on
+  GitHub; its steps were run locally.
 - **Small local model.** `qwen3:1.7b` fails the grounding check on 6–9% of
   answers, which are then replaced by facts answers. As an agent planner it
   passes 24 of 30 tasks, so the rules planner stays the default.
 - **Your data** lives in one process's memory: a restart or a second replica
   loses it.
+
+---
+
+Pokémon and Pokémon character names are trademarks of Nintendo, Game Freak and
+The Pokémon Company. This is a fan project, not affiliated with them; Pokémon
+data and images in the live demo come from [PokéAPI](https://pokeapi.co) at
+run time and are not stored in this repository.

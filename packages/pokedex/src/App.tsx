@@ -15,9 +15,25 @@ import CataloguePage from './features/catalogue/CataloguePage';
 import OpsPage from './features/ops/OpsPage';
 import { DROPS_AVAILABLE, OPS_AVAILABLE } from './config';
 
+/**
+ * The static GitHub Pages demo's note and guided tour (VITE_DEMO_TOUR=1).
+ * The flag is compared right here so other builds drop the chunk, and
+ * react-joyride with it.
+ */
+const DemoMode =
+  import.meta.env.VITE_DEMO_TOUR === '1' ? React.lazy(() => import('./features/demo-tour/DemoMode')) : null;
+
 function App() {
   return (
-    <Layout>
+    <Layout
+      notice={
+        DemoMode && (
+          <React.Suspense fallback={null}>
+            <DemoMode />
+          </React.Suspense>
+        )
+      }
+    >
       {/* The popup renders into <body>; mounted here it sits inside the router. */}
       <SmartSearch />
       <Routes>

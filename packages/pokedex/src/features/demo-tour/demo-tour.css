@@ -1,0 +1,96 @@
+/* The static demo's note and guided tour (VITE_DEMO_TOUR=1 builds), in Forma tokens for both themes. */
+
+.demo-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forma-space-2) var(--forma-space-3);
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--app-gutter));
+  max-width: calc(var(--app-max-width) - 2 * var(--app-gutter));
+  margin: var(--forma-space-3) auto 0;
+  padding: var(--forma-space-2) var(--forma-space-3);
+  border: 1px solid var(--forma-color-border);
+  border-radius: var(--forma-radius-card);
+  background: var(--forma-color-surface);
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-sm);
+}
+
+.demo-note__badge {
+  padding: 2px var(--forma-space-2);
+  border-radius: var(--forma-radius-pill);
+  background: var(--forma-color-accent);
+  color: var(--forma-color-text-on-accent);
+  font-size: var(--forma-font-size-xs);
+  font-weight: var(--forma-font-weight-semibold);
+  white-space: nowrap;
+}
+
+.demo-note__text {
+  flex: 1 1 24rem;
+  margin: 0;
+}
+
+.demo-note__text a,
+.demo-tour__link a {
+  color: var(--forma-color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.demo-note__tour {
+  flex: none;
+}
+
+.demo-tour {
+  max-width: min(360px, calc(100vw - 2 * var(--forma-space-4)));
+  padding: var(--forma-space-4);
+  border: 1px solid var(--forma-color-border-strong);
+  border-radius: var(--forma-radius-card);
+  background: var(--forma-color-surface-raised);
+  color: var(--forma-color-text);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  text-align: start;
+}
+
+.demo-tour__progress {
+  margin: 0 0 var(--forma-space-1);
+  color: var(--forma-color-text-muted);
+  font-size: var(--forma-font-size-xs);
+  font-weight: var(--forma-font-weight-semibold);
+  letter-spacing: 0.02em;
+}
+
+.demo-tour__title {
+  margin: 0 0 var(--forma-space-2);
+  font-family: var(--forma-font-heading);
+  font-size: var(--forma-font-size-lg);
+  font-weight: var(--forma-font-weight-bold);
+  line-height: 1.25;
+}
+
+.demo-tour__body,
+.demo-tour__link {
+  margin: 0 0 var(--forma-space-3);
+  font-size: var(--forma-font-size-sm);
+  line-height: 1.5;
+}
+
+.demo-tour__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--forma-space-2);
+}
+
+.demo-tour__spacer {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* react-joyride fades the popup in with an inline transition. */
+  .react-joyride__floater {
+    transition: none !important;
+  }
+}

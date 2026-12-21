@@ -33,6 +33,19 @@ export const RANDOM_SEED: number | undefined =
  */
 export const GRAPHQL_URL: string = import.meta.env.VITE_GRAPHQL_URL || '';
 
+/**
+ * The static demo (VITE_STATIC_API=1, see scripts/build-pages-demo.mjs): REST
+ * answers are JSON files in the build under the API base, one per request
+ * (shared/data/staticApi.ts), so any static host can serve the app.
+ */
+export const STATIC_API: boolean = import.meta.env.VITE_STATIC_API === '1';
+
+/** The guided tour and the "Static demo" note of the GitHub Pages demo (VITE_DEMO_TOUR=1). */
+export const DEMO_TOUR: boolean = import.meta.env.VITE_DEMO_TOUR === '1';
+
+/** What the Pages demo shows: "live" reads PokéAPI from the visitor's browser; otherwise the 30 fixture creatures. */
+export const DEMO_DATA: 'live' | 'fixtures' = import.meta.env.VITE_DEMO_DATA === 'live' ? 'live' : 'fixtures';
+
 /** Built for the desktop app (desktop/): Ask runs on the engine inside the app, no service worker. */
 export const DESKTOP: boolean = import.meta.env.VITE_DESKTOP === '1';
 

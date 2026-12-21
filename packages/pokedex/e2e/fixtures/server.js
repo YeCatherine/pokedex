@@ -38,6 +38,12 @@
  * deployed to the same origin, for upgrade tests. Other contexts still get
  * BUILD_DIR.
  *
+ * BASE_PATH (default /pokedex/) is where the build is served; the GitHub
+ * Pages demo is built for /pokedex-monorepo/. With STATIC_ONLY=1 the server
+ * is a plain static host: only the build, none of the API, sprite or
+ * fixture routes above (the static demo carries its own data, see
+ * scripts/build-pages-demo.mjs).
+ *
  * Usage: PORT=5207 BUILD_DIR=build-e2e node e2e/fixtures/server.js
  * Never contacts the network.
  */
@@ -60,7 +66,8 @@ const HOST = process.env.HOST || '127.0.0.1';
 const BUILD_DIR = path.resolve(__dirname, '../..', process.env.BUILD_DIR || 'build-e2e');
 /** The next release of the same app, for upgrade tests (see the fixture-build cookie). */
 const BUILD_DIR_NEXT = path.resolve(__dirname, '../..', process.env.BUILD_DIR_NEXT || 'build-e2e-next');
-const BASE = '/pokedex/';
+const BASE = (process.env.BASE_PATH || '/pokedex/').replace(/\/?$/, '/');
+const STATIC_ONLY = process.env.STATIC_ONLY === '1';
 const FAULTS_ENABLED = process.env.FIXTURE_FAULTS === '1';
 const GH_PAGES = process.env.STATIC_HOST === 'gh-pages';
 /** API pathname -> HTTP status to answer instead of the fixture. */
@@ -151,6 +158,13 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || HOST}`);
   const { pathname } = url;
 
+  if (STATIC_ONLY) {
+    if (pathname === '/' || `${pathname}/` === BASE) {
+      res.writeHead(302, { Location: BASE });
+      return res.end();
+    }
+    return pathname.startsWith(BASE) ? serveBuild(res, pathname, BUILD_DIR) : send(res, 404, 'text/plain', 'Not Found');
+  }
   if (FAULTS_ENABLED && pathname === '/__fixtures/faults') {
     if (req.method === 'DELETE') {
       faults.clear();
@@ -189,7 +203,7 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith('/fixtures/')) {
     return send(res, 404, 'text/plain', 'Not Found', ANY_ORIGIN);
   }
-  if (pathname === '/' || pathname === '/pokedex') {
+  if (pathname === '/' || `${pathname}/` === BASE) {
     res.writeHead(302, { Location: BASE });
     return res.end();
   }

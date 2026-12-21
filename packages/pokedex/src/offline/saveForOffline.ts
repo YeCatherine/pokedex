@@ -1,6 +1,7 @@
-import { API_BASE_URL, GRAPHQL_URL, SPRITE_BASE_URL } from '../config';
+import { API_BASE_URL, GRAPHQL_URL, SPRITE_BASE_URL, STATIC_API } from '../config';
 import { getIdFromURL } from '../shared/data/Common';
 import { ChainLink, flattenChain } from '../shared/data/evolution';
+import { staticApiUrl } from '../shared/data/staticApi';
 import { artworkUrl, evolutionChainUrl, SAVED_CACHE, speciesUrls } from './cachePolicy';
 
 /** Where saveForOffline reads and writes; the browser's own by default. */
@@ -10,6 +11,8 @@ export interface SaveEnv {
   origin: string;
   apiBase: string;
   spriteBase: string;
+  /** The static demo's API answers are files (staticApi.ts): data URLs are saved under their file's URL. */
+  staticApi?: boolean;
 }
 
 const browserEnv = (): SaveEnv | undefined =>
@@ -20,7 +23,8 @@ const browserEnv = (): SaveEnv | undefined =>
         fetch: window.fetch.bind(window),
         origin: window.location.origin,
         apiBase: API_BASE_URL,
-        spriteBase: SPRITE_BASE_URL
+        spriteBase: SPRITE_BASE_URL,
+        staticApi: STATIC_API
       };
 
 /**
@@ -42,7 +46,11 @@ export const saveForOffline = async (
   try {
     if (!env?.caches) return false;
     const store = await env.caches.open(SAVED_CACHE);
-    const { data, artwork } = speciesUrls(pokemon.name, pokemon.id, env.apiBase, env.spriteBase, env.origin);
+    // The URL the app (and so the service worker) requests for a record.
+    const dataUrl = (url: string) => (env.staticApi ? staticApiUrl(url, env.apiBase, env.origin) : url);
+    const urls = speciesUrls(pokemon.name, pokemon.id, env.apiBase, env.spriteBase, env.origin);
+    const data = urls.data.map(dataUrl);
+    const { artwork } = urls;
     const saved = await Promise.all([...data, ...artwork].map((url) => store.match(url)));
     if (artwork.length && saved.every(Boolean)) return true;
 
@@ -69,7 +77,7 @@ export const saveForOffline = async (
       const species = (await speciesRecord.json()) as { evolution_chain?: { url?: string } | null };
       const chainId = getIdFromURL(species.evolution_chain?.url ?? '');
       if (typeof chainId === 'number' && !Number.isNaN(chainId)) {
-        const chain = await keep(store, evolutionChainUrl(chainId, env.apiBase, env.origin));
+        const chain = await keep(store, dataUrl(evolutionChainUrl(chainId, env.apiBase, env.origin)));
         if (chain) {
           const body = (await chain.json()) as { chain?: ChainLink };
           flattenChain(body.chain).forEach((stage) => typeof stage.id === 'number' && ids.add(stage.id));

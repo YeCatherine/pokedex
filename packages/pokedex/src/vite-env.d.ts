@@ -14,6 +14,9 @@ interface ImportMetaEnv {
   readonly VITE_DESKTOP?: string;
   readonly VITE_DROPS?: string;
   readonly VITE_OPS?: string;
+  readonly VITE_STATIC_API?: string;
+  readonly VITE_DEMO_TOUR?: string;
+  readonly VITE_DEMO_DATA?: string;
 }
 
 interface ImportMeta {

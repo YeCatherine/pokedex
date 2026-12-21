@@ -31,7 +31,7 @@
     "stack": "node scripts/stack.mjs",
     "stack:check": "node scripts/stack.mjs --check",
     "verify:tests": "pnpm --filter @pokedex/core run test && pnpm --filter @monorepo/pokedex-api run test --ci && pnpm --filter @monorepo/pokemon-app run test:bench && pnpm --filter @monorepo/pokemon-app exec vitest run src && pnpm --dir mobile run test",
-    "verify:e2e": "pnpm --filter @monorepo/pokemon-app run e2e && pnpm --filter @monorepo/pokemon-app run e2e:remote && pnpm --filter @monorepo/pokemon-app run e2e:adapter",
+    "verify:e2e": "pnpm --filter @monorepo/pokemon-app run e2e && pnpm --filter @monorepo/pokemon-app run e2e:remote && pnpm --filter @monorepo/pokemon-app run e2e:adapter && pnpm --filter @monorepo/pokemon-app run e2e:pages-demo",
     "verify:visual": "pnpm --filter @monorepo/pokemon-app run e2e:build:current && pnpm --filter @monorepo/pokemon-app run test:visual"
   },
   "engines": {

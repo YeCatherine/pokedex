@@ -268,7 +268,9 @@ German and Japanese and runs axe on Explore, Ops and Your data.
   upstream reads, charges each client the estimated cost of every query,
   caps upstream traffic for the whole server and remembers 404s briefly
   ([ADR 0007](adr/0007-one-graphql-gateway.md)).
-- **Releases:** deployed by hand with `.github/workflows/pages.yml`; a
+- **Releases:** the static live demo
+  (https://yecatherine.github.io/pokedex-monorepo/, 30 fixture creatures,
+  guided tour) is deployed by hand with `.github/workflows/pages.yml`; a
   rollback is the same workflow run on the last good commit
   ([docs/rollback.md](rollback.md)), rehearsed by an e2e test. The
   Compose stack has its own runbook ([docs/runbook.md](runbook.md)).

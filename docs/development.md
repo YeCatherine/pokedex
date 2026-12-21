@@ -88,6 +88,36 @@ the app on a first visit, before the service worker is installed. The
 (`STATIC_HOST=gh-pages`, port `E2E_PAGES_PORT`, default 5206) and checks
 every route on a first load and a reload.
 
+The Pages site is the static live demo, not this build: Pages cannot run an
+API or answer query strings. `pnpm --filter @monorepo/pokemon-app run
+build:pages-demo` (`packages/pokedex/scripts/build-pages-demo.mjs`) builds the
+app for `/pokedex-monorepo/` into `packages/pokedex/build-pages` with
+`VITE_STATIC_API=1` and `VITE_DEMO_TOUR=1`:
+
+- `VITE_STATIC_API=1` adds an axios request interceptor that reads each REST
+  answer from a JSON file under the API base, one file per request
+  (`src/shared/data/staticApi.ts`: `pokemon/7` → `pokemon/7.json`,
+  `pokemon-species?limit=1200` → `pokemon-species/__q/limit=1200.json`).
+  Without the flag there is no interceptor.
+- The script snapshots every answer the app reads from the fixture server
+  into `build-pages/demo-data/`, with both sprite paths as PNGs, the logo,
+  the visual index and the species names, then walks every route in
+  Chromium on a Pages-like host and fails on any failed request or request
+  to another host. Without `VITE_GRAPHQL_URL` the server features (Ask, the
+  agent, Drops, Your data, Ops) are built out.
+- `VITE_DEMO_TOUR=1` adds the "Static demo" note and the guided tour
+  (`src/features/demo-tour/`, react-joyride, lazy-loaded; other builds do not
+  contain it). It opens once per browser on Explore, `?tour=1` forces it,
+  and "Take the tour" restarts it.
+
+`build:pages-demo:live` (the same script with `--live`) builds what Pages
+publishes: the same app and tour on real Pokémon. It sets `VITE_DEMO_TOUR=1`
+and `VITE_DEMO_DATA=live` and leaves the PokéAPI defaults, so the visitor's
+browser reads pokeapi.co and the PokeAPI sprites directly and no Pokémon data
+or artwork is copied into the build. The walk then allows only those two
+hosts, so it needs the network. The note reads "Live demo" and the welcome
+step says where the data comes from.
+
 ### Web source layout
 
 `packages/pokedex/src`:

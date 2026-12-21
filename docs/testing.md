@@ -78,13 +78,14 @@ fail on purpose (`FIXTURE_FAULTS=1`, see `e2e/fixtures/server.js`).
 
 Other suites, all offline:
 
-| Command                                               | What                                                                      |
-| ----------------------------------------------------- | ------------------------------------------------------------------------- |
-| `pnpm --filter @monorepo/pokemon-app run e2e`         | offline suite, desktop and mobile Chromium, plus the GitHub Pages project |
-| `pnpm --filter @monorepo/pokemon-app run e2e:adapter` | the app through pokedex-api and the Python service, with faults           |
-| `pnpm --filter @monorepo/pokemon-app run e2e:nearby`  | Drops nearby and the language/axe checks                                  |
-| `pnpm --filter @monorepo/pokemon-app run e2e:remote`  | Compare loaded as a federated remote                                      |
-| `pnpm verify:visual`                                  | visual regression of the main screens                                     |
+| Command                                                  | What                                                                                                                                                                 |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm --filter @monorepo/pokemon-app run e2e`            | offline suite, desktop and mobile Chromium, plus the GitHub Pages project                                                                                            |
+| `pnpm --filter @monorepo/pokemon-app run e2e:adapter`    | the app through pokedex-api and the Python service, with faults                                                                                                      |
+| `pnpm --filter @monorepo/pokemon-app run e2e:nearby`     | Drops nearby and the language/axe checks                                                                                                                             |
+| `pnpm --filter @monorepo/pokemon-app run e2e:remote`     | Compare loaded as a federated remote                                                                                                                                 |
+| `pnpm --filter @monorepo/pokemon-app run e2e:pages-demo` | the static GitHub Pages demo (`build-pages/`) on a Pages-like host: tour, deep link, Find, Describe, capture, language, theme, axe with the tour open, no other host |
+| `pnpm verify:visual`                                     | visual regression of the main screens                                                                                                                                |
 
 Measured on this commit: offline 244 passed (4 skipped), adapter 79 passed
 (1 skipped), nearby 14, Compare remote 24, visual 14.

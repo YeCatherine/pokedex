@@ -11,11 +11,13 @@ import { I18nProvider, useI18n } from '../../i18n';
 
 type Props = {
   className?: string;
+  /** Shown under the header on every page, inside the router (the static demo's note and tour). */
+  notice?: React.ReactNode;
   children: React.ReactNode;
 };
 
 /** App shell: header, the routed page, footer and the mobile section bar. */
-const Shell: React.FC<Props> = ({ className = '', children }) => {
+const Shell: React.FC<Props> = ({ className = '', notice, children }) => {
   const { t } = useI18n();
   useSavedCollection();
 
@@ -30,6 +32,7 @@ const Shell: React.FC<Props> = ({ className = '', children }) => {
           </a>
           <Header />
           <OfflineBanner message={t('shell.offline')} />
+          {notice}
           <main id="main" tabIndex={-1}>
             {children}
           </main>

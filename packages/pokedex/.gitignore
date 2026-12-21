@@ -34,3 +34,4 @@ yarn-error.log*
 /build-e2e-remote
 /build-remote
 /test-results-matrix
+/build-pages
