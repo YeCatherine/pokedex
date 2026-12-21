@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '../../../Components/UI/kit';
+import { Button } from '../../../shared/ui/kit';
 import type { ModelState } from './useSemanticModel';
 import { MODEL_ID, MODEL_SIZE_MB } from './protocol';
 import { rich, useI18n } from '../../../i18n';

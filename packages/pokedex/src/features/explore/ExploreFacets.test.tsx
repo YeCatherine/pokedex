@@ -9,9 +9,9 @@ import userEvent from '@testing-library/user-event';
 import { BrowserRouter, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { vi } from 'vitest';
 import type { VisualEntry } from '@pokedex/core';
-import PokemonList from '../../Components/Pages/PokemonList';
-import { loadCardTypes, loadCatalog } from '../../Services/pokedexData';
-import { toggleCapture } from '../../Services/collection';
+import PokemonList from './PokemonList';
+import { loadCardTypes, loadCatalog } from '../../shared/data/pokedexData';
+import { toggleCapture } from '../../shared/data/collection';
 
 const ENTRIES: VisualEntry[] = [
   {
@@ -92,8 +92,8 @@ vi.mock('../describe/useVisualIndex', () => ({
   default: () => ({ status: 'ready', index: { version: 1, source: 'test', entries: ENTRIES } })
 }));
 
-vi.mock('../../Services/pokedexData', async () => ({
-  ...(await vi.importActual<typeof import('../../Services/pokedexData')>('../../Services/pokedexData')),
+vi.mock('../../shared/data/pokedexData', async () => ({
+  ...(await vi.importActual<typeof import('../../shared/data/pokedexData')>('../../shared/data/pokedexData')),
   loadCatalog: vi.fn(),
   loadCardTypes: vi.fn()
 }));

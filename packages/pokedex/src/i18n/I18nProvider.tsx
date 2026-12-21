@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { MyGlobalContext } from '../Services/Context';
+import { MyGlobalContext } from './Context';
 import {
   browserLanguages,
   DEFAULT_LANGUAGE,

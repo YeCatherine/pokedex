@@ -14,9 +14,9 @@ test("pnpm dev: real data, dev server, opens the app and the Ops dashboard", () 
     "http://localhost:5201/pokedex/",
     "http://localhost:5201/pokedex/ops",
   ]);
-  assert.equal(p.webEnv.REACT_APP_GRAPHQL_URL, "http://127.0.0.1:5204/graphql");
+  assert.equal(p.webEnv.VITE_GRAPHQL_URL, "http://127.0.0.1:5204/graphql");
   assert.equal(
-    p.webEnv.REACT_APP_SPRITE_BASE_URL,
+    p.webEnv.VITE_SPRITE_BASE_URL,
     undefined,
     "real artwork from PokeAPI",
   );
@@ -58,28 +58,28 @@ test("pnpm dev:offline uses the fixtures and their pictures", () => {
   const p = plan(["--offline"]);
   assert.deepEqual(p.stackArgs, []);
   assert.equal(
-    p.webEnv.REACT_APP_SPRITE_BASE_URL,
+    p.webEnv.VITE_SPRITE_BASE_URL,
     "http://127.0.0.1:5203/sprites/pokemon",
   );
   // The logo, the "describe it" index and the names per language all come
   // from the fixture catalogue, not the real tables the dev server ships.
   assert.equal(
-    p.webEnv.REACT_APP_LOGO_URL,
+    p.webEnv.VITE_LOGO_URL,
     "http://127.0.0.1:5203/fixtures/logo.svg",
   );
   assert.equal(
-    p.webEnv.REACT_APP_VISUAL_INDEX_URL,
+    p.webEnv.VITE_VISUAL_INDEX_URL,
     "http://127.0.0.1:5203/fixtures/visual-index.json",
   );
   assert.equal(
-    p.webEnv.REACT_APP_SPECIES_NAMES_URL,
+    p.webEnv.VITE_SPECIES_NAMES_URL,
     "http://127.0.0.1:5203/fixtures/species-names.json",
   );
   const online = plan([]).webEnv;
   for (const key of [
-    "REACT_APP_LOGO_URL",
-    "REACT_APP_VISUAL_INDEX_URL",
-    "REACT_APP_SPECIES_NAMES_URL",
+    "VITE_LOGO_URL",
+    "VITE_VISUAL_INDEX_URL",
+    "VITE_SPECIES_NAMES_URL",
   ]) {
     assert.equal(
       online[key],
@@ -119,13 +119,13 @@ test("the panel probes the ports STACK_<NAME>_PORT moves the services to", () =>
   assert.equal(health.drops, "http://127.0.0.1:7402/health");
   assert.equal(health.api, "http://127.0.0.1:7403/health/ready");
   assert.equal(health.web, "http://localhost:7404/pokedex/");
-  assert.equal(p.webEnv.REACT_APP_GRAPHQL_URL, "http://127.0.0.1:7403/graphql");
+  assert.equal(p.webEnv.VITE_GRAPHQL_URL, "http://127.0.0.1:7403/graphql");
   assert.equal(
-    p.webEnv.REACT_APP_SPRITE_BASE_URL,
+    p.webEnv.VITE_SPRITE_BASE_URL,
     "http://127.0.0.1:7400/sprites/pokemon",
   );
   assert.equal(
-    p.webEnv.REACT_APP_SPECIES_NAMES_URL,
+    p.webEnv.VITE_SPECIES_NAMES_URL,
     "http://127.0.0.1:7400/fixtures/species-names.json",
   );
   assert.ok(p.web.serve[1].includes("7404"));

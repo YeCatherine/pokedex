@@ -1,6 +1,6 @@
 import React from 'react';
 import { SPRITE_BASE_URL } from '../../../config';
-import { AskIcon, DescribeIcon } from '../../../Components/Layout/icons';
+import { AskIcon, DescribeIcon } from '../../../shared/ui/icons';
 import { FindGroupId, FindOption, GROUP_LABEL } from './options';
 import { useT } from '../../../i18n';
 

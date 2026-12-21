@@ -14,12 +14,14 @@
  *   raw.githubusercontent.com   sprites, only when built with the default (live) sprite URL
  *   huggingface.co, *.hf.co     the opt-in in-browser model (Describe page)
  *   cdn.jsdelivr.net            ONNX Runtime Web files that Transformers.js loads for that model
- *   tile.openstreetmap.org      Nearby map tiles (img-src), unless REACT_APP_MAP_TILE_URL says otherwise
- *   nominatim.openstreetmap.org Nearby place search (connect-src), unless REACT_APP_GEOCODER_URL does
+ *   tile.openstreetmap.org      Nearby map tiles (img-src), unless VITE_MAP_TILE_URL says otherwise
+ *   nominatim.openstreetmap.org Nearby place search (connect-src), unless VITE_GEOCODER_URL does
  *
- * The map and geocoder origins follow the same REACT_APP_* settings the web
+ * The map and geocoder origins follow the same VITE_* settings the web
  * build reads (packages/pokedex/src/features/nearby/nearbyConfig.ts), with the
  * same defaults, so pass them to this script when the build is given them.
+ * Like the build, it still takes the old REACT_APP_* name for one release when
+ * the VITE_* one is not set (packages/pokedex/src/legacyEnv.ts).
  */
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -57,9 +59,13 @@ export function sourceOf(url) {
 }
 
 export function policy(html, env = process.env) {
-  const tiles = sourceOf(env.REACT_APP_MAP_TILE_URL?.trim() || OSM_TILE_URL);
+  const tiles = sourceOf(
+    (env.VITE_MAP_TILE_URL ?? env.REACT_APP_MAP_TILE_URL)?.trim() ||
+      OSM_TILE_URL,
+  );
   const geocoder = sourceOf(
-    env.REACT_APP_GEOCODER_URL?.trim() || OSM_GEOCODER_URL,
+    (env.VITE_GEOCODER_URL ?? env.REACT_APP_GEOCODER_URL)?.trim() ||
+      OSM_GEOCODER_URL,
   );
   const model =
     "https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net";

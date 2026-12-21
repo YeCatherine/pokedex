@@ -1,6 +1,6 @@
 import React from 'react';
 import { FACET_IDS, type FacetId, type FacetSelection, type Interpretation } from '@pokedex/core';
-import { Button, Chip } from '../../Components/UI/kit';
+import { Button, Chip } from '../../shared/ui/kit';
 import { useExploreStrings } from './strings';
 
 interface ActiveFiltersProps {

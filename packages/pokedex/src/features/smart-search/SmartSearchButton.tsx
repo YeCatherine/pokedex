@@ -1,5 +1,5 @@
 import React from 'react';
-import { SearchIcon } from '../../Components/Layout/icons';
+import { SearchIcon } from '../../shared/ui/icons';
 import { useT } from '../../i18n';
 import { smartSearch } from './store';
 import { SHORTCUTS_ARIA, shortcutHint } from './shortcuts';

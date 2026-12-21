@@ -4,6 +4,7 @@ import { join } from 'path';
 import { defineConfig, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { legacyEnvNames } from './vite.legacy-env';
 
 /**
  * GitHub Pages (the deploy target) has no SPA fallback: a first visit to
@@ -29,11 +30,13 @@ export default defineConfig({
   // Served under /pokedex/ (GitHub Pages project site and the e2e fixture server);
   // the desktop app serves the build from its root (PUBLIC_BASE=/).
   base: process.env.PUBLIC_BASE || '/pokedex/',
-  // Build-time settings keep the REACT_APP_ names they had under Create React App;
-  // they are read from the environment or .env files into import.meta.env.
-  envPrefix: 'REACT_APP_',
+  // Build-time settings (VITE_*), read from the environment or .env files into
+  // import.meta.env. The REACT_APP_* names from Create React App still work for
+  // one release through legacyEnvNames() below.
+  envPrefix: 'VITE_',
   resolve: { alias: { '@': '/src' } },
   plugins: [
+    legacyEnvNames(),
     react(),
     spaFallbackFor404(),
     VitePWA({

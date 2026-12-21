@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, PageState } from '../../Components/UI/kit';
+import { Button, PageState } from '../../shared/ui/kit';
 import { CATALOGUE_AVAILABLE, GRAPHQL_URL } from '../../config';
 import { useI18n, useT } from '../../i18n';
 import {

@@ -6,22 +6,22 @@ import { vi } from 'vitest';
 import { I18nProvider } from './I18nProvider';
 import { resetSpeciesNames } from './speciesNames';
 import { STORAGE_KEY } from './languages';
-import LanguageSwitcher from '../Components/UI/LanguageSwitcher';
-import NotCapturedPokemon from '../Components/UI/NotCapturedPokemon';
-import PokemonPage from '../Components/Pages/PokemonPage';
+import LanguageSwitcher from './LanguageSwitcher';
+import NotCapturedPokemon from '../features/explore/NotCapturedPokemon';
+import PokemonPage from '../features/pokemon/PokemonPage';
 import IPokemonData from '../Types/IPokemonData';
-import { loadPokemonDetail } from '../Services/pokedexData';
-import { useEvolutionChain } from '../Hooks/useEvolutionChain';
+import { loadPokemonDetail } from '../shared/data/pokedexData';
+import { useEvolutionChain } from '../features/pokemon/useEvolutionChain';
 
 vi.mock('../config', async () => ({
   ...(await vi.importActual<typeof import('../config')>('../config')),
   RANDOM_SEED: 7
 }));
-vi.mock('../Services/pokedexData', async () => ({
-  ...(await vi.importActual<typeof import('../Services/pokedexData')>('../Services/pokedexData')),
+vi.mock('../shared/data/pokedexData', async () => ({
+  ...(await vi.importActual<typeof import('../shared/data/pokedexData')>('../shared/data/pokedexData')),
   loadPokemonDetail: vi.fn()
 }));
-vi.mock('../Hooks/useEvolutionChain', () => ({ useEvolutionChain: vi.fn() }));
+vi.mock('../features/pokemon/useEvolutionChain', () => ({ useEvolutionChain: vi.fn() }));
 const load = loadPokemonDetail as unknown as ReturnType<typeof vi.fn>;
 const evolution = useEvolutionChain as unknown as ReturnType<typeof vi.fn>;
 

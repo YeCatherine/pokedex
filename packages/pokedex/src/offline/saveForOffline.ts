@@ -1,6 +1,6 @@
 import { API_BASE_URL, GRAPHQL_URL, SPRITE_BASE_URL } from '../config';
-import { getIdFromURL } from '../Services/Common';
-import { ChainLink, flattenChain } from '../Services/evolution';
+import { getIdFromURL } from '../shared/data/Common';
+import { ChainLink, flattenChain } from '../shared/data/evolution';
 import { artworkUrl, evolutionChainUrl, SAVED_CACHE, speciesUrls } from './cachePolicy';
 
 /** Where saveForOffline reads and writes; the browser's own by default. */

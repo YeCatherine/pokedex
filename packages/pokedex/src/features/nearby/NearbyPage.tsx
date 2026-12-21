@@ -11,9 +11,9 @@ import {
   parseLatLng,
   toDataError
 } from '@pokedex/core';
-import { Button } from '../../Components/UI/kit';
+import { Button } from '../../shared/ui/kit';
 import { GRAPHQL_URL, SPRITE_BASE_URL } from '../../config';
-import useCollection from '../../Hooks/useCollection';
+import useCollection from '../../shared/hooks/useCollection';
 import { rich, useI18n, useT, type I18n, type Wording } from '../../i18n';
 import { deviceToken, directionText, distanceText, reasonText, timeLeftText } from './format';
 import { geoText, useGeolocation } from './geolocation';

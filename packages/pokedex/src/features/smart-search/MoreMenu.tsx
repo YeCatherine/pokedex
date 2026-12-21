@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { IconButton } from '../../Components/UI/kit';
-import { MoreIcon } from '../../Components/Layout/icons';
+import { IconButton } from '../../shared/ui/kit';
+import { MoreIcon } from '../../shared/ui/icons';
 import { useThemePreference, type ThemePreference } from '../../theme/theme';
 import { useT } from '../../i18n';
 import './smart-search.css';

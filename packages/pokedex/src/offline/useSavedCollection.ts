@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import useCollection from '../Hooks/useCollection';
+import useCollection from '../shared/hooks/useCollection';
 import { saveCaptureForOffline } from './saveForOffline';
 
 /**

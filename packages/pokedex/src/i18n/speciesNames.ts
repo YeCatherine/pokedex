@@ -13,9 +13,9 @@ export interface SpeciesNames {
   names: Record<string, string[]>;
 }
 
-/** A build can point elsewhere (REACT_APP_SPECIES_NAMES_URL); the default ships with the app. */
+/** A build can point elsewhere (VITE_SPECIES_NAMES_URL); the default ships with the app. */
 export const SPECIES_NAMES_URL: string =
-  import.meta.env.REACT_APP_SPECIES_NAMES_URL || `${import.meta.env.BASE_URL}species-names.json`;
+  import.meta.env.VITE_SPECIES_NAMES_URL || `${import.meta.env.BASE_URL}species-names.json`;
 
 let cached: Promise<SpeciesNames> | undefined;
 

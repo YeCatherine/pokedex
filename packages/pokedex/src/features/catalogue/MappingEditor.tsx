@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button } from '../../Components/UI/kit';
+import { Button } from '../../shared/ui/kit';
 import { useT } from '../../i18n';
 import { mappingOf, Role, roleLabel, ROLES, rolesOf } from './model';
 import type { CatalogueInfo, CatalogueMapping } from './types';

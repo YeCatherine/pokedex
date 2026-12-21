@@ -5,8 +5,8 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import formaPackage from '@forma/ui/package.json';
-import { Button, ButtonLink, Card, Skeleton } from '../Components/UI/kit';
-import TypeChips from '../Components/UI/TypeChips';
+import { Button, ButtonLink, Card, Skeleton } from '../shared/ui/kit';
+import TypeChips from '../shared/ui/TypeChips';
 
 /**
  * The app consumes the exact Forma release artifact (vendored tarball +

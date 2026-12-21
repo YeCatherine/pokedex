@@ -19,7 +19,7 @@ import FacetPanel from '../features/explore/FacetPanel';
 import { finalNote } from '../features/smart-search/agent/agentModel';
 import type { CatalogueInfo } from '../features/catalogue/types';
 import Compare from '../features/compare/Compare';
-import TypeChips from '../Components/UI/TypeChips';
+import TypeChips from '../shared/ui/TypeChips';
 import DescribeAnswer from '../features/describe/AnswerPanel';
 import ModelCard from '../features/describe/semantic/ModelCard';
 import { AGENT_STREAM_START } from '@pokedex/core';

@@ -175,7 +175,7 @@ async function up() {
 Pokédex stack ready (${live ? 'live PokeAPI' : 'offline fixtures'}${llm ? `, answers by ${llm}` : ''}).
   GraphQL      ${url(PORTS.api)}/graphql
   Readiness    ${url(PORTS.api)}/health/ready
-  Web (dev)    REACT_APP_GRAPHQL_URL=${url(PORTS.api)}/graphql PORT=${PORTS.web} pnpm --filter @monorepo/pokemon-app run start
+  Web (dev)    VITE_GRAPHQL_URL=${url(PORTS.api)}/graphql PORT=${PORTS.web} pnpm --filter @monorepo/pokemon-app run start
   Mobile       cd mobile && EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=${url(PORTS.api)}/graphql npx expo start
 Ctrl-C stops every service started here.`);
 }

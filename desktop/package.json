@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Pokédex desktop app (Tauri): the web UI with Ask answered offline by the Rust search engine inside the app.",
   "scripts": {
-    "build:web": "cd ../packages/pokedex && PUBLIC_BASE=/ REACT_APP_DESKTOP=1 BUILD_PATH=../../desktop/dist GENERATE_SOURCEMAP=false npx vite build",
+    "build:web": "cd ../packages/pokedex && PUBLIC_BASE=/ VITE_DESKTOP=1 BUILD_PATH=../../desktop/dist GENERATE_SOURCEMAP=false npx vite build",
     "tauri": "tauri",
     "build": "tauri build --bundles app",
     "dev": "tauri dev"

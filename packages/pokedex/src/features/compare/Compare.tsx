@@ -3,12 +3,12 @@ import { COMPARE_MAX, CompareProps } from '../../contracts/compare';
 import { useCompareData, CompareColumn } from './useCompareData';
 import { bestIndexes } from './compareModel';
 import type { MessageKey } from '../../i18n';
-import TypeChips from '../../Components/UI/TypeChips';
-import { statLabel } from '../../Components/UI/StatTable';
-import { Button, IconButton, Skeleton } from '../../Components/UI/kit';
+import TypeChips from '../../shared/ui/TypeChips';
+import { statLabel } from '../../shared/ui/StatTable';
+import { Button, IconButton, Skeleton } from '../../shared/ui/kit';
 import SpeciesPicker, { SpeciesPickerHandle } from './SpeciesPicker';
 import CompareSlots from './CompareSlots';
-import { CloseIcon } from '../../Components/Layout/icons';
+import { CloseIcon } from '../../shared/ui/icons';
 import { compareWords, type CompareT } from './useCompareWords';
 import './compare.css';
 

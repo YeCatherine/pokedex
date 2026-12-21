@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef,
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ASK_EXAMPLES } from '@pokedex/core';
 import { ASK_AVAILABLE, DESKTOP, GRAPHQL_URL } from '../../config';
-import { AgentIcon, AskIcon, CloseIcon, DescribeIcon, SearchIcon } from '../../Components/Layout/icons';
+import { AgentIcon, AskIcon, CloseIcon, DescribeIcon, SearchIcon } from '../../shared/ui/icons';
 import { clearRefine } from '../ask/refine';
 import DescribePanel, { DESCRIBE_EXAMPLES } from '../describe/DescribePanel';
 import AskPanel from './ask/AskPanel';

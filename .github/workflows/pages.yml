@@ -48,7 +48,7 @@ jobs:
       - name: Build (type check, then vite build into packages/pokedex/build)
         working-directory: packages/pokedex
         env:
-          REACT_APP_BUILD_ID: ${{ github.sha }}
+          VITE_BUILD_ID: ${{ github.sha }}
         run: pnpm build
 
       - uses: actions/upload-pages-artifact@v3

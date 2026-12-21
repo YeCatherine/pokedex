@@ -5,7 +5,7 @@ import useVisualIndex from './useVisualIndex';
 import useSemanticModel from './semantic/useSemanticModel';
 import ModelCard from './semantic/ModelCard';
 import { mergeTiers, semanticSearch, type MergedHit, type SemanticHit } from './semantic/rank';
-import { Skeleton } from '../../Components/UI/kit';
+import { Skeleton } from '../../shared/ui/kit';
 import { why } from './why';
 import { DESCRIBE_ANSWER_AVAILABLE, SPRITE_BASE_URL } from '../../config';
 import useDescribeAnswer from './useDescribeAnswer';

@@ -617,49 +617,49 @@ test("the nginx location matcher follows nginx's rules", () => {
  */
 const WEB_URL_SETTINGS = [
   {
-    env: "REACT_APP_GRAPHQL_URL",
+    env: "VITE_GRAPHQL_URL",
     arg: "GRAPHQL_URL",
     file: "packages/pokedex/src/config.ts",
     directives: ["connect-src"],
   },
   {
-    env: "REACT_APP_POKEAPI_BASE_URL",
+    env: "VITE_POKEAPI_BASE_URL",
     arg: "POKEAPI_BASE_URL",
     file: "packages/pokedex/src/config.ts",
     directives: ["connect-src"],
   },
   {
-    env: "REACT_APP_SPRITE_BASE_URL",
+    env: "VITE_SPRITE_BASE_URL",
     arg: "SPRITE_BASE_URL",
     file: "packages/pokedex/src/config.ts",
     directives: ["img-src", "connect-src"],
   },
   {
-    env: "REACT_APP_LOGO_URL",
+    env: "VITE_LOGO_URL",
     arg: "LOGO_URL",
     file: "packages/pokedex/src/config.ts",
     directives: ["img-src", "connect-src"],
   },
   {
-    env: "REACT_APP_VISUAL_INDEX_URL",
+    env: "VITE_VISUAL_INDEX_URL",
     arg: "VISUAL_INDEX_URL",
     file: "packages/pokedex/src/config.ts",
     directives: ["connect-src"],
   },
   {
-    env: "REACT_APP_COMPARE_REMOTE_URL",
+    env: "VITE_COMPARE_REMOTE_URL",
     arg: "COMPARE_REMOTE_URL",
     file: "packages/pokedex/src/config.ts",
     directives: ["script-src"],
   },
   {
-    env: "REACT_APP_MAP_TILE_URL",
+    env: "VITE_MAP_TILE_URL",
     arg: "MAP_TILE_URL",
     file: "packages/pokedex/src/features/nearby/nearbyConfig.ts",
     directives: ["img-src"],
   },
   {
-    env: "REACT_APP_GEOCODER_URL",
+    env: "VITE_GEOCODER_URL",
     arg: "GEOCODER_URL",
     file: "packages/pokedex/src/features/nearby/nearbyConfig.ts",
     directives: ["connect-src"],
@@ -698,7 +698,7 @@ function builtValue({ env, arg, file }) {
   return value || sourceDefault(file, env);
 }
 
-/** REACT_APP_* the web build stage sets with ENV, so the build and csp.mjs both see them. */
+/** VITE_* the web build stage sets with ENV, so the build and csp.mjs both see them. */
 function webBuildEnv() {
   const dockerfile = read("packages/pokedex/Dockerfile");
   const build = dockerfile.slice(0, dockerfile.lastIndexOf("\nFROM "));
@@ -729,7 +729,7 @@ function cspAllows(csp, directive, url) {
 
 test("the web CSP allows every external origin the web build uses", async () => {
   const { policy } = await import("./web/csp.mjs");
-  // csp.mjs runs in the build stage after the build, seeing only the REACT_APP_* set there with ENV.
+  // csp.mjs runs in the build stage after the build, seeing only the VITE_* set there with ENV.
   const csp = policy("<html></html>", webBuildEnv());
   for (const setting of WEB_URL_SETTINGS) {
     const url = builtValue(setting);
@@ -764,8 +764,8 @@ test("the web CSP allows every external origin the web build uses", async () => 
 test("the web CSP follows the map and geocoder settings the build is given", async () => {
   const { policy } = await import("./web/csp.mjs");
   const custom = policy("<html></html>", {
-    REACT_APP_MAP_TILE_URL: "https://{s}.tiles.example.com/{z}/{x}/{y}.png",
-    REACT_APP_GEOCODER_URL: "https://geo.example.org/search/",
+    VITE_MAP_TILE_URL: "https://{s}.tiles.example.com/{z}/{x}/{y}.png",
+    VITE_GEOCODER_URL: "https://geo.example.org/search/",
   });
   assert.ok(
     cspAllows(custom, "img-src", "https://a.tiles.example.com/1/2/3.png"),
@@ -785,10 +785,41 @@ test("the web CSP follows the map and geocoder settings the build is given", asy
   );
   // Same-origin settings and "none" add nothing.
   const local = policy("<html></html>", {
-    REACT_APP_MAP_TILE_URL: "none",
-    REACT_APP_GEOCODER_URL: "/geocoder",
+    VITE_MAP_TILE_URL: "none",
+    VITE_GEOCODER_URL: "/geocoder",
   });
   assert.doesNotMatch(local, /openstreetmap|geocoder/);
+});
+
+test("the web CSP still takes the old REACT_APP_ names for one release, and VITE_ wins", async () => {
+  const { policy } = await import("./web/csp.mjs");
+  const legacy = policy("<html></html>", {
+    REACT_APP_MAP_TILE_URL: "https://{s}.tiles.example.com/{z}/{x}/{y}.png",
+    REACT_APP_GEOCODER_URL: "https://geo.example.org/search/",
+  });
+  assert.ok(
+    cspAllows(legacy, "img-src", "https://a.tiles.example.com/1/2/3.png"),
+  );
+  assert.ok(
+    cspAllows(legacy, "connect-src", "https://geo.example.org/search?q=x"),
+  );
+  const both = policy("<html></html>", {
+    VITE_MAP_TILE_URL: "https://tiles.new.example/{z}/{x}/{y}.png",
+    REACT_APP_MAP_TILE_URL: "https://tiles.old.example/{z}/{x}/{y}.png",
+    VITE_GEOCODER_URL: "",
+    REACT_APP_GEOCODER_URL: "https://geo.old.example/",
+  });
+  assert.ok(cspAllows(both, "img-src", "https://tiles.new.example/1/2/3.png"));
+  assert.ok(!cspAllows(both, "img-src", "https://tiles.old.example/1/2/3.png"));
+  // An empty VITE_ setting is set: the default applies, not the old name.
+  assert.ok(
+    cspAllows(
+      both,
+      "connect-src",
+      "https://nominatim.openstreetmap.org/search",
+    ),
+  );
+  assert.ok(!cspAllows(both, "connect-src", "https://geo.old.example/x"));
 });
 
 test("the settings csp.mjs reads are build args the web build and csp.mjs both get", () => {
@@ -796,7 +827,7 @@ test("the settings csp.mjs reads are build args the web build and csp.mjs both g
   const dockerfile = read("packages/pokedex/Dockerfile");
   const args = compose().services.web.build.args;
   const read_ = [
-    ...new Set([...csp.matchAll(/env\.(REACT_APP_\w+)/g)].map((m) => m[1])),
+    ...new Set([...csp.matchAll(/env\.(VITE_\w+)/g)].map((m) => m[1])),
   ];
   assert.ok(read_.length >= 2, "csp.mjs reads the map and geocoder settings");
   const env = webBuildEnv();
@@ -871,10 +902,10 @@ test("compose passes every setting pokedex-api reads, with the code's own defaul
 });
 
 test("the Ops page can be built out, and .env.example says to when OPS_TOKEN is set", () => {
-  // The web app reads REACT_APP_OPS (config.ts: "0" hides the Ops nav and route).
+  // The web app reads VITE_OPS (config.ts: "0" hides the Ops nav and route).
   assert.match(
     read("packages/pokedex/src/config.ts"),
-    /OPS_AVAILABLE[^\n]*import\.meta\.env\.REACT_APP_OPS !== '0'/,
+    /OPS_AVAILABLE[^\n]*import\.meta\.env\.VITE_OPS !== '0'/,
   );
   const dockerfile = read("packages/pokedex/Dockerfile");
   assert.match(
@@ -884,8 +915,8 @@ test("the Ops page can be built out, and .env.example says to when OPS_TOKEN is 
   );
   assert.match(
     dockerfile,
-    /REACT_APP_OPS="\$\{OPS\}"/,
-    "the build passes OPS to the app as REACT_APP_OPS",
+    /VITE_OPS="\$\{OPS\}"/,
+    "the build passes OPS to the app as VITE_OPS",
   );
   assert.equal(
     compose().services.web.build.args.OPS,

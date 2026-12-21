@@ -11,7 +11,7 @@
  *   /fixtures/species-names.json creature names per UI language for the fixture
  *                        catalogue (scripts/speciesNames.cjs --fixtures); the
  *                        e2e builds and pnpm dev:offline point
- *                        REACT_APP_SPECIES_NAMES_URL here
+ *                        VITE_SPECIES_NAMES_URL here
  *   /pokedex/species-names.json  the same table in place of the real one the
  *                        build ships, for the service worker's precache
  *

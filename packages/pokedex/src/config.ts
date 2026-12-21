@@ -1,5 +1,5 @@
 /**
- * Runtime endpoints, overridable at build time through REACT_APP_* settings so
+ * Runtime endpoints, overridable at build time through VITE_* settings so
  * tests and demos can run against local fixtures. Defaults are the public
  * PokeAPI endpoints the app has always used.
  */
@@ -7,26 +7,23 @@ const withTrailingSlash = (url: string): string => (url.endsWith('/') ? url : `$
 const withoutTrailingSlash = (url: string): string => url.replace(/\/+$/, '');
 
 /** Base URL of the PokeAPI-compatible REST API. */
-export const API_BASE_URL = withTrailingSlash(
-  import.meta.env.REACT_APP_POKEAPI_BASE_URL || 'https://pokeapi.co/api/v2/'
-);
+export const API_BASE_URL = withTrailingSlash(import.meta.env.VITE_POKEAPI_BASE_URL || 'https://pokeapi.co/api/v2/');
 
 /** Base URL of the sprite repository (`<base>/<id>.png`, `<base>/other/official-artwork/<id>.png`). */
 export const SPRITE_BASE_URL = withoutTrailingSlash(
-  import.meta.env.REACT_APP_SPRITE_BASE_URL ||
-    'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
+  import.meta.env.VITE_SPRITE_BASE_URL || 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
 );
 
 /** Header logo. */
-export const LOGO_URL = import.meta.env.REACT_APP_LOGO_URL || `${import.meta.env.BASE_URL}logo.svg`;
+export const LOGO_URL = import.meta.env.VITE_LOGO_URL || `${import.meta.env.BASE_URL}logo.svg`;
 
 /**
  * Optional seed for the "See also" suggestion. When set, the suggestion is
  * reproducible (tests, screenshots); when unset it stays random.
  */
 export const RANDOM_SEED: number | undefined =
-  import.meta.env.REACT_APP_RANDOM_SEED && !Number.isNaN(Number(import.meta.env.REACT_APP_RANDOM_SEED))
-    ? Number(import.meta.env.REACT_APP_RANDOM_SEED)
+  import.meta.env.VITE_RANDOM_SEED && !Number.isNaN(Number(import.meta.env.VITE_RANDOM_SEED))
+    ? Number(import.meta.env.VITE_RANDOM_SEED)
     : undefined;
 
 /**
@@ -34,25 +31,25 @@ export const RANDOM_SEED: number | undefined =
  * set, the catalog and detail pages load through it; otherwise through the
  * REST API above.
  */
-export const GRAPHQL_URL: string = import.meta.env.REACT_APP_GRAPHQL_URL || '';
+export const GRAPHQL_URL: string = import.meta.env.VITE_GRAPHQL_URL || '';
 
 /** Built for the desktop app (desktop/): Ask runs on the engine inside the app, no service worker. */
-export const DESKTOP: boolean = import.meta.env.REACT_APP_DESKTOP === '1';
+export const DESKTOP: boolean = import.meta.env.VITE_DESKTOP === '1';
 
 /** Whether Describe it can ask the server for a written answer (web builds with the GraphQL API). */
 export const DESCRIBE_ANSWER_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL);
 
-/** Drops nearby: web builds with the GraphQL API and REACT_APP_DROPS=1 (the API needs DROPS_SERVICE_URL). */
-export const DROPS_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL) && import.meta.env.REACT_APP_DROPS === '1';
+/** Drops nearby: web builds with the GraphQL API and VITE_DROPS=1 (the API needs DROPS_SERVICE_URL). */
+export const DROPS_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL) && import.meta.env.VITE_DROPS === '1';
 
 /** Your data (bring your own catalogue): web builds with the API, which relays uploads to the search service. */
 export const CATALOGUE_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL);
 
 /**
  * Ops (latency, fallbacks, errors, cost): web builds with the API, which serves GET /ops/summary.
- * REACT_APP_OPS=0 builds it out (no nav entry, no route), e.g. when OPS_TOKEN closes the summary.
+ * VITE_OPS=0 builds it out (no nav entry, no route), e.g. when OPS_TOKEN closes the summary.
  */
-export const OPS_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL) && import.meta.env.REACT_APP_OPS !== '0';
+export const OPS_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL) && import.meta.env.VITE_OPS !== '0';
 
 /** Whether Ask can answer: through the API on the web, built in on desktop. */
 export const ASK_AVAILABLE: boolean = DESKTOP || Boolean(GRAPHQL_URL);
@@ -63,12 +60,12 @@ export const ASK_AVAILABLE: boolean = DESKTOP || Boolean(GRAPHQL_URL);
  * http://127.0.0.1:5205/remoteEntry.js): the separately deployed remote,
  * built with vite.remote.config.ts.
  */
-export const COMPARE_REMOTE_URL: string = import.meta.env.REACT_APP_COMPARE_REMOTE_URL || '';
+export const COMPARE_REMOTE_URL: string = import.meta.env.VITE_COMPARE_REMOTE_URL || '';
 
 /** How long one attempt to load the remote may take before it counts as failed. */
 export const COMPARE_REMOTE_TIMEOUT_MS: number =
-  Number(import.meta.env.REACT_APP_COMPARE_REMOTE_TIMEOUT_MS) > 0
-    ? Number(import.meta.env.REACT_APP_COMPARE_REMOTE_TIMEOUT_MS)
+  Number(import.meta.env.VITE_COMPARE_REMOTE_TIMEOUT_MS) > 0
+    ? Number(import.meta.env.VITE_COMPARE_REMOTE_TIMEOUT_MS)
     : 8000;
 
 /**
@@ -76,8 +73,8 @@ export const COMPARE_REMOTE_TIMEOUT_MS: number =
  * the deploy), so people and support can tell which version is running,
  * before and after an update. Empty: not shown.
  */
-export const BUILD_ID: string = import.meta.env.REACT_APP_BUILD_ID || '';
+export const BUILD_ID: string = import.meta.env.VITE_BUILD_ID || '';
 
 /** The "describe it" visual index (see scripts/build-visual-index.mjs); fixtures serve their own. */
 export const VISUAL_INDEX_URL: string =
-  import.meta.env.REACT_APP_VISUAL_INDEX_URL || `${import.meta.env.BASE_URL}visual-index.json`;
+  import.meta.env.VITE_VISUAL_INDEX_URL || `${import.meta.env.BASE_URL}visual-index.json`;

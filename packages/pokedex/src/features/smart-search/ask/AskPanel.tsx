@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DESKTOP, SPRITE_BASE_URL } from '../../../config';
-import useAsk, { ASK_STREAMS, AskAnswer, useAskStream } from '../../../Hooks/useAsk';
-import { Button } from '../../../Components/UI/kit';
+import useAsk, { ASK_STREAMS, AskAnswer, useAskStream } from './useAsk';
+import { Button } from '../../../shared/ui/kit';
 import { clearRefine, readRefine, Refine, STATS, toFilterInput, writeRefine } from '../../ask/refine';
 import { askChips, provenance, valueNames, type ValueNames } from '../../ask/answerWords';
 import { useI18n, useT } from '../../../i18n';

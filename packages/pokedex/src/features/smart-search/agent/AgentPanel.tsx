@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '../../../Components/UI/kit';
+import { Button } from '../../../shared/ui/kit';
 import { useI18n } from '../../../i18n';
 import { useAgentStream } from './useAgentStream';
 import { finalNote, stepStatus, stepSummary } from './agentModel';

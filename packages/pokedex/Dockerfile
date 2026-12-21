@@ -4,7 +4,7 @@
 # Build context: the repository root.
 #   docker build -f packages/pokedex/Dockerfile -t pokedex-web .
 # Ignore rules: packages/pokedex/Dockerfile.dockerignore (BuildKit).
-# The REACT_APP_* settings are baked in at build time; the defaults below are
+# The VITE_* settings are baked in at build time; the defaults below are
 # the offline stack (fixture catalogue art, API on the same origin).
 
 ARG NODE_IMAGE=node:24.14.1-alpine3.22
@@ -35,19 +35,19 @@ ARG OPS=1
 # line, because csp.mjs needs them too: the CSP allows exactly the origins the bundle uses.
 ARG MAP_TILE_URL=""
 ARG GEOCODER_URL=""
-ENV REACT_APP_MAP_TILE_URL="${MAP_TILE_URL}" \
-    REACT_APP_GEOCODER_URL="${GEOCODER_URL}"
+ENV VITE_MAP_TILE_URL="${MAP_TILE_URL}" \
+    VITE_GEOCODER_URL="${GEOCODER_URL}"
 RUN PUBLIC_BASE=/ \
     BUILD_PATH=/out \
     GENERATE_SOURCEMAP=false \
-    REACT_APP_BUILD_ID="${BUILD_ID}" \
-    REACT_APP_GRAPHQL_URL="${GRAPHQL_URL}" \
-    REACT_APP_POKEAPI_BASE_URL="${POKEAPI_BASE_URL}" \
-    REACT_APP_SPRITE_BASE_URL="${SPRITE_BASE_URL}" \
-    REACT_APP_LOGO_URL="${LOGO_URL}" \
-    REACT_APP_VISUAL_INDEX_URL="${VISUAL_INDEX_URL}" \
-    REACT_APP_DROPS="${DROPS}" \
-    REACT_APP_OPS="${OPS}" \
+    VITE_BUILD_ID="${BUILD_ID}" \
+    VITE_GRAPHQL_URL="${GRAPHQL_URL}" \
+    VITE_POKEAPI_BASE_URL="${POKEAPI_BASE_URL}" \
+    VITE_SPRITE_BASE_URL="${SPRITE_BASE_URL}" \
+    VITE_LOGO_URL="${LOGO_URL}" \
+    VITE_VISUAL_INDEX_URL="${VISUAL_INDEX_URL}" \
+    VITE_DROPS="${DROPS}" \
+    VITE_OPS="${OPS}" \
     pnpm --filter @monorepo/pokemon-app run build \
  && node deploy/web/csp.mjs /out /out-security-headers.conf
 

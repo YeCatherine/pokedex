@@ -2,11 +2,14 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { version as formaVersion } from '@forma/ui/package.json';
+import { legacyEnvNames } from './vite.legacy-env';
 
 export default defineConfig({
   base: './',
-  envPrefix: 'REACT_APP_',
+  envPrefix: 'VITE_',
   plugins: [
+    // REACT_APP_* still accepted for one release (see src/legacyEnv.ts).
+    legacyEnvNames(),
     react(),
     federation({
       name: 'pokedexCompare',
