@@ -1,4 +1,6 @@
-import { Controller, Get, Header, Inject } from '@nestjs/common';
+import { Controller, Get, Header, HttpException, HttpStatus, Inject, Req } from '@nestjs/common';
+import { timingSafeEqual } from 'crypto';
+import type { Request } from 'express';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { ApiConfig } from '../config';
 import { FetchLike, Json, SEARCH_FETCH } from '../search/search.client';
@@ -79,21 +81,49 @@ export const toSearchSummary = (b: Json): SearchSummary => ({
 /** Longest wait for the search service's summary; the API's own numbers never wait on it longer. */
 const SUMMARY_TIMEOUT_MS = 1000;
 
+const sameToken = (given: string, expected: string): boolean => {
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+};
+
 /**
  * GET /ops/summary: is the AI working, how fast, how often it falls back to
  * the facts answer and what it costs. The API's own counters and latency,
  * plus the search service's summary when it answers. Aggregates only, never
- * cached, and not rate limited so an open Ops page cannot use up a client's
- * budget.
+ * cached by the browser.
+ *
+ * It does not spend the client's budget (an open Ops page polls it), but has
+ * a light limit of its own (OPS_RATE_LIMIT a minute), and one read of the
+ * search service's summary is shared for OPS_SEARCH_CACHE_MS, so a loop on
+ * this route costs the search service at most one call per window. With
+ * OPS_TOKEN set it needs `Authorization: Bearer <token>`.
  */
 @Controller('ops')
-@SkipThrottle()
+@SkipThrottle({ default: true })
 export class OpsController {
+  private cached: { at: number; value: Promise<OpsSummary['search']> } | null = null;
+
   constructor(
     private readonly metrics: OpsMetrics,
     @Inject(API_CONFIG) private readonly config: ApiConfig,
     @Inject(SEARCH_FETCH) private readonly fetchFn: FetchLike
   ) {}
+
+  private allowed(req: Request): boolean {
+    if (!this.config.opsToken) return true;
+    const header = req.headers.authorization ?? '';
+    return header.startsWith('Bearer ') && sameToken(header.slice('Bearer '.length), this.config.opsToken);
+  }
+
+  /** The search service's summary, one read shared by every request in the cache window (in flight included). */
+  private sharedSearchSummary(): Promise<OpsSummary['search']> {
+    const now = Date.now();
+    if (this.cached && now - this.cached.at < this.config.opsSearchCacheMs) return this.cached.value;
+    const value = this.searchSummary();
+    this.cached = { at: now, value };
+    return value;
+  }
 
   private async searchSummary(): Promise<OpsSummary['search']> {
     if (!this.config.searchServiceUrl) return { status: 'not-configured', summary: null };
@@ -113,8 +143,14 @@ export class OpsController {
 
   @Get('summary')
   @Header('Cache-Control', 'no-store')
-  async summary(): Promise<OpsSummary> {
-    const search = await this.searchSummary();
+  async summary(@Req() req: Request): Promise<OpsSummary> {
+    if (!this.allowed(req)) {
+      throw new HttpException(
+        { code: 'unauthorized', message: 'The Ops summary needs its token (Authorization: Bearer <OPS_TOKEN>).' },
+        HttpStatus.UNAUTHORIZED
+      );
+    }
+    const search = await this.sharedSearchSummary();
     return { generatedAt: new Date().toISOString(), api: this.metrics.summary(), search };
   }
 }

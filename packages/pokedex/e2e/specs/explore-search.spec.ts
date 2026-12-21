@@ -35,6 +35,14 @@ const tabTo = async (page: Page, accessibleName: string, max = 40) => {
 const axe = async (page: Page) => {
   await page.addScriptTag({ path: AXE });
   return page.evaluate(async () => {
+    // Measure the settled page: the Filters sheet fades and rises in, and
+    // mid-animation its text is part-transparent, so axe reads blended greys.
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished.catch(() => undefined))
+    );
     const result = await (window as any).axe.run(document, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }
     });

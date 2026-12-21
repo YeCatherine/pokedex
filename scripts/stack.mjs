@@ -9,12 +9,14 @@
  *   pnpm stack --check         probe a running stack and exit 0 / 1
  *
  * Ports (override with STACK_<NAME>_PORT): fixtures 5203, search 5310,
- * drops 5222, api 5204. Logs: .stack/logs/<service>.log.
+ * drops 5222, api 5204; the table is scripts/ports.mjs, shared with
+ * `pnpm dev`. Logs: .stack/logs/<service>.log.
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, openSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stackPorts } from './ports.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -23,14 +25,7 @@ const option = (name) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const port = (name, fallback) => Number(process.env[`STACK_${name.toUpperCase()}_PORT`] || fallback);
-
-const PORTS = {
-  fixtures: port('fixtures', 5203),
-  search: port('search', 5310),
-  drops: port('drops', 5222),
-  api: port('api', 5204)
-};
+const PORTS = stackPorts();
 const url = (p) => `http://127.0.0.1:${p}`;
 const live = flag('live');
 const llm = option('llm');
@@ -79,8 +74,8 @@ export const SERVICES = [
         process.env.CORS_ORIGINS ||
         // the dev server and the offline web build the fixtures server serves
         [
-          'http://localhost:5201',
-          'http://127.0.0.1:5201',
+          `http://localhost:${PORTS.web}`,
+          url(PORTS.web),
           `http://localhost:${PORTS.fixtures}`,
           url(PORTS.fixtures)
         ].join(',')
@@ -166,7 +161,7 @@ async function up() {
 Pokédex stack ready (${live ? 'live PokeAPI' : 'offline fixtures'}${llm ? `, answers by ${llm}` : ''}).
   GraphQL      ${url(PORTS.api)}/graphql
   Readiness    ${url(PORTS.api)}/health/ready
-  Web (dev)    REACT_APP_GRAPHQL_URL=${url(PORTS.api)}/graphql PORT=5201 pnpm --filter @monorepo/pokemon-app run start
+  Web (dev)    REACT_APP_GRAPHQL_URL=${url(PORTS.api)}/graphql PORT=${PORTS.web} pnpm --filter @monorepo/pokemon-app run start
   Mobile       cd mobile && EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=${url(PORTS.api)}/graphql npx expo start
 Ctrl-C stops every service started here.`);
 }

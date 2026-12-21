@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { plan } from "./dev.mjs";
+import { execFileSync } from "node:child_process";
+import { plan, runToExit } from "./dev.mjs";
 
 test("pnpm dev: real data, dev server, opens the app and the Ops dashboard", () => {
   const p = plan([]);
@@ -68,4 +69,96 @@ test("pnpm start builds and serves the production web app on its own port", () =
   assert.ok(p.web.serve[1].includes("preview"));
   assert.match(p.stackEnv.CORS_ORIGINS, /localhost:5200/);
   assert.deepEqual(plan(["--prod", "--no-open"]).open, []);
+});
+
+const MOVED = {
+  STACK_FIXTURES_PORT: "7400",
+  STACK_SEARCH_PORT: "7401",
+  STACK_DROPS_PORT: "7402",
+  STACK_API_PORT: "7403",
+  STACK_WEB_PORT: "7404",
+  STACK_PROD_PORT: "7405",
+};
+
+test("the panel probes the ports STACK_<NAME>_PORT moves the services to", () => {
+  const p = plan(["--offline"], { env: MOVED });
+  const health = Object.fromEntries(p.services.map((s) => [s.name, s.health]));
+  assert.equal(
+    health.fixtures,
+    "http://127.0.0.1:7400/api/v2/pokemon-species?limit=1",
+  );
+  assert.equal(health.search, "http://127.0.0.1:7401/health");
+  assert.equal(health.drops, "http://127.0.0.1:7402/health");
+  assert.equal(health.api, "http://127.0.0.1:7403/health/ready");
+  assert.equal(health.web, "http://localhost:7404/pokedex/");
+  assert.equal(p.webEnv.REACT_APP_GRAPHQL_URL, "http://127.0.0.1:7403/graphql");
+  assert.equal(
+    p.webEnv.REACT_APP_SPRITE_BASE_URL,
+    "http://127.0.0.1:7400/sprites/pokemon",
+  );
+  assert.ok(p.web.serve[1].includes("7404"));
+  assert.match(p.stackEnv.CORS_ORIGINS, /localhost:7404/);
+  assert.equal(plan(["--prod"], { env: MOVED }).webPort, 7405);
+});
+
+test("pnpm stack starts the services on the same ports the panel probes", () => {
+  const stackHealth = JSON.parse(
+    execFileSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        "const { SERVICES } = await import('./scripts/stack.mjs'); console.log(JSON.stringify(Object.fromEntries(SERVICES.map((s) => [s.name, s.health]))));",
+      ],
+      {
+        cwd: new URL("..", import.meta.url),
+        env: { ...process.env, ...MOVED },
+      },
+    ).toString(),
+  );
+  for (const s of plan(["--offline"], { env: MOVED }).services)
+    if (s.name !== "web") assert.equal(stackHealth[s.name], s.health, s.name);
+});
+
+test("a build step runs without blocking the event loop, so the panel keeps answering keys", async () => {
+  let ticks = 0;
+  const id = setInterval(() => ticks++, 20);
+  const ok = await runToExit(
+    process.execPath,
+    ["-e", "setTimeout(() => {}, 400)"],
+    {
+      stdio: "ignore",
+    },
+  );
+  clearInterval(id);
+  assert.equal(ok, true);
+  assert.ok(ticks >= 5, `timers ran ${ticks} times during the build`);
+});
+
+test("a build step reports failure for a non-zero exit and for a missing command", async () => {
+  assert.equal(
+    await runToExit(process.execPath, ["-e", "process.exit(3)"], {
+      stdio: "ignore",
+    }),
+    false,
+  );
+  assert.equal(
+    await runToExit("pokedex-no-such-command", [], { stdio: "ignore" }),
+    false,
+  );
+});
+
+test("a build step hands its child to the caller, so quitting can stop it", async () => {
+  const started = [];
+  const done = runToExit(
+    process.execPath,
+    ["-e", "setTimeout(() => {}, 30000)"],
+    {
+      stdio: "ignore",
+      onSpawn: (child) => started.push(child),
+    },
+  );
+  assert.equal(started.length, 1);
+  started[0].kill("SIGTERM");
+  assert.equal(await done, false);
 });

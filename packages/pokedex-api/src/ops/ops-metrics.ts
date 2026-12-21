@@ -29,6 +29,7 @@ export const routeOf = (path: string): string | null => {
   if (path === '/graphql') return 'graphql';
   if (path.startsWith('/search')) return 'search';
   if (path.startsWith('/catalogues')) return 'catalogues';
+  if (path.startsWith('/agent')) return 'agent';
   return 'other';
 };
 

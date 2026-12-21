@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 import time
 from collections import OrderedDict
 from collections.abc import Callable
@@ -47,18 +48,26 @@ def catalogue_id(name: str, fmt: str | None, content: str, mapping: ColumnMappin
 
 @dataclass
 class CatalogueStore:
+    """Safe to share across FastAPI's worker threads.
+
+    One lock guards the lookups, inserts, recency moves and evictions. The
+    slow part (reading and indexing a file) runs outside it, so a big upload
+    never stalls searches; the id is checked again before the insert, so two
+    uploads of one file at once keep one catalogue.
+    """
+
     embedder: Callable[[], Embedder] = HashingEmbedder
     capacity: int = MAX_CATALOGUES
     _held: OrderedDict[str, Catalogue] = field(default_factory=OrderedDict)
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def add(
         self, name: str, content: str, fmt: Format | None = None, mapping: ColumnMapping | None = None
     ) -> Catalogue:
         """Reads, validates and indexes the file; CatalogueFileError when the whole file is unusable."""
         cid = catalogue_id(name, fmt, content, mapping)
-        if cid in self._held:
-            self._held.move_to_end(cid)
-            return self._held[cid]
+        if (known := self.get(cid)) is not None:
+            return known
         with tracer.start_as_current_span("catalogue.upload") as span:
             start = time.perf_counter()
             columns, records, errors = read_records(content, fmt)
@@ -72,13 +81,19 @@ class CatalogueStore:
             span.set_attribute("catalogue.items", len(items))
             span.set_attribute("catalogue.row_errors", len(errors))
         held = Catalogue(cid, name, columns, used, mapping is None, len(records), errors, index, build_ms)
-        self._held[cid] = held
-        while len(self._held) > self.capacity:
-            self._held.popitem(last=False)
+        with self._lock:
+            if (raced := self._held.get(cid)) is not None:
+                # Another upload of the same file finished first: keep that one.
+                self._held.move_to_end(cid)
+                return raced
+            self._held[cid] = held
+            while len(self._held) > self.capacity:
+                self._held.popitem(last=False)
         return held
 
     def get(self, cid: str) -> Catalogue | None:
-        held = self._held.get(cid)
-        if held:
-            self._held.move_to_end(cid)
-        return held
+        with self._lock:
+            held = self._held.get(cid)
+            if held is not None:
+                self._held.move_to_end(cid)
+            return held

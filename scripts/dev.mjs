@@ -16,24 +16,21 @@
  * goes to .stack/logs/. --plain prints lines instead (CI, pipes).
  *
  * Flags: --offline, --prod, --no-open, --no-llm, --plain. Ctrl-C stops everything.
- * Services and their ports: scripts/stack.mjs (pnpm stack).
+ * Services: scripts/stack.mjs (pnpm stack). Ports: scripts/ports.mjs, shared
+ * with pnpm stack; move any with STACK_<NAME>_PORT (e.g. STACK_DROPS_PORT).
  */
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { mkdirSync, openSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { stackPorts } from "./ports.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const PORTS = {
-  dev: 5201,
-  prod: 5200,
-  api: Number(process.env.STACK_API_PORT || 5204),
-  fixtures: 5203,
-};
 export const LOCAL_MODEL = "qwen3:1.7b";
 
 /** What to run for the given flags; pure, so it is tested without starting anything. */
-export function plan(argv, { ollamaModels = [] } = {}) {
+export function plan(argv, { ollamaModels = [], env = process.env } = {}) {
+  const PORTS = stackPorts(env);
   const has = (f) => argv.includes(`--${f}`);
   const offline = has("offline");
   const prod = has("prod");
@@ -41,7 +38,7 @@ export function plan(argv, { ollamaModels = [] } = {}) {
     !has("no-llm") && ollamaModels.includes(LOCAL_MODEL)
       ? `ollama:${LOCAL_MODEL}`
       : null;
-  const webPort = prod ? PORTS.prod : PORTS.dev;
+  const webPort = prod ? PORTS.prod : PORTS.web;
   const api = `http://127.0.0.1:${PORTS.api}`;
   const app = `http://localhost:${webPort}/pokedex/`;
   const webEnv = {
@@ -69,14 +66,14 @@ export function plan(argv, { ollamaModels = [] } = {}) {
     {
       name: "search",
       role: `Python: retrieval + grounded answers${llm ? ` (${llm})` : ""}`,
-      url: `${local(5310)}/health`,
-      health: `${local(5310)}/health`,
+      url: `${local(PORTS.search)}/health`,
+      health: `${local(PORTS.search)}/health`,
     },
     {
       name: "drops",
       role: "Rust: drops nearby",
-      url: `${local(5222)}/health`,
-      health: `${local(5222)}/health`,
+      url: `${local(PORTS.drops)}/health`,
+      health: `${local(PORTS.drops)}/health`,
     },
     {
       name: "api",
@@ -147,6 +144,21 @@ export function plan(argv, { ollamaModels = [] } = {}) {
     ],
     urls: { app, ops: `${app}ops`, api: `${api}/graphql` },
   };
+}
+
+/**
+ * Runs a build step to its end without blocking the event loop, so the Ink
+ * panel keeps drawing and answering q / Ctrl-C while it runs. Resolves true
+ * on exit code 0, false on any other exit, a signal or a missing command.
+ * `onSpawn(child)` hands the child over so quitting can stop it.
+ */
+export function runToExit(cmd, args, { onSpawn, ...options } = {}) {
+  return new Promise((resolve) => {
+    const child = spawn(cmd, args, options);
+    onSpawn?.(child);
+    child.on("error", () => resolve(false));
+    child.on("exit", (code) => resolve(code === 0));
+  });
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -229,12 +241,25 @@ async function main() {
           openSync(join(logs, `${name}.log`), "a"),
         ]
       : "inherit";
-  const runSync = (name, cmd, args, env = {}) =>
-    spawnSync(cmd, args, {
+  // The build step running now; the panel shows it as a row the moment it
+  // starts and drops it when it ends.
+  let building = "";
+  let showBuilding = () => {};
+  const setBuilding = (label) => {
+    building = label;
+    showBuilding(label);
+  };
+  const runBuild = async (name, cmd, args, env = {}) => {
+    setBuilding(name);
+    const ok = await runToExit(cmd, args, {
       cwd: ROOT,
       env: { ...process.env, ...env },
-      stdio: io(name),
-    }).status === 0;
+      stdio: io(`${name}-build`),
+      onSpawn: (child) => children.push(child),
+    });
+    setBuilding("");
+    return ok;
+  };
   const run = (name, cmd, args, env = {}) => {
     const child = spawn(cmd, args, {
       cwd: ROOT,
@@ -255,16 +280,22 @@ async function main() {
 
   let panel = null;
   if (ui) {
-    const [{ default: React, useEffect, useState }, { render }, { DevPanel }] =
-      await Promise.all([
-        import("react"),
-        import("ink"),
-        import("./dev-ui.mjs"),
-      ]);
+    const [
+      { default: React, useEffect, useState },
+      { render },
+      { DevPanel, renderPanel },
+    ] = await Promise.all([
+      import("react"),
+      import("ink"),
+      import("./dev-ui.mjs"),
+    ]);
     const App = () => {
       const [states, setStates] = useState({});
       const [message, setMessage] = useState("");
+      const [step, setStep] = useState(building);
       useEffect(() => {
+        showBuilding = setStep;
+        setStep(building);
         let opened = false;
         const id = setInterval(async () => {
           const next = {};
@@ -294,24 +325,25 @@ async function main() {
         states,
         links: p.links,
         logs,
+        building: step,
         onOpen: openUrl,
         onQuit: () => stop(0),
         message,
       });
     };
-    panel = render(React.createElement(App));
+    panel = renderPanel(React.createElement(App), render);
   } else {
     console.log(`Pokédex — ${subtitle}`);
   }
 
   say("… building the API gateway");
   if (
-    !runSync("api-build", "pnpm", [
+    !(await runBuild("api", "pnpm", [
       "--filter",
       "@monorepo/pokedex-api",
       "run",
       "build",
-    ])
+    ]))
   ) {
     failed = "api build failed; see .stack/logs/api-build.log";
     if (!ui) stop(1);
@@ -335,7 +367,7 @@ async function main() {
   }
   if (p.web.build) {
     say("… building the web app");
-    if (!runSync("web-build", p.web.build[0], p.web.build[1], p.webEnv)) {
+    if (!(await runBuild("web", p.web.build[0], p.web.build[1], p.webEnv))) {
       failed = "web build failed; see .stack/logs/web-build.log";
       if (!ui) stop(1);
       return;

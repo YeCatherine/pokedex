@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import React from "react";
 import { render } from "ink-testing-library";
-import { DevPanel } from "./dev-ui.mjs";
+import { DevPanel, renderPanel } from "./dev-ui.mjs";
 
 const services = [
   {
@@ -81,4 +81,34 @@ test("q stops everything; a failed service shows ✘", async () => {
   view.stdin.write("q");
   await tick();
   assert.equal(quit, 1);
+});
+
+test("while the API builds, the panel shows a building row and q still quits", async () => {
+  let quit = 0;
+  const view = render(panel({}, { building: "api", onQuit: () => quit++ }));
+  assert.match(view.lastFrame(), /… +building api/);
+  assert.match(view.lastFrame(), /api-build\.log/);
+  await tick();
+  view.stdin.write("q");
+  await tick();
+  assert.equal(quit, 1);
+  view.unmount();
+});
+
+test("Ctrl-C in raw mode is a clean quit: it stops the services", async () => {
+  let quit = 0;
+  const view = render(panel({}, { building: "api", onQuit: () => quit++ }));
+  await tick();
+  view.stdin.write("\u0003");
+  await tick();
+  assert.equal(quit, 1);
+  view.unmount();
+});
+
+test("the panel is rendered so Ink leaves Ctrl-C to it instead of exiting on its own", () => {
+  const calls = [];
+  renderPanel("tree", (...args) => calls.push(args));
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], "tree");
+  assert.equal(calls[0][1].exitOnCtrlC, false);
 });

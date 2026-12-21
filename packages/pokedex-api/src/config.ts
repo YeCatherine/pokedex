@@ -44,6 +44,12 @@ export interface ApiConfig {
   /** Base URL of the drops service (services/drops-rs); empty turns Drops nearby off. */
   dropsServiceUrl: string;
   dropsTimeoutMs: number;
+  /** GET /ops/summary per client per minute: its own bucket, apart from rateLimit. */
+  opsRateLimit: number;
+  /** How long one read of the search service's summary is reused by GET /ops/summary; 0 turns it off. */
+  opsSearchCacheMs: number;
+  /** When set, GET /ops/summary needs `Authorization: Bearer <opsToken>`; empty leaves it open. */
+  opsToken: string;
   /** Allowed CORS origins; empty list disables CORS. */
   corsOrigins: string[];
   port: number;
@@ -90,6 +96,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     catalogueTimeoutMs: int(env, 'CATALOGUE_TIMEOUT_MS', 15000, 1),
     dropsServiceUrl: (env.DROPS_SERVICE_URL || '').replace(/\/+$/, ''),
     dropsTimeoutMs: int(env, 'DROPS_TIMEOUT_MS', 2000, 1),
+    opsRateLimit: int(env, 'OPS_RATE_LIMIT', 30, 1),
+    opsSearchCacheMs: int(env, 'OPS_SEARCH_CACHE_MS', 1500, 0, 60 * 1000),
+    opsToken: (env.OPS_TOKEN || '').trim(),
     corsOrigins: (env.CORS_ORIGINS || '')
       .split(',')
       .map((o) => o.trim())

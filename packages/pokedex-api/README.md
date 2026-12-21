@@ -94,7 +94,7 @@ and are never camel-cased. Uploads wait up to `CATALOGUE_TIMEOUT_MS`
 how fast, how often it falls back to the facts answer and what it costs.
 
 - `api`: this process's own numbers since it started: requests by route
-  (`rest`, `graphql`, `search`, `catalogues`) and status class, the
+  (`rest`, `graphql`, `search`, `catalogues`, `agent`) and status class, the
   cache hit rate of upstream reads, rate-limit rejections (429), upstream
   failures by kind (a 404 is an answer, not a failure), search timeouts and
   unreachable search, and p50/p95 latency of the newest 500 requests, all
@@ -103,10 +103,23 @@ how fast, how often it falls back to the facts answer and what it costs.
   stage, fallback, grounded and error rates, tokens, cost per request) in
   camelCase, with `status` `ok`, `not-configured` or `unavailable`.
   The API's own numbers are returned either way; the service gets 1 s.
+  One read is shared by every request for `OPS_SEARCH_CACHE_MS` (1.5 s),
+  so polling this route costs the search service at most one call per
+  window.
 
-Aggregates only (no paths with names, questions or client addresses),
-`Cache-Control: no-store`, and not rate limited, so an open Ops page never
-uses up a client's budget (`test/ops.spec.ts`).
+Aggregates only (no paths with names, questions or client addresses) and
+`Cache-Control: no-store`. It does not spend the client's `RATE_LIMIT`
+budget, so an open Ops page never uses it up, but it has a light limit of
+its own: `OPS_RATE_LIMIT` (30) a minute per client, then **429** with
+`Retry-After-ops` (`test/ops.spec.ts`).
+
+**Who may read it.** The summary shows model names, token costs and error
+rates. Locally and in a demo it is open. In production, either keep `/ops`
+off the public proxy (serve it on an internal network only), or set
+`OPS_TOKEN`: every request then needs `Authorization: Bearer <OPS_TOKEN>`
+and gets **401** `{ code: "unauthorized", message }` without it. The web
+app's Ops page does not send a token, so with `OPS_TOKEN` set it is read
+through an internal proxy that adds the header, or with `curl`.
 
 ## Behaviour
 
@@ -144,6 +157,9 @@ uses up a client's budget (`test/ops.spec.ts`).
 | `SEARCH_TIMEOUT_MS` | `2000` |
 | `SEARCH_ANSWER_TIMEOUT_MS` | `20000` (streamed answers: longest wait for the model's next piece) |
 | `GRAPHQL_BATCH_SIZE` | `10` (1–100) |
+| `OPS_RATE_LIMIT` | `30` (GET /ops/summary per client per minute) |
+| `OPS_SEARCH_CACHE_MS` | `1500` (0–60000; 0 reads the search service on every request) |
+| `OPS_TOKEN` | empty: `/ops/summary` is open; set it to require `Authorization: Bearer <token>` |
 | `CORS_ORIGINS` | empty (CORS off) |
 | `HOST` / `PORT` | `127.0.0.1` / `3100` |
 

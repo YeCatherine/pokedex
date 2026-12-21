@@ -28,7 +28,11 @@ export class AppModule {
       module: AppModule,
       imports: [
         ThrottlerModule.forRoot({
-          throttlers: [{ ttl: config.rateLimitWindowMs, limit: config.rateLimit }],
+          throttlers: [
+            { name: 'default', ttl: config.rateLimitWindowMs, limit: config.rateLimit },
+            // GET /ops/summary is outside the client budget (an open Ops page polls it), so it has its own light limit.
+            { name: 'ops', ttl: 60 * 1000, limit: config.opsRateLimit, skipIf: (context) => context.getClass() !== OpsController }
+          ],
           // One budget per client across all routes (the default keys per route),
           // because the limit exists to protect the shared upstream.
           generateKey: (_context, tracker, name) => `${name}:${tracker}`

@@ -1,6 +1,7 @@
-import { BadRequestException, Body, Controller, HttpException, HttpStatus, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, HttpException, HttpStatus, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { GraphQLError } from 'graphql';
+import { badRequest } from '../bad-request';
 import { SearchClient, SearchRefine } from './search.client';
 
 interface StreamRequest {
@@ -12,11 +13,11 @@ interface StreamRequest {
 const parse = (raw: unknown): StreamRequest => {
   const body = (raw ?? {}) as Record<string, unknown>;
   const q = typeof body.q === 'string' ? body.q.trim() : '';
-  if (q.length < 1 || q.length > 200) throw new BadRequestException('q must be 1 to 200 characters');
+  if (q.length < 1 || q.length > 200) throw badRequest('q must be 1 to 200 characters');
   const first = body.first === undefined ? 10 : Number(body.first);
-  if (!Number.isInteger(first) || first < 1 || first > 30) throw new BadRequestException('first must be an integer between 1 and 30');
+  if (!Number.isInteger(first) || first < 1 || first > 30) throw badRequest('first must be an integer between 1 and 30');
   const filter = body.filter ?? null;
-  if (filter !== null && (typeof filter !== 'object' || Array.isArray(filter))) throw new BadRequestException('filter must be an object');
+  if (filter !== null && (typeof filter !== 'object' || Array.isArray(filter))) throw badRequest('filter must be an object');
   return { q, first, filter: filter as SearchRefine | null };
 };
 

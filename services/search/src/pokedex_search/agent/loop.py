@@ -10,7 +10,8 @@ Events, in order (the same SSE framing as /search/stream):
 
 Bounds: at most `max_steps` tool calls per planner, `max_time_ms` of wall
 time and `max_tokens` model tokens. Hitting one stops the loop and the
-answer is written from the results so far. The final answer always passes
+answer is written from the results so far. The time limit holds inside a
+model turn too: each turn gets the time left as its provider timeout. The final answer always passes
 the grounding check (answer.grounded_in_facts): every creature it names is
 in a tool result (or the question) and every number is in a cited tool
 result. A model answer that fails it is replaced by the facts answer,
@@ -45,6 +46,8 @@ tracer = trace.get_tracer("pokedex_search.agent")
 AGENT_NAME = "pokedex-agent"
 #: Wrong tool calls (unknown tool, bad arguments) the model may correct before the rules take over.
 MAX_INVALID_CALLS = 1
+#: A timed-out turn this close to the end of the run's time was cut by the run's own limit.
+_CUT_SLACK_S = 0.05
 _WORD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 _NUMBER = re.compile(r"\d+")
 
@@ -109,6 +112,9 @@ class Agent:
         if run.steps >= self.limits.max_steps:
             return "max_steps"
         return None
+
+    def _time_left_s(self, run: _Run) -> float:
+        return max(0.0, self.limits.max_time_ms / 1000 - (self.clock() - run.started))
 
     # --- tools ----------------------------------------------------------------------------------
 
@@ -256,10 +262,14 @@ class Agent:
             span = tracer.start_span(f"chat {self.model.model}", context=run.context)
             start_model_call(span, self.model.provider, self.model.model)
             try:
-                turn = self.model.turn(messages)
+                turn = self.model.turn(messages, timeout_s=self._time_left_s(run))
             except ProviderError as e:
                 span.set_attribute("error.type", e.kind)
                 span.end()
+                if e.kind == "timeout" and self._time_left_s(run) < _CUT_SLACK_S:
+                    # The turn was cut at the run's own limit, not the provider's.
+                    run.stopped_by = "max_time"
+                    return "max_time", None
                 return e.kind, None
             finish_model_call(
                 span,

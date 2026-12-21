@@ -53,7 +53,12 @@ describe('POST /search/stream (server-sent events from the search service)', () 
     const seen: { body?: unknown } = {};
     await start(service([], seen));
     expect((await post({ q: '' })).statusCode).toBe(400);
-    expect((await post({ q: 'x', first: 99 })).statusCode).toBe(400);
+    const tooMany = await post({ q: 'x', first: 99 });
+    expect(tooMany.statusCode).toBe(400);
+    // The same { code, message } shape as /catalogues, so a client parses one error shape.
+    expect(JSON.parse(tooMany.payload)).toEqual({ code: 'bad_request', message: 'first must be an integer between 1 and 30' });
+    const badFilter = await post({ q: 'x', filter: [] });
+    expect(JSON.parse(badFilter.payload)).toEqual({ code: 'bad_request', message: 'filter must be an object' });
     expect(seen.body).toBeUndefined();
   });
 

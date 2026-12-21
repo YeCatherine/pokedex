@@ -3,7 +3,7 @@ import inject from 'light-my-request';
 import { createApp } from '../src/create-app';
 import { loadConfig } from '../src/config';
 import type { FetchLike } from '../src/search/search.client';
-import { percentile } from '../src/ops/ops-metrics';
+import { percentile, routeOf } from '../src/ops/ops-metrics';
 import { BASE, FakeUpstream, withAllFixtures } from './fake-upstream';
 
 /** What services/search answers on GET /metrics/summary (snake_case). */
@@ -69,6 +69,17 @@ describe('GET /ops/summary', () => {
     expect(percentile(values, 50)).toBe(50);
     expect(percentile(values, 95)).toBe(95);
     expect(percentile([], 50)).toBeNull();
+  });
+
+  it('names the part of the API each path belongs to, agent traffic included', () => {
+    expect(routeOf('/agent/stream')).toBe('agent');
+    expect(routeOf('/search/stream')).toBe('search');
+    expect(routeOf('/catalogues/c0123456789abcde/search')).toBe('catalogues');
+    expect(routeOf('/api/v2/pokemon/pikachu')).toBe('rest');
+    expect(routeOf('/graphql')).toBe('graphql');
+    expect(routeOf('/health')).toBeNull();
+    expect(routeOf('/ops/summary')).toBeNull();
+    expect(routeOf('/nope')).toBe('other');
   });
 
   it('starts empty, with rates null rather than zero, and says search is not configured', async () => {
@@ -171,8 +182,68 @@ describe('GET /ops/summary', () => {
     });
   });
 
-  it('is not rate limited, so an open Ops page never uses up the budget', async () => {
+  it('does not spend the client budget, so an open Ops page never uses it up', async () => {
     await start({ RATE_LIMIT: '1', RATE_LIMIT_WINDOW_MS: '60000' });
     for (let i = 0; i < 3; i++) expect((await call('GET', '/ops/summary')).status).toBe(200);
+    expect((await call('GET', '/api/v2/pokemon/fernlynx')).status).toBe(200);
+  });
+
+  it('has a light rate limit of its own, so a loop on it cannot load the search service', async () => {
+    await start({ OPS_RATE_LIMIT: '3' });
+    for (let i = 0; i < 3; i++) expect((await call('GET', '/ops/summary')).status).toBe(200);
+    const limited = await call('GET', '/ops/summary');
+    expect(limited.status).toBe(429);
+    expect(limited.headers['retry-after-ops']).toBeDefined();
+    // The rest of the API still answers: the Ops limit is its own bucket.
+    expect((await call('GET', '/api/v2/pokemon/fernlynx')).status).toBe(200);
+  });
+
+  it('defaults to 30 Ops summaries a minute per client', async () => {
+    await start();
+    const res = await call('GET', '/ops/summary');
+    expect(res.headers['x-ratelimit-limit-ops']).toBe('30');
+  });
+
+  it('reads the search service summary at most once per cache window', async () => {
+    let reads = 0;
+    await start({ SEARCH_SERVICE_URL: 'http://search.test', OPS_SEARCH_CACHE_MS: '60000' }, async () => {
+      reads += 1;
+      return { status: 200, json: async () => serviceSummary };
+    });
+    const bodies = await Promise.all([summary(), summary()]);
+    await summary();
+    expect(reads).toBe(1);
+    for (const body of bodies) expect(body.search.status).toBe('ok');
+  });
+
+  it('reads the search service summary again once the cache window is over', async () => {
+    let reads = 0;
+    await start({ SEARCH_SERVICE_URL: 'http://search.test', OPS_SEARCH_CACHE_MS: '1' }, async () => {
+      reads += 1;
+      return { status: 200, json: async () => serviceSummary };
+    });
+    await summary();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await summary();
+    expect(reads).toBe(2);
+  });
+
+  it('asks for the Ops token when OPS_TOKEN is set', async () => {
+    await start({ OPS_TOKEN: 'correct-horse-battery-staple' });
+    const none = await call('GET', '/ops/summary');
+    expect(none.status).toBe(401);
+    expect(none.body).toEqual({ code: 'unauthorized', message: 'The Ops summary needs its token (Authorization: Bearer <OPS_TOKEN>).' });
+    const wrong = await inject(app.getHttpAdapter().getInstance(), {
+      method: 'GET',
+      url: '/ops/summary',
+      headers: { authorization: 'Bearer wrong' }
+    });
+    expect(wrong.statusCode).toBe(401);
+    const right = await inject(app.getHttpAdapter().getInstance(), {
+      method: 'GET',
+      url: '/ops/summary',
+      headers: { authorization: 'Bearer correct-horse-battery-staple' }
+    });
+    expect(right.statusCode).toBe(200);
   });
 });

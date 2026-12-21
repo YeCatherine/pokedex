@@ -1,6 +1,7 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, HttpException, HttpStatus, Inject, Param, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpException, HttpStatus, Inject, Param, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { ApiConfig } from '../config';
+import { badRequest as bad } from '../bad-request';
 import { sendEvents } from '../search/search-stream.controller';
 import { API_CONFIG } from '../tokens';
 import { CatalogueClient, CatalogueInfo, CatalogueMapping, CatalogueSearch, CatalogueUpload } from './catalogue.client';
@@ -9,10 +10,9 @@ const ID = /^c[0-9a-f]{15}$/;
 type Body = Record<string, unknown>;
 
 const object = (raw: unknown): Body => {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new BadRequestException({ code: 'bad_request', message: 'Send a JSON object.' });
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw bad('Send a JSON object.');
   return raw as Body;
 };
-const bad = (message: string) => new BadRequestException({ code: 'bad_request', message });
 
 const names = (value: unknown, field: string): string[] => {
   if (value === undefined) return [];

@@ -1,12 +1,13 @@
-import { BadRequestException, Body, Controller, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { badRequest } from '../bad-request';
 import { sendEvents } from '../search/search-stream.controller';
 import { AgentClient, agentUnavailable } from './agent.client';
 
 const question = (raw: unknown): string => {
   const body = (raw ?? {}) as Record<string, unknown>;
   const q = typeof body.q === 'string' ? body.q.trim() : '';
-  if (q.length < 1 || q.length > 200) throw new BadRequestException('q must be 1 to 200 characters');
+  if (q.length < 1 || q.length > 200) throw badRequest('q must be 1 to 200 characters');
   return q;
 };
 

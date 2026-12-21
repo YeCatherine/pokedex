@@ -4,7 +4,7 @@
 // non-root. Run: node --test deploy/compose.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -330,4 +330,379 @@ test("the runbook covers the operations it promises", () => {
   }
   for (const path of ["/health/ready", "/healthz"])
     assert.ok(runbook.includes(path), `runbook mentions ${path}`);
+});
+
+/**
+ * nginx.conf as a tree: { directives: [[name, ...args]], locations: [{ mod,
+ * path, parent, ...block }] }. Enough of the grammar for this file.
+ */
+function parseNginx(text) {
+  const tokens = text
+    .replace(/#[^\n]*/g, "")
+    .match(/\{|\}|;|"[^"]*"|[^\s{};]+/g);
+  let i = 0;
+  const block = (parent) => {
+    const node = { directives: [], locations: [], parent };
+    let words = [];
+    while (i < tokens.length) {
+      const t = tokens[i++];
+      if (t === ";") {
+        node.directives.push(words);
+        words = [];
+      } else if (t === "{") {
+        const child = block(node);
+        if (words[0] === "location") {
+          const [mod, path] =
+            words.length === 3 ? [words[1], words[2]] : ["", words[1]];
+          node.locations.push(Object.assign(child, { mod, path }));
+        } else node.locations.push(...child.locations);
+        words = [];
+      } else if (t === "}") return node;
+      else words.push(t);
+    }
+    return node;
+  };
+  return block(null);
+}
+
+/** The location nginx picks for a URI: exact, else longest prefix (its nested ones first), else the first regex. */
+function locationFor(node, uri) {
+  const exact = node.locations.find((l) => l.mod === "=" && l.path === uri);
+  if (exact) return exact;
+  const prefix = node.locations
+    .filter((l) => (l.mod === "" || l.mod === "^~") && uri.startsWith(l.path))
+    .sort((a, b) => b.path.length - a.path.length)[0];
+  if (prefix) {
+    const inner = prefix.locations.length ? locationFor(prefix, uri) : null;
+    if (inner && inner !== prefix) return inner;
+    if (prefix.mod === "^~") return prefix;
+  }
+  const regex = node.locations.find(
+    (l) =>
+      (l.mod === "~" || l.mod === "~*") &&
+      new RegExp(l.path, l.mod === "~*" ? "i" : "").test(uri),
+  );
+  return regex ?? prefix ?? node;
+}
+
+const own = (node, name) =>
+  node.directives.find((d) => d[0] === name)?.slice(1);
+/** A directive that inherits: the location's own value, else its parents'. */
+const inherited = (node, name) => {
+  for (let n = node; n; n = n.parent) {
+    const v = own(n, name);
+    if (v) return v;
+  }
+  return undefined;
+};
+const bytes = (size) => {
+  const m = String(size).match(/^(\d+)([kKmMgG]?)$/);
+  return (
+    Number(m[1]) *
+    { "": 1, k: 1024, m: 1024 ** 2, g: 1024 ** 3 }[m[2].toLowerCase()]
+  );
+};
+const seconds = (t) => {
+  const m = String(t).match(/^(\d+)(ms|s|m)?$/);
+  return Number(m[1]) * { ms: 0.001, s: 1, m: 60, undefined: 1 }[m[2]];
+};
+
+/**
+ * Every request the web build sends to the API on its own origin, read from
+ * the code that builds the URLs: features/*\/api.ts and the stream helpers in
+ * pokedex-core, on top of the GraphQL URL the web image is built with.
+ */
+function webApiCalls() {
+  const dockerfile = read("packages/pokedex/Dockerfile");
+  const graphqlUrl = dockerfile.match(/^ARG GRAPHQL_URL=(\S+)/m)[1];
+  assert.ok(
+    graphqlUrl.startsWith("/"),
+    "the web image calls the API on its own origin",
+  );
+  const base = graphqlUrl.replace(/\/graphql\/?$/, "");
+  const calls = [{ path: graphqlUrl, method: "POST", from: "GRAPHQL_URL" }];
+
+  const featuresDir = join(ROOT, "packages/pokedex/src/features");
+  for (const feature of readdirSync(featuresDir)) {
+    const file = join(featuresDir, feature, "api.ts");
+    if (!existsSync(file)) continue;
+    const text = readFileSync(file, "utf8");
+    // `${base}/catalogues/${encodeURIComponent(id)}` with the code up to the next blank line (method, etc.).
+    for (const m of text.matchAll(
+      /`\$\{base\}(\/[^`]*)`([\s\S]*?)(?:\n\n|$)/g,
+    )) {
+      const path = base + m[1].replace(/\$\{[^}]+\}/g, "x");
+      const stream = path.endsWith("/stream");
+      const method = stream || /method: 'POST'/.test(m[2]) ? "POST" : "GET";
+      calls.push({ path, method, stream, from: `features/${feature}/api.ts` });
+    }
+  }
+  for (const [file, fn] of [
+    ["packages/pokedex-core/src/askStream.ts", "askStreamUrl"],
+    ["packages/pokedex-core/src/agentStream.ts", "agentStreamUrl"],
+  ]) {
+    const m = read(file).match(
+      new RegExp(`export const ${fn}[^\\n]*\\+ '(/[^']+)'`),
+    );
+    assert.ok(m, `${fn} builds its URL from the GraphQL URL`);
+    calls.push({ path: base + m[1], method: "POST", stream: true, from: fn });
+  }
+  return calls;
+}
+
+/** The body limit pokedex-api applies to uploads, at the largest CATALOGUE_MAX_BYTES it accepts. */
+function apiUploadLimit() {
+  const createApp = read("packages/pokedex-api/src/create-app.ts");
+  const m = createApp.match(
+    /app\.use\('\/catalogues', catalogueBody\((\d+) \* config\.catalogueMaxBytes \+ ([\d_]+)\)\)/,
+  );
+  assert.ok(m, "create-app.ts sets the /catalogues body limit");
+  const max = read("packages/pokedex-api/src/config.ts").match(
+    /int\(env, 'CATALOGUE_MAX_BYTES', [\d_]+, \d+, ([\d_]+)\)/,
+  );
+  assert.ok(max, "config.ts bounds CATALOGUE_MAX_BYTES");
+  const n = (s) => Number(s.replace(/_/g, ""));
+  return n(m[1]) * n(max[1]) + n(m[2]);
+}
+
+test("nginx proxies every endpoint the web app calls to the api", () => {
+  const server = parseNginx(read("deploy/web/nginx.conf"));
+  const calls = webApiCalls();
+  // The endpoints this test must find; a regex that silently matched nothing would pass every check below.
+  for (const path of [
+    "/graphql",
+    "/search/stream",
+    "/agent/stream",
+    "/catalogues",
+    "/catalogues/x",
+    "/catalogues/x/search/stream",
+    "/ops/summary",
+  ])
+    assert.ok(
+      calls.some((c) => c.path === path),
+      `the web app calls ${path}`,
+    );
+
+  const limit = apiUploadLimit();
+  for (const call of calls) {
+    const loc = locationFor(server, call.path);
+    const where = `${call.method} ${call.path} (${call.from}) -> location ${loc.mod ?? ""} ${loc.path ?? "(server)"}`;
+    assert.deepEqual(
+      own(loc, "proxy_pass"),
+      ["$api"],
+      `${where} is proxied to the api`,
+    );
+    if (
+      call.method === "POST" &&
+      call.path.startsWith("/catalogues") &&
+      !call.stream
+    ) {
+      const max = bytes(inherited(loc, "client_max_body_size")?.[0] ?? "1m");
+      assert.ok(
+        max >= limit,
+        `${where} accepts ${max} bytes; the api accepts ${limit}`,
+      );
+    }
+    if (call.stream) {
+      assert.deepEqual(
+        inherited(loc, "proxy_buffering"),
+        ["off"],
+        `${where} streams (proxy_buffering off)`,
+      );
+      assert.deepEqual(
+        inherited(loc, "proxy_cache"),
+        ["off"],
+        `${where} is not cached`,
+      );
+      assert.ok(
+        seconds(inherited(loc, "proxy_read_timeout")?.[0] ?? "60s") >= 60,
+        `${where} waits long enough between events`,
+      );
+    }
+  }
+  // The pages themselves stay with the SPA: /data, /ops and /ask are client routes, not API calls.
+  for (const page of ["/data", "/ops", "/ask", "/nearby"])
+    assert.equal(
+      own(locationFor(server, page), "proxy_pass"),
+      undefined,
+      `${page} is served by the SPA`,
+    );
+});
+
+test("the nginx location matcher follows nginx's rules", () => {
+  const server = parseNginx(`server {
+    location = /a { proxy_pass $x; }
+    location /b/ { location ~ ^/b/[^/]+/s$ { proxy_pass $s; } proxy_pass $b; }
+    location ~ ^/r { proxy_pass $r; }
+    location / { try_files $uri /index.html; }
+  }`);
+  assert.deepEqual(own(locationFor(server, "/a"), "proxy_pass"), ["$x"]);
+  assert.deepEqual(own(locationFor(server, "/b/1"), "proxy_pass"), ["$b"]);
+  assert.deepEqual(own(locationFor(server, "/b/1/s"), "proxy_pass"), ["$s"]);
+  assert.deepEqual(own(locationFor(server, "/r1"), "proxy_pass"), ["$r"]);
+  assert.equal(own(locationFor(server, "/a/b"), "proxy_pass"), undefined);
+  assert.equal(bytes("2064000"), 2064000);
+  assert.equal(bytes("64k"), 65536);
+});
+
+/**
+ * Every URL setting the web bundle reads, the source file holding its default,
+ * and the CSP directive a browser checks it against. Sprites and the logo are
+ * also fetched by the service worker (connect-src).
+ */
+const WEB_URL_SETTINGS = [
+  {
+    env: "REACT_APP_GRAPHQL_URL",
+    arg: "GRAPHQL_URL",
+    file: "packages/pokedex/src/config.ts",
+    directives: ["connect-src"],
+  },
+  {
+    env: "REACT_APP_POKEAPI_BASE_URL",
+    arg: "POKEAPI_BASE_URL",
+    file: "packages/pokedex/src/config.ts",
+    directives: ["connect-src"],
+  },
+  {
+    env: "REACT_APP_SPRITE_BASE_URL",
+    arg: "SPRITE_BASE_URL",
+    file: "packages/pokedex/src/config.ts",
+    directives: ["img-src", "connect-src"],
+  },
+  {
+    env: "REACT_APP_LOGO_URL",
+    arg: "LOGO_URL",
+    file: "packages/pokedex/src/config.ts",
+    directives: ["img-src", "connect-src"],
+  },
+  {
+    env: "REACT_APP_VISUAL_INDEX_URL",
+    arg: "VISUAL_INDEX_URL",
+    file: "packages/pokedex/src/config.ts",
+    directives: ["connect-src"],
+  },
+  {
+    env: "REACT_APP_COMPARE_REMOTE_URL",
+    arg: "COMPARE_REMOTE_URL",
+    file: "packages/pokedex/src/config.ts",
+    directives: ["script-src"],
+  },
+  {
+    env: "REACT_APP_MAP_TILE_URL",
+    arg: "MAP_TILE_URL",
+    file: "packages/pokedex/src/features/nearby/nearbyConfig.ts",
+    directives: ["img-src"],
+  },
+  {
+    env: "REACT_APP_GEOCODER_URL",
+    arg: "GEOCODER_URL",
+    file: "packages/pokedex/src/features/nearby/nearbyConfig.ts",
+    directives: ["connect-src"],
+  },
+];
+
+/** The default the source falls back to: a literal in the export that reads the setting, or a constant it names. */
+function sourceDefault(file, env) {
+  const text = read(file);
+  const at = text.indexOf(env, text.indexOf("\n", text.indexOf("*/")));
+  assert.ok(at > 0, `${file} reads ${env}`);
+  const end = text.indexOf("\nexport ", at);
+  const statement = text.slice(at, end < 0 ? undefined : end);
+  const literal = statement.match(/'(https?:\/\/[^']+)'/);
+  if (literal) return literal[1];
+  for (const [, name] of statement.matchAll(/\b([A-Z][A-Z0-9_]+)\b/g)) {
+    const c = text.match(new RegExp(`const ${name}\\s*=\\s*'([^']+)'`));
+    if (c) return c[1];
+  }
+  return "";
+}
+
+/** The value the web image builds with: compose's build arg, else the Dockerfile's ARG, else the source default. */
+function builtValue({ env, arg, file }) {
+  const dockerfile = read("packages/pokedex/Dockerfile");
+  if (!dockerfile.includes(`${env}="\${${arg}}"`))
+    return sourceDefault(file, env);
+  const composeArg = compose().services.web.build.args?.[arg];
+  if (composeArg !== undefined)
+    return String(composeArg).replace(/^\$\{\w+:-(.*)\}$/, "$1");
+  return dockerfile.match(new RegExp(`^ARG ${arg}=(\\S*)`, "m"))?.[1] ?? "";
+}
+
+/** Whether a CSP directive (or default-src) lets the page reach this URL. */
+function cspAllows(csp, directive, url) {
+  const directives = Object.fromEntries(
+    csp.split("; ").map((d) => [d.split(" ")[0], d.split(" ").slice(1)]),
+  );
+  const sources = directives[directive] ?? directives["default-src"];
+  if (!/^https?:\/\//.test(url)) return sources.includes("'self'");
+  const { protocol, host } = new URL(url.replace(/\{[^}]+\}/g, "x"));
+  return sources.some((s) => {
+    const m = s.match(/^(https?:)\/\/(\*\.)?([^/]+)\/?$/);
+    if (!m || m[1] !== protocol) return false;
+    return m[2] ? host.endsWith("." + m[3]) : host === m[3];
+  });
+}
+
+test("the web CSP allows every external origin the web build uses", async () => {
+  const { policy } = await import("./web/csp.mjs");
+  // The Dockerfile runs csp.mjs after the build with no REACT_APP_* in its environment.
+  const csp = policy("<html></html>", {});
+  for (const setting of WEB_URL_SETTINGS) {
+    const url = builtValue(setting);
+    if (!url || url === "none") continue;
+    for (const directive of setting.directives)
+      assert.ok(
+        cspAllows(csp, directive, url),
+        `${setting.env}=${url} is blocked by ${directive}: ${csp}`,
+      );
+  }
+  // A new external default in these files needs a row above (and a CSP source); comments and links in markup are not fetched.
+  for (const file of new Set(WEB_URL_SETTINGS.map((s) => s.file))) {
+    const known = WEB_URL_SETTINGS.filter((s) => s.file === file).map((s) =>
+      sourceDefault(file, s.env),
+    );
+    const code = read(file)
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/(^|\s)\/\/[^\n]*/g, "$1");
+    for (const [, url] of code.matchAll(/(?<!href=")(https?:\/\/[^\s'"`]+)/g))
+      assert.ok(
+        known.some(
+          (k) =>
+            k &&
+            new URL(k.replace(/\{[^}]+\}/g, "x")).origin ===
+              new URL(url.replace(/\{[^}]+\}/g, "x")).origin,
+        ),
+        `${file} uses ${url}; add its setting to WEB_URL_SETTINGS`,
+      );
+  }
+});
+
+test("the web CSP follows the map and geocoder settings the build is given", async () => {
+  const { policy } = await import("./web/csp.mjs");
+  const custom = policy("<html></html>", {
+    REACT_APP_MAP_TILE_URL: "https://{s}.tiles.example.com/{z}/{x}/{y}.png",
+    REACT_APP_GEOCODER_URL: "https://geo.example.org/search/",
+  });
+  assert.ok(
+    cspAllows(custom, "img-src", "https://a.tiles.example.com/1/2/3.png"),
+  );
+  assert.ok(
+    cspAllows(custom, "connect-src", "https://geo.example.org/search?q=x"),
+  );
+  assert.ok(
+    !cspAllows(custom, "img-src", "https://tile.openstreetmap.org/1/2/3.png"),
+  );
+  assert.ok(
+    !cspAllows(
+      custom,
+      "connect-src",
+      "https://nominatim.openstreetmap.org/search",
+    ),
+  );
+  // Same-origin settings and "none" add nothing.
+  const local = policy("<html></html>", {
+    REACT_APP_MAP_TILE_URL: "none",
+    REACT_APP_GEOCODER_URL: "/geocoder",
+  });
+  assert.doesNotMatch(local, /openstreetmap|geocoder/);
 });

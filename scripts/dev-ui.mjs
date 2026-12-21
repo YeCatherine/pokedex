@@ -6,6 +6,7 @@
  */
 import React, { useEffect, useState } from "react";
 import { Box, Text, useApp, useInput } from "ink";
+import { join } from "node:path";
 
 const h = React.createElement;
 
@@ -25,9 +26,19 @@ function ServiceRow({ service, state }) {
 }
 
 /**
- * `states` maps a service name to starting / ready / down. Keys: a app,
- * o Ops dashboard, g GraphQL, l logs, q quit. `onOpen(url)` opens a URL,
- * `onQuit()` stops everything.
+ * Renders the panel. Ink's own Ctrl-C handling only unmounts the panel and
+ * leaves the services running; in raw mode Ctrl-C is a key, not SIGINT, so
+ * the panel takes it and quits through `onQuit` like q.
+ */
+export function renderPanel(tree, render) {
+  return render(tree, { exitOnCtrlC: false });
+}
+
+/**
+ * `states` maps a service name to starting / ready / down. `building`
+ * names the build step running now (e.g. "api"), shown as its own row.
+ * Keys: a app, o Ops dashboard, g GraphQL, l logs, q / Ctrl-C quit.
+ * `onOpen(url)` opens a URL, `onQuit()` stops everything.
  */
 export function DevPanel({
   title,
@@ -39,6 +50,7 @@ export function DevPanel({
   onOpen,
   onQuit,
   message,
+  building,
 }) {
   const { exit } = useApp();
   const ready = services.every((s) => states[s.name] === "ready");
@@ -68,6 +80,19 @@ export function DevPanel({
     h(
       Box,
       { flexDirection: "column", marginTop: 1 },
+      building
+        ? h(
+            Box,
+            { key: "building" },
+            h(Box, { width: 3 }, h(Text, { color: "yellow" }, MARK.starting)),
+            h(
+              Box,
+              { width: 56 },
+              h(Text, { bold: true }, `building ${building}`),
+            ),
+            h(Text, { dimColor: true }, join(logs, `${building}-build.log`)),
+          )
+        : null,
       ...services.map((s) =>
         h(ServiceRow, {
           key: s.name,

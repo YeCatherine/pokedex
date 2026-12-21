@@ -198,7 +198,8 @@ class ModelPlanner:
     def start(self, question: str) -> list[dict]:
         return [{"role": "system", "content": self.system}, {"role": "user", "content": question}]
 
-    def turn(self, messages: list[dict]) -> ModelTurn:
+    def turn(self, messages: list[dict], timeout_s: float | None = None) -> ModelTurn:
+        """One model round; `timeout_s` is the time the run has left, so a slow turn cannot outlive it."""
         body: dict[str, Any] = {
             "model": self.model,
             "temperature": 0,
@@ -209,7 +210,7 @@ class ModelPlanner:
             body["reasoning_effort"] = "none"
         before = (self.client.stats.input_tokens, self.client.stats.output_tokens)
         start = time.perf_counter()
-        data = self.client.post("/chat/completions", body)
+        data = self.client.post("/chat/completions", body, timeout_s=timeout_s)
         latency = round((time.perf_counter() - start) * 1000, 2)
         try:
             message = data["choices"][0]["message"]

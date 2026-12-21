@@ -56,10 +56,12 @@ class OpenAICompatibleClient:
             transport=self.transport,
         )
 
-    def post(self, path: str, body: dict) -> dict:
+    def post(self, path: str, body: dict, timeout_s: float | None = None) -> dict:
+        """One JSON call; `timeout_s` shortens this call's timeout (never past the client's own)."""
         start = time.perf_counter()
+        timeout = self.timeout_s if timeout_s is None else max(0.001, min(timeout_s, self.timeout_s))
         try:
-            res = self.http.post(path, json=body)
+            res = self.http.post(path, json=body, timeout=timeout)
         except httpx.TimeoutException as e:
             raise ProviderError("timeout", f"{self.base_url}{path} timed out") from e
         except httpx.HTTPError as e:

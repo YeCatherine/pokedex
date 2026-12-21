@@ -28,7 +28,7 @@ docker compose -f deploy/compose.yaml --env-file deploy/.env --profile local-llm
 
 | Service   | Image (Dockerfile)                | Listens                                 | Health check (in the code)                                                    | Notes                                                                                                                                                                          |
 | --------- | --------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| web       | `packages/pokedex/Dockerfile`     | 8080, published on `WEB_BIND:WEB_PORT`  | `GET /healthz` (`deploy/web/nginx.conf`)                                      | nginx (unprivileged): static build, SPA fallback, CSP and security headers, proxies `/graphql`, `/api/v2/`, `/search/stream` to api and `/sprites/`, `/fixtures/` to catalogue |
+| web       | `packages/pokedex/Dockerfile`     | 8080, published on `WEB_BIND:WEB_PORT`  | `GET /healthz` (`deploy/web/nginx.conf`)                                      | nginx (unprivileged): static build, SPA fallback, CSP and security headers, proxies `/graphql`, `/api/v2/`, `/search/stream`, `/agent/stream`, `/catalogues`, `/ops/summary` to api and `/sprites/`, `/fixtures/` to catalogue |
 | api       | `packages/pokedex-api/Dockerfile` | 3100, published on 127.0.0.1 only       | `GET /health` (liveness), `GET /health/ready` (readiness of search and drops) | NestJS gateway: REST, GraphQL, cache, budgets                                                                                                                                  |
 | search    | `services/search/Dockerfile`      | 5310 (internal)                         | `GET /health`                                                                 | FastAPI; hashing embedder and facts answers by default, no model needed                                                                                                        |
 | drops     | `services/drops-rs/Dockerfile`    | 5350 inside the api's network namespace | `GET /health`                                                                 | Rust; SQLite on the `drops-data` volume                                                                                                                                        |
@@ -82,7 +82,15 @@ when a health check probes a path or port the code does not serve, when a
 `depends_on` does not wait on health, a service has no limits or restart
 policy, a `${VAR}` is missing from `.env.example`, or an image is
 single-stage, unpinned, root or without a `HEALTHCHECK`. It also checks the
-generated CSP.
+generated CSP, and that nginx proxies every endpoint the web app calls
+(`features/*/api.ts`, `askStreamUrl`, `agentStreamUrl`): each one lands on a
+`proxy_pass $api` location, streams have buffering off, and the upload
+location accepts the api's own body limit. The CSP is checked against every
+URL setting the web bundle reads (`REACT_APP_*` in `config.ts` and
+`nearbyConfig.ts`, at the values the image builds with): the Nearby map tiles
+(`img-src`) and place search (`connect-src`) default to OpenStreetMap, and
+`csp.mjs` takes `REACT_APP_MAP_TILE_URL` / `REACT_APP_GEOCODER_URL` from its
+environment when a build overrides them.
 
 ### Verified in this change (2026-12-20)
 

@@ -437,3 +437,107 @@ def test_agent_requests_and_tool_calls_are_counted_by_the_ops_window(searcher, c
     assert tools["by_tool"]["search"]["p50"] is not None
     assert summary["agent"]["refused"] == 1
     assert summary["latency_ms"]["total"]["count"] == 2
+
+
+# --- the time limit inside one model turn -----------------------------------------------------
+
+
+class _SlowModelServer:
+    """An OpenAI-compatible server on 127.0.0.1 that takes `delay_s` to answer each turn."""
+
+    def __init__(self, delay_s: float):
+        import http.server
+        import threading
+
+        reply = json.dumps(
+            {
+                "choices": [{"message": {"role": "assistant", "content": "Reefray is fast."}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            }
+        ).encode()
+        released = threading.Event()
+        self.released = released
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):  # noqa: N802 - http.server's naming
+                self.rfile.read(int(self.headers.get("content-length") or 0))
+                released.wait(delay_s)
+                try:
+                    self.send_response(200)
+                    self.send_header("content-type", "application/json")
+                    self.send_header("content-length", str(len(reply)))
+                    self.end_headers()
+                    self.wfile.write(reply)
+                except OSError:
+                    pass  # the agent gave up and closed the connection
+
+            def log_message(self, *args):
+                pass
+
+        last: OSError | None = None
+        for port in range(7300, 7310):
+            try:
+                self.server = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
+                break
+            except OSError as e:
+                last = e
+        else:
+            raise last  # type: ignore[misc]
+        self.server.daemon_threads = True
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}/v1"
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+
+    def close(self):
+        self.released.set()
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def test_a_slow_model_turn_is_cut_at_the_time_limit(catalogue, searcher, guard):
+    import time
+
+    slow = _SlowModelServer(delay_s=3.0)
+    try:
+        # The provider's own timeout is far longer than the agent's limit.
+        client = OpenAICompatibleClient(slow.url, timeout_s=30.0)
+        agent = Agent(
+            catalogue,
+            searcher,
+            guard=guard,
+            model=ModelPlanner("ollama", "qwen3:1.7b", client),
+            limits=AgentLimits(max_time_ms=300),
+        )
+        started = time.perf_counter()
+        out = final(run(agent, "compare the two fastest water types"))
+        took = time.perf_counter() - started
+    finally:
+        slow.close()
+    assert out["stopped_by"] == "max_time"
+    assert out["answer_status"] == "max_time"
+    assert took < 1.5, f"the turn ran {took:.2f}s past a 0.3s limit"
+
+
+def test_the_model_turn_gets_the_time_left_as_its_timeout(catalogue, searcher, guard):
+    timeouts: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        timeouts.append(request.extensions["timeout"])
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"role": "assistant", "content": "Reefray is fast."}}]},
+        )
+
+    client = OpenAICompatibleClient(
+        "http://llm.test/v1", timeout_s=30.0, transport=httpx.MockTransport(handler)
+    )
+    agent = Agent(
+        catalogue,
+        searcher,
+        guard=guard,
+        model=ModelPlanner("ollama", "qwen3:1.7b", client),
+        limits=AgentLimits(max_time_ms=5_000),
+        clock=lambda: 0.0,
+    )
+    run(agent, "compare the two fastest water types")
+    assert timeouts and all(0 < t["read"] <= 5.0 for t in timeouts)

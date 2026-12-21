@@ -87,7 +87,10 @@ describe('POST /agent/stream (the search service agent, relayed)', () => {
     await start(service([], seen));
     expect((await post({ q: '' })).statusCode).toBe(400);
     expect((await post({ q: 'x'.repeat(201) })).statusCode).toBe(400);
-    expect((await post({})).statusCode).toBe(400);
+    const empty = await post({});
+    expect(empty.statusCode).toBe(400);
+    // The same { code, message } shape as /catalogues, so a client parses one error shape.
+    expect(JSON.parse(empty.payload)).toEqual({ code: 'bad_request', message: 'q must be 1 to 200 characters' });
     expect(seen.body).toBeUndefined();
   });
 
