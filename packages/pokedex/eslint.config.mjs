@@ -34,11 +34,11 @@ export default tseslint.config(
     }
   },
   {
-    // Feature pages speak the chosen language: words go through t() / useT()
+    // Every page speaks the chosen language: words go through t() / useT()
     // (src/i18n), never as bare JSX text or literal labels. Text that is
     // deliberately English carries lang="en" and comes from a constant.
-    files: ['src/features/**/*.tsx'],
-    ignores: ['src/features/**/*.test.tsx'],
+    files: ['src/**/*.tsx'],
+    ignores: ['src/**/*.test.tsx'],
     rules: {
       'no-restricted-syntax': [
         'error',

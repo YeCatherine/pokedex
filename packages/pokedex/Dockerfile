@@ -29,6 +29,8 @@ ARG SPRITE_BASE_URL=/sprites/pokemon
 ARG LOGO_URL=/fixtures/logo.svg
 ARG VISUAL_INDEX_URL=/fixtures/visual-index.json
 ARG DROPS=1
+# The Ops page (1 on, 0 off). Off when OPS_TOKEN closes /ops/summary to visitors.
+ARG OPS=1
 # Nearby map tiles and place search; empty: OpenStreetMap. Set with ENV, not on the RUN
 # line, because csp.mjs needs them too: the CSP allows exactly the origins the bundle uses.
 ARG MAP_TILE_URL=""
@@ -45,6 +47,7 @@ RUN PUBLIC_BASE=/ \
     REACT_APP_LOGO_URL="${LOGO_URL}" \
     REACT_APP_VISUAL_INDEX_URL="${VISUAL_INDEX_URL}" \
     REACT_APP_DROPS="${DROPS}" \
+    REACT_APP_OPS="${OPS}" \
     pnpm --filter @monorepo/pokemon-app run build \
  && node deploy/web/csp.mjs /out /out-security-headers.conf
 

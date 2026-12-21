@@ -188,20 +188,33 @@ describe('GET /ops/summary', () => {
     expect((await call('GET', '/api/v2/pokemon/fernlynx')).status).toBe(200);
   });
 
+  it('lets three tabs polling every 5 s from one address stay under the default limit', async () => {
+    await start();
+    // useOpsSummary polls every 5 s: 12 a minute per tab, plus a few Refresh now presses.
+    const TABS = 3;
+    const perMinute = TABS * (60 / 5) + TABS * 2;
+    for (let i = 0; i < perMinute; i++) expect((await call('GET', '/ops/summary')).status).toBe(200);
+    const last = await call('GET', '/ops/summary');
+    expect(last.headers['x-ratelimit-limit-ops']).toBe('120');
+    expect(Number(last.headers['x-ratelimit-remaining-ops'])).toBeGreaterThan(0);
+  });
+
   it('has a light rate limit of its own, so a loop on it cannot load the search service', async () => {
     await start({ OPS_RATE_LIMIT: '3' });
     for (let i = 0; i < 3; i++) expect((await call('GET', '/ops/summary')).status).toBe(200);
     const limited = await call('GET', '/ops/summary');
     expect(limited.status).toBe(429);
     expect(limited.headers['retry-after-ops']).toBeDefined();
+    // The standard header too, so a polling page can back off without knowing the bucket's name.
+    expect(Number(limited.headers['retry-after'])).toBeGreaterThan(0);
     // The rest of the API still answers: the Ops limit is its own bucket.
     expect((await call('GET', '/api/v2/pokemon/fernlynx')).status).toBe(200);
   });
 
-  it('defaults to 30 Ops summaries a minute per client', async () => {
+  it('defaults to 120 Ops summaries a minute per client', async () => {
     await start();
     const res = await call('GET', '/ops/summary');
-    expect(res.headers['x-ratelimit-limit-ops']).toBe('30');
+    expect(res.headers['x-ratelimit-limit-ops']).toBe('120');
   });
 
   it('reads the search service summary at most once per cache window', async () => {

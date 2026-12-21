@@ -287,6 +287,7 @@ export const ko: Messages = {
   'type.dark': '악',
   'type.steel': '강철',
   'type.fairy': '페어리',
+  'types.label': '타입',
 
   // Your data (catalogue upload)
   'catalogue.unavailable.title': '내 데이터에는 Pokédex 서비스가 필요합니다',
@@ -377,6 +378,7 @@ export const ko: Messages = {
   'ops.autoRefresh': '{seconds}초마다 자동 새로고침',
   'ops.autoOff': '자동 새로고침이 꺼져 있습니다. 지금 새로고침을 사용하세요.',
   'ops.autoPaused': '이 탭이 숨겨져 있는 동안 자동 새로고침이 일시 중지됩니다.',
+  'ops.backoff': '새로고침 일시 중지: 서버가 잠시 쉬기를 요청했습니다. {seconds}초 후에 다시 시도합니다.',
   'ops.autoOn': '{seconds}초마다 자동 새로고침합니다.',
   'ops.updated': '{time}에 업데이트됨.',
   'ops.updatedAt': '수치는 {time}에 업데이트되었습니다.',

@@ -17,6 +17,16 @@ const STATUS: Record<UpstreamErrorKind, number> = {
  * become a generic 500 without internal details, and no error is ever
  * cacheable, overriding the success Cache-Control set on the routes.
  */
+/**
+ * A named throttler bucket says when to retry only in `Retry-After-<name>`.
+ * Copy it to the standard header, so any client can back off on a 429.
+ */
+const retryAfterFromBucket = (reply: Response): void => {
+  if (reply.getHeader('Retry-After') !== undefined) return;
+  const named = reply.getHeaderNames().find((name) => name.startsWith('retry-after-'));
+  if (named) reply.setHeader('Retry-After', String(reply.getHeader(named)));
+};
+
 @Catch()
 export class ApiErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger(ApiErrorFilter.name);
@@ -26,6 +36,7 @@ export class ApiErrorFilter implements ExceptionFilter {
     reply.setHeader('Cache-Control', 'no-store');
     if (error instanceof HttpException) {
       const status = error.getStatus();
+      if (status === HttpStatus.TOO_MANY_REQUESTS) retryAfterFromBucket(reply);
       const body = error.getResponse();
       reply.status(status).json(typeof body === 'string' ? { statusCode: status, message: body } : body);
       return;

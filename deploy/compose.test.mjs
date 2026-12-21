@@ -804,3 +804,31 @@ test("compose passes every setting pokedex-api reads, with the code's own defaul
       `${secret} comes only from deploy/.env`,
     );
 });
+
+test("the Ops page can be built out, and .env.example says to when OPS_TOKEN is set", () => {
+  // The web app reads REACT_APP_OPS (config.ts: "0" hides the Ops nav and route).
+  assert.match(
+    read("packages/pokedex/src/config.ts"),
+    /OPS_AVAILABLE[^\n]*import\.meta\.env\.REACT_APP_OPS !== '0'/,
+  );
+  const dockerfile = read("packages/pokedex/Dockerfile");
+  assert.match(dockerfile, /^ARG OPS=1$/m, "the Dockerfile has ARG OPS, on by default");
+  assert.match(
+    dockerfile,
+    /REACT_APP_OPS="\$\{OPS\}"/,
+    "the build passes OPS to the app as REACT_APP_OPS",
+  );
+  assert.equal(
+    compose().services.web.build.args.OPS,
+    "${WEB_OPS:-1}",
+    "compose passes OPS from WEB_OPS, on by default",
+  );
+  const example = read("deploy/.env.example");
+  assert.match(example, /^WEB_OPS=1$/m);
+  // Compose cannot derive one setting from another: the OPS_TOKEN notes tell the operator.
+  const tokenBlock = example.slice(
+    example.lastIndexOf("\n\n", example.indexOf("\nOPS_TOKEN=")),
+    example.indexOf("\nOPS_TOKEN=") + 1,
+  );
+  assert.match(tokenBlock, /WEB_OPS=0/, "the OPS_TOKEN notes say to set WEB_OPS=0 with it");
+});

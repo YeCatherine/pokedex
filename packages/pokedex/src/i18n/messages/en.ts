@@ -301,6 +301,7 @@ export const en = {
   'type.dark': 'Dark',
   'type.steel': 'Steel',
   'type.fairy': 'Fairy',
+  'types.label': 'Types',
 
   // Your data (catalogue upload)
   'catalogue.unavailable.title': 'Your data needs the Pokédex service',
@@ -390,6 +391,7 @@ export const en = {
   'ops.autoRefresh': 'Auto-refresh every {seconds} s',
   'ops.autoOff': 'Auto-refresh is off. Use Refresh now.',
   'ops.autoPaused': 'Auto-refresh paused while this tab is hidden.',
+  'ops.backoff': 'Refresh paused: the server asked for a break. Next try in {seconds} s.',
   'ops.autoOn': 'Auto-refresh every {seconds} s.',
   'ops.updated': 'Updated {time}.',
   'ops.updatedAt': 'Numbers updated at {time}.',

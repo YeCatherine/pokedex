@@ -22,6 +22,12 @@ PREFIXES: dict[str, tuple[str, str]] = {
 }
 
 
+#: Caps for the phases before the answer (seconds); read gets the call's whole time.
+CONNECT_CAP_S = 2.0
+WRITE_CAP_S = 2.0
+POOL_CAP_S = 1.0
+
+
 class ProviderError(RuntimeError):
     """A provider failed to answer; `kind` is timeout, unavailable or malformed."""
 
@@ -57,26 +63,51 @@ class OpenAICompatibleClient:
         )
 
     def post(self, path: str, body: dict, timeout_s: float | None = None) -> dict:
-        """One JSON call; `timeout_s` shortens this call's timeout (never past the client's own)."""
+        """One JSON call that ends by a deadline; `timeout_s` shortens it (never past the client's own).
+
+        httpx applies a timeout to each phase on its own, so one float would
+        let a slow connect plus a slow first byte, or a trickling body, run
+        well past it. Connect, write and pool get small caps, read gets the
+        whole time, and the body is read in chunks against a wall-clock
+        deadline, so the call as a whole stops at `timeout_s`.
+        """
         start = time.perf_counter()
-        timeout = self.timeout_s if timeout_s is None else max(0.001, min(timeout_s, self.timeout_s))
+        total = self.timeout_s if timeout_s is None else max(0.001, min(timeout_s, self.timeout_s))
+        deadline = start + total
+        timeout = httpx.Timeout(
+            connect=min(total, CONNECT_CAP_S),
+            write=min(total, WRITE_CAP_S),
+            pool=min(total, POOL_CAP_S),
+            read=total,
+        )
         try:
-            res = self.http.post(path, json=body, timeout=timeout)
+            with self.http.stream("POST", path, json=body, timeout=timeout) as res:
+                self._before(deadline, path)
+                content = bytearray()
+                for chunk in res.iter_bytes():
+                    content += chunk
+                    self._before(deadline, path)
+                status = res.status_code
+                encoding = res.encoding or "utf-8"
         except httpx.TimeoutException as e:
             raise ProviderError("timeout", f"{self.base_url}{path} timed out") from e
         except httpx.HTTPError as e:
             raise ProviderError("unavailable", f"{self.base_url}{path}: {e}") from e
         finally:
             self.stats.latencies_ms.append((time.perf_counter() - start) * 1000)
-        if res.status_code != 200:
-            detail = f"{self.base_url}{path} answered {res.status_code}: {res.text[:200]}"
-            raise ProviderError("unavailable", detail)
+        if status != 200:
+            text = bytes(content).decode(encoding, errors="replace")
+            raise ProviderError("unavailable", f"{self.base_url}{path} answered {status}: {text[:200]}")
         try:
-            data = res.json()
+            data = json.loads(bytes(content))
         except ValueError as e:
             raise ProviderError("malformed", f"{self.base_url}{path} sent invalid JSON") from e
         self._count(data)
         return data
+
+    def _before(self, deadline: float, path: str) -> None:
+        if time.perf_counter() > deadline:
+            raise ProviderError("timeout", f"{self.base_url}{path} ran past its deadline")
 
     def _count(self, data: dict) -> None:
         usage = data.get("usage") or {}

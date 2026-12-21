@@ -290,6 +290,7 @@ export const de: Messages = {
   'type.dark': 'Unlicht',
   'type.steel': 'Stahl',
   'type.fairy': 'Fee',
+  'types.label': 'Typen',
 
   // Deine Daten (Katalog hochladen)
   'catalogue.unavailable.title': 'Deine Daten brauchen den Pokédex-Dienst',
@@ -381,6 +382,7 @@ export const de: Messages = {
   'ops.autoRefresh': 'Automatisch alle {seconds} s aktualisieren',
   'ops.autoOff': 'Automatisches Aktualisieren ist aus. Nutze „Jetzt aktualisieren“.',
   'ops.autoPaused': 'Automatisches Aktualisieren pausiert, solange dieser Tab verborgen ist.',
+  'ops.backoff': 'Aktualisieren pausiert: Der Server bittet um eine Pause. Nächster Versuch in {seconds} s.',
   'ops.autoOn': 'Automatisches Aktualisieren alle {seconds} s.',
   'ops.updated': 'Aktualisiert: {time}.',
   'ops.updatedAt': 'Zahlen aktualisiert um {time}.',

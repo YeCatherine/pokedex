@@ -10,7 +10,12 @@ vi.mock('../../config', () => ({
   GRAPHQL_URL: 'http://api.test/graphql'
 }));
 
-const json = (status: number, body: unknown) => ({ ok: status < 400, status, json: async () => body });
+const json = (status: number, body: unknown, headers: Record<string, string> = {}) => ({
+  ok: status < 400,
+  status,
+  headers: new Headers(headers),
+  json: async () => body
+});
 
 let hidden = false;
 let reducedMotion = false;
@@ -181,6 +186,46 @@ describe('Ops page', () => {
     await flush();
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(screen.getByRole('status')).toHaveTextContent(`Numbers updated at ${at('2026-12-20T12:00:20Z')}.`);
+  });
+
+  test('a 429 pauses refreshing for Retry-After, calmly, then 5 s polling resumes', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json(200, summary()))
+      .mockResolvedValueOnce(json(429, {}, { 'retry-after': '30' }))
+      .mockResolvedValue(json(200, summary()));
+    vi.stubGlobal('fetch', fetchMock);
+    await renderPage();
+    await tick(5000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // A backoff is not an error: no alert, the numbers stay, a quiet note says why.
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText(/Refresh paused: the server asked for a break\. Next try in 30 s\./)).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Search latency by stage' })).toBeInTheDocument();
+    await tick(29000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await tick(1000);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(screen.queryByText(/Refresh paused/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Auto-refresh every 5 s\./)).toBeInTheDocument();
+    await tick(5000);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  test('without Retry-After a 429 doubles the wait each time, up to 60 s', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(json(200, summary())).mockResolvedValue(json(429, {}));
+    vi.stubGlobal('fetch', fetchMock);
+    await renderPage();
+    await tick(5000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (const expected of [10000, 20000, 40000, 60000, 60000]) {
+      const before = fetchMock.mock.calls.length;
+      await tick(expected - 1000);
+      expect(fetchMock).toHaveBeenCalledTimes(before);
+      await tick(1000);
+      expect(fetchMock).toHaveBeenCalledTimes(before + 1);
+    }
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   test('with reduced motion the numbers wait for Refresh now', async () => {

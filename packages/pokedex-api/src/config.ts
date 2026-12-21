@@ -110,7 +110,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ApiConfig {
     clientIdSecret: env.CLIENT_ID_SECRET || '',
     dropsServiceUrl: (env.DROPS_SERVICE_URL || '').replace(/\/+$/, ''),
     dropsTimeoutMs: int(env, 'DROPS_TIMEOUT_MS', 2000, 1),
-    opsRateLimit: int(env, 'OPS_RATE_LIMIT', 30, 1),
+    opsRateLimit: int(env, 'OPS_RATE_LIMIT', 120, 1),
     opsSearchCacheMs: int(env, 'OPS_SEARCH_CACHE_MS', 1500, 0, 60 * 1000),
     opsToken: (env.OPS_TOKEN || '').trim(),
     corsOrigins: (env.CORS_ORIGINS || '')

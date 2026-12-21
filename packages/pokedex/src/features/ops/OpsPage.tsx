@@ -420,7 +420,7 @@ const Summary: React.FC<{ data: OpsSummary }> = ({ data }) => {
 const OpsPage: React.FC = () => {
   const i18n = useI18n();
   const { t, language } = i18n;
-  const { state, auto, setAuto, hidden, refresh } = useOpsSummary(apiBase(GRAPHQL_URL));
+  const { state, auto, setAuto, hidden, backoffMs, refresh } = useOpsSummary(apiBase(GRAPHQL_URL));
   const [announcement, setAnnouncement] = useState('');
   const seconds = REFRESH_MS / 1000;
 
@@ -439,6 +439,7 @@ const OpsPage: React.FC = () => {
 
   let refreshNote = t('ops.autoOff');
   if (auto && hidden) refreshNote = t('ops.autoPaused');
+  else if (auto && backoffMs !== null) refreshNote = t('ops.backoff', { seconds: Math.ceil(backoffMs / 1000) });
   else if (auto) refreshNote = t('ops.autoOn', { seconds });
 
   return (

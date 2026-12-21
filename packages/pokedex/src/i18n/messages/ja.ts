@@ -287,6 +287,7 @@ export const ja: Messages = {
   'type.dark': 'あく',
   'type.steel': 'はがね',
   'type.fairy': 'フェアリー',
+  'types.label': 'タイプ',
 
   // Your data (catalogue upload)
   'catalogue.unavailable.title': 'あなたのデータには Pokédex サービスが必要です',
@@ -377,6 +378,7 @@ export const ja: Messages = {
   'ops.autoRefresh': '{seconds} 秒ごとに自動更新',
   'ops.autoOff': '自動更新はオフです。「今すぐ更新」を使ってください。',
   'ops.autoPaused': 'このタブが非表示の間、自動更新を一時停止しています。',
+  'ops.backoff': '更新を一時停止中：サーバーが休止を求めています。{seconds} 秒後に再試行します。',
   'ops.autoOn': '{seconds} 秒ごとに自動更新しています。',
   'ops.updated': '{time}に更新しました。',
   'ops.updatedAt': '数値は{time}に更新されました。',

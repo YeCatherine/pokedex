@@ -290,6 +290,7 @@ export const fr: Messages = {
   'type.dark': 'Ténèbres',
   'type.steel': 'Acier',
   'type.fairy': 'Fée',
+  'types.label': 'Types',
 
   // Vos données (import de catalogue)
   'catalogue.unavailable.title': 'Vos données nécessitent le service Pokédex',
@@ -381,6 +382,7 @@ export const fr: Messages = {
   'ops.autoRefresh': 'Actualisation automatique toutes les {seconds} s',
   'ops.autoOff': 'L’actualisation automatique est désactivée. Utilisez Actualiser maintenant.',
   'ops.autoPaused': 'Actualisation automatique en pause tant que cet onglet est masqué.',
+  'ops.backoff': 'Actualisation en pause : le serveur demande une pause. Prochain essai dans {seconds} s.',
   'ops.autoOn': 'Actualisation automatique toutes les {seconds} s.',
   'ops.updated': 'Mis à jour : {time}.',
   'ops.updatedAt': 'Chiffres mis à jour à {time}.',

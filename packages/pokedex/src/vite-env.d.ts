@@ -13,6 +13,7 @@ interface ImportMetaEnv {
   readonly REACT_APP_BUILD_ID?: string;
   readonly REACT_APP_DESKTOP?: string;
   readonly REACT_APP_DROPS?: string;
+  readonly REACT_APP_OPS?: string;
 }
 
 interface ImportMeta {

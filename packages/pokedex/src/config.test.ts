@@ -34,6 +34,15 @@ describe('config', () => {
     expect(config.RANDOM_SEED).toBe(7);
   });
 
+  test('Ops is on in web builds with the API unless REACT_APP_OPS is 0', async () => {
+    const api = { REACT_APP_GRAPHQL_URL: '/graphql', REACT_APP_DESKTOP: '' };
+    expect((await loadConfig({ ...api, REACT_APP_OPS: '' })).OPS_AVAILABLE).toBe(true);
+    expect((await loadConfig({ ...api, REACT_APP_OPS: '1' })).OPS_AVAILABLE).toBe(true);
+    expect((await loadConfig({ ...api, REACT_APP_OPS: '0' })).OPS_AVAILABLE).toBe(false);
+    expect((await loadConfig({ REACT_APP_GRAPHQL_URL: '', REACT_APP_OPS: '1' })).OPS_AVAILABLE).toBe(false);
+    expect((await loadConfig({ ...api, REACT_APP_DESKTOP: '1', REACT_APP_OPS: '1' })).OPS_AVAILABLE).toBe(false);
+  });
+
   test('ignores a non-numeric seed', async () => {
     expect((await loadConfig({ REACT_APP_RANDOM_SEED: 'abc' })).RANDOM_SEED).toBeUndefined();
   });

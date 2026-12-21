@@ -36,7 +36,7 @@ test.describe('app through pokedex-api', () => {
   test('opens a detail page from one GraphQL query', async ({ page, traffic }) => {
     await page.goto('pokemon/cloudseal');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cloudseal');
-    await expect(page.locator('.pokemon-types')).toContainText('water');
+    await expect(page.locator('.pokemon-types')).toContainText(/water/i);
     await expect(page.locator('.pokemon-moves a').first()).toBeVisible();
     // Detail data came from GraphQL; only the evolution chain is still REST, through the adapter.
     expect(traffic.adapter.filter((r) => /GET \/api\/v2\/(pokemon|pokemon-species)\//.test(r))).toEqual([]);
@@ -61,7 +61,7 @@ test.describe('error states', () => {
     await page.goto('pokemon/cloudseal');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('cloudseal');
     await expect(page.locator('.partial-warning')).toContainText('Species details could not be loaded');
-    await expect(page.locator('.pokemon-types')).toContainText('water');
+    await expect(page.locator('.pokemon-types')).toContainText(/water/i);
   });
 
   test('explains an upstream outage on the detail page and recovers on retry', async ({ page, request }) => {

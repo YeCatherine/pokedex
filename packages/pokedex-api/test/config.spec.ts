@@ -27,7 +27,7 @@ describe('loadConfig', () => {
       catalogueTimeoutMs: 15000,
       catalogueUploadLimit: 10,
       clientIdSecret: '',
-      opsRateLimit: 30,
+      opsRateLimit: 120,
       opsSearchCacheMs: 1500,
       opsToken: '',
       corsOrigins: [],

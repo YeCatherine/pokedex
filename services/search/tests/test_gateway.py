@@ -110,3 +110,86 @@ def test_search_embeds_the_query_with_the_query_method():
 
     Searcher(corpus.load(), embedder=Recording()).search("a creature that glows in the dark", 3)
     assert len(calls) == 1
+
+
+class _Trickle(httpx.SyncByteStream):
+    """A body that arrives one chunk at a time, `gap_s` apart (each gap is a read)."""
+
+    def __init__(self, chunks: list[bytes], gap_s: float) -> None:
+        self.chunks = chunks
+        self.gap_s = gap_s
+
+    def __iter__(self):
+        import time
+
+        for chunk in self.chunks:
+            time.sleep(self.gap_s)
+            yield chunk
+
+
+class _SlowProvider(httpx.BaseTransport):
+    """Sleeps `connect_s` before answering (connect and first byte), then trickles the body."""
+
+    def __init__(self, connect_s: float, chunks: list[bytes], gap_s: float = 0.0) -> None:
+        self.connect_s = connect_s
+        self.chunks = chunks
+        self.gap_s = gap_s
+        self.timeouts: list[dict] = []
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        import time
+
+        self.timeouts.append(request.extensions["timeout"])
+        time.sleep(self.connect_s)
+        return httpx.Response(
+            200, headers={"content-type": "application/json"}, stream=_Trickle(self.chunks, self.gap_s)
+        )
+
+
+ANSWER = json.dumps({"choices": [{"message": {"role": "assistant", "content": "Reefray is fast."}}]}).encode()
+
+
+def _post_timed(provider: _SlowProvider, timeout_s: float):
+    import time
+
+    client = OpenAICompatibleClient("http://llm.test/v1", timeout_s=30.0, transport=provider)
+    started = time.perf_counter()
+    try:
+        answer = client.post("/chat/completions", {"model": "m"}, timeout_s=timeout_s)
+        return answer, time.perf_counter() - started
+    except ProviderError as error:
+        return error, time.perf_counter() - started
+
+
+def test_a_slow_connect_plus_a_trickling_body_stop_at_the_call_deadline():
+    # 0.6 s to connect, then 10 bytes-gaps of 0.15 s: each phase alone is under
+    # 1 s, so per-phase timeouts never fire, yet the call would take 2.1 s.
+    chunks = [ANSWER[i * len(ANSWER) // 10 : (i + 1) * len(ANSWER) // 10] for i in range(10)]
+    out, took = _post_timed(_SlowProvider(0.6, chunks, gap_s=0.15), timeout_s=1.0)
+    assert isinstance(out, ProviderError) and out.kind == "timeout", out
+    assert took < 1.4, f"the call ran {took:.2f}s against a 1.0s deadline"
+
+
+def test_an_answer_that_lands_after_the_deadline_is_a_timeout():
+    out, took = _post_timed(_SlowProvider(1.2, [ANSWER]), timeout_s=1.0)
+    assert isinstance(out, ProviderError) and out.kind == "timeout", out
+    assert took < 1.6
+
+
+def test_a_trickle_inside_the_deadline_still_answers():
+    chunks = [ANSWER[: len(ANSWER) // 2], ANSWER[len(ANSWER) // 2 :]]
+    out, _ = _post_timed(_SlowProvider(0.05, chunks, gap_s=0.05), timeout_s=2.0)
+    assert out["choices"][0]["message"]["content"] == "Reefray is fast."
+
+
+@pytest.mark.parametrize(
+    ("timeout_s", "expected"),
+    [
+        (10.0, {"connect": 2.0, "write": 2.0, "pool": 1.0, "read": 10.0}),
+        (0.5, {"connect": 0.5, "write": 0.5, "pool": 0.5, "read": 0.5}),
+    ],
+)
+def test_each_phase_gets_a_small_cap_and_read_gets_the_time_left(timeout_s, expected):
+    provider = _SlowProvider(0.0, [ANSWER])
+    _post_timed(provider, timeout_s=timeout_s)
+    assert provider.timeouts == [expected]

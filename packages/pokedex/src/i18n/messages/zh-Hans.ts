@@ -283,6 +283,7 @@ export const zhHans: Messages = {
   'type.dark': '恶',
   'type.steel': '钢',
   'type.fairy': '妖精',
+  'types.label': '属性',
 
   // Your data (catalogue upload)
   'catalogue.unavailable.title': '我的数据需要 Pokédex 服务',
@@ -370,6 +371,7 @@ export const zhHans: Messages = {
   'ops.autoRefresh': '每 {seconds} 秒自动刷新',
   'ops.autoOff': '自动刷新已关闭。请使用“立即刷新”。',
   'ops.autoPaused': '此标签页隐藏期间，自动刷新已暂停。',
+  'ops.backoff': '刷新已暂停：服务器要求稍作等待。{seconds} 秒后重试。',
   'ops.autoOn': '每 {seconds} 秒自动刷新。',
   'ops.updated': '更新于 {time}。',
   'ops.updatedAt': '数据更新于 {time}。',

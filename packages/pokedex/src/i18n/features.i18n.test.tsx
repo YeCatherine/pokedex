@@ -19,6 +19,7 @@ import FacetPanel from '../features/explore/FacetPanel';
 import { finalNote } from '../features/smart-search/agent/agentModel';
 import type { CatalogueInfo } from '../features/catalogue/types';
 import Compare from '../features/compare/Compare';
+import TypeChips from '../Components/UI/TypeChips';
 import DescribeAnswer from '../features/describe/AnswerPanel';
 import ModelCard from '../features/describe/semantic/ModelCard';
 import { AGENT_STREAM_START } from '@pokedex/core';
@@ -89,6 +90,23 @@ afterEach(() => {
 
 describe.each(['de', 'ja'] as const)('in %s', (language) => {
   const d = DICTIONARIES[language];
+
+  test('a type list is named in the chosen language', () => {
+    inLanguage(language, <TypeChips types={['fire']} />);
+    expect(d['types.label']).not.toBe('Types');
+    expect(screen.getByRole('list', { name: d['types.label'] })).toBeInTheDocument();
+  });
+
+  test('type chips show the type in the chosen language; the hue still keys on the type', () => {
+    inLanguage(language, <TypeChips types={['fire', 'water', 'shadow']} />);
+    const items = within(screen.getByRole('list', { name: d['types.label'] })).getAllByRole('listitem');
+    expect(d['type.fire']).not.toBe('Fire');
+    expect(items.map((li) => li.textContent)).toEqual([d['type.fire'], d['type.water'], 'shadow']);
+    // Styling and data stay on the English type name.
+    expect(items[0].style.getPropertyValue('--type-hue')).toBe('#FB923C');
+    expect(items[0]).toHaveAttribute('data-type', 'fire');
+    expect(items[0]).toHaveClass('type-chip');
+  });
 
   test('the Ops page is translated and <html lang> matches', async () => {
     vi.stubGlobal(

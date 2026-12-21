@@ -32,6 +32,7 @@ services:
         LOGO_URL: ${WEB_LOGO_URL:-/fixtures/logo.svg}
         VISUAL_INDEX_URL: ${WEB_VISUAL_INDEX_URL:-/fixtures/visual-index.json}
         DROPS: ${WEB_DROPS:-1}
+        OPS: ${WEB_OPS:-1}
         MAP_TILE_URL: ${WEB_MAP_TILE_URL:-}
         GEOCODER_URL: ${WEB_GEOCODER_URL:-}
     ports:
@@ -88,7 +89,7 @@ services:
       # Signs catalogue client ids; empty: a random secret per start (every id changes on restart).
       CLIENT_ID_SECRET: ${CLIENT_ID_SECRET:-}
       DROPS_TIMEOUT_MS: ${DROPS_TIMEOUT_MS:-2000}
-      OPS_RATE_LIMIT: ${OPS_RATE_LIMIT:-30}
+      OPS_RATE_LIMIT: ${OPS_RATE_LIMIT:-120}
       OPS_SEARCH_CACHE_MS: ${OPS_SEARCH_CACHE_MS:-1500}
       OPS_TOKEN: ${OPS_TOKEN:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-}

@@ -10,7 +10,9 @@ test.describe('card types', () => {
   test('cards and the spotlight show their types', async ({ page }) => {
     await page.goto('./');
     await expect(chips(page, 'fernlynx')).toHaveText(['forest', 'earth']);
-    await expect(chips(page, 'cloudseal')).toHaveText(['cloud', 'water']);
+    // A known type reads its name from type.* (CSS shows it in capitals); fixture-only types stay as they came.
+    await expect(chips(page, 'cloudseal')).toHaveText(['cloud', 'Water']);
+    await expect(chips(page, 'cloudseal').nth(1)).toHaveAttribute('data-type', 'water');
     await expect(page.locator('.spotlight .type-chip').first()).toBeVisible();
   });
 

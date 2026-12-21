@@ -93,6 +93,8 @@ describe('UI kit on Forma', () => {
     const { container } = render(<TypeChips types={['fire']} />);
     const item = container.querySelector('li');
     expect(item?.style.getPropertyValue('--type-hue')).toBe('#FB923C');
-    expect(item?.querySelector('.forma-chip')).toHaveTextContent('fire');
+    // The English name from type.fire (CSS shows it in capitals); data stays on the type id.
+    expect(item?.querySelector('.forma-chip')).toHaveTextContent(/^Fire$/);
+    expect(item).toHaveAttribute('data-type', 'fire');
   });
 });

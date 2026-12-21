@@ -242,6 +242,7 @@ describe('/catalogues: one namespace per client, rate limits by real client IP',
     const limited = await upload();
     expect(limited.statusCode).toBe(429);
     expect(limited.headers['retry-after-upload']).toBeDefined();
+    expect(Number(limited.headers['retry-after'])).toBeGreaterThan(0);
     // Reading and searching held catalogues still works.
     expect((await call('GET', `/catalogues/${CID}`)).statusCode).toBe(200);
   });
