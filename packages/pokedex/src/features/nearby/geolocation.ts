@@ -105,9 +105,9 @@ export function useGeolocation({
   const onFixRef = useRef(onFix);
   onFixRef.current = onFix;
   /** The fix the list was last loaded for; watching reloads only after a real move. */
-  const last = useRef<GeoFix>();
+  const last = useRef<GeoFix | undefined>(undefined);
   const request = useRef(0);
-  const guard = useRef<ReturnType<typeof setTimeout>>();
+  const guard = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const locate = useCallback(() => {
     if (!geolocation) {

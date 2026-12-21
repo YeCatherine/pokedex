@@ -529,13 +529,46 @@ It is built with Vite and served under `/pokedex/`. Build-time settings keep the
 Every build also writes `404.html`, a copy of `index.html`. GitHub Pages (the deploy target, published by hand with `.github/workflows/pages.yml`; see [docs/rollback.md](docs/rollback.md)) has no SPA fallback and serves that page, with status 404, for any path without a file. So `/pokedex/pokemon/<name>` boots the app and renders on a first visit, before the service worker is installed. The `github-pages` Playwright project serves the build without fallback (`STATIC_HOST=gh-pages`, port `E2E_PAGES_PORT`, default 5206) and checks every route on a first load and a reload.
 With `REACT_APP_GRAPHQL_URL` set (for example `http://127.0.0.1:3100/graphql`), the catalog and detail pages load through the pokedex-api GraphQL endpoint; otherwise they use the REST API. The typed queries in `src/Services/queries.ts` are compiled against the API schema by `pnpm --filter @monorepo/pokemon-app run codegen` into `packages/pokedex-core/src/gql/`, and `typecheck` fails when that output is stale.
 
+### Monorepo (Nx)
+
+Nx 24 runs every project in the repository, whatever its language: the pnpm
+workspace (`packages/*`) is discovered from its `package.json` files, and the
+Expo app, the Tauri shell and the Python and Rust services from their
+`project.json`. Each keeps its own toolchain (pnpm, npm, uv, Cargo); Nx adds
+the dependency graph, caching of build, lint, typecheck and test, and
+`nx affected`. It runs locally only (`neverConnectToCloud`).
+
+```mermaid
+flowchart LR
+  core["@pokedex/core<br/>type:lib"]
+  web["@monorepo/pokemon-app<br/>type:app · web"]
+  mobile["pokedex-mobile<br/>type:app · mobile"]
+  desktop["pokedex-desktop<br/>type:app · desktop"]
+  api["@monorepo/pokedex-api<br/>type:service · TS"]
+  search["pokedex-search<br/>type:service · Python"]
+  searchrs["pokedex-search-rs<br/>type:service · Rust"]
+  drops["pokedex-drops-rs<br/>type:service · Rust"]
+  web --> core
+  mobile --> core
+  desktop --> web
+  desktop --> searchrs
+```
+
+The arrows are build dependencies. At run time the clients call the API over
+HTTP, and the API calls search and drops. `scripts/workspace.test.mjs` reads the
+graph and enforces the rules behind it: libraries depend only on libraries,
+services never on apps, and apps are peers. The one exception is the desktop
+shell, which embeds the web build, so mobile can never import web code.
+
 ### Build, test, check
 
 ```bash
-pnpm build                # pnpm -r run build (all packages)
-pnpm test                 # pnpm -r run test
-pnpm typecheck            # tsc in packages that define it
-pnpm lint                 # ESLint in packages that define it
+pnpm build                # nx run-many -t build (web, API, Rust release binaries, desktop bundle)
+pnpm test                 # nx run-many -t test (TypeScript, Python and Rust)
+pnpm typecheck            # tsc in every TypeScript project
+pnpm lint                 # ESLint, ruff, cargo fmt + clippy
+pnpm affected             # lint, typecheck and test only what changed since main
+pnpm graph                # the Nx project graph in the browser
 pnpm check:scripts        # verifies every root script and command in this README resolves
 pnpm verify:tests         # core, API, web unit and mobile tests in one go
 pnpm --filter @monorepo/pokemon-app run build     # type-check, then Vite production build -> packages/pokedex/build

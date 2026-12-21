@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios';
 import { vi } from 'vitest';
 import PokemonListService from './PokemonListService';
 import { loadCardTypes, loadCatalog, loadPokemonDetail, SPECIES_WARNING } from './pokedexData';
@@ -10,7 +11,7 @@ vi.mock('./PokemonListService', () => ({
 const service = PokemonListService as unknown as Record<'getAll' | 'get' | 'getSpecies', ReturnType<typeof vi.fn>>;
 const httpError = (status?: number) =>
   Object.assign(new Error('request failed'), status ? { response: { status } } : {});
-/** What axios 0.27 really rejects with when there is no answer: the XHR as `response`, status 0. */
+/** What axios 0.27 rejected with when there was no answer: the XHR as `response`, status 0. */
 const xhrNetworkError = () =>
   Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK', response: { status: 0 } });
 
@@ -22,6 +23,14 @@ describe('loadCatalog over REST (default)', () => {
 
   test('a browser network error (axios: XHR status 0) is "network", not "internal"', async () => {
     service.getAll.mockRejectedValue(xhrNetworkError());
+    await expect(loadCatalog()).rejects.toMatchObject({ kind: 'network' });
+  });
+
+  test('an axios 1.x network error (no response at all) is "network", not "internal"', async () => {
+    // The shape the 1.x XHR adapter rejects with: code ERR_NETWORK, the request, no response.
+    const error = new AxiosError('Network Error', AxiosError.ERR_NETWORK, undefined, {});
+    expect(error.response).toBeUndefined();
+    service.getAll.mockRejectedValue(error);
     await expect(loadCatalog()).rejects.toMatchObject({ kind: 'network' });
   });
 

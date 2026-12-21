@@ -1,9 +1,21 @@
+import type { IncomingMessage } from 'http';
 import type { NextFunction, Request, Response } from 'express';
+
+/**
+ * The `type` test of the app-wide JSON parser: application/json, unless
+ * catalogueBody already read the request. Express 5's body-parser no longer
+ * skips a request another parser read (`req._body`), and reading the drained
+ * stream again would fail, so the app mounts its JSON parser with this test.
+ */
+export const jsonNotYetParsed = (req: IncomingMessage): boolean =>
+  !(req as IncomingMessage & { _body?: boolean })._body &&
+  (req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase() === 'application/json';
 
 /**
  * JSON bodies for /catalogues, up to `limit` bytes instead of the default
  * 100 kB (an upload carries the whole file as a string). Registered for
- * this path only, before Nest's own parser, which then skips the request.
+ * this path only, before the app-wide JSON parser, which then skips the
+ * request (see jsonNotYetParsed).
  * Too large is a 413 with `{ code, message }`, decided from Content-Length
  * when it is sent, else while reading, without holding more than the limit.
  */

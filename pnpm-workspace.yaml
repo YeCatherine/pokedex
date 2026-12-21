@@ -4,7 +4,6 @@ packages:
 # The web app, the API and the shared core share the hoisted layout.
 onlyBuiltDependencies:
   - '@nestjs/core'
-  - cypress
   - esbuild
   - nx
   - sharp

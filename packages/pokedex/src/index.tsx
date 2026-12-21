@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import '@forma/ui/tokens.pokedex.css';
 import '@forma/ui/styles.css';
 import './index.css';
@@ -9,11 +9,10 @@ import * as serviceWorkerRegistration from './serviceWorkerRegistration';
 import { offerUpdate, reloadWhenControllerChanges } from './pwa/updates';
 import { DESKTOP } from './config';
 
-ReactDOM.render(
+createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <App />
-  </React.StrictMode>,
-  document.getElementById('root')
+  </React.StrictMode>
 );
 
 // If you want your app to work offline and load faster, you can change

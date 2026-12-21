@@ -11,8 +11,7 @@ step() { echo; echo "::group::$1"; shift; "$@"; echo "::endgroup::"; }
 step "install (frozen lockfile)" pnpm install --frozen-lockfile
 step "package scripts resolve" pnpm --silent run check:scripts
 
-step "REST example: lint and tests" pnpm run verify:rest
-step "REST example: production build" pnpm --filter @monorepo/pokedex-rest run build
+step "workspace: Nx project graph and boundaries" pnpm exec nx show projects
 step "core: typecheck" pnpm --filter @pokedex/core run typecheck
 step "shared core" pnpm --filter @pokedex/core run test
 cd packages/pokedex-api

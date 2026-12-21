@@ -22,9 +22,10 @@ interface StatsList {
  */
 export default interface IPokemonData {
   /**
-   * Unique pokemon id.
+   * Unique pokemon id (PokeAPI and the GraphQL `id: Int!` always send one;
+   * optional only for partial objects built from a name).
    */
-  id?: number | null;
+  id?: number;
   /**
    * Pokemon name.
    */

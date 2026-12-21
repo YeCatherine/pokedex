@@ -216,7 +216,7 @@ describe('Smart search', () => {
   test('an empty Describe question keeps focus in the field', async () => {
     renderAt('/describe');
     await screen.findByRole('dialog', { name: 'Smart search' });
-    await userEvent.click(screen.getByRole('button', { name: 'Search', exact: true }));
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
     expect(screen.getByRole('searchbox', { name: 'What does it look like?' })).toHaveFocus();
     expect(where()).toBe('/describe');
   });

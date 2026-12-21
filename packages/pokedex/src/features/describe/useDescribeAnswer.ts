@@ -19,7 +19,7 @@ export type AnswerState =
  */
 const useDescribeAnswer = (q: string) => {
   const [state, setState] = useState<AnswerState>({ status: 'idle' });
-  const controller = useRef<AbortController>();
+  const controller = useRef<AbortController | undefined>(undefined);
 
   useEffect(() => {
     controller.current?.abort();

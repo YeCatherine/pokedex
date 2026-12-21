@@ -22,7 +22,7 @@ type Props = {
   onDismiss: () => void;
   labelledBy: string;
   /** Receives focus when the dialog opens. */
-  initialFocus: React.RefObject<HTMLElement>;
+  initialFocus: React.RefObject<HTMLElement | null>;
   /** False when the dialog closes because a link inside it was followed: the new page keeps focus. */
   restoreFocus: React.MutableRefObject<boolean>;
   children: React.ReactNode;

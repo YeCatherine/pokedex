@@ -1,0 +1,29 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "pokedex-drops-rs",
+  "projectType": "application",
+  "tags": ["type:service", "platform:server", "lang:rust"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings",
+        "cwd": "{projectRoot}"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo test --locked",
+        "cwd": "{projectRoot}"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo build --locked --release",
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}

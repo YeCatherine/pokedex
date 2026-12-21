@@ -109,10 +109,10 @@ const NearbyPage: React.FC = () => {
   const [typedError, setTypedError] = useState('');
   const [busy, setBusy] = useState<string>();
   const { isCaptured, toggle } = useCollection();
-  const mapCentre = useRef<LatLng>();
+  const mapCentre = useRef<LatLng | undefined>(undefined);
   /** Bumped by every list load and catch: a slow list must not overwrite a newer catch message. */
   const latest = useRef(0);
-  const inflight = useRef<AbortController>();
+  const inflight = useRef<AbortController | undefined>(undefined);
 
   const load = useCallback((at: Place) => {
     const mine = ++latest.current;

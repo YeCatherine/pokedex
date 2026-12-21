@@ -51,8 +51,8 @@ const writeCachedVectors = async (index: VisualIndex, vectors: number[][]) => {
  */
 const useSemanticModel = (index: VisualIndex | undefined, createWorker: () => WorkerLike = defaultWorker) => {
   const [state, setState] = useState<ModelState>({ status: 'off' });
-  const worker = useRef<WorkerLike>();
-  const vectors = useRef<number[][]>();
+  const worker = useRef<WorkerLike | undefined>(undefined);
+  const vectors = useRef<number[][] | undefined>(undefined);
   const pending = useRef(new Map<number, (message: Extract<FromWorker, { type: 'vectors' }>) => void>());
   const nextId = useRef(1);
 

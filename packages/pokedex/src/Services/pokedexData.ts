@@ -4,7 +4,7 @@ import { getIdFromURL } from './Common';
 import { DataError, unreachable } from '@pokedex/core';
 import { fieldError, graphqlRequest } from '@pokedex/core';
 import PokemonListService from './PokemonListService';
-import type { PokemonDetailQuery } from '@pokedex/core';
+import type { CatalogPageQuery, GraphQLResult, PokemonDetailQuery } from '@pokedex/core';
 import { CARD_TYPES, CATALOG_PAGE, POKEMON_DETAIL } from '@pokedex/core';
 
 /**
@@ -44,8 +44,9 @@ const httpStatus = (error: unknown): number | undefined =>
 
 const restError = (error: unknown): DataError => {
   const status = httpStatus(error);
-  // No answer. axios 0.27 reports a browser network error with the XHR as
-  // `response`, whose status is 0, so 0 means no answer too.
+  // No answer. axios 1.x rejects a browser network error without a
+  // `response`; older adapters attached the XHR with status 0, so 0 means no
+  // answer too.
   if (!status) return unreachable();
   if (status === 429) return new DataError('rate_limited', 'Too many requests');
   if (status === 504) return new DataError('timeout', 'The data source timed out');
@@ -90,7 +91,11 @@ const graphqlCatalog = async (url: string): Promise<CatalogEntry[]> => {
   const entries: CatalogEntry[] = [];
   let after: string | null = null;
   for (let page = 0; page < MAX_CATALOG_PAGES; page += 1) {
-    const { data, errors } = await graphqlRequest(url, CATALOG_PAGE, { first: CATALOG_PAGE_SIZE, after });
+    // Annotated: `after` is reassigned from the previous page, which would make the inferred type circular.
+    const { data, errors }: GraphQLResult<CatalogPageQuery> = await graphqlRequest(url, CATALOG_PAGE, {
+      first: CATALOG_PAGE_SIZE,
+      after
+    });
     if (!data) throw errors.length ? fieldError(errors[0]) : new DataError('malformed', 'No catalog data');
     entries.push(...data.species.edges.map((edge) => edge.node));
     if (!data.species.pageInfo.hasNextPage || !data.species.pageInfo.endCursor) return entries;

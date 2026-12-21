@@ -8,6 +8,7 @@
 .codex
 .cursor
 .jellybot
+.nx
 .stack
 .tasks
 .ruff_cache

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "pokedex-search",
+  "projectType": "application",
+  "tags": ["type:service", "platform:server", "lang:python"],
+  "targets": {
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "uv run ruff check . && uv run ruff format --check .",
+        "cwd": "{projectRoot}"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "uv run pytest -q",
+        "cwd": "{projectRoot}"
+      }
+    },
+    "evals": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "uv run python -m pokedex_search.evals",
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}

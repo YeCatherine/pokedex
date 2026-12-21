@@ -52,9 +52,11 @@ test('workspace toolchain, lockfiles and CI stay aligned', () => {
   assert.equal(pkg.packageManager, 'pnpm@' + pkg.engines.pnpm);
   assert.equal(read('.nvmrc').trim(), 'v' + pkg.engines.node);
   assert.match(read('.npmrc'), /^save-exact=true$/m);
-  const lerna = JSON.parse(read('lerna.json'));
-  assert.equal(lerna.npmClient, 'pnpm');
-  assert.equal(lerna.useWorkspaces, true);
+  assert.ok(!existsSync(new URL('../lerna.json', import.meta.url)), 'Nx replaced Lerna');
+  const nx = JSON.parse(read('nx.json'));
+  assert.equal(nx.neverConnectToCloud, true, 'Nx runs locally only');
+  assert.match(pkg.devDependencies.nx, /^\d+\.\d+\.\d+$/, 'Nx is pinned to an exact version');
+  for (const target of ['build', 'test', 'lint', 'typecheck']) assert.equal(nx.targetDefaults[target].cache, true, target + ' is cached');
   const lock = read('pnpm-lock.yaml');
   for (const dir of readdirSync(new URL('../packages/', import.meta.url))) {
     const base = new URL('../packages/' + dir + '/', import.meta.url);

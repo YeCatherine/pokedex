@@ -16,7 +16,7 @@ export default tseslint.config(
       'src/gql/**',
       'test-results/**',
       'playwright-report/**',
-      'cypress/**'
+      '.nx/**'
     ]
   },
   js.configs.recommended,
