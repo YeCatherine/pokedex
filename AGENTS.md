@@ -1,6 +1,6 @@
 # Pokédex engineering guide
 
-Read the [README](README.md), [package audit](docs/architecture/packages-audit.md) and relevant tests before editing. Use the current manifests for commands. Check Git status and active work in .tasks/ first. Preserve other contributors' changes.
+Read the [README](README.md), [package audit](docs/architecture/packages-audit.md) and relevant tests before editing. Use the current manifests for commands. Check Git status and any local notes in .tasks/ first. Preserve other contributors' changes.
 
 ## Boundaries
 
@@ -24,8 +24,8 @@ Pick the relevant playbook below. They work without global plugins. If Jellybot 
 | AI engineer              | [Retrieval](.agents/skills/ai-search/SKILL.md) and [Rust](.agents/skills/rust-development/SKILL.md)                      |
 | QA engineer and reviewer | [Quality gates](.agents/skills/quality-gates/SKILL.md)                                                                   |
 
-Use the matching profiles in .codex/agents or .claude/agents when delegation is requested. Give each worker a bounded scope. Review the combined diff and rerun integration checks.
+Use the matching profiles in .codex/agents or .claude/agents when delegation is requested. They set each role's tools or sandbox and point at the playbooks; .agents/skills holds the only copy of each playbook. Cursor and other tools that read AGENTS.md need no rule file of their own. Give each worker a bounded scope. Review the combined diff and rerun integration checks.
 
 ## Completion
 
-Add a regression case for changed behavior. Follow the quality-gates playbook. Preserve assertions and report failed or unavailable checks. Review generated files, lockfile changes and screenshots before committing. Keep machine state under ignored .jellybot/ and durable task records in .tasks/. Report changes, checks, evidence and residual risks. Never publish or deploy without authorization.
+Add a regression case for changed behavior. Follow the quality-gates playbook. Preserve assertions and report failed or unavailable checks. Review generated files, lockfile changes and screenshots before committing. Keep machine state under ignored .jellybot/; task notes in .tasks/ stay local and untracked. Report changes, checks, evidence and residual risks. Never publish or deploy without authorization.

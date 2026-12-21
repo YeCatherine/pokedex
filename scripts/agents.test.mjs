@@ -6,7 +6,7 @@ const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8'
 const guide = read('AGENTS.md');
 
 test('every client routes to the canonical guide', () => {
-  for (const file of ['CLAUDE.md', '.cursor/rules/pokedex.mdc', '.github/copilot-instructions.md']) {
+  for (const file of ['CLAUDE.md', '.github/copilot-instructions.md']) {
     assert.match(read(file), /AGENTS\.md/, file);
   }
   for (const [, path] of guide.matchAll(/\]\(([^)]+)\)/g)) {
@@ -26,6 +26,24 @@ test('skills are discoverable by name and have actionable descriptions', () => {
     const source = read(path);
     assert.ok(source.startsWith(`---\nname: ${skill}\n`), path);
     assert.match(source, /\ndescription: .+\n---\n/);
+  }
+});
+
+test('playbooks have one source: .agents/skills, never a client folder', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const tracked = execFileSync('git', ['ls-files', '--', '.claude', '.codex', '.cursor', '.github'], {
+    cwd: new URL('..', import.meta.url), encoding: 'utf8'
+  }).split('\n').filter(Boolean);
+  assert.ok(tracked.includes('.claude/agents/reviewer.md'), 'git lists the client folders');
+  assert.deepEqual(tracked.filter(f => /(^|\/)SKILL\.md$/.test(f)), []);
+  assert.deepEqual(readdirSync(new URL('../.agents/skills/', import.meta.url)).sort(), [...skills].sort());
+  const bodies = skills.map(skill => read(`.agents/skills/${skill}/SKILL.md`).split('\n---\n')[1].trim());
+  for (const role of roles) {
+    const md = read('.claude/agents/' + role + '.md');
+    for (const body of bodies) {
+      const firstSentence = body.split('\n').find(line => line && !line.startsWith('#')).split('. ')[0];
+      assert.ok(!md.includes(firstSentence), role + ' points at a playbook instead of copying it');
+    }
   }
 });
 

@@ -136,5 +136,7 @@ dist
 .stack/
 
 .jellybot/
+# Local task notes (see AGENTS.md)
+.tasks/
 .pnpm-store/
 .nx/

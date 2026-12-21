@@ -29,12 +29,14 @@ describe('SpeciesPicker', () => {
     const { field, onPick } = setup(many);
     await user.click(field);
     await user.keyboard('{PageDown}{PageDown}{PageDown}{ArrowDown}');
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    // No frame to wait for: the row is in the DOM in the same render that names it.
     const activeId = field.getAttribute('aria-activedescendant');
     expect(activeId).toBeTruthy();
     const active = document.getElementById(activeId as string);
     expect(active).toHaveTextContent('species0026');
     expect(active).toHaveAttribute('aria-selected', 'true');
+    // Row 26 sits on the bottom edge of the 8-row window: 26 * 44 - 8 * 44.
+    expect(screen.getByRole('listbox').scrollTop).toBe(18 * 44);
     await user.keyboard('{Enter}');
     expect(onPick).toHaveBeenCalledWith('species0026');
   });

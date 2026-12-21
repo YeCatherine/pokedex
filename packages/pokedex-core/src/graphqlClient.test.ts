@@ -20,11 +20,11 @@ describe('graphqlRequest', () => {
       data: { pokemon: null },
       errors: []
     });
-    const [url, init] = (fetch as any).mock.calls[0];
+    const [url, init] = vi.mocked(fetch).mock.calls[0] as [string, RequestInit];
     expect(url).toBe(URL);
     expect(init.method).toBe('POST');
     expect(init.headers).toEqual({ 'content-type': 'application/json' });
-    const body = JSON.parse(init.body);
+    const body = JSON.parse(init.body as string);
     expect(body.variables).toEqual({ name: 'cloudseal' });
     expect(body.query).toContain('query PokemonDetail($name: String!)');
   });

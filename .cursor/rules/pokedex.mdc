@@ -1,5 +1,0 @@
----
-description: Pokédex repository conventions and verification
-alwaysApply: true
----
-Read @AGENTS.md before edits. Follow the relevant playbook under .agents/skills and report verification results.

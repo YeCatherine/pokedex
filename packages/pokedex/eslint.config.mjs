@@ -4,6 +4,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import { moduleBoundaries } from '../../eslint.config.boundaries.mjs';
 
 export default tseslint.config(
   {
@@ -21,6 +22,11 @@ export default tseslint.config(
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  moduleBoundaries([
+    // The Catalogue page's "try a sample" file is the search service's own sample data
+    // (app -> service is allowed); Vite inlines it with ?raw, so it can only be a path.
+    '^(\\.\\./)+services/search/data/samples/[^/]+\\.csv\\?raw$'
+  ]),
   {
     files: ['src/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks, 'jsx-a11y': jsxA11y },

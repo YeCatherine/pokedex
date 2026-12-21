@@ -3,11 +3,13 @@ import js from '@eslint/js';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import moduleBoundaries from '../eslint.config.boundaries.mjs';
 
 export default tseslint.config(
   { ignores: ['node_modules/**', 'vendor/**', '.expo/**', 'dist/**', 'android/**', 'ios/**', 'maestro/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  moduleBoundaries,
   {
     files: ['app/**/*.{ts,tsx}', 'src/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },

@@ -1,4 +1,13 @@
-import React, { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import React, {
+  forwardRef,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { compareWords, type CompareT } from './useCompareWords';
 
 /** Height of one option row in px; the list is virtualised on this fixed height. */
@@ -89,27 +98,26 @@ const SpeciesPicker = forwardRef<SpeciesPickerHandle, SpeciesPickerProps>(
       if (disabled) setOpen(false);
     }, [disabled]);
 
-    /** Keeps the active row inside the visible window. */
-    const reveal = (index: number) => {
-      const el = list.current;
-      if (!el) return;
+    /** The scroll offset that keeps row `index` inside the visible window. */
+    const scrollFor = (index: number) => {
       const top = index * ROW_HEIGHT;
       const view = VISIBLE_ROWS * ROW_HEIGHT;
-      let next = scrollTopRef.current;
-      if (top < next) next = top;
-      else if (top + ROW_HEIGHT > next + view) next = top + ROW_HEIGHT - view;
-      el.scrollTop = next;
-      scrollTopRef.current = next;
-      setScrollTop(next);
+      const current = scrollTopRef.current;
+      if (top < current) return top;
+      if (top + ROW_HEIGHT > current + view) return top + ROW_HEIGHT - view;
+      return current;
     };
 
     const move = (to: number) => {
       if (!matches.length) return;
       const next = Math.max(0, Math.min(matches.length - 1, to));
+      // The window moves in the same render as the active row, so
+      // aria-activedescendant never names a row that is not in the DOM yet.
+      const top = scrollFor(next);
+      scrollTopRef.current = top;
+      setScrollTop(top);
       setActive(next);
       setOpen(true);
-      // The list renders on open; reveal after it is in the DOM.
-      requestAnimationFrame(() => reveal(next));
     };
 
     const pick = (name: string) => {
@@ -163,6 +171,12 @@ const SpeciesPicker = forwardRef<SpeciesPickerHandle, SpeciesPickerProps>(
     const visible = open ? matches.slice(first, last) : [];
     const optionId = (index: number) => `${id}-option-${index}`;
     const expanded = open && matches.length > 0;
+
+    // The list's own scroll follows the window once it is shown (a hidden list cannot scroll).
+    useLayoutEffect(() => {
+      const el = list.current;
+      if (el && expanded && el.scrollTop !== scrollTop) el.scrollTop = scrollTop;
+    }, [expanded, scrollTop]);
 
     return (
       <div className="species-picker">
