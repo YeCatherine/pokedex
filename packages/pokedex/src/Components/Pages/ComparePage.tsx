@@ -8,21 +8,12 @@ import useCompareModule from '../../Hooks/useCompareModule';
 import type { CompareLoadErrorKind } from '../../Services/compareModule';
 import { getIdFromURL } from '../../Services/Common';
 import { SPRITE_BASE_URL } from '../../config';
+import { useT, type MessageKey } from '../../i18n';
 
-const FAILURE: Record<CompareLoadErrorKind, { title: string; description: string }> = {
-  unavailable: {
-    title: 'Compare is not available right now',
-    description: 'It could not be loaded. Everything else in the Pokédex still works.'
-  },
-  timeout: {
-    title: 'Compare is taking too long',
-    description: 'It did not load in time. Everything else in the Pokédex still works.'
-  },
-  incompatible: {
-    title: 'Compare needs an update',
-    description:
-      'The Compare feature that was loaded does not match this version of the Pokédex. Everything else still works.'
-  }
+const FAILURE: Record<CompareLoadErrorKind, { title: MessageKey; description: MessageKey }> = {
+  unavailable: { title: 'compare.failed.unavailable.title', description: 'compare.failed.unavailable.body' },
+  timeout: { title: 'compare.failed.timeout.title', description: 'compare.failed.timeout.body' },
+  incompatible: { title: 'compare.failed.incompatible.title', description: 'compare.failed.incompatible.body' }
 };
 
 /** The host's data, in the shape of the Compare contract. */
@@ -100,22 +91,23 @@ const ComparePage: React.FC = () => {
   );
 
   const { state, retry, fail } = useCompareModule();
+  const t = useT();
 
   return (
     <div className="page compare-page">
       <div className="page-heading">
-        <h1>Compare</h1>
+        <h1>{t('nav.compare')}</h1>
       </div>
       {state.status === 'loading' && (
-        <div aria-busy="true" aria-label="Loading Compare">
+        <div aria-busy="true" aria-label={t('compare.loading')}>
           <Skeleton height="16rem" radius="var(--forma-radius-card)" />
         </div>
       )}
       {state.status === 'error' && (
         <div className="load-error" data-error-kind={state.error.kind}>
           <ErrorState
-            title={FAILURE[state.error.kind].title}
-            description={FAILURE[state.error.kind].description}
+            title={t(FAILURE[state.error.kind].title)}
+            description={t(FAILURE[state.error.kind].description)}
             onRetry={retry}
           />
         </div>
@@ -129,6 +121,7 @@ const ComparePage: React.FC = () => {
             onChange={onChange}
             renderCreatureLink={renderCreatureLink}
             imageFor={imageFor}
+            translate={t}
           />
         </CompareBoundary>
       )}

@@ -4,7 +4,8 @@ import { DESKTOP, SPRITE_BASE_URL } from '../../../config';
 import useAsk, { ASK_STREAMS, AskAnswer, useAskStream } from '../../../Hooks/useAsk';
 import { Button } from '../../../Components/UI/kit';
 import { clearRefine, readRefine, Refine, STATS, toFilterInput, writeRefine } from '../../ask/refine';
-import { answerProvenance, filterChips } from '@pokedex/core';
+import { askChips, provenance, valueNames, type ValueNames } from '../../ask/answerWords';
+import { useI18n, useT } from '../../../i18n';
 
 type Filter = AskAnswer['filter'];
 
@@ -35,24 +36,30 @@ const HitIcon: React.FC<{ id: number | null }> = ({ id }) => {
 };
 
 /** The grounded answer: what it says, which creatures it rests on, and who wrote it. */
-const AnswerPanel: React.FC<{ answer: NonNullable<AskAnswer['answer']>; status: string }> = ({ answer, status }) => (
-  <section className="ask-answer" aria-labelledby="ask-answer-title">
-    <h2 id="ask-answer-title">Answer</h2>
-    <p className="ask-answer__text">{answer.text}</p>
-    <p className="ask-answer__meta">{answerProvenance(answer, status)}</p>
-    {answer.cited.length > 0 && (
-      <p className="ask-answer__sources">
-        Sources:{' '}
-        {answer.cited.map((name, i) => (
-          <React.Fragment key={name}>
-            {i > 0 && ', '}
-            <Link to={`/pokemon/${name}`}>{name}</Link>
-          </React.Fragment>
-        ))}
+const AnswerPanel: React.FC<{ answer: NonNullable<AskAnswer['answer']>; status: string }> = ({ answer, status }) => {
+  const t = useT();
+  return (
+    <section className="ask-answer" aria-labelledby="ask-answer-title">
+      <h2 id="ask-answer-title">{t('answer.title')}</h2>
+      {/* The model writes English. */}
+      <p className="ask-answer__text" lang="en">
+        {answer.text}
       </p>
-    )}
-  </section>
-);
+      <p className="ask-answer__meta">{provenance(answer, status, t)}</p>
+      {answer.cited.length > 0 && (
+        <p className="ask-answer__sources">
+          {t('answer.sources')}{' '}
+          {answer.cited.map((name, i) => (
+            <React.Fragment key={name}>
+              {i > 0 && t('answer.list')}
+              <Link to={`/pokemon/${name}`}>{name}</Link>
+            </React.Fragment>
+          ))}
+        </p>
+      )}
+    </section>
+  );
+};
 
 /** Edit the understood filter: type, a minimum stat, sort order, item evolutions. */
 const RefinePanel: React.FC<{
@@ -60,7 +67,9 @@ const RefinePanel: React.FC<{
   types: string[];
   onApply: (r: Refine) => void;
   onReset?: () => void;
-}> = ({ filter, types, onApply, onReset }) => {
+  names: ValueNames;
+}> = ({ filter, types, onApply, onReset, names }) => {
+  const t = useT();
   const first = filter.minStats[0];
   const apply = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -79,56 +88,56 @@ const RefinePanel: React.FC<{
   const options = Array.from(new Set([...filter.types, ...types])).sort();
   return (
     <details className="ask-refine">
-      <summary>Refine the filter</summary>
+      <summary>{t('ask.refine')}</summary>
       <form className="ask-refine__form" onSubmit={apply} key={JSON.stringify(filter)}>
         <label>
-          Type
+          {t('ask.refine.type')}
           <select name="type" defaultValue={filter.types[0] ?? ''}>
-            <option value="">Any type</option>
-            {options.map((t) => (
-              <option key={t} value={t}>
-                {t}
+            <option value="">{t('ask.refine.anyType')}</option>
+            {options.map((type) => (
+              <option key={type} value={type}>
+                {names.type(type)}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Minimum stat
+          {t('ask.refine.minStat')}
           <select name="stat" defaultValue={first?.name ?? ''}>
-            <option value="">None</option>
+            <option value="">{t('ask.refine.none')}</option>
             {STATS.map((s) => (
               <option key={s} value={s}>
-                {s}
+                {names.stat(s)}
               </option>
             ))}
           </select>
         </label>
         <label>
-          At least
+          {t('ask.refine.atLeast')}
           <input name="value" type="number" inputMode="numeric" min={1} max={999} defaultValue={first?.value ?? ''} />
         </label>
         <label>
-          Sort by
+          {t('ask.refine.sortBy')}
           <select name="sort" defaultValue={filter.sortBy ?? ''}>
-            <option value="">Best match</option>
+            <option value="">{t('sort.relevance')}</option>
             {STATS.map((s) => (
               <option key={s} value={s}>
-                highest {s}
+                {t('ask.refine.highest', { stat: names.stat(s) })}
               </option>
             ))}
           </select>
         </label>
         <label className="ask-refine__check">
           <input name="item" type="checkbox" defaultChecked={filter.evolvesWithItem} />
-          Evolves with an item
+          {t('ask.refine.item')}
         </label>
         <div className="ask-refine__actions">
           <Button variant="primary" type="submit">
-            Apply
+            {t('ask.refine.apply')}
           </Button>
           {onReset && (
             <Button variant="secondary" onPress={onReset}>
-              Back to the question
+              {t('ask.refine.reset')}
             </Button>
           )}
         </div>
@@ -149,6 +158,8 @@ export type ParamsBinding = {
  * matches. The question itself is typed in the popup's one input.
  */
 const AskPanel: React.FC<ParamsBinding> = ({ params, setParams }) => {
+  const { t, plural, language } = useI18n();
+  const names = valueNames(t, language);
   const q = params.get('q') ?? '';
   const refine = readRefine(params);
   const { state, stop } = useAskForPage(q, toFilterInput(refine));
@@ -168,14 +179,14 @@ const AskPanel: React.FC<ParamsBinding> = ({ params, setParams }) => {
   const refined = Object.keys(refine).length > 0;
 
   const answer = state.status === 'done' ? state.answer : null;
-  const chips = answer ? filterChips(answer.filter) : [];
+  const chips = answer ? askChips(answer.filter, t, names) : [];
   const count = answer?.hits.length ?? 0;
   let status = '';
-  if (state.status === 'loading') status = 'Searching…';
-  if (answer) status = count ? `${count} ${count === 1 ? 'match' : 'matches'} for “${q}”` : `Nothing matches “${q}”`;
-  if (answer && streaming) status += '. Writing the answer…';
-  else if (answer?.answer && ASK_STREAMS) status += '. Answer ready.';
-  else if (noAnswer && count) status += '. No written answer this time.';
+  if (state.status === 'loading') status = t('search.searching');
+  if (answer) status = count ? plural('search.matches', count, { q }) : t('search.nothing', { q });
+  if (answer && streaming) status = t('ask.status.writing', { status });
+  else if (answer?.answer && ASK_STREAMS) status = t('ask.status.ready', { status });
+  else if (noAnswer && count) status = t('ask.status.noAnswer', { status });
   // Editing needs the service; the desktop engine answers the question as asked.
   const editable = !DESKTOP;
 
@@ -186,12 +197,12 @@ const AskPanel: React.FC<ParamsBinding> = ({ params, setParams }) => {
       </p>
       {state.status === 'error' && (
         <p className="notice notice--warning" role="alert">
-          {state.message}
+          {t(state.key)}
         </p>
       )}
       {chips.length > 0 && (
         <div className="ask-understood">
-          <span id="ask-understood-label">Understood as:</span>
+          <span id="ask-understood-label">{t('answer.understoodAs')}</span>
           <ul className="ask-chips" aria-labelledby="ask-understood-label">
             {chips.map((chip) => (
               <li key={chip.label} className="ask-chip">
@@ -200,7 +211,7 @@ const AskPanel: React.FC<ParamsBinding> = ({ params, setParams }) => {
                   <button
                     type="button"
                     className="ask-chip__remove"
-                    aria-label={`Remove filter: ${chip.label}`}
+                    aria-label={t('ask.removeFilter', { label: chip.label })}
                     onClick={() => edit(chip.remove!)}
                   >
                     <span aria-hidden="true">×</span>
@@ -212,7 +223,7 @@ const AskPanel: React.FC<ParamsBinding> = ({ params, setParams }) => {
         </div>
       )}
       {answer && editable && answer.facets.length > 0 && (
-        <div className="ask-facets" role="group" aria-label="Narrow by type">
+        <div className="ask-facets" role="group" aria-label={t('ask.narrow')}>
           {answer.facets.map((facet) => {
             const on = answer.filter.types.length === 1 && answer.filter.types[0] === facet.type;
             return (
@@ -223,7 +234,7 @@ const AskPanel: React.FC<ParamsBinding> = ({ params, setParams }) => {
                 aria-pressed={on}
                 onClick={() => edit({ types: on ? [] : [facet.type] })}
               >
-                {facet.type} <span className="ask-facet__count">{facet.count}</span>
+                {names.type(facet.type)} <span className="ask-facet__count">{facet.count}</span>
               </button>
             );
           })}
@@ -235,43 +246,43 @@ const AskPanel: React.FC<ParamsBinding> = ({ params, setParams }) => {
           types={answer.facets.map((f) => f.type)}
           onApply={edit}
           onReset={refined ? () => setParams(clearRefine(params)) : undefined}
+          names={names}
         />
       )}
       {streaming && state.status === 'done' && (
         <section className="ask-answer ask-answer--draft" aria-labelledby="ask-answer-title" aria-busy="true">
-          <h2 id="ask-answer-title">Answer</h2>
-          <p className="ask-answer__text">
-            {state.draft || 'Writing the answer…'}
+          <h2 id="ask-answer-title">{t('answer.title')}</h2>
+          <p className="ask-answer__text" lang={state.draft ? 'en' : undefined}>
+            {state.draft || t('answer.writing')}
             <span className="ask-answer__caret" aria-hidden="true" />
           </p>
-          <p className="ask-answer__meta">Draft. It is checked against the catalogue when it is finished.</p>
+          <p className="ask-answer__meta">{t('ask.draftNote')}</p>
           <Button variant="secondary" size="sm" onPress={stop}>
-            Stop
+            {t('answer.stop')}
           </Button>
         </section>
       )}
       {stopped && (
         <p ref={note} tabIndex={-1} className="ask-answer__note">
-          Answer stopped. The matches below are complete.
+          {t('ask.stopped')}
         </p>
       )}
-      {noAnswer && count > 0 && (
-        <p className="ask-answer__note">The answer could not be written this time. The matches below are complete.</p>
-      )}
-      {replaced && (
-        <p className="ask-answer__note">
-          The model's draft did not match the catalogue, so this answer is built from the catalogue facts.
-        </p>
-      )}
+      {noAnswer && count > 0 && <p className="ask-answer__note">{t('ask.noAnswer')}</p>}
+      {replaced && <p className="ask-answer__note">{t('ask.replaced')}</p>}
       {!streaming && answer?.answer && <AnswerPanel answer={answer.answer} status={answer.answerStatus} />}
       {answer && count > 0 && (
-        <ol className="ask-results" aria-label="Matches">
+        <ol className="ask-results" aria-label={t('search.matchesLabel')}>
           {answer.hits.map((hit) => (
             <li key={hit.name} className="ask-hit">
               <HitIcon id={hit.id ?? null} />
               <span className="ask-hit__body">
                 <Link to={`/pokemon/${hit.name}`}>{hit.name}</Link>
-                {hit.why.length > 0 && <span className="ask-results__why">{hit.why.join(', ')}</span>}
+                {/* The search service's reasons, in English. */}
+                {hit.why.length > 0 && (
+                  <span className="ask-results__why" lang="en">
+                    {hit.why.join(', ')}
+                  </span>
+                )}
               </span>
             </li>
           ))}

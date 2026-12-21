@@ -1,4 +1,3 @@
-import type { AskAnswer } from '@pokedex/core';
 import { EN, type Translator, type Wording } from '../../i18n';
 import type { CatalogueFilter, CatalogueHit, CatalogueMapping } from './types';
 
@@ -95,8 +94,5 @@ export const matchAnchor = (id: string): string => `match-${id.replace(/[^A-Za-z
 
 export const bytes = (n: number, w: Wording = EN): string => w.t('catalogue.bytes', { count: n });
 
-/** Who wrote the answer, so a reader knows how far to trust it. */
-export const provenance = (answer: AskAnswer, status: string, t: T = EN.t): string => {
-  if (answer.source === 'model') return t('answer.byModel', { model: answer.model ?? t('answer.unknownModel') });
-  return t(status === 'ok' ? 'answer.fromFacts' : 'answer.fromFactsReplaced');
-};
+/** Who wrote the answer (shared with Ask). */
+export { provenance } from '../ask/answerWords';

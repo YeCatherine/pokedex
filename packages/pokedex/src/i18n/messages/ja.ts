@@ -607,5 +607,135 @@ export const ja: Messages = {
   'agent.stoppedNote': 'エージェントを停止しました。上のステップは、ここまでに行った内容です。',
   'agent.byModel': '{model}が作成し、ツールの結果と照合しました',
   'agent.aLocalModel': 'ローカルモデル',
-  'agent.fromTools': 'ツールの結果から作成'
+  'agent.fromTools': 'ツールの結果から作成',
+
+  // Wave 2: shared search statuses (Ask, Describe)
+  'search.searching': '検索中…',
+  'search.matches.one': '「{q}」に一致：{count}件',
+  'search.matches.other': '「{q}」に一致：{count}件',
+  'search.nothing': '「{q}」に一致するものはありません',
+  'search.matchesLabel': '一致結果',
+  'search.matched': '一致：{reasons}',
+
+  // Explore sort options
+  'sort.relevance': '一致度の高い順',
+  'sort.number': '番号の小さい順',
+  'sort.number-desc': '番号の大きい順',
+  'sort.name': '名前順（A→Z）',
+  'sort.name-desc': '名前順（Z→A）',
+
+  // Smart search keyboard footer
+  'smart.footer.esc': 'Esc',
+
+  // Ops: the agent route
+  'ops.label.agent': 'エージェント（ストリーミング）',
+
+  // Ask results
+  'ask.desktopFailed': 'アプリ内で検索に失敗しました。',
+  'ask.chip.type': 'タイプ：{types}',
+  'ask.chip.and': 'と',
+  'ask.chip.minStat': '{stat}が{value}以上',
+  'ask.chip.sort': '{stat}が高い順',
+  'ask.chip.knows': '{move}を覚える',
+  'ask.chip.ability': '特性：{ability}',
+  'ask.chip.from': '{name}から進化',
+  'ask.chip.into': '{name}に進化',
+  'ask.chip.item': '道具で進化',
+  'ask.chip.named': '名前：{names}',
+  'ask.removeFilter': '絞り込みを解除：{label}',
+  'ask.narrow': 'タイプで絞り込む',
+  'ask.refine': '絞り込みを調整',
+  'ask.refine.type': 'タイプ',
+  'ask.refine.anyType': 'すべてのタイプ',
+  'ask.refine.minStat': '能力の最低値',
+  'ask.refine.none': 'なし',
+  'ask.refine.atLeast': '以上',
+  'ask.refine.sortBy': '並べ替え',
+  'ask.refine.highest': '{stat}が高い順',
+  'ask.refine.item': '道具で進化',
+  'ask.refine.apply': '適用',
+  'ask.refine.reset': '質問に戻る',
+  'ask.draftNote': '下書きです。完成するとカタログと照合されます。',
+  'ask.stopped': '回答を停止しました。下の一致結果はすべて表示されています。',
+  'ask.noAnswer': '今回は回答を作成できませんでした。下の一致結果はすべて表示されています。',
+  'ask.replaced': 'モデルの下書きがカタログと一致しなかったため、この回答はカタログの情報から作成しました。',
+  'ask.status.writing': '{status}。回答を作成中…',
+  'ask.status.ready': '{status}。回答の準備ができました。',
+  'ask.status.noAnswer': '{status}。今回は文章の回答はありません。',
+
+  // Describe results
+  'describe.unavailable':
+    '「特徴で探す」は現在使えません。見た目の索引を読み込めませんでした。Pokédex のそれ以外の機能は引き続き使えます。',
+  'describe.loading': '見た目の索引を読み込み中…',
+  'describe.tier': '{badge}（この端末、{source}より）',
+  'describe.tier.meaning': '意味＋語句の一致',
+  'describe.tier.fuzzy': 'あいまい一致',
+  'describe.answer.title': '文章の回答',
+  'describe.answer.intro': 'サーバー上の小さな言語モデルが上位の一致結果を読み、1〜2 文で答えます。',
+  'describe.answer.get': '文章の回答を取得',
+  'describe.answer.asking': 'モデルに問い合わせ中…',
+  'describe.answer.meta': '提示された一致結果のみを引用：{cited} · {model} · {ms} ms · {input}+{output} トークン',
+  'describe.answer.off':
+    'このサーバーには回答モデルが設定されていません。下の一致結果は引き続きサーバーから取得されます。',
+  'describe.answer.ungrounded':
+    'モデルの回答に、提示されていない生き物の名前が含まれていたため、表示しませんでした。一致結果は引き続き一覧にあります。',
+  'describe.answer.malformed': 'モデルの返答がこのページでは読み取れない形式でした。一致結果は引き続き一覧にあります。',
+  'describe.answer.timeout': '回答モデルの応答に時間がかかりすぎました。一致結果は引き続き一覧にあります。',
+  'describe.answer.unavailable': '回答モデルに現在接続できません。一致結果は引き続き一覧にあります。',
+  'describe.answer.none': '今回は文章の回答はありません。',
+  'describe.answer.serverMatches': '検索サービスの一致結果（{count}）',
+  'model.title': 'この端末でより賢く検索',
+  'model.offer':
+    '小さな言語モデル（{model}、約 {size} MB）を一度ダウンロードします。言葉の一致だけでなく意味で生き物を探せます。すべてブラウザー内で動作し、オフラインでも使えます。',
+  'model.saveData': 'ブラウザーがデータ節約を求めています。このダウンロードは任意です。',
+  'model.download': 'モデルをダウンロード（{size} MB）',
+  'model.downloading': 'モデルをダウンロード中…',
+  'model.progress': '{loaded} / {total} MB',
+  'model.downloadLabel': 'モデルのダウンロード',
+  'model.indexing': 'この端末でカタログを準備中… {done} / {total}',
+  'model.indexingLabel': 'カタログを準備中',
+  'model.ready':
+    'モデルの準備ができました（{device}、{seconds} 秒で読み込み）。結果は意味と語句の一致を組み合わせて表示されます。',
+  'model.remove': 'モデルを削除',
+  'model.error': 'モデルを読み込めませんでした：{reason}。語句の一致は引き続き使えます。',
+  'model.reset': 'リセット',
+
+  // Compare
+  'compare.addSpecies': 'ポケモンを追加',
+  'compare.hint.full': '1 種外すと別のポケモンを追加できます（最大 {max} 種）。',
+  'compare.hint.one': '比べるポケモンをもう 1 種追加してください。',
+  'compare.hint.some': '最大 {max} 種まで比べられます。',
+  'compare.intro.title': '比べるポケモンを選ぶ',
+  'compare.intro.text': '最大 {max} 種を選ぶと、能力を並べて見られます。',
+  'compare.table': '比較表',
+  'compare.caption': '{names}の比較',
+  'compare.list.comma': '、',
+  'compare.list.and': '、',
+  'compare.notFound': '見つかりません',
+  'compare.couldNotLoad': '読み込めませんでした。',
+  'compare.tryAgain': '再試行',
+  'compare.remove': '{name}を比較から外す',
+  'compare.types': 'タイプ',
+  'compare.highest': '（最高）',
+  'compare.metres': '{value} m',
+  'compare.kilograms': '{value} kg',
+  'compare.slots': '{max} 枠中 {used} 枠を使用中',
+  'compare.search': 'ポケモンを検索…',
+  'compare.found.one': '{count}種が一致',
+  'compare.found.other': '{count}種が一致',
+  'compare.noMatch': '一致するポケモンはいません',
+  'compare.noMatchQuery': '「{q}」に一致するポケモンはいません。',
+
+  // Compare page (host)
+  'compare.loading': '「比べる」を読み込み中',
+  'compare.failed.unavailable.title': '「比べる」は現在利用できません',
+  'compare.failed.unavailable.body': '読み込めませんでした。図鑑のほかの機能は引き続き使えます。',
+  'compare.failed.timeout.title': '「比べる」の読み込みに時間がかかっています',
+  'compare.failed.timeout.body': '時間内に読み込めませんでした。図鑑のほかの機能は引き続き使えます。',
+  'compare.failed.incompatible.title': '「比べる」の更新が必要です',
+  'compare.failed.incompatible.body':
+    '読み込まれた「比べる」機能がこのバージョンの図鑑と合っていません。ほかの機能は引き続き使えます。',
+
+  // Explore
+  'explore.loadFailed': '図鑑を読み込めませんでした'
 };

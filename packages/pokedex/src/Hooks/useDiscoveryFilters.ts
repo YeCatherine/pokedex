@@ -11,6 +11,7 @@ import IPokemonData from '../Types/IPokemonData';
  *
  * "relevance" orders by how well the words match; it is the default while
  * the query has words to rank (the page passes that default to setSort).
+ * `label` is English; the page shows t(`sort.${id}`) (src/i18n).
  */
 export const SORTS = {
   relevance: { label: 'Best match', compare: (a: IPokemonData, b: IPokemonData) => (a.id ?? 0) - (b.id ?? 0) },

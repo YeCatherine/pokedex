@@ -37,16 +37,8 @@ export default tseslint.config(
     // Feature pages speak the chosen language: words go through t() / useT()
     // (src/i18n), never as bare JSX text or literal labels. Text that is
     // deliberately English carries lang="en" and comes from a constant.
-    // The ignored files predate the rule: compare, describe and Ask's panel are
-    // still English-only; SmartSearch.tsx only shows the "Esc" key cap.
     files: ['src/features/**/*.tsx'],
-    ignores: [
-      'src/features/**/*.test.tsx',
-      'src/features/compare/**',
-      'src/features/describe/**',
-      'src/features/smart-search/ask/**',
-      'src/features/smart-search/SmartSearch.tsx'
-    ],
+    ignores: ['src/features/**/*.test.tsx'],
     rules: {
       'no-restricted-syntax': [
         'error',

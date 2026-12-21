@@ -616,5 +616,139 @@ export const de: Messages = {
   'agent.stoppedNote': 'Agent gestoppt. Die Schritte oben zeigen, was er bis dahin getan hat.',
   'agent.byModel': 'Geschrieben von {model}, mit den Werkzeugergebnissen abgeglichen',
   'agent.aLocalModel': 'einem lokalen Modell',
-  'agent.fromTools': 'Aus den Werkzeugergebnissen zusammengestellt'
+  'agent.fromTools': 'Aus den Werkzeugergebnissen zusammengestellt',
+
+  // Welle 2: gemeinsame Suchstatus (Fragen, Beschreiben)
+  'search.searching': 'Suche läuft…',
+  'search.matches.one': '{count} Treffer für „{q}“',
+  'search.matches.other': '{count} Treffer für „{q}“',
+  'search.nothing': 'Nichts passt zu „{q}“',
+  'search.matchesLabel': 'Treffer',
+  'search.matched': 'Passt zu: {reasons}',
+
+  // Sortierung beim Entdecken
+  'sort.relevance': 'Beste Übereinstimmung',
+  'sort.number': 'Nummer, aufsteigend',
+  'sort.number-desc': 'Nummer, absteigend',
+  'sort.name': 'Name, A bis Z',
+  'sort.name-desc': 'Name, Z bis A',
+
+  // Fußzeile der intelligenten Suche
+  'smart.footer.esc': 'Esc',
+
+  // Betrieb: die Agent-Route
+  'ops.label.agent': 'Agent (gestreamt)',
+
+  // Ergebnisse bei Fragen
+  'ask.desktopFailed': 'Die Suche in der App ist fehlgeschlagen.',
+  'ask.chip.type': 'Typ: {types}',
+  'ask.chip.and': ' und ',
+  'ask.chip.minStat': '{stat} mindestens {value}',
+  'ask.chip.sort': 'höchster {stat} zuerst',
+  'ask.chip.knows': 'kennt {move}',
+  'ask.chip.ability': 'Fähigkeit {ability}',
+  'ask.chip.from': 'entwickelt sich aus {name}',
+  'ask.chip.into': 'entwickelt sich zu {name}',
+  'ask.chip.item': 'entwickelt sich mit einem Gegenstand',
+  'ask.chip.named': 'namens {names}',
+  'ask.removeFilter': 'Filter entfernen: {label}',
+  'ask.narrow': 'Nach Typ eingrenzen',
+  'ask.refine': 'Filter verfeinern',
+  'ask.refine.type': 'Typ',
+  'ask.refine.anyType': 'Beliebiger Typ',
+  'ask.refine.minStat': 'Mindestwert',
+  'ask.refine.none': 'Keiner',
+  'ask.refine.atLeast': 'Mindestens',
+  'ask.refine.sortBy': 'Sortieren nach',
+  'ask.refine.highest': 'höchster {stat}',
+  'ask.refine.item': 'Entwickelt sich mit einem Gegenstand',
+  'ask.refine.apply': 'Anwenden',
+  'ask.refine.reset': 'Zurück zur Frage',
+  'ask.draftNote': 'Entwurf. Er wird nach dem Schreiben mit dem Katalog abgeglichen.',
+  'ask.stopped': 'Antwort gestoppt. Die Treffer unten sind vollständig.',
+  'ask.noAnswer': 'Die Antwort konnte diesmal nicht geschrieben werden. Die Treffer unten sind vollständig.',
+  'ask.replaced':
+    'Der Entwurf des Modells passte nicht zum Katalog, deshalb ist diese Antwort aus den Katalogfakten zusammengestellt.',
+  'ask.status.writing': '{status}. Antwort wird geschrieben…',
+  'ask.status.ready': '{status}. Antwort fertig.',
+  'ask.status.noAnswer': '{status}. Diesmal keine geschriebene Antwort.',
+
+  // Ergebnisse bei Beschreiben
+  'describe.unavailable':
+    'Beschreiben ist gerade nicht verfügbar. Der visuelle Index konnte nicht geladen werden; alles andere im Pokédex funktioniert weiterhin.',
+  'describe.loading': 'Visueller Index wird geladen…',
+  'describe.tier': '{badge} auf diesem Gerät, aus {source}',
+  'describe.tier.meaning': 'Bedeutung + Worttreffer',
+  'describe.tier.fuzzy': 'Unscharfer Treffer',
+  'describe.answer.title': 'Geschriebene Antwort',
+  'describe.answer.intro':
+    'Ein kleines Sprachmodell auf dem Server liest die besten Treffer und antwortet in ein bis zwei Sätzen.',
+  'describe.answer.get': 'Geschriebene Antwort holen',
+  'describe.answer.asking': 'Das Modell wird gefragt…',
+  'describe.answer.meta': 'Zitiert nur gezeigte Treffer: {cited} · {model} · {ms} ms · {input}+{output} Tokens',
+  'describe.answer.off':
+    'Auf diesem Server ist kein Antwortmodell eingerichtet. Die Treffer unten kommen trotzdem vom Server.',
+  'describe.answer.ungrounded':
+    'Die Antwort des Modells nannte ein Wesen, das ihm nicht gezeigt wurde, deshalb wird sie nicht angezeigt. Die Treffer sind weiterhin aufgelistet.',
+  'describe.answer.malformed':
+    'Das Modell hat in einer Form geantwortet, die diese Seite nicht lesen kann. Die Treffer sind weiterhin aufgelistet.',
+  'describe.answer.timeout': 'Das Antwortmodell hat zu lange gebraucht. Die Treffer sind weiterhin aufgelistet.',
+  'describe.answer.unavailable':
+    'Das Antwortmodell ist gerade nicht erreichbar. Die Treffer sind weiterhin aufgelistet.',
+  'describe.answer.none': 'Diesmal keine geschriebene Antwort.',
+  'describe.answer.serverMatches': 'Treffer vom Server ({count})',
+  'model.title': 'Intelligentere Suche auf diesem Gerät',
+  'model.offer':
+    'Lade einmalig ein kleines Sprachmodell herunter ({model}, etwa {size} MB). Es findet Wesen nach Bedeutung, nicht nur durch passende Wörter, läuft komplett in deinem Browser und funktioniert auch offline.',
+  'model.saveData': 'Dein Browser bittet darum, Daten zu sparen: Dieser Download ist optional.',
+  'model.download': 'Modell herunterladen ({size} MB)',
+  'model.downloading': 'Das Modell wird heruntergeladen…',
+  'model.progress': '{loaded} von {total} MB',
+  'model.downloadLabel': 'Modell-Download',
+  'model.indexing': 'Der Katalog wird auf diesem Gerät vorbereitet… {done} von {total}',
+  'model.indexingLabel': 'Katalog wird vorbereitet',
+  'model.ready':
+    'Das Modell ist bereit ({device}, in {seconds} s geladen). Die Ergebnisse verbinden jetzt Bedeutung und Worttreffer.',
+  'model.remove': 'Modell entfernen',
+  'model.error': 'Das Modell konnte nicht geladen werden: {reason}. Die Wortsuche funktioniert weiterhin.',
+  'model.reset': 'Zurücksetzen',
+
+  // Vergleichen
+  'compare.addSpecies': 'Art hinzufügen',
+  'compare.hint.full': 'Entferne eine, um eine andere hinzuzufügen (bis zu {max}).',
+  'compare.hint.one': 'Füge eine weitere Art zum Vergleich hinzu.',
+  'compare.hint.some': 'Vergleiche bis zu {max} Arten.',
+  'compare.intro.title': 'Arten zum Vergleichen wählen',
+  'compare.intro.text': 'Wähle bis zu {max} Arten, um ihre Werte nebeneinander zu sehen.',
+  'compare.table': 'Vergleichstabelle',
+  'compare.caption': 'Vergleich von {names}',
+  'compare.list.comma': ', ',
+  'compare.list.and': ' und ',
+  'compare.notFound': 'Nicht gefunden',
+  'compare.couldNotLoad': 'Konnte nicht geladen werden.',
+  'compare.tryAgain': 'Erneut versuchen',
+  'compare.remove': '{name} aus dem Vergleich entfernen',
+  'compare.types': 'Typen',
+  'compare.highest': '(höchster Wert)',
+  'compare.metres': '{value} m',
+  'compare.kilograms': '{value} kg',
+  'compare.slots': '{used} von {max} Plätzen belegt',
+  'compare.search': 'Arten suchen…',
+  'compare.found.one': '{count} Art passt',
+  'compare.found.other': '{count} Arten passen',
+  'compare.noMatch': 'Keine Art passt',
+  'compare.noMatchQuery': 'Keine Art passt zu „{q}“.',
+
+  // Compare page (host)
+  'compare.loading': 'Vergleichen wird geladen',
+  'compare.failed.unavailable.title': 'Vergleichen ist gerade nicht verfügbar',
+  'compare.failed.unavailable.body': 'Es konnte nicht geladen werden. Alles andere im Pokédex funktioniert weiterhin.',
+  'compare.failed.timeout.title': 'Vergleichen braucht zu lange',
+  'compare.failed.timeout.body': 'Es wurde nicht rechtzeitig geladen. Alles andere im Pokédex funktioniert weiterhin.',
+  'compare.failed.incompatible.title': 'Vergleichen braucht ein Update',
+  'compare.failed.incompatible.body':
+    'Die geladene Vergleichsfunktion passt nicht zu dieser Version des Pokédex. Alles andere funktioniert weiterhin.',
+
+  // Explore
+  'explore.loadFailed': 'Der Pokédex konnte nicht geladen werden'
 };

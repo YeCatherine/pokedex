@@ -1,15 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../Components/UI/kit';
+import { useI18n, type MessageKey } from '../../i18n';
 import type { AnswerState } from './useDescribeAnswer';
 
-const STATUS_TEXT: Record<string, string> = {
-  off: 'This server has no answer model configured. The matches below still come from the server.',
-  ungrounded:
-    "The model's answer named a creature it was not shown, so it was not displayed. The matches are still listed.",
-  malformed: 'The model answered in a form this page cannot read. The matches are still listed.',
-  timeout: 'The answer model took too long. The matches are still listed.',
-  unavailable: 'The answer model is not reachable right now. The matches are still listed.'
+/** Why there is no written answer, for the statuses the server reports. */
+const STATUS_KEY: Record<string, MessageKey> = {
+  off: 'describe.answer.off',
+  ungrounded: 'describe.answer.ungrounded',
+  malformed: 'describe.answer.malformed',
+  timeout: 'describe.answer.timeout',
+  unavailable: 'describe.answer.unavailable'
 };
 
 /** Renders cited names as links; the rest of the answer stays plain text. */
@@ -35,47 +36,57 @@ const withLinks = (text: string, cited: string[]) => {
 };
 
 /** "Ask for a written answer": the server-side RAG tier, grounded in the server's matches. */
-const AnswerPanel: React.FC<{ state: AnswerState; onRequest: () => void }> = ({ state, onRequest }) => (
-  <section className="answer-panel" aria-labelledby="answer-panel-title" aria-busy={state.status === 'loading'}>
-    <h2 id="answer-panel-title" className="answer-panel__title">
-      Written answer
-    </h2>
-    {state.status === 'idle' && (
-      <>
-        <p>A small language model on the server reads the best matches and answers in a sentence or two.</p>
-        <Button variant="secondary" onPress={onRequest}>
-          Get a written answer
-        </Button>
-      </>
-    )}
-    {state.status === 'loading' && <p>Asking the model…</p>}
-    {state.status === 'error' && <p role="alert">{state.message}</p>}
-    {state.status === 'done' && state.result.answer && (
-      <>
-        <p className="answer-panel__text">{withLinks(state.result.answer.text, state.result.answer.cited)}</p>
-        <p className="answer-panel__meta">
-          Cites only matches it was shown: {state.result.answer.cited.join(', ')} · {state.result.answer.model} ·{' '}
-          {Math.round(state.result.answer.latencyMs)} ms · {state.result.answer.inputTokens}+
-          {state.result.answer.outputTokens} tokens
-        </p>
-      </>
-    )}
-    {state.status === 'done' && !state.result.answer && (
-      <p>{STATUS_TEXT[state.result.answerStatus] ?? 'No written answer this time.'}</p>
-    )}
-    {state.status === 'done' && (
-      <details className="answer-panel__hits">
-        <summary>Server matches ({state.result.hits.length})</summary>
-        <ol>
-          {state.result.hits.map((hit) => (
-            <li key={hit.name}>
-              <Link to={`/pokemon/${hit.name}`}>{hit.name}</Link>
-            </li>
-          ))}
-        </ol>
-      </details>
-    )}
-  </section>
-);
+const AnswerPanel: React.FC<{ state: AnswerState; onRequest: () => void }> = ({ state, onRequest }) => {
+  const { t, formatNumber } = useI18n();
+  return (
+    <section className="answer-panel" aria-labelledby="answer-panel-title" aria-busy={state.status === 'loading'}>
+      <h2 id="answer-panel-title" className="answer-panel__title">
+        {t('describe.answer.title')}
+      </h2>
+      {state.status === 'idle' && (
+        <>
+          <p>{t('describe.answer.intro')}</p>
+          <Button variant="secondary" onPress={onRequest}>
+            {t('describe.answer.get')}
+          </Button>
+        </>
+      )}
+      {state.status === 'loading' && <p>{t('describe.answer.asking')}</p>}
+      {state.status === 'error' && <p role="alert">{t(state.key)}</p>}
+      {state.status === 'done' && state.result.answer && (
+        <>
+          {/* The model writes English. */}
+          <p className="answer-panel__text" lang="en">
+            {withLinks(state.result.answer.text, state.result.answer.cited)}
+          </p>
+          <p className="answer-panel__meta">
+            {t('describe.answer.meta', {
+              cited: state.result.answer.cited.join(t('answer.list')),
+              model: state.result.answer.model,
+              ms: formatNumber(Math.round(state.result.answer.latencyMs)),
+              input: state.result.answer.inputTokens,
+              output: state.result.answer.outputTokens
+            })}
+          </p>
+        </>
+      )}
+      {state.status === 'done' && !state.result.answer && (
+        <p>{t(STATUS_KEY[state.result.answerStatus] ?? 'describe.answer.none')}</p>
+      )}
+      {state.status === 'done' && (
+        <details className="answer-panel__hits">
+          <summary>{t('describe.answer.serverMatches', { count: state.result.hits.length })}</summary>
+          <ol>
+            {state.result.hits.map((hit) => (
+              <li key={hit.name}>
+                <Link to={`/pokemon/${hit.name}`}>{hit.name}</Link>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </section>
+  );
+};
 
 export default AnswerPanel;

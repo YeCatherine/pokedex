@@ -10,6 +10,7 @@ import { why } from './why';
 import { DESCRIBE_ANSWER_AVAILABLE, SPRITE_BASE_URL } from '../../config';
 import useDescribeAnswer from './useDescribeAnswer';
 import AnswerPanel from './AnswerPanel';
+import { rich, useI18n } from '../../i18n';
 import './describe.css';
 
 /** Examples offered under the field in the Describe mode. */
@@ -32,6 +33,7 @@ const reasons = (hit: MergedHit) => [
  * (embeddings), fused with reciprocal rank fusion. Every result says why.
  */
 const DescribePanel: React.FC<{ q: string }> = ({ q }) => {
+  const { t, plural } = useI18n();
   const state = useVisualIndex();
   const index = state.status === 'ready' ? state.index : undefined;
   const search = useMemo(() => (index ? createVisualSearch(index.entries) : undefined), [index]);
@@ -63,19 +65,16 @@ const DescribePanel: React.FC<{ q: string }> = ({ q }) => {
     return (
       <div className="describe-page smart-panel__body">
         <p className="notice notice--warning" role="alert">
-          Describe it is not available right now. The visual index could not be loaded; everything else in the Pokédex
-          still works.
+          {t('describe.unavailable')}
         </p>
       </div>
     );
   }
 
   let status = '';
-  if (state.status === 'loading' && q) status = 'Loading the visual index…';
+  if (state.status === 'loading' && q) status = t('describe.loading');
   if (search && q.trim())
-    status = hits.length
-      ? `${hits.length} ${hits.length === 1 ? 'match' : 'matches'} for “${q}”`
-      : `Nothing matches “${q}”`;
+    status = hits.length ? plural('search.matches', hits.length, { q }) : t('search.nothing', { q });
 
   return (
     <div className="describe-page smart-panel__body">
@@ -88,10 +87,15 @@ const DescribePanel: React.FC<{ q: string }> = ({ q }) => {
       {hits.length > 0 && (
         <>
           <p className="describe-tier">
-            <span className="describe-tier__badge">{withMeaning ? 'Meaning + word match' : 'Fuzzy match'}</span> on this
-            device, from {index?.source}
+            {rich(t('describe.tier', { source: index?.source ?? '' }), {
+              badge: (
+                <span className="describe-tier__badge">
+                  {t(withMeaning ? 'describe.tier.meaning' : 'describe.tier.fuzzy')}
+                </span>
+              )
+            })}
           </p>
-          <ol className="describe-results" aria-label="Matches">
+          <ol className="describe-results" aria-label={t('search.matchesLabel')}>
             {hits.map((hit) => (
               <li key={hit.entry.name} className="describe-result">
                 <img
@@ -106,8 +110,13 @@ const DescribePanel: React.FC<{ q: string }> = ({ q }) => {
                   <Link className="describe-result__name" to={`/pokemon/${hit.entry.name}`}>
                     {hit.entry.name}
                   </Link>
-                  <p className="describe-result__text">{describeEntry(hit.entry)}</p>
-                  <p className="describe-result__why">Matched: {reasons(hit).join(', ')}</p>
+                  {/* Built from the English visual index. */}
+                  <p className="describe-result__text" lang="en">
+                    {describeEntry(hit.entry)}
+                  </p>
+                  <p className="describe-result__why">
+                    {rich(t('search.matched'), { reasons: <span lang="en">{reasons(hit).join(', ')}</span> })}
+                  </p>
                 </div>
               </li>
             ))}

@@ -606,5 +606,135 @@ export const ko: Messages = {
   'agent.stoppedNote': '에이전트가 중지되었습니다. 위의 단계는 지금까지 수행한 작업입니다.',
   'agent.byModel': '{model}이(가) 작성했고 도구 결과와 대조해 확인했습니다',
   'agent.aLocalModel': '로컬 모델',
-  'agent.fromTools': '도구 결과로 만들었습니다'
+  'agent.fromTools': '도구 결과로 만들었습니다',
+
+  // Wave 2: shared search statuses (Ask, Describe)
+  'search.searching': '검색하는 중…',
+  'search.matches.one': '“{q}”와(과) 일치하는 항목 {count}개',
+  'search.matches.other': '“{q}”와(과) 일치하는 항목 {count}개',
+  'search.nothing': '“{q}”와(과) 일치하는 항목이 없습니다',
+  'search.matchesLabel': '검색 결과',
+  'search.matched': '일치: {reasons}',
+
+  // Explore sort options
+  'sort.relevance': '가장 잘 맞는 순',
+  'sort.number': '번호 낮은 순',
+  'sort.number-desc': '번호 높은 순',
+  'sort.name': '이름 가나다순',
+  'sort.name-desc': '이름 가나다 역순',
+
+  // Smart search keyboard footer
+  'smart.footer.esc': 'Esc',
+
+  // Ops: the agent route
+  'ops.label.agent': '에이전트 (스트리밍)',
+
+  // Ask results
+  'ask.desktopFailed': '앱에서 검색하지 못했습니다.',
+  'ask.chip.type': '타입: {types}',
+  'ask.chip.and': ' 및 ',
+  'ask.chip.minStat': '{stat} {value} 이상',
+  'ask.chip.sort': '{stat} 높은 순',
+  'ask.chip.knows': '기술 {move}',
+  'ask.chip.ability': '특성 {ability}',
+  'ask.chip.from': '{name}에서 진화',
+  'ask.chip.into': '{name}(으)로 진화',
+  'ask.chip.item': '아이템으로 진화',
+  'ask.chip.named': '이름: {names}',
+  'ask.removeFilter': '필터 제거: {label}',
+  'ask.narrow': '타입으로 좁히기',
+  'ask.refine': '필터 다듬기',
+  'ask.refine.type': '타입',
+  'ask.refine.anyType': '모든 타입',
+  'ask.refine.minStat': '최소 능력치',
+  'ask.refine.none': '없음',
+  'ask.refine.atLeast': '최소',
+  'ask.refine.sortBy': '정렬 기준',
+  'ask.refine.highest': '{stat} 높은 순',
+  'ask.refine.item': '아이템으로 진화',
+  'ask.refine.apply': '적용',
+  'ask.refine.reset': '질문으로 돌아가기',
+  'ask.draftNote': '초안입니다. 완성되면 카탈로그와 대조해 확인합니다.',
+  'ask.stopped': '답변이 중지되었습니다. 아래 검색 결과는 완전합니다.',
+  'ask.noAnswer': '이번에는 답변을 작성하지 못했습니다. 아래 검색 결과는 완전합니다.',
+  'ask.replaced': '모델의 초안이 카탈로그와 일치하지 않아, 이 답변은 카탈로그의 정보로 직접 만들었습니다.',
+  'ask.status.writing': '{status}. 답변을 작성하는 중…',
+  'ask.status.ready': '{status}. 답변이 준비되었습니다.',
+  'ask.status.noAnswer': '{status}. 이번에는 작성된 답변이 없습니다.',
+
+  // Describe results
+  'describe.unavailable':
+    '특징으로 찾기를 지금은 사용할 수 없습니다. 시각 색인을 불러오지 못했습니다. 포켓몬 도감의 나머지 기능은 모두 정상적으로 작동합니다.',
+  'describe.loading': '시각 색인을 불러오는 중…',
+  'describe.tier': '이 기기에서 {source} 기준으로 찾음: {badge}',
+  'describe.tier.meaning': '의미 + 단어 일치',
+  'describe.tier.fuzzy': '유사 일치',
+  'describe.answer.title': '작성된 답변',
+  'describe.answer.intro': '서버의 소형 언어 모델이 가장 잘 맞는 결과를 읽고 한두 문장으로 답합니다.',
+  'describe.answer.get': '작성된 답변 받기',
+  'describe.answer.asking': '모델에게 묻는 중…',
+  'describe.answer.meta': '제공된 검색 결과만 인용합니다: {cited} · {model} · {ms} ms · {input}+{output} 토큰',
+  'describe.answer.off':
+    '이 서버에는 답변 모델이 설정되어 있지 않습니다. 아래 검색 결과는 그대로 서버에서 가져온 것입니다.',
+  'describe.answer.ungrounded':
+    '모델의 답변에 제공되지 않은 포켓몬이 언급되어 표시하지 않았습니다. 검색 결과는 그대로 나열됩니다.',
+  'describe.answer.malformed': '모델이 이 페이지에서 읽을 수 없는 형식으로 답했습니다. 검색 결과는 그대로 나열됩니다.',
+  'describe.answer.timeout': '답변 모델의 응답이 너무 오래 걸렸습니다. 검색 결과는 그대로 나열됩니다.',
+  'describe.answer.unavailable': '답변 모델에 지금은 연결할 수 없습니다. 검색 결과는 그대로 나열됩니다.',
+  'describe.answer.none': '이번에는 작성된 답변이 없습니다.',
+  'describe.answer.serverMatches': '서버 검색 결과 ({count})',
+  'model.title': '이 기기에서 더 똑똑한 검색',
+  'model.offer':
+    '소형 언어 모델({model}, 약 {size} MB)을 한 번 내려받으세요. 단어가 일치하는지만 보지 않고 의미로 포켓몬을 찾으며, 모든 처리가 브라우저 안에서 이루어지고 오프라인에서도 계속 작동합니다.',
+  'model.saveData': '브라우저가 데이터 절약을 요청하고 있습니다. 이 다운로드는 선택 사항입니다.',
+  'model.download': '모델 내려받기 ({size} MB)',
+  'model.downloading': '모델을 내려받는 중…',
+  'model.progress': '{loaded} / {total} MB',
+  'model.downloadLabel': '모델 다운로드',
+  'model.indexing': '이 기기에서 카탈로그를 준비하는 중… {total}개 중 {done}개',
+  'model.indexingLabel': '카탈로그 준비 중',
+  'model.ready':
+    '모델이 준비되었습니다({device}, {seconds}초 만에 로드). 이제 결과에 의미 일치와 단어 일치가 함께 반영됩니다.',
+  'model.remove': '모델 삭제',
+  'model.error': '모델을 불러오지 못했습니다: {reason}. 단어 일치 검색은 계속 작동합니다.',
+  'model.reset': '초기화',
+
+  // Compare
+  'compare.addSpecies': '포켓몬 추가',
+  'compare.hint.full': '다른 포켓몬을 추가하려면 하나를 제거하세요(최대 {max}종).',
+  'compare.hint.one': '비교할 포켓몬을 하나 더 추가하세요.',
+  'compare.hint.some': '최대 {max}종까지 비교할 수 있습니다.',
+  'compare.intro.title': '비교할 포켓몬 고르기',
+  'compare.intro.text': '최대 {max}종을 골라 능력치를 나란히 비교해 보세요.',
+  'compare.table': '비교표',
+  'compare.caption': '{names} 비교',
+  'compare.list.comma': ', ',
+  'compare.list.and': ' 및 ',
+  'compare.notFound': '찾을 수 없음',
+  'compare.couldNotLoad': '불러오지 못했습니다.',
+  'compare.tryAgain': '다시 시도',
+  'compare.remove': '비교에서 {name} 제거',
+  'compare.types': '타입',
+  'compare.highest': '(가장 높음)',
+  'compare.metres': '{value} m',
+  'compare.kilograms': '{value} kg',
+  'compare.slots': '{max}자리 중 {used}자리 사용',
+  'compare.search': '포켓몬 검색…',
+  'compare.found.one': '일치하는 포켓몬 {count}종',
+  'compare.found.other': '일치하는 포켓몬 {count}종',
+  'compare.noMatch': '일치하는 포켓몬이 없습니다',
+  'compare.noMatchQuery': '“{q}”와(과) 일치하는 포켓몬이 없습니다.',
+
+  // Compare page (host)
+  'compare.loading': '비교 불러오는 중',
+  'compare.failed.unavailable.title': '지금은 비교를 사용할 수 없습니다',
+  'compare.failed.unavailable.body': '불러오지 못했습니다. 도감의 다른 기능은 계속 사용할 수 있습니다.',
+  'compare.failed.timeout.title': '비교를 불러오는 데 너무 오래 걸립니다',
+  'compare.failed.timeout.body': '제때 불러오지 못했습니다. 도감의 다른 기능은 계속 사용할 수 있습니다.',
+  'compare.failed.incompatible.title': '비교를 업데이트해야 합니다',
+  'compare.failed.incompatible.body':
+    '불러온 비교 기능이 이 버전의 도감과 맞지 않습니다. 다른 기능은 계속 사용할 수 있습니다.',
+
+  // Explore
+  'explore.loadFailed': '도감을 불러오지 못했습니다'
 };

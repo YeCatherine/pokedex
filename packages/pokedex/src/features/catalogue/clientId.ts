@@ -5,10 +5,16 @@
  * X-Pokedex-Client. Sending it back keeps this browser's catalogues its own
  * even when its address changes (another network, a proxy). The id is kept
  * in localStorage; without storage it lasts as long as the page.
+ *
+ * A browser that holds no id yet sends X-Pokedex-Client: new, so the API
+ * mints a fresh random one instead of the id of its address. Otherwise
+ * everyone behind one NAT would share (and keep) one namespace.
  */
 
 export const CLIENT_HEADER = 'x-pokedex-client';
 export const CLIENT_KEY = 'pokedex-catalogue-client';
+/** Sent when this browser holds no id: "give me a fresh one". */
+export const NEW_CLIENT = 'new';
 /** The shape pokedex-api signs: <base>.<mac>, each 22 base64url characters. */
 const FORMAT = /^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/;
 
@@ -37,14 +43,14 @@ export const rememberClientId = (res: { headers?: { get(name: string): string | 
   }
 };
 
-/** The request's headers plus the client id, when there is one. */
-export const withClientId = (headers: Record<string, string> = {}): Record<string, string> => {
-  const id = readClientId();
-  return id ? { ...headers, [CLIENT_HEADER]: id } : headers;
-};
+/** The request's headers plus the client id, or a request for a fresh one. */
+export const withClientId = (headers: Record<string, string> = {}): Record<string, string> => ({
+  ...headers,
+  [CLIENT_HEADER]: readClientId() ?? NEW_CLIENT
+});
 
 /**
- * fetch for /catalogues: sends the client id and keeps the one the answer
+ * fetch for /catalogues: sends the client id (or `new`) and keeps the one the answer
  * carries (the stream's answer too). Same signature as fetch, so it can be
  * handed to @pokedex/core's askStream.
  */

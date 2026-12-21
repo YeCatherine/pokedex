@@ -92,6 +92,13 @@ export default defineConfig({
         CACHE_TTL_MS: '0',
         RATE_LIMIT: '100000',
         READ_BUDGET: '100000',
+        // The suite uploads catalogues and polls Ops far faster than one
+        // person would, from one address; the production limits have their
+        // own API tests. Ops reads the search service fresh each time so a
+        // spec sees the traffic it just made.
+        CATALOGUE_UPLOAD_LIMIT: '100000',
+        OPS_RATE_LIMIT: '100000',
+        OPS_SEARCH_CACHE_MS: '0',
         SEARCH_SERVICE_URL: SEARCH_ORIGIN,
         DROPS_SERVICE_URL: DROPS_ORIGIN
       },

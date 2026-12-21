@@ -40,20 +40,30 @@ const ask = async (page: Page, q: string) => {
 };
 
 test('questions asked on Ask move the numbers on Ops', async ({ page, traffic }) => {
+  // Self-contained: make the first traffic here, so the tables exist even
+  // when this spec runs alone on fresh servers.
+  await ask(page, 'ghost creatures');
   await openOps(page);
   const searchBefore = await requests(page, 'Search latency by stage', /^Whole request/);
   const routeBefore = await requests(page, 'API latency by route', /^Ask stream/);
+  expect(searchBefore).toBeGreaterThanOrEqual(1);
 
   for (const q of QUESTIONS) await ask(page, q);
 
-  await openOps(page);
-  expect(await requests(page, 'Search latency by stage', /^Whole request/)).toBeGreaterThanOrEqual(
-    searchBefore + QUESTIONS.length
-  );
-  expect(await requests(page, 'Search latency by stage', /^Retrieval/)).toBeGreaterThanOrEqual(QUESTIONS.length);
-  expect(await requests(page, 'API latency by route', /^Ask stream/)).toBeGreaterThanOrEqual(
-    routeBefore + QUESTIONS.length
-  );
+  // Reopen Ops until the search service and the API have counted them all.
+  await expect
+    .poll(
+      async () => {
+        await openOps(page);
+        return {
+          search: (await requests(page, 'Search latency by stage', /^Whole request/)) >= searchBefore + QUESTIONS.length,
+          retrieval: (await requests(page, 'Search latency by stage', /^Retrieval/)) >= QUESTIONS.length + 1,
+          route: (await requests(page, 'API latency by route', /^Ask stream/)) >= routeBefore + QUESTIONS.length
+        };
+      },
+      { timeout: 15000, intervals: [250, 500, 1000] }
+    )
+    .toEqual({ search: true, retrieval: true, route: true });
   // Every latency is text with its unit.
   const p95 = page.getByRole('table', { name: 'Search latency by stage' }).getByRole('row', { name: /^Whole request/ });
   await expect(p95.getByRole('cell').nth(2)).toHaveText(/^\d+(\.\d+)? (ms|s)$/);

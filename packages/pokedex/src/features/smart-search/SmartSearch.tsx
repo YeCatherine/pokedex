@@ -254,9 +254,11 @@ const SmartSearch: React.FC = () => {
       {t('smart.try')}{' '}
       {list.map((example, i) => (
         <React.Fragment key={example}>
-          {i > 0 && ', '}
+          {i > 0 && t('answer.list')}
+          {/* Example queries stay English: the search reads English. */}
           <button
             type="button"
+            lang="en"
             className="smart-example"
             onClick={() => {
               setDraft(example);
@@ -323,7 +325,7 @@ const SmartSearch: React.FC = () => {
           </button>
         )}
         <button type="button" className="smart-close forma-focusable" aria-label={t('smart.close')} onClick={dismiss}>
-          <span className="smart-close__key" data-key="Esc" aria-hidden="true" />
+          <span className="smart-close__key" data-key={t('smart.footer.esc')} aria-hidden="true" />
           <CloseIcon />
         </button>
       </form>
@@ -409,7 +411,7 @@ const SmartSearch: React.FC = () => {
           <kbd>↵</kbd> {t('smart.footer.open')}
         </span>
         <span>
-          <kbd>Esc</kbd> {t('smart.footer.close')}
+          <kbd>{t('smart.footer.esc')}</kbd> {t('smart.footer.close')}
         </span>
       </p>
     </SmartDialog>

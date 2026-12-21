@@ -1,4 +1,5 @@
 import React, { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { compareWords, type CompareT } from './useCompareWords';
 
 /** Height of one option row in px; the list is virtualised on this fixed height. */
 export const ROW_HEIGHT = 44;
@@ -15,6 +16,8 @@ export interface SpeciesPickerHandle {
 interface SpeciesPickerProps {
   label: string;
   hint: string;
+  /** The host's words (see contracts/compare translate); English without it. */
+  t?: CompareT;
   options: string[];
   /** Small picture for a species; none shows a neutral dot. */
   imageFor?: (name: string) => string | undefined;
@@ -48,7 +51,7 @@ const OptionImage: React.FC<{ src?: string }> = ({ src }) => {
  * aria-posinset so screen readers still hear "12 of 1025".
  */
 const SpeciesPicker = forwardRef<SpeciesPickerHandle, SpeciesPickerProps>(
-  ({ label, hint, options, imageFor, disabled = false, onPick }, ref) => {
+  ({ label, hint, options, imageFor, disabled = false, onPick, t = compareWords(undefined) }, ref) => {
     const id = useId();
     const inputId = `${id}-input`;
     const listId = `${id}-list`;
@@ -175,7 +178,7 @@ const SpeciesPicker = forwardRef<SpeciesPickerHandle, SpeciesPickerProps>(
             role="combobox"
             autoComplete="off"
             spellCheck={false}
-            placeholder="Search species…"
+            placeholder={t('compare.search')}
             aria-autocomplete="list"
             aria-expanded={expanded}
             aria-controls={listId}
@@ -238,10 +241,14 @@ const SpeciesPicker = forwardRef<SpeciesPickerHandle, SpeciesPickerProps>(
           {hint}
         </p>
         <p className="visually-hidden" aria-live="polite">
-          {open && query.trim() ? (matches.length ? `${matches.length} species match` : 'No species match') : ''}
+          {open && query.trim()
+            ? matches.length
+              ? t(matches.length === 1 ? 'compare.found.one' : 'compare.found.other', { count: matches.length })
+              : t('compare.noMatch')
+            : ''}
         </p>
         {open && query.trim() && !matches.length && (
-          <p className="species-picker__empty">No species match “{query.trim()}”.</p>
+          <p className="species-picker__empty">{t('compare.noMatchQuery', { q: query.trim() })}</p>
         )}
       </div>
     );

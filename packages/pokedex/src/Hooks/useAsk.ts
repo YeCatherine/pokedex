@@ -9,12 +9,12 @@ import {
   AskStreamError,
   AskStreamState,
   DataError,
-  describeDataError,
   fieldError,
   graphqlRequest,
   stopAsk,
   toDataError
 } from '@pokedex/core';
+import { EN, type MessageKey } from '../i18n';
 import type { DataErrorKind, SearchFilterInput, StreamFetch } from '@pokedex/core';
 import { ASK_AVAILABLE, DESKTOP, GRAPHQL_URL } from '../config';
 import { askLocal } from '../desktop/localSearch';
@@ -33,7 +33,8 @@ export type AskState =
   | { status: 'idle' }
   | { status: 'loading' }
   | ({ status: 'done'; answer: AskAnswer } & Partial<AskProgress>)
-  | { status: 'error'; message: string };
+  /** message: English; key: the same sentence for t() in the chosen language. */
+  | { status: 'error'; message: string; key: MessageKey };
 
 /** The web app streams answers (the API serves them next to /graphql); the desktop app answers in-process. */
 export const ASK_STREAMS: boolean = !DESKTOP && Boolean(GRAPHQL_URL);
@@ -67,9 +68,11 @@ export default function useAsk(q: string, filter: SearchFilterInput | null = nul
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
+        const key: MessageKey = DESKTOP ? 'ask.desktopFailed' : `error.${toDataError(error).kind}`;
         setState({
           status: 'error',
-          message: DESKTOP ? 'Search failed in the app.' : describeDataError(toDataError(error).kind)
+          key,
+          message: EN.t(key)
         });
       });
     return () => controller.abort();
@@ -85,8 +88,8 @@ const streamErrorKind = (err: unknown): DataErrorKind => {
   return toDataError(err).kind;
 };
 
-const toState = (stream: AskStreamState | null, error: string | null): AskState => {
-  if (error) return { status: 'error', message: error };
+const toState = (stream: AskStreamState | null, error: MessageKey | null): AskState => {
+  if (error) return { status: 'error', key: error, message: EN.t(error) };
   if (!stream) return { status: 'idle' };
   if (!stream.result) return stream.streaming ? { status: 'loading' } : { status: 'idle' };
   const { draft, streaming, replaced, stopped } = stream;
@@ -103,7 +106,7 @@ export function useAskStream(
   filter: SearchFilterInput | null = null
 ): { state: AskState; stop: () => void } {
   const [stream, setStream] = useState<AskStreamState | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<MessageKey | null>(null);
   const current = useRef<AbortController | null>(null);
   const filterKey = JSON.stringify(filter);
   useEffect(() => {
@@ -129,7 +132,7 @@ export function useAskStream(
         if (controller.signal.aborted) return;
         if (s.result)
           setStream(applyAskEvent(s, { event: 'final', data: { answer: null, answerStatus: 'unavailable' } }));
-        else setError(describeDataError(streamErrorKind(err)));
+        else setError(`error.${streamErrorKind(err)}`);
       }
     })();
     return () => controller.abort();

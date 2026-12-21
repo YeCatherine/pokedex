@@ -451,16 +451,18 @@ The Expo app's settings menu offers 8 languages (en, de, fr, es, it, ja, ko,
 zh-Hans) for the interface and creature names, and System/Light/Dark themes.
 The web app offers the same 8 languages from the toolbar's language menu
 (saved per device, or the browser's best match) and keeps `<html lang>` in
-step. Translated on the web: the shell and navigation, Smart search's Find
-and Agent modes, Explore (search, facets, filter chips), detail and move
-pages, Collection, Drops nearby, Your data and Ops; creature names follow the
-language too. Still English-only: Compare, the Describe and Ask result
-panels, and Explore's sort options. Text the services write (model answers,
+step. Every page is translated: the shell and navigation, Smart search (Find,
+Ask, Describe and Agent), Explore with its sort options, detail and move
+pages, Compare, Collection, Drops nearby, Your data and Ops; creature names
+follow the language too. Compare loads as a separate module, so the host
+passes it the translator (`translate`, contract 1.2.0) and it falls back to
+English without one. Text the services write (model answers, match reasons,
 row problems in an upload, tool errors, refusals) and the example search
-queries (the query parser reads English) stay English; Explore, Your data and
-the agent mark them `lang="en"`. An ESLint rule
-(`packages/pokedex/eslint.config.mjs`) rejects bare JSX text in
-`src/features/`, with the English-only folders listed as exceptions.
+queries (the query parser reads English) stay English and are marked
+`lang="en"`. An ESLint rule (`packages/pokedex/eslint.config.mjs`) rejects
+bare JSX text anywhere in `src/features/`, and
+`packages/pokedex/e2e/nearby-specs/languages-axe.spec.ts` switches the UI to
+German and Japanese and runs axe on Explore, Ops and Your data.
 
 ### Offline, upstream safety and releases
 

@@ -136,6 +136,42 @@ describe('/catalogues: one namespace per client, rate limits by real client IP',
     expect(owners[2]).toBe(owners[1]);
   });
 
+  it("mints a fresh random id for each client that asks for a new one, even from one address", async () => {
+    const owners: string[] = [];
+    await start(recording(owners));
+    const fresh = { 'x-pokedex-client': 'new' };
+    const a = String((await upload({ ip: '203.0.113.7', headers: fresh })).headers['x-pokedex-client']);
+    const b = String((await upload({ ip: '203.0.113.7', headers: fresh })).headers['x-pokedex-client']);
+    const shared = String((await upload({ ip: '203.0.113.7' })).headers['x-pokedex-client']);
+    expect(a).toMatch(CLIENT);
+    expect(b).toMatch(CLIENT);
+    // Two colleagues behind one NAT: two namespaces, neither the address's own.
+    expect(new Set([a, b, shared]).size).toBe(3);
+    expect(new Set(owners).size).toBe(3);
+    // A minted id is signed like any other, so sending it back keeps its namespace.
+    await call('GET', `/catalogues/${CID}`, { ip: '198.51.100.9', headers: { 'x-pokedex-client': a } });
+    expect(owners[3]).toBe(owners[0]);
+  });
+
+  it('treats an id it did not sign like no id, never like a request for a new one', async () => {
+    const owners: string[] = [];
+    await start(recording(owners));
+    const none = String((await upload({ ip: '203.0.113.7' })).headers['x-pokedex-client']);
+    for (const sent of ['garbage', `${'A'.repeat(22)}.${'B'.repeat(22)}`, 'NEW']) {
+      const res = await upload({ ip: '203.0.113.7', headers: { 'x-pokedex-client': sent } });
+      expect(res.headers['x-pokedex-client']).toBe(none);
+    }
+    expect(new Set(owners).size).toBe(1);
+  });
+
+  it('keeps rate limits on the address, so new ids do not buy more uploads', async () => {
+    await start(recording([]), { CATALOGUE_UPLOAD_LIMIT: '2' });
+    const fresh = { 'x-pokedex-client': 'new' };
+    expect((await upload({ headers: fresh })).statusCode).toBe(201);
+    expect((await upload({ headers: fresh })).statusCode).toBe(201);
+    expect((await upload({ headers: fresh })).statusCode).toBe(429);
+  });
+
   it('sends the namespace on streamed catalogue searches too', async () => {
     const seen: { headers?: Record<string, string> } = {};
     await start(service([sse('final', { answer: null, answer_status: 'not-asked' })], seen));

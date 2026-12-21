@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { catalogueInfo, uploadCatalogue } from './api';
-import { CLIENT_HEADER, CLIENT_KEY, clientFetch, readClientId, resetClientId } from './clientId';
+import { CLIENT_HEADER, CLIENT_KEY, clientFetch, NEW_CLIENT, readClientId, resetClientId } from './clientId';
 
 /** A client id as pokedex-api signs it: <22 base64url>.<22 base64url>. */
 const ID = `${'a'.repeat(22)}.${'b'.repeat(22)}`;
@@ -34,7 +34,8 @@ describe('catalogue client id', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     await uploadCatalogue('http://api.test', { name: 'shop', content: 'name\nx' });
-    expect(sentHeader(fetchMock.mock.calls[0])).toBeUndefined();
+    // No id yet: ask for a fresh one rather than the one of this address (ADR 0011).
+    expect(sentHeader(fetchMock.mock.calls[0])).toBe(NEW_CLIENT);
     expect(readClientId()).toBe(ID);
     expect(window.localStorage.getItem(CLIENT_KEY)).toBe(ID);
 
@@ -63,6 +64,25 @@ describe('catalogue client id', () => {
       'application/json'
     );
     expect(readClientId()).toBe(OTHER);
+  });
+
+  test('the stream request asks for a fresh id when none is stored, then keeps it', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response(200, null, ID));
+    vi.stubGlobal('fetch', fetchMock);
+    await clientFetch('http://api.test/catalogues/c1/search/stream', { method: 'POST', body: '{}' });
+    expect(NEW_CLIENT).toBe('new');
+    expect(sentHeader(fetchMock.mock.calls[0])).toBe('new');
+    expect(readClientId()).toBe(ID);
+    await clientFetch('http://api.test/catalogues/c1/search/stream', { method: 'POST', body: '{}' });
+    expect(sentHeader(fetchMock.mock.calls[1])).toBe(ID);
+  });
+
+  test('a stored value that is not an id counts as none: the request asks for a fresh one', async () => {
+    window.localStorage.setItem(CLIENT_KEY, 'not an id');
+    const fetchMock = vi.fn().mockResolvedValue(response(200, { id: 'c1' }));
+    vi.stubGlobal('fetch', fetchMock);
+    await catalogueInfo('http://api.test', 'c1');
+    expect(sentHeader(fetchMock.mock.calls[0])).toBe('new');
   });
 
   test('ignores a header that is not a client id, and storage that refuses', async () => {

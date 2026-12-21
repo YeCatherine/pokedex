@@ -18,6 +18,9 @@ import MappingEditor from '../features/catalogue/MappingEditor';
 import FacetPanel from '../features/explore/FacetPanel';
 import { finalNote } from '../features/smart-search/agent/agentModel';
 import type { CatalogueInfo } from '../features/catalogue/types';
+import Compare from '../features/compare/Compare';
+import DescribeAnswer from '../features/describe/AnswerPanel';
+import ModelCard from '../features/describe/semantic/ModelCard';
 import { AGENT_STREAM_START } from '@pokedex/core';
 
 vi.mock('../config', async () => ({
@@ -43,7 +46,12 @@ const ENGLISH = [
   'Apply mapping',
   'Habitat',
   'Captured',
-  'Four-legged'
+  'Four-legged',
+  'Comparing',
+  'Types',
+  'Written answer',
+  'Smarter search',
+  'Download model'
 ];
 
 const INFO: CatalogueInfo = {
@@ -134,6 +142,51 @@ describe.each(['de', 'ja'] as const)('in %s', (language) => {
     expect(screen.getByRole('group', { name: d['facet.gen'] })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: new RegExp(d['shape.quadruped']) })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: new RegExp(d['type.fire']) })).toBeInTheDocument();
+    noEnglish(container);
+  });
+
+  test('Compare speaks the host language through its translate prop', async () => {
+    const { t } = createTranslator(language, d);
+    const { container } = render(
+      <Compare
+        names={['cloudseal']}
+        options={['cloudseal', 'fernlynx']}
+        load={async (name) => ({
+          name,
+          types: ['water'],
+          stats: [{ name: 'attack', value: 50 }],
+          height: 13,
+          weight: 337
+        })}
+        onChange={() => undefined}
+        renderCreatureLink={(name, children) => <a href={`/pokemon/${name}`}>{children}</a>}
+        translate={t}
+      />
+    );
+    await act(async () => {
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+    });
+    expect(screen.getByRole('region', { name: d['compare.table'] })).toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: d['stat.attack'] })).toBeInTheDocument();
+    expect(screen.getByRole('rowheader', { name: d['compare.types'] })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: d['compare.addSpecies'] })).toHaveAttribute(
+      'placeholder',
+      d['compare.search']
+    );
+    noEnglish(container);
+  });
+
+  test("Describe's written answer and model card are translated", () => {
+    const { container } = inLanguage(
+      language,
+      <>
+        <DescribeAnswer state={{ status: 'idle' }} onRequest={() => undefined} />
+        <ModelCard state={{ status: 'off' }} onInstall={() => undefined} onRemove={() => undefined} />
+      </>
+    );
+    expect(screen.getByRole('heading', { name: d['describe.answer.title'] })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: d['describe.answer.get'] })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: d['model.title'] })).toBeInTheDocument();
     noEnglish(container);
   });
 

@@ -3,6 +3,8 @@ import type { Request } from 'express';
 
 /** The header a browser keeps its client id in, both ways. */
 export const CLIENT_HEADER = 'x-pokedex-client';
+/** What a client that can keep an id sends in CLIENT_HEADER when it holds none yet. */
+export const NEW_CLIENT = 'new';
 /** The header that names a client's catalogue namespace to the search service. */
 export const OWNER_HEADER = 'x-catalogue-owner';
 
@@ -11,12 +13,15 @@ const FORMAT = /^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/;
 /**
  * Opaque client ids for "bring your own catalogue" (docs/adr/0011-catalogues-per-client.md).
  *
- * An id is `<base>.<mac>`: base is derived from the caller's address with a
- * server secret, mac signs base, so a client cannot mint or guess another
- * client's id, and neither part reveals the address. A request with a valid
- * id keeps it (from any address); one without, or with an id this server did
- * not sign, gets the id of its own address. The search service sees only a
- * hash of the id (`owner`), never the id or the address.
+ * An id is `<base>.<mac>`, and mac signs base with a server secret, so a
+ * client cannot mint or guess another client's id. A request with a valid id
+ * keeps it (from any address). A client that can store an id and holds none
+ * sends `new` and gets a random base, so two browsers behind one NAT get two
+ * namespaces. Any other request (no header, or an id this server did not
+ * sign) gets the id of its own address: a base derived from the address with
+ * the secret, which reveals nothing about it. The search service sees only a
+ * hash of the id (`owner`), never the id or the address. Rate limits do not
+ * use the id; they stay keyed by address.
  */
 export class ClientIds {
   private readonly secret: Buffer;
@@ -36,12 +41,19 @@ export class ClientIds {
     return timingSafeEqual(Buffer.from(mac), Buffer.from(this.mac(`id:${base}`)));
   }
 
-  /** The id this request acts as: the one it sent when this server signed it, else its address's. */
+  private sign(base: string): string {
+    return `${base}.${this.mac(`id:${base}`)}`;
+  }
+
+  /**
+   * The id this request acts as: the one it sent when this server signed it,
+   * a fresh random one when it sent `new`, else its address's.
+   */
   of(req: Request): string {
     const sent = req.headers[CLIENT_HEADER];
     if (typeof sent === 'string' && this.valid(sent)) return sent;
-    const base = this.mac(`ip:${req.ip ?? 'unknown'}`);
-    return `${base}.${this.mac(`id:${base}`)}`;
+    if (sent === NEW_CLIENT) return this.sign(randomBytes(16).toString('base64url').slice(0, 22));
+    return this.sign(this.mac(`ip:${req.ip ?? 'unknown'}`));
   }
 
   /** The namespace the search service files this client's catalogues under. */

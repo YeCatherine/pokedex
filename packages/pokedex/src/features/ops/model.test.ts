@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { countRows, formatMs, formatRate, formatUsd, health, isEmpty, latencyRow, NOT_MEASURED } from './model';
+import { createTranslator, DICTIONARIES } from '../../i18n/translate';
+import { countRows, formatMs, formatRate, formatUsd, health, isEmpty, label, latencyRow, NOT_MEASURED } from './model';
 import { summary } from './fixtures';
 
 describe('ops formatting', () => {
@@ -32,6 +33,13 @@ describe('ops formatting', () => {
       p50: '420 ms',
       p95: '1.31 s'
     });
+  });
+
+  test('the agent route has a readable name, in every language', () => {
+    expect(label('agent')).toBe('Agent (streamed)');
+    const de = createTranslator('de', DICTIONARIES.de);
+    expect(label('agent', de)).toBe(DICTIONARIES.de['ops.label.agent']);
+    expect(label('agent', de)).not.toBe('agent');
   });
 
   test('count rows are largest first', () => {

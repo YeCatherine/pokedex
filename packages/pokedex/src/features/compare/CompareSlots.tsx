@@ -1,4 +1,5 @@
 import React from 'react';
+import type { CompareT } from './useCompareWords';
 
 interface CompareSlotsProps {
   names: string[];
@@ -6,6 +7,7 @@ interface CompareSlotsProps {
   imageFor?: (name: string) => string | undefined;
   /** Opens the picker; empty slots call it. */
   onAdd: () => void;
+  t: CompareT;
 }
 
 /** An original "who is it?" mark for an empty slot: a starburst behind a question mark. */
@@ -29,8 +31,8 @@ const Thumb: React.FC<{ src?: string }> = ({ src }) =>
  * (plain text: its link is in the table's column header), empty ones are
  * buttons that open the picker.
  */
-const CompareSlots: React.FC<CompareSlotsProps> = ({ names, max, imageFor, onAdd }) => (
-  <ul className="compare-slots" aria-label={`${names.length} of ${max} places used`}>
+const CompareSlots: React.FC<CompareSlotsProps> = ({ names, max, imageFor, onAdd, t }) => (
+  <ul className="compare-slots" aria-label={t('compare.slots', { used: names.length, max })}>
     {Array.from({ length: max }, (_, i) => {
       const name = names[i];
       return (
@@ -43,7 +45,7 @@ const CompareSlots: React.FC<CompareSlotsProps> = ({ names, max, imageFor, onAdd
           ) : (
             <button type="button" className="compare-slot compare-slot--empty" onClick={onAdd}>
               <MysteryMark />
-              <span className="compare-slot__name">Add a species</span>
+              <span className="compare-slot__name">{t('compare.addSpecies')}</span>
             </button>
           )}
         </li>

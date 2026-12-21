@@ -35,7 +35,7 @@ describe('useAsk on desktop', () => {
     askLocal.mockRejectedValueOnce(new Error('boom'));
     const { result } = renderHook(() => useAsk('ripplet'));
     await waitFor(() => expect(result.current.status).toBe('error'));
-    expect(result.current).toEqual({ status: 'error', message: 'Search failed in the app.' });
+    expect(result.current).toEqual({ status: 'error', key: 'ask.desktopFailed', message: 'Search failed in the app.' });
   });
 
   it('keeps only the newest question when an older answer arrives late', async () => {

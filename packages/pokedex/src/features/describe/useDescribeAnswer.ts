@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  DESCRIBE,
-  DescribeQuery,
-  DataError,
-  describeDataError,
-  fieldError,
-  graphqlRequest,
-  toDataError
-} from '@pokedex/core';
+import { DESCRIBE, DescribeQuery, DataError, fieldError, graphqlRequest, toDataError } from '@pokedex/core';
 import { GRAPHQL_URL } from '../../config';
+import { EN, type MessageKey } from '../../i18n';
 
 export type DescribeServerResult = DescribeQuery['describe'];
 
@@ -16,7 +9,8 @@ export type AnswerState =
   | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'done'; q: string; result: DescribeServerResult }
-  | { status: 'error'; message: string };
+  /** message: English; key: the same sentence for t(). */
+  | { status: 'error'; message: string; key: MessageKey };
 
 /**
  * The server tier of Describe it, on request: the answer takes a local model
@@ -45,7 +39,9 @@ const useDescribeAnswer = (q: string) => {
         if (!mine.signal.aborted) setState({ status: 'done', q, result: data.describe });
       })
       .catch((error: unknown) => {
-        if (!mine.signal.aborted) setState({ status: 'error', message: describeDataError(toDataError(error).kind) });
+        if (mine.signal.aborted) return;
+        const key: MessageKey = `error.${toDataError(error).kind}`;
+        setState({ status: 'error', key, message: EN.t(key) });
       });
   }, [q]);
 

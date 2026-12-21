@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
+import type { MessageKey, Params } from '../i18n';
 import { COMPARE_MAX, normaliseNames } from '@pokedex/core';
 
 export { COMPARE_MAX, normaliseNames };
@@ -16,7 +17,7 @@ export { COMPARE_MAX, normaliseNames };
  * changing the meaning of anything here is a major bump, and the host
  * checks the major before mounting a remote.
  */
-export const COMPARE_CONTRACT_VERSION = '1.1.0';
+export const COMPARE_CONTRACT_VERSION = '1.2.0';
 
 /** One creature, in the shape the feature needs (not the PokeAPI shape). */
 export interface CompareCreature {
@@ -49,6 +50,12 @@ export interface CompareProps {
    * shown in the picker and the slots. Without it the feature shows a neutral mark.
    */
   imageFor?: (name: string) => string | undefined;
+  /**
+   * Since 1.2.0, optional: the host's translator (src/i18n t()), so the
+   * feature speaks the host's language. A remote cannot read the host's
+   * React context, hence a prop. Without it the feature speaks English.
+   */
+  translate?: (key: MessageKey, params?: Params) => string;
 }
 
 /**

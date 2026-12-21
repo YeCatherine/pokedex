@@ -16,7 +16,7 @@ import useExploreSearch, { useSettled } from '../../features/explore/useExploreS
 import FacetPanel from '../../features/explore/FacetPanel';
 import ActiveFilters from '../../features/explore/ActiveFilters';
 import { SEARCH_EXAMPLES, useExploreStrings } from '../../features/explore/strings';
-import { rich } from '../../i18n';
+import { rich, useT } from '../../i18n';
 import '../../features/explore/explore.css';
 
 /** Cards shown per page; one types request covers a page. */
@@ -88,6 +88,7 @@ const FiltersIcon = () => (
  */
 const PokemonList: React.FC = () => {
   const STRINGS = useExploreStrings();
+  const t = useT();
   const { pokemons, error, loading, retry } = useCatalog();
   const { query, sort, sortChosen, facets, setQuery, setSort, toggleFacet, update } = useDiscoveryFilters();
   const collection = useCollection();
@@ -150,7 +151,7 @@ const PokemonList: React.FC = () => {
   );
 
   if (error) {
-    return <LoadError title="Couldn't load the Pokédex" error={error} onRetry={retry} />;
+    return <LoadError title={t('explore.loadFailed')} error={error} onRetry={retry} />;
   }
 
   const panel = (
@@ -213,7 +214,7 @@ const PokemonList: React.FC = () => {
                 <select value={sortValue} onChange={(e) => setSort(e.target.value as SortId, defaultSort)}>
                   {(Object.keys(SORTS) as SortId[]).map((value) => (
                     <option key={value} value={value}>
-                      {SORTS[value].label}
+                      {t(`sort.${value}`)}
                     </option>
                   ))}
                 </select>

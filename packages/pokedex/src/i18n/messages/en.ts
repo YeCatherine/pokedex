@@ -620,5 +620,134 @@ export const en = {
   'agent.stoppedNote': 'Agent stopped. The steps above are what it did so far.',
   'agent.byModel': 'Written by {model}, checked against the tool results',
   'agent.aLocalModel': 'a local model',
-  'agent.fromTools': 'Built from the tool results'
+  'agent.fromTools': 'Built from the tool results',
+
+  // Wave 2: shared search statuses (Ask, Describe)
+  'search.searching': 'Searching…',
+  'search.matches.one': '{count} match for “{q}”',
+  'search.matches.other': '{count} matches for “{q}”',
+  'search.nothing': 'Nothing matches “{q}”',
+  'search.matchesLabel': 'Matches',
+  'search.matched': 'Matched: {reasons}',
+
+  // Explore sort options
+  'sort.relevance': 'Best match',
+  'sort.number': 'Number, low to high',
+  'sort.number-desc': 'Number, high to low',
+  'sort.name': 'Name, A to Z',
+  'sort.name-desc': 'Name, Z to A',
+
+  // Smart search keyboard footer
+  'smart.footer.esc': 'Esc',
+
+  // Ops: the agent route
+  'ops.label.agent': 'Agent (streamed)',
+
+  // Ask results
+  'ask.desktopFailed': 'Search failed in the app.',
+  'ask.chip.type': 'type: {types}',
+  'ask.chip.and': ' and ',
+  'ask.chip.minStat': '{stat} at least {value}',
+  'ask.chip.sort': 'highest {stat} first',
+  'ask.chip.knows': 'knows {move}',
+  'ask.chip.ability': 'ability {ability}',
+  'ask.chip.from': 'evolves from {name}',
+  'ask.chip.into': 'evolves into {name}',
+  'ask.chip.item': 'evolves with an item',
+  'ask.chip.named': 'named {names}',
+  'ask.removeFilter': 'Remove filter: {label}',
+  'ask.narrow': 'Narrow by type',
+  'ask.refine': 'Refine the filter',
+  'ask.refine.type': 'Type',
+  'ask.refine.anyType': 'Any type',
+  'ask.refine.minStat': 'Minimum stat',
+  'ask.refine.none': 'None',
+  'ask.refine.atLeast': 'At least',
+  'ask.refine.sortBy': 'Sort by',
+  'ask.refine.highest': 'highest {stat}',
+  'ask.refine.item': 'Evolves with an item',
+  'ask.refine.apply': 'Apply',
+  'ask.refine.reset': 'Back to the question',
+  'ask.draftNote': 'Draft. It is checked against the catalogue when it is finished.',
+  'ask.stopped': 'Answer stopped. The matches below are complete.',
+  'ask.noAnswer': 'The answer could not be written this time. The matches below are complete.',
+  'ask.replaced': "The model's draft did not match the catalogue, so this answer is built from the catalogue facts.",
+  'ask.status.writing': '{status}. Writing the answer…',
+  'ask.status.ready': '{status}. Answer ready.',
+  'ask.status.noAnswer': '{status}. No written answer this time.',
+
+  // Describe results
+  'describe.unavailable':
+    'Describe it is not available right now. The visual index could not be loaded; everything else in the Pokédex still works.',
+  'describe.loading': 'Loading the visual index…',
+  'describe.tier': '{badge} on this device, from {source}',
+  'describe.tier.meaning': 'Meaning + word match',
+  'describe.tier.fuzzy': 'Fuzzy match',
+  'describe.answer.title': 'Written answer',
+  'describe.answer.intro':
+    'A small language model on the server reads the best matches and answers in a sentence or two.',
+  'describe.answer.get': 'Get a written answer',
+  'describe.answer.asking': 'Asking the model…',
+  'describe.answer.meta': 'Cites only matches it was shown: {cited} · {model} · {ms} ms · {input}+{output} tokens',
+  'describe.answer.off': 'This server has no answer model configured. The matches below still come from the server.',
+  'describe.answer.ungrounded':
+    "The model's answer named a creature it was not shown, so it was not displayed. The matches are still listed.",
+  'describe.answer.malformed': 'The model answered in a form this page cannot read. The matches are still listed.',
+  'describe.answer.timeout': 'The answer model took too long. The matches are still listed.',
+  'describe.answer.unavailable': 'The answer model is not reachable right now. The matches are still listed.',
+  'describe.answer.none': 'No written answer this time.',
+  'describe.answer.serverMatches': 'Server matches ({count})',
+  'model.title': 'Smarter search on this device',
+  'model.offer':
+    'Download a small language model ({model}, about {size} MB) once. It finds creatures by meaning, not only by matching words, runs entirely in your browser, and keeps working offline.',
+  'model.saveData': 'Your browser asks to save data: this download is optional.',
+  'model.download': 'Download model ({size} MB)',
+  'model.downloading': 'Downloading the model…',
+  'model.progress': '{loaded} of {total} MB',
+  'model.downloadLabel': 'Model download',
+  'model.indexing': 'Preparing the catalogue on this device… {done} of {total}',
+  'model.indexingLabel': 'Preparing the catalogue',
+  'model.ready': 'The model is ready ({device}, loaded in {seconds} s). Results now combine meaning and word matches.',
+  'model.remove': 'Remove model',
+  'model.error': 'The model could not be loaded: {reason}. Word matching still works.',
+  'model.reset': 'Reset',
+
+  // Compare
+  'compare.addSpecies': 'Add a species',
+  'compare.hint.full': 'Remove one to add another (up to {max}).',
+  'compare.hint.one': 'Add another species to compare.',
+  'compare.hint.some': 'Compare up to {max} species.',
+  'compare.intro.title': 'Pick species to compare',
+  'compare.intro.text': 'Choose up to {max} species to see their stats side by side.',
+  'compare.table': 'Comparison table',
+  'compare.caption': 'Comparing {names}',
+  'compare.list.comma': ', ',
+  'compare.list.and': ' and ',
+  'compare.notFound': 'Not found',
+  'compare.couldNotLoad': 'Couldn’t load.',
+  'compare.tryAgain': 'Try again',
+  'compare.remove': 'Remove {name} from the comparison',
+  'compare.types': 'Types',
+  'compare.highest': '(highest)',
+  'compare.metres': '{value} m',
+  'compare.kilograms': '{value} kg',
+  'compare.slots': '{used} of {max} places used',
+  'compare.search': 'Search species…',
+  'compare.found.one': '{count} species match',
+  'compare.found.other': '{count} species match',
+  'compare.noMatch': 'No species match',
+  'compare.noMatchQuery': 'No species match “{q}”.',
+
+  // Compare page (host)
+  'compare.loading': 'Loading Compare',
+  'compare.failed.unavailable.title': 'Compare is not available right now',
+  'compare.failed.unavailable.body': 'It could not be loaded. Everything else in the Pokédex still works.',
+  'compare.failed.timeout.title': 'Compare is taking too long',
+  'compare.failed.timeout.body': 'It did not load in time. Everything else in the Pokédex still works.',
+  'compare.failed.incompatible.title': 'Compare needs an update',
+  'compare.failed.incompatible.body':
+    'The Compare feature that was loaded does not match this version of the Pokédex. Everything else still works.',
+
+  // Explore
+  'explore.loadFailed': "Couldn't load the Pokédex"
 } as const;
