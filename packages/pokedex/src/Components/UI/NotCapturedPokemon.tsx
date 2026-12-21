@@ -7,6 +7,7 @@ import { Button, ButtonLink, Skeleton, VisuallyHidden } from './kit';
 import { ArrowRightIcon, ShuffleIcon } from '../Layout/icons';
 import { RANDOM_SEED } from '../../config';
 import { createSeededRandom, pickRandom } from '../../Services/Random';
+import { useI18n } from '../../i18n';
 
 /**
  * Generator for one suggestion. With REACT_APP_RANDOM_SEED set, a fresh seeded
@@ -30,6 +31,7 @@ interface SpotlightProps {
  */
 const NotCapturedPokemon: React.FC<SpotlightProps> = ({ pokemons, renderTypes }) => {
   const { entries } = useCollection();
+  const { t, nameOf } = useI18n();
   const [randomPokemon, setRandomPokemon] = useState<IPokemonData>();
   const [announcement, setAnnouncement] = useState('');
   /** "Show another" keeps one generator per spotlight, so a seed gives a repeatable sequence. */
@@ -52,12 +54,12 @@ const NotCapturedPokemon: React.FC<SpotlightProps> = ({ pokemons, renderTypes })
     );
     if (!next) return;
     setRandomPokemon(next);
-    setAnnouncement(`Now showing ${next.name}`);
+    setAnnouncement(t('spotlight.nowShowing', { name: nameOf(next.name, pokemonId(next)) }));
   };
 
   if (!randomPokemon) {
     return (
-      <section className="spotlight spotlight--loading" aria-busy="true" aria-label="Spotlight">
+      <section className="spotlight spotlight--loading" aria-busy="true" aria-label={t('spotlight.label')}>
         <div className="spotlight__text">
           <Skeleton width="6rem" height="2rem" />
           <Skeleton width="70%" height="4rem" />
@@ -67,26 +69,27 @@ const NotCapturedPokemon: React.FC<SpotlightProps> = ({ pokemons, renderTypes })
     );
   }
 
-  const number = formatId(pokemonId(randomPokemon));
+  const id = pokemonId(randomPokemon);
+  const number = formatId(id);
   return (
     <section className="spotlight" aria-labelledby="spotlight-name">
       <span className="spotlight__number" aria-hidden="true">
         {number.slice(1)}
       </span>
       <div className="spotlight__text">
-        <p className="spotlight__eyebrow">Not captured yet</p>
+        <p className="spotlight__eyebrow">{t('spotlight.eyebrow')}</p>
         <p className="pokemon-id spotlight__id">{number}</p>
         <h2 id="spotlight-name" className="spotlight__name pokemon-name">
-          {randomPokemon.name}
+          {nameOf(randomPokemon.name, id)}
         </h2>
         <div className="spotlight__types">{renderTypes?.(randomPokemon)}</div>
         <div className="spotlight__actions">
           <ButtonLink to={`/pokemon/${randomPokemon.name}`} size="lg" iconEnd={<ArrowRightIcon />}>
-            View details
+            {t('spotlight.viewDetails')}
           </ButtonLink>
           {free.length > 1 && (
             <Button variant="secondary" size="lg" iconStart={<ShuffleIcon />} onPress={showAnother}>
-              Show another
+              {t('spotlight.showAnother')}
             </Button>
           )}
         </div>

@@ -128,7 +128,9 @@ test('product tour', async ({ page, context, request }) => {
 
   // 8. Light theme
   await page.goto('');
-  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'More options' }).click();
+  await page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Light' }).check();
+  await page.keyboard.press('Escape');
   await caption(
     page,
     8,

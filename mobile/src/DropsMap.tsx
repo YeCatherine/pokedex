@@ -1,4 +1,5 @@
 import { FormaText, useFormaTheme } from "@forma/ui/native";
+import Constants, { ExecutionEnvironment } from "expo-constants";
 import { useEffect, useRef } from "react";
 import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 import MapView, { Marker, UrlTile } from "react-native-maps";
@@ -9,6 +10,7 @@ import {
   regionFor,
   type Place,
 } from "./geo";
+import { ANDROID_MAP_KEY_NOTE, showsNativeMap } from "./mapSupport";
 
 export type MapDrop = { id: string; label: string; lat?: number | null; lng?: number | null };
 
@@ -17,7 +19,9 @@ export type MapDrop = { id: string; label: string; lat?: number | null; lng?: nu
  * coordinates. The map is a picture of the list below it, which stays the
  * accessible primary view: screen readers skip the map and read the list;
  * the attribution stays a reachable link. Tiles replace the platform's own
- * map (Apple's on iOS, Google's on Android), so no key is needed.
+ * map (Apple's on iOS, Google's on Android). Android still draws them with
+ * the Google Maps SDK, so a dev or store build needs a key (app.config.ts);
+ * without one this shows a short note instead and the list carries on.
  */
 export function DropsMap({
   place,
@@ -36,6 +40,17 @@ export function DropsMap({
   useEffect(() => {
     map.current?.animateToRegion(regionFor(place), reduceMotion ? 0 : 400);
   }, [place, reduceMotion]);
+
+  if (!MAP_AVAILABLE) {
+    return (
+      <View
+        testID="drops-map-unavailable"
+        style={[styles.note, { borderColor: theme.color.border }]}
+      >
+        <FormaText variant="caption">{ANDROID_MAP_KEY_NOTE}</FormaText>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.frame, { borderColor: theme.color.border }]}>
@@ -97,7 +112,19 @@ export function DropsMap({
   );
 }
 
+/** Fixed for the life of the build, so decided once. */
+const MAP_AVAILABLE = showsNativeMap({
+  os: Platform.OS,
+  googleMapsKey: Constants.expoConfig?.extra?.googleMapsAndroid === true,
+  inExpoGo: Constants.executionEnvironment === ExecutionEnvironment.StoreClient,
+});
+
 const styles = StyleSheet.create({
+  note: {
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 12,
+  },
   frame: {
     height: 220,
     borderRadius: 16,

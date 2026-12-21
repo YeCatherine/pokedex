@@ -2,6 +2,7 @@ import React from 'react';
 import PokemonCard from './PokemonCard';
 import { Skeleton } from './kit';
 import type { PokemonSummary } from '../../Types/IPokemonSimpleComponent';
+import { useT } from '../../i18n';
 
 interface PokemonGridProps {
   pokemons: PokemonSummary[];
@@ -14,9 +15,10 @@ interface PokemonGridProps {
 
 /** Responsive grid of creature cards. */
 const PokemonGrid: React.FC<PokemonGridProps> = ({ pokemons, types, loading = false, placeholders = 8 }) => {
+  const t = useT();
   if (loading) {
     return (
-      <ul className="pokemon-grid" aria-busy="true" aria-label="Loading species">
+      <ul className="pokemon-grid" aria-busy="true" aria-label={t('common.loadingSpecies')}>
         {Array.from({ length: placeholders }, (_, i) => (
           <li key={i} className="pokemon-card pokemon-card--placeholder forma-card">
             <div className="pokemon-card__media">

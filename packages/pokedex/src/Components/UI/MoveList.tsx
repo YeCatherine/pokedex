@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from './kit';
+import { useT } from '../../i18n';
 
 /** Moves shown before "Show all"; real species learn up to ~100. */
 export const MOVES_COLLAPSED = 24;
@@ -13,13 +14,14 @@ interface MoveListProps {
 const MoveList: React.FC<MoveListProps> = ({ moves }) => {
   const [expanded, setExpanded] = useState(false);
   const id = useId();
+  const t = useT();
   const names = Array.from(new Set(moves.map((m) => m.move.name))).sort((a, b) => a.localeCompare(b));
   const visible = expanded ? names : names.slice(0, MOVES_COLLAPSED);
 
   return (
     <section className="panel" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>
-        Moves <span className="section-count">({names.length})</span>
+        {t('moves.title')} <span className="section-count">({names.length})</span>
       </h2>
       {names.length ? (
         <ul id={`${id}-list`} className="pokemon-moves plain-chips">
@@ -32,7 +34,7 @@ const MoveList: React.FC<MoveListProps> = ({ moves }) => {
           ))}
         </ul>
       ) : (
-        <p className="muted">This species learns no moves.</p>
+        <p className="muted">{t('moves.none')}</p>
       )}
       {names.length > MOVES_COLLAPSED && (
         <div className="section-more">
@@ -43,7 +45,7 @@ const MoveList: React.FC<MoveListProps> = ({ moves }) => {
             aria-controls={`${id}-list`}
             onPress={() => setExpanded(!expanded)}
           >
-            {expanded ? 'Show fewer moves' : `Show all ${names.length} moves`}
+            {expanded ? t('moves.showFewer') : t('moves.showAll', { count: names.length })}
           </Button>
         </div>
       )}

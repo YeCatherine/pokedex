@@ -1,0 +1,22 @@
+/* Language switcher in the header (select-field gives the frame and focus ring). */
+.language-switcher {
+  gap: var(--forma-space-1);
+  padding-right: var(--forma-space-2);
+}
+
+.language-switcher__icon {
+  flex: none;
+  color: var(--forma-color-text-muted);
+}
+
+.language-switcher select {
+  cursor: pointer;
+}
+
+@media (max-width: 767.98px) {
+  /* Phones: icon and a compact select, so the header keeps the logo and theme toggle on one row. */
+  .language-switcher select {
+    max-width: 7.5rem;
+    text-overflow: ellipsis;
+  }
+}

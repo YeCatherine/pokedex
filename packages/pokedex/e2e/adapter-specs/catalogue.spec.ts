@@ -115,13 +115,16 @@ test('every section, Your data and Ops included, can be reached in the bottom ba
   await page.goto('data');
   const bar = page.getByRole('navigation', { name: 'Sections' });
   const links = bar.getByRole('link');
-  await expect(links).toHaveText(['Explore', 'Ask', 'Describe', 'Nearby', 'Collection', 'Compare', 'Your data', 'Ops']);
+  // Ask and Describe live in Smart search, the bar's search action next to Explore.
+  await expect(links).toHaveText(['Explore', 'Nearby', 'Collection', 'Compare', 'Your data', 'Ops']);
+  const tabs = bar.locator('a, button');
+  await expect(tabs.nth(1)).toHaveAccessibleName('Smart search');
   // Tab along the bar: each tab scrolls into view as it takes focus.
-  await links.first().focus();
-  for (let i = 0; i < 8; i++) {
+  await tabs.first().focus();
+  for (let i = 0; i < 7; i++) {
     if (i > 0) await page.keyboard.press('Tab');
-    await expect(links.nth(i)).toBeFocused();
-    await expect(links.nth(i)).toBeInViewport({ ratio: 0.9 });
+    await expect(tabs.nth(i)).toBeFocused();
+    await expect(tabs.nth(i)).toBeInViewport({ ratio: 0.9 });
   }
   await expect(bar.getByRole('link', { name: 'Your data' })).toHaveAttribute('aria-current', 'page');
 });

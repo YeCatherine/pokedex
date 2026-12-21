@@ -78,13 +78,15 @@ for (const mode of ['dark', 'light'] as const) {
   });
 }
 
-test('the theme toggle is a Forma icon button and switches every token live', async ({ page }) => {
+test('the theme choice in ⋮ More options is a Forma control and switches every token live', async ({ page }) => {
   await openExplore(page, 'dark');
-  const toggle = page.getByRole('button', { name: 'Switch to light theme' });
-  await expect(toggle).toHaveClass(/\bforma-icon-button\b/);
-  await toggle.click();
+  const more = page.getByRole('banner').getByRole('button', { name: 'More options' });
+  await expect(more).toHaveClass(/\bforma-icon-button\b/);
+  await more.click();
+  const theme = page.getByRole('radiogroup', { name: 'Theme' });
+  await theme.getByRole('radio', { name: 'Light' }).check();
   await expect(page.locator('html')).toHaveAttribute('data-forma-theme', 'light');
   expect(await style(page.locator('body'), 'background-color')).toBe(rgb(pokedex('light')['color.canvas']));
-  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await theme.getByRole('radio', { name: 'Dark' }).check();
   expect(await style(page.locator('body'), 'background-color')).toBe(rgb(pokedex('dark')['color.canvas']));
 });

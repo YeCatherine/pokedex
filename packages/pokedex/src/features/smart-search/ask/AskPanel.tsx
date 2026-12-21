@@ -1,13 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import useUrlDraft from '../../Hooks/useUrlDraft';
-import { ASK_AVAILABLE, DESKTOP, SPRITE_BASE_URL } from '../../config';
-import useAsk, { ASK_STREAMS, AskAnswer, useAskStream } from '../../Hooks/useAsk';
-import { Button, PageState } from '../UI/kit';
-import { clearRefine, readRefine, Refine, STATS, toFilterInput, writeRefine } from '../../features/ask/refine';
-import { answerProvenance, ASK_EXAMPLES, filterChips } from '@pokedex/core';
-
-const EXAMPLES = ASK_EXAMPLES;
+import { Link } from 'react-router-dom';
+import { DESKTOP, SPRITE_BASE_URL } from '../../../config';
+import useAsk, { ASK_STREAMS, AskAnswer, useAskStream } from '../../../Hooks/useAsk';
+import { Button } from '../../../Components/UI/kit';
+import { clearRefine, readRefine, Refine, STATS, toFilterInput, writeRefine } from '../../ask/refine';
+import { answerProvenance, filterChips } from '@pokedex/core';
 
 type Filter = AskAnswer['filter'];
 
@@ -140,12 +137,20 @@ const RefinePanel: React.FC<{
   );
 };
 
-/** Ask the Pokédex a question in your own words, then refine what it understood. */
-const AskPage: React.FC = () => {
-  const [params, setParams] = useSearchParams();
+export type ParamsBinding = {
+  params: URLSearchParams;
+  /** The URL's search parameters on /ask, the popup's own state elsewhere. */
+  setParams: (next: URLSearchParams) => void;
+};
+
+/**
+ * Ask's results in the Smart search popup: what the question was understood
+ * as (editable), the grounded answer as it streams (with Stop), and the
+ * matches. The question itself is typed in the popup's one input.
+ */
+const AskPanel: React.FC<ParamsBinding> = ({ params, setParams }) => {
   const q = params.get('q') ?? '';
   const refine = readRefine(params);
-  const [draft, setDraft] = useUrlDraft(q);
   const { state, stop } = useAskForPage(q, toFilterInput(refine));
   const streaming = state.status === 'done' && Boolean(state.streaming);
   const stopped = state.status === 'done' && Boolean(state.stopped);
@@ -158,28 +163,7 @@ const AskPage: React.FC = () => {
   useEffect(() => {
     if (stopped) note.current?.focus();
   }, [stopped]);
-  const input = useRef<HTMLInputElement>(null);
 
-  if (!ASK_AVAILABLE) {
-    return (
-      <div className="page ask-page">
-        <PageState
-          title="Ask needs the Pokédex service"
-          description="This build reads PokeAPI directly. Asking in your own words needs the API adapter and the search service."
-        />
-      </div>
-    );
-  }
-
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-    const next = draft.trim();
-    if (!next) {
-      input.current?.focus();
-      return;
-    }
-    setParams(clearRefine(new URLSearchParams({ q: next })));
-  };
   const edit = (change: Refine) => setParams(writeRefine(params, change));
   const refined = Object.keys(refine).length > 0;
 
@@ -196,38 +180,7 @@ const AskPage: React.FC = () => {
   const editable = !DESKTOP;
 
   return (
-    <div className="page ask-page">
-      <div className="page-heading">
-        <h1>Ask the Pokédex</h1>
-      </div>
-      <form role="search" className="ask-form" onSubmit={submit}>
-        <label htmlFor="ask-q">Question</label>
-        <div className="ask-form__row">
-          <input
-            id="ask-q"
-            ref={input}
-            type="search"
-            name="q"
-            value={draft}
-            maxLength={200}
-            autoComplete="off"
-            aria-describedby="ask-hint"
-            onChange={(event) => setDraft(event.target.value)}
-          />
-          <button type="submit" className="forma-button">
-            Ask
-          </button>
-        </div>
-        <p id="ask-hint" className="ask-form__hint">
-          Try:{' '}
-          {EXAMPLES.map((example, i) => (
-            <React.Fragment key={example}>
-              {i > 0 && ', '}
-              <Link to={`?q=${encodeURIComponent(example)}`}>{example}</Link>
-            </React.Fragment>
-          ))}
-        </p>
-      </form>
+    <div className="ask-page smart-panel__body">
       <p className="ask-status" role="status" aria-live="polite">
         {status}
       </p>
@@ -328,4 +281,4 @@ const AskPage: React.FC = () => {
   );
 };
 
-export default AskPage;
+export default AskPanel;

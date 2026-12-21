@@ -8,6 +8,9 @@
  *                        header leaves SVG out (React Native)
  *   /fixtures/logo.svg   header logo
  *   /fixtures/visual-index.json  "describe it" index of the fixture catalogue
+ *   /pokedex/species-names.json  creature names per UI language for the fixture
+ *                        catalogue (scripts/speciesNames.cjs --fixtures), in
+ *                        place of the real table the build ships
  *   /pokedex/...         the production build in BUILD_DIR, with SPA fallback
  *
  * With STATIC_HOST=gh-pages there is no SPA fallback; the build is served the
@@ -37,6 +40,7 @@ const fs = require('fs');
 const path = require('path');
 const data = require('./creatures');
 const { entryFrom } = require('../../scripts/visualIndex.cjs');
+const { fixtureNames } = require('../../scripts/speciesNames.cjs');
 
 /** The "describe it" index of the fixture catalogue, built the same way as the real one. */
 const visualIndex = () => ({
@@ -169,6 +173,9 @@ const server = http.createServer((req, res) => {
   }
   if (pathname === '/fixtures/visual-index.json') {
     return send(res, 200, MIME['.json'], JSON.stringify(visualIndex()));
+  }
+  if (pathname === `${BASE}species-names.json`) {
+    return send(res, 200, MIME['.json'], JSON.stringify(fixtureNames(data)));
   }
   if (pathname === '/' || pathname === '/pokedex') {
     res.writeHead(302, { Location: BASE });

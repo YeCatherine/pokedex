@@ -96,3 +96,26 @@ export const ArrowLeftIcon = () => (
     <path d="M19 12H5M11 6l-6 6 6 6" />
   </Icon>
 );
+
+export const SearchIcon = () => (
+  <Icon>
+    <circle cx="11" cy="11" r="7" />
+    <path d="M20 20l-4-4" />
+  </Icon>
+);
+
+/** ⋮ */
+export const MoreIcon = () => (
+  <Icon>
+    <circle cx="12" cy="5" r="1.4" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.4" fill="currentColor" />
+    <circle cx="12" cy="19" r="1.4" fill="currentColor" />
+  </Icon>
+);
+
+export const AgentIcon = () => (
+  <Icon>
+    <rect x="4" y="7" width="16" height="12" rx="3" />
+    <path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" />
+  </Icon>
+);

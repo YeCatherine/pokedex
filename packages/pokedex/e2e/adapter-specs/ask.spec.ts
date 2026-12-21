@@ -10,7 +10,9 @@ const AXE = path.join(path.dirname(require.resolve('axe-core/package.json')), 'a
 
 test('a question typed with the keyboard is understood and answered', async ({ page, traffic }) => {
   await page.goto('ask');
-  await expect(page.getByRole('heading', { level: 1, name: 'Ask the Pokédex' })).toBeVisible();
+  // /ask is a deep link into Smart search, opened in Ask mode.
+  const dialog = page.getByRole('dialog', { name: 'Smart search' });
+  await expect(dialog.getByRole('tab', { name: 'Ask' })).toHaveAttribute('aria-selected', 'true');
   const field = page.getByRole('searchbox', { name: 'Question' });
   await field.focus();
   await page.keyboard.type('what does fernlnyx evolve into');
@@ -30,6 +32,18 @@ test('a question typed with the keyboard is understood and answered', async ({ p
   await results.getByRole('link', { name: 'thornlynx' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thornlynx');
+  await expect(dialog).toBeHidden();
+});
+
+test('"Ask AI" on Explore (?smart=) opens Smart search in Ask mode and answers', async ({ page }) => {
+  await page.goto('?smart=fast%20water%20creatures');
+  const dialog = page.getByRole('dialog', { name: 'Smart search' });
+  await expect(dialog.getByRole('tab', { name: 'Ask' })).toHaveAttribute('aria-selected', 'true');
+  await expect(dialog.getByRole('searchbox', { name: 'Question' })).toHaveValue('fast water creatures');
+  await expect(dialog.getByRole('list', { name: 'Matches' }).getByRole('link').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page).not.toHaveURL(/smart=/);
 });
 
 test('filters in everyday words come back as a typed filter', async ({ page }) => {
@@ -64,6 +78,13 @@ for (const theme of ['dark', 'light']) {
     await expect(page.getByRole('list', { name: 'Matches' })).toBeVisible();
     await page.addScriptTag({ path: AXE });
     const violations = await page.evaluate(async () => {
+      // Measure the settled popup: its entry animation (fade, rise) blends colours mid-way.
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map((a) => a.finished.catch(() => undefined))
+      );
       const result = await (window as any).axe.run(document, {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }
       });
@@ -183,6 +204,13 @@ for (const theme of ['dark', 'light']) {
     await page.getByText('Refine the filter').click();
     await page.addScriptTag({ path: AXE });
     const violations = await page.evaluate(async () => {
+      // Measure the settled popup: its entry animation (fade, rise) blends colours mid-way.
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map((a) => a.finished.catch(() => undefined))
+      );
       const result = await (window as any).axe.run(document, {
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }
       });

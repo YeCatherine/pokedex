@@ -1,27 +1,39 @@
 import { expect, test } from '../fixtures/test';
 
 test.describe('describe it', () => {
-  test('finds a creature by its looks, from the nav, and explains the match', async ({ page }) => {
+  test('finds a creature by its looks, from Smart search, and explains the match', async ({ page }) => {
     await page.goto('');
-    await page.getByRole('link', { name: 'Describe' }).first().click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Describe it');
+    await page.getByRole('button', { name: 'Smart search' }).first().click();
+    const dialog = page.getByRole('dialog', { name: 'Smart search' });
+    await dialog.getByRole('tab', { name: 'Describe' }).click();
+    await expect(dialog.getByRole('tab', { name: 'Describe' })).toHaveAttribute('aria-selected', 'true');
 
-    const box = page.getByRole('searchbox', { name: 'What does it look like?' });
-    await expect(page.getByRole('link', { name: 'small yellow fox' })).toBeVisible();
+    const box = dialog.getByRole('searchbox', { name: 'What does it look like?' });
+    await expect(dialog.getByRole('button', { name: 'small yellow fox' })).toBeVisible();
     await box.fill('golden fox with zigzag stripes');
-    await page.getByRole('button', { name: 'Search', exact: true }).click();
-    await expect(page).toHaveURL(/describe\?q=golden\+fox\+with\+zigzag\+stripes$/);
+    await dialog.getByRole('button', { name: 'Search', exact: true }).click();
 
-    const first = page.getByRole('list', { name: 'Matches' }).getByRole('listitem').first();
+    const first = dialog.getByRole('list', { name: 'Matches' }).getByRole('listitem').first();
     await expect(first.getByRole('link')).toHaveText('sparkit');
     // "golden" is read as PokeAPI's colour "yellow", and the result says so.
     await expect(first).toContainText('golden → yellow (colour)');
     await expect(first).toContainText('a small yellow creature with a four-legged body');
-    await expect(page.locator('.ask-status')).toContainText(/matches? for “golden fox with zigzag stripes”/);
-    await expect(page.getByText('Fuzzy match')).toBeVisible();
+    await expect(dialog.locator('.ask-status')).toContainText(/matches? for “golden fox with zigzag stripes”/);
+    await expect(dialog.getByText('Fuzzy match')).toBeVisible();
 
     await first.getByRole('link').click();
     await expect(page).toHaveURL(/pokemon\/sparkit$/);
+    await expect(dialog).toBeHidden();
+  });
+
+  test('the /describe deep link writes the question to the URL', async ({ page }) => {
+    await page.goto('describe');
+    const dialog = page.getByRole('dialog', { name: 'Smart search' });
+    await expect(dialog.getByRole('tab', { name: 'Describe' })).toHaveAttribute('aria-selected', 'true');
+    await dialog.getByRole('searchbox', { name: 'What does it look like?' }).fill('golden fox with zigzag stripes');
+    await dialog.getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(page).toHaveURL(/describe\?q=golden\+fox\+with\+zigzag\+stripes$/);
+    await expect(dialog.getByRole('list', { name: 'Matches' }).getByRole('link').first()).toHaveText('sparkit');
   });
 
   test('tolerates typos and keeps the question in the URL', async ({ page }) => {

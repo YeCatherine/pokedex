@@ -32,6 +32,8 @@ test.describe('creature detail', () => {
   test('language switch changes the displayed name', async ({ page }) => {
     await page.goto('pokemon/crystalram');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Crystalram');
+    // The language lives in the toolbar's ⋮ More options.
+    await page.getByRole('banner').getByRole('button', { name: 'More options' }).click();
     await page.locator('select[name="languages"]').selectOption('de');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Crystalram (de)');
   });

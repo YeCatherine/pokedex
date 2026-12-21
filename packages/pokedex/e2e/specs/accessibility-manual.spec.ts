@@ -17,8 +17,8 @@ const focusInfo = (page: Page) =>
       [getComputedStyle(node), getComputedStyle(node, '::after')].some(
         (style) => (style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== 'none'
       );
-    // Fields draw the ring on their wrapper (:focus-within), not on the control.
-    const field = el.closest('.select-field, .search-field');
+    // Fields draw the ring on their wrapper (:focus-within / :has(:focus-visible)), not on the control.
+    const field = el.closest('.select-field, .search-field, .explore-bar__search, .explore-bar__sort');
     return {
       label: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40),
       visibleRing: ring(el) || (field !== null && ring(field)),

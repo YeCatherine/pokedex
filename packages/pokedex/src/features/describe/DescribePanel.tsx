@@ -1,35 +1,24 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { createVisualSearch, describeEntry, FeatureKind, VisualHit } from '@pokedex/core';
-import useUrlDraft from '../../Hooks/useUrlDraft';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { createVisualSearch, describeEntry } from '@pokedex/core';
 import useVisualIndex from './useVisualIndex';
 import useSemanticModel from './semantic/useSemanticModel';
 import ModelCard from './semantic/ModelCard';
 import { mergeTiers, semanticSearch, type MergedHit, type SemanticHit } from './semantic/rank';
-import { PageState, Skeleton } from '../../Components/UI/kit';
+import { Skeleton } from '../../Components/UI/kit';
+import { why } from './why';
 import { DESCRIBE_ANSWER_AVAILABLE, SPRITE_BASE_URL } from '../../config';
 import useDescribeAnswer from './useDescribeAnswer';
 import AnswerPanel from './AnswerPanel';
 import './describe.css';
 
-const EXAMPLES = ['small yellow fox', 'blue fish with crystal fins', 'red moth that glows', 'round white puff'];
-
-const KIND_LABEL: Record<FeatureKind, string> = {
-  colour: 'colour',
-  shape: 'shape',
-  size: 'size',
-  habitat: 'habitat',
-  kind: 'kind',
-  type: 'type',
-  name: 'name',
-  description: 'description'
-};
-
-/** "yellow (colour), golden → yellow (colour)": every fuzzy hit says why. */
-const why = (hit: VisualHit) =>
-  hit.matched.map((m) =>
-    m.term === m.feature ? `${m.feature} (${KIND_LABEL[m.kind]})` : `${m.term} → ${m.feature} (${KIND_LABEL[m.kind]})`
-  );
+/** Examples offered under the field in the Describe mode. */
+export const DESCRIBE_EXAMPLES = [
+  'small yellow fox',
+  'blue fish with crystal fins',
+  'red moth that glows',
+  'round white puff'
+];
 
 const reasons = (hit: MergedHit) => [
   ...(hit.fuzzy ? why(hit.fuzzy) : []),
@@ -37,16 +26,12 @@ const reasons = (hit: MergedHit) => [
 ];
 
 /**
- * Find a creature by what it looks like. Word matching (fuzzy, synonyms,
+ * Describe mode of Smart search: find a creature by what it looks like. Word matching (fuzzy, synonyms,
  * typos) always runs on this device over the visual index; with the
  * optional in-browser model installed, results also rank by meaning
  * (embeddings), fused with reciprocal rank fusion. Every result says why.
  */
-const DescribePage: React.FC = () => {
-  const [params, setParams] = useSearchParams();
-  const q = params.get('q') ?? '';
-  const [draft, setDraft] = useUrlDraft(q);
-  const input = useRef<HTMLInputElement>(null);
+const DescribePanel: React.FC<{ q: string }> = ({ q }) => {
   const state = useVisualIndex();
   const index = state.status === 'ready' ? state.index : undefined;
   const search = useMemo(() => (index ? createVisualSearch(index.entries) : undefined), [index]);
@@ -74,24 +59,13 @@ const DescribePage: React.FC = () => {
     ? mergeTiers(fuzzy, semantic.hits)
     : fuzzy.map((hit) => ({ entry: hit.entry, score: hit.score, fuzzy: hit }));
 
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-    const next = draft.trim();
-    if (!next) {
-      input.current?.focus();
-      return;
-    }
-    setParams({ q: next });
-  };
-
   if (state.status === 'error') {
     return (
-      <div className="page describe-page">
-        <PageState
-          tone="danger"
-          title="Describe it is not available right now"
-          description="The visual index could not be loaded. Everything else in the Pokédex still works."
-        />
+      <div className="describe-page smart-panel__body">
+        <p className="notice notice--warning" role="alert">
+          Describe it is not available right now. The visual index could not be loaded; everything else in the Pokédex
+          still works.
+        </p>
       </div>
     );
   }
@@ -104,39 +78,7 @@ const DescribePage: React.FC = () => {
       : `Nothing matches “${q}”`;
 
   return (
-    <div className="page describe-page">
-      <div className="page-heading">
-        <h1>Describe it</h1>
-      </div>
-      <p className="describe-intro">Describe a creature by its colour, shape, size or where it lives.</p>
-      <form role="search" className="ask-form" onSubmit={submit}>
-        <label htmlFor="describe-q">What does it look like?</label>
-        <div className="ask-form__row">
-          <input
-            id="describe-q"
-            ref={input}
-            type="search"
-            name="q"
-            value={draft}
-            maxLength={200}
-            autoComplete="off"
-            aria-describedby="describe-hint"
-            onChange={(event) => setDraft(event.target.value)}
-          />
-          <button type="submit" className="forma-button">
-            Search
-          </button>
-        </div>
-        <p id="describe-hint" className="ask-form__hint">
-          Try:{' '}
-          {EXAMPLES.map((example, i) => (
-            <React.Fragment key={example}>
-              {i > 0 && ', '}
-              <Link to={`?q=${encodeURIComponent(example)}`}>{example}</Link>
-            </React.Fragment>
-          ))}
-        </p>
-      </form>
+    <div className="describe-page smart-panel__body">
       {index && <ModelCard state={model.state} onInstall={model.install} onRemove={model.remove} />}
       <p className="ask-status" role="status" aria-live="polite">
         {status}
@@ -176,4 +118,4 @@ const DescribePage: React.FC = () => {
   );
 };
 
-export default DescribePage;
+export default DescribePanel;

@@ -1,15 +1,195 @@
 # Pokédex: AI search on web, phone and desktop
 
-See [AI development](AGENTS.md) and [pnpm setup and rollback](docs/pnpm.md).
+A catalogue product built the way a forward-deployed engineer would ship one
+to a customer: a web app, a phone app and a desktop app on one domain
+package; one API gateway; a search service that answers questions with
+grounded, streamed answers from **local** models; an agent mode; a page to
+bring your own catalogue; an Ops page; traces across every service; and the
+numbers to back each claim. Everything runs offline on fixture data.
 
 ![Product tour: Explore, Ask, Describe it, Detail, Compare, Drops nearby, Collection, light theme](docs/demo/pokedex-tour.gif)
 
-A catalogue app built as a small product platform: a React + TypeScript PWA,
-an Expo React Native app and a Tauri desktop app share one domain package
-and the Forma design system; a NestJS GraphQL gateway sits in front of a
-Python search service (hybrid retrieval, a decision model, grounded answers,
-local models) and two Rust services (search parity port, location drops).
-Everything above runs offline on fixture data.
+## In two minutes
+
+**The problem.** A catalogue app people keep on their phone must stay
+usable on a bad network, keep what they collected through every release
+(and a rollback), stay polite to the free public API it reads, and answer
+plain-language questions ("a fast water creature", "compare the two
+fastest water types") without inventing facts, without a paid model, and
+with an operator who can see when the AI is slow, wrong or replaced.
+
+**What was deployed** (locally and as a Docker Compose stack; see
+[Known limitations](#known-limitations)):
+
+- **Clients:** a React + TypeScript PWA (`packages/pokedex`), an Expo React
+  Native app (`mobile/`) and a Tauri desktop app (`desktop/`), sharing
+  rules, typed GraphQL queries and stream reducers through `@pokedex/core`
+  and one Forma design-system release.
+- **One gateway:** `packages/pokedex-api` (NestJS): GraphQL for reads, REST
+  for streams, health and Ops; caching, upstream budgets, `traceparent` to
+  every service.
+- **Search** (`services/search`, Python, FastAPI): question → typed filter,
+  BM25 + vectors fused with RRF, a decision model that routes only
+  descriptive questions to an LLM, answers that must pass a grounding check
+  or are replaced by a facts answer, streamed as server-sent events.
+- **Model gateway:** one string picks the provider: Ollama, llama.cpp,
+  vLLM, Transformers.js (all OpenAI-compatible) or a hosted model (wired,
+  never called).
+- **Agent mode:** a bounded tool loop (6 calls, 20 s, 4 000 tokens) over
+  four read-only catalogue tools, behind a guard.
+- **Your data:** upload a CSV or JSON catalogue, check the inferred column
+  mapping, then search and ask it with the same pipeline.
+- **Rust:** `services/search-rs`, a port with the same top 10 on all 142
+  eval questions (runs in-process in the desktop app), and
+  `services/drops-rs`, location drops with server-side catch rules.
+- **Ops:** a page with latency per stage, fallback and grounded rates,
+  errors, tokens and cost per request; OpenTelemetry traces from web to
+  model.
+
+**Measured results** (this repo, this Mac; details and dates below):
+
+| Area                     | Result                                                                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Retrieval, 142 questions | recall@5 0.968 / MRR 0.970 with no model; 0.983 / 0.987 with `nomic-embed-text` + local re-ranker; gate 0.95                              |
+| Grounded answers         | facts writer 142/142; local `qwen3:1.7b` 133/142 kept, 9 replaced by the facts answer; Describe 45/45                                     |
+| Streaming latency        | matches on screen 36–122 ms, first draft words 103–233 ms, checked answer 282–453 ms (local model, warm, 3 runs)                          |
+| Agent mode, 30 tasks     | rules planner 30/30 (p50 1 ms); model planner 24/30 (p50 1.2 s); 8/8 unsafe or off-topic refusals correct                                 |
+| Your data, 34 questions  | recall@5 1.000, MRR 0.985 on a 60-row outdoor-gear shop; 34/34 facts answers grounded                                                     |
+| Python vs Rust           | same top 10 on 142/142; in-process p50 0.52 → 0.031 ms; 1 360 → 24 315 req/s; 183 → 11 MB                                                 |
+| Drops service            | 25 800 req/s, p99 4 ms on `GET /drops` (one process)                                                                                      |
+| Lighthouse (3 pages × 3) | accessibility 1.0, best practices 1.0, CLS ≤ 0.063, script 255–264 KB, performance 0.88–0.89                                              |
+| Accessibility            | axe WCAG 2.0/2.1/2.2 A and AA: 8 pages × 2 themes × desktop/mobile offline, plus Ask, Describe, Nearby, Ops and Your data through the API |
+| Unit and service tests   | web 315, core 77, API 195, mobile 41, Python 174, Rust 16 (search-rs 7, drops-rs 9)                                                       |
+| Browser tests            | 222 Playwright tests in the offline suite, plus adapter, matrix (24), nearby (12), visual (14) and Compare remote (24) suites             |
+| Native app               | Maestro flows 3/3 on the iOS simulator and 3/3 on the Android emulator                                                                    |
+
+**Limitations, in one breath:** native verified on simulator and emulator
+only; no hosted LLM was ever called; no GPU runs; Docker images were not
+built here (no daemon); uploaded catalogues live in one process's memory.
+The full list is in [Known limitations](#known-limitations).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    W["Web app / PWA<br/>packages/pokedex<br/>Explore, Smart search, Detail,<br/>Compare, Nearby, Your data, Ops"]
+    M["Expo app<br/>mobile/<br/>Find, Ask, Describe, Agent,<br/>Nearby, Collection"]
+    D["Desktop app<br/>Tauri, desktop/"]
+    TB["In-browser model<br/>Transformers.js, opt-in"]
+    MAP[("OpenStreetMap tiles<br/>Nominatim place search")]
+  end
+  Core["@pokedex/core<br/>explore search, Ask filter edits,<br/>stream reducers, typed GraphQL"]
+  API["pokedex-api, NestJS<br/>GraphQL + REST gateway<br/>cache, read budgets, SSE relay,<br/>/health/ready, /ops/summary"]
+  PA[("PokeAPI")]
+  subgraph Search["services/search, Python FastAPI"]
+    PY["parser, filters, BM25 + vectors, RRF<br/>visual index, grounding check"]
+    DM["decision model<br/>when to call an LLM"]
+    AG["agent mode<br/>guard, planner, 4 tools,<br/>bounded loop"]
+    OC["own catalogue<br/>upload, column mapping,<br/>same retrieval and check"]
+    MET["metrics window<br/>/metrics/summary"]
+    GW["model gateway<br/>OpenAI-compatible client,<br/>hosted adapter, prices"]
+  end
+  LM[("Local models<br/>Ollama qwen3:1.7b, embedders<br/>llama.cpp, vLLM, Transformers.js")]
+  HM[("Hosted model<br/>wired, never called")]
+  RS["search-rs, Rust axum<br/>same top 10, parity-tested"]
+  DR["drops-rs, Rust axum<br/>H3 cells, deterministic spawns,<br/>server-side catch rules"]
+  DB[("SQLite<br/>catches only")]
+  OT[["OpenTelemetry traces<br/>web, API, search, drops"]]
+  W --> Core
+  M --> Core
+  W -. opt-in .-> TB
+  W -. Nearby map .-> MAP
+  M -. Nearby map .-> MAP
+  W -->|GraphQL, SSE| API
+  M -->|GraphQL, SSE| API
+  API -->|budgeted reads| PA
+  API -->|search, describe, streams| PY
+  API -->|agent stream| AG
+  API -->|catalogue upload, ask| OC
+  API -->|ops summary| MET
+  PY --> DM
+  DM -->|descriptive questions only| GW
+  PY -->|answer writer| GW
+  AG -->|model planner, opt-in| GW
+  OC --> GW
+  GW --> LM
+  GW -.-> HM
+  API -->|dropsNearby, catchDrop| DR
+  DR --> DB
+  D -->|in-process, offline| RS
+  API -.-> OT
+  PY -.-> OT
+  DR -.-> OT
+  RS -.-> OT
+```
+
+Why it is built this way: [architecture decision records](docs/adr/README.md)
+(Python reference with a Rust parity port, SSE through the gateway, the
+grounding check, local models via one OpenAI-compatible gateway, decision
+routing, the vendored design system, one gateway, offline fixtures, the
+own-catalogue mapping, the bounded agent loop).
+
+## Run it
+
+Needs Node 24.14.1 (`.nvmrc`), [uv](https://docs.astral.sh/uv/) and a Rust
+toolchain; Ollama with `qwen3:1.7b` is optional.
+
+```bash
+nvm use && corepack enable pnpm
+pnpm install --frozen-lockfile
+pnpm dev:offline     # every service + the web app on 30 invented creatures; opens the app and Ops
+```
+
+`pnpm dev` does the same on real PokeAPI data; `pnpm start` serves the
+production build. A terminal panel (React for the command line,
+[Ink](https://github.com/vadimdemedes/ink)) shows each service with its
+state and URL while it starts. Once every row is ✔ the browser opens the
+app and the Ops dashboard; keys `a` app, `o` Ops dashboard, `g` GraphQL,
+`l` logs, `q` quit. Service output goes to `.stack/logs/`; `--plain`
+prints lines instead (CI, pipes). When Ollama has `qwen3:1.7b` the answers
+are written by that local model, otherwise from catalogue facts.
+
+| URL                               | What                                                |
+| --------------------------------- | --------------------------------------------------- |
+| http://localhost:5201/pokedex/    | the app (`pnpm start`: port 5200)                   |
+| http://localhost:5201/pokedex/ops | Ops dashboard: latency, fallbacks, cost per request |
+| http://127.0.0.1:5204/graphql     | GraphQL gateway                                     |
+
+## Where to read next
+
+| You want                                      | Read                                                                                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Run the stack on one host and operate it      | [docs/runbook.md](docs/runbook.md) (Docker Compose: health, logs, traces, rollback, scaling, failures) |
+| Search a customer's own catalogue             | [docs/custom-catalogue.md](docs/custom-catalogue.md)                                                   |
+| Read and rerun the evals, every provider      | [services/search/evals/README.md](services/search/evals/README.md)                                     |
+| Why each architecture decision was taken      | [docs/adr/README.md](docs/adr/README.md)                                                               |
+| How search, the model gateway and agents work | [services/search/README.md](services/search/README.md)                                                 |
+| The gateway's limits, health and errors       | [packages/pokedex-api/README.md](packages/pokedex-api/README.md)                                       |
+| Release and rollback of the web app           | [docs/rollback.md](docs/rollback.md)                                                                   |
+| Which package is canonical and why            | [docs/architecture/packages-audit.md](docs/architecture/packages-audit.md)                             |
+| Working in this repo (people and AI agents)   | [AGENTS.md](AGENTS.md), [pnpm setup and rollback](docs/pnpm.md)                                        |
+
+## Verify it in 20 minutes
+
+Each line checks one claim above, offline, without a model:
+
+```bash
+pnpm --filter @pokedex/core run test                               # 77 tests: explore search, Ask edits, stream reducers
+pnpm --filter @monorepo/pokedex-api exec jest --ci                 # 195 tests: gateway, limits, relays, Ops
+pnpm --filter @monorepo/pokemon-app exec vitest run src            # web unit tests
+(cd services/search && uv run pytest -q)                           # 174 tests: retrieval, grounding, agent, catalogues, metrics
+(cd services/search && uv run python -m pokedex_search.evals)      # retrieval gate on 142 questions
+(cd services/search && uv run python -m pokedex_search.agent.evals)  # agent gate on 30 tasks (rules planner)
+(cd services/search-rs && cargo test)                              # Rust parity: same top 10 as Python on 142 questions
+(cd services/drops-rs && cargo test)                               # spawn determinism and catch rules
+pnpm --filter @monorepo/pokemon-app run e2e                        # build against fixtures, then the offline Playwright suite
+```
+
+With Ollama and `qwen3:1.7b`: `uv run python evals/report.py --rerank
+ollama:qwen3:1.7b` in `services/search` reproduces the provider table.
+
+## Demo
 
 The tour is code, not a screen capture: [`e2e/demo/tour.spec.ts`](packages/pokedex/e2e/demo/tour.spec.ts)
 drives the real local stack, and each step's expectations must pass before
@@ -32,121 +212,53 @@ pnpm --filter @monorepo/pokemon-app run demo:record   # needs uv, cargo and ffmp
 Native screenshots come from the Maestro flows on the iOS simulator and the
 Android emulator, not from physical devices.
 
-Which Pokédex package is canonical, and what works in each package: [docs/architecture/packages-audit.md](docs/architecture/packages-audit.md).
+## What the product does
 
-## Start here
+### Explore: smart faceted search
 
-```bash
-pnpm install --frozen-lockfile
-pnpm dev            # real data (PokeAPI): every service + the web app, opens the app and the Ops dashboard
-pnpm dev:offline    # the same on 30 invented fixture creatures, no network needed
-pnpm start          # production build of the web app on the same services
-```
+Explore reads a free-text query into facets ("lightning" → type electric,
+"gen 1", "kanto", "golden" → colour yellow, "tiny"), looks-like hints
+("mouse-like") and remaining words, shown as removable chips ("Understood
+as: Type: Electric · Looks like: mouse"). Facets (type, colour, shape,
+size, generation, habitat, captured) combine OR inside a facet and AND
+across facets, with disjunctive counts so a person sees what ticking
+another value would add. Remaining words rank by name prefix, substring and
+typos first, then genus, type, colour, shape, habitat and text. Every bit of
+state is in the URL, so reload and Back restore it. Desktop has a sticky
+facet panel; phones a "Filters (n)" sheet. The engine is one pure call,
+`exploreSearch` in `@pokedex/core`, shared by the web app and the Expo app's
+Find. "Ask AI about “<query>”" in the toolbar hands the query to Smart search.
 
-A terminal panel (React for the command line, [Ink](https://github.com/vadimdemedes/ink))
-shows each service with its state and URL while it starts. Once every row is
-✔ the browser opens the app and the Ops dashboard; keys `a` app, `o` Ops
-dashboard, `g` GraphQL, `l` logs, `q` quit. Service output goes to
-`.stack/logs/`; `--plain` prints lines instead (CI, pipes). When Ollama
-has `qwen3:1.7b` the answers are written by that local model, otherwise from
-catalogue facts.
+### Smart search: Ask, Describe and Agent in one place (in progress)
 
-| URL                               | What                                                |
-| --------------------------------- | --------------------------------------------------- |
-| http://localhost:5201/pokedex/    | the app (`pnpm start`: port 5200)                   |
-| http://localhost:5201/pokedex/ops | Ops dashboard: latency, fallbacks, cost per request |
-| http://127.0.0.1:5204/graphql     | GraphQL gateway                                     |
+The web app is merging Ask, Describe it and Agent mode into one Smart search
+popup, opened from the header or from Explore (`?smart=<query>`). At the
+time of writing that popup was being finished and was not yet committed;
+Ask, Describe it and Agent are described below as they work today. The Expo
+app already has this shape: one Search screen with Find, Ask, Describe and
+Agent modes (`mobile/app/search.tsx`).
 
-## Pokédex in one page
+### Ask: grounded answers, streamed
 
-**Problem.** A catalogue app that people keep on their phone has to stay
-usable on a bad network, keep what they collected through every release
-(including a rollback), and stay polite to the free public API it reads.
-
-**Architecture.**
-
-```mermaid
-flowchart LR
-  subgraph Clients
-    W["Web app / PWA<br/>packages/pokedex<br/>Explore, Ask, Describe, Nearby"]
-    M["React Native app (Expo)<br/>mobile/<br/>Ask, Nearby, Compare, Collection"]
-    D["Desktop app (Tauri)<br/>desktop/"]
-    C["Compare remote<br/>module federation"]
-    TB["In-browser model<br/>Transformers.js (opt-in, offline)"]
-  end
-  Core["@pokedex/core<br/>rules, Ask filter edits,<br/>typed GraphQL client"]
-  API["pokedex-api (NestJS)<br/>REST + GraphQL gateway<br/>cache, read budgets, traceparent<br/>/health/ready probes search + drops"]
-  PA[("PokeAPI")]
-  subgraph Search["services/search (Python, FastAPI)"]
-    PY["parser, filters, BM25 + vectors, RRF<br/>visual index, grounded answers"]
-    DM["decision model<br/>(when to call an LLM)"]
-    GW["Model Gateway<br/>hashing, Ollama, llama.cpp,<br/>Transformers.js, hosted (not run)"]
-  end
-  RS["search-rs (Rust, axum)<br/>same answers, parity-tested"]
-  DR["drops-rs (Rust, axum)<br/>H3 cells, deterministic spawns,<br/>server-side catch rules"]
-  DB[("SQLite<br/>catches only")]
-  OT[["OpenTelemetry trace<br/>web, API, search, drops"]]
-  W --> Core
-  M --> Core
-  W -. optional .-> C
-  W -. opt-in .-> TB
-  W -->|GraphQL / REST| API
-  M -->|GraphQL| API
-  API -->|budgeted reads| PA
-  API -->|search, describe| PY
-  PY --> DM
-  DM -->|descriptive questions only| GW
-  API -->|dropsNearby, catchDrop| DR
-  DR --> DB
-  D -->|"in-process, offline"| RS
-  API -.-> OT
-  PY -.-> OT
-  DR -.-> OT
-```
-
-`pnpm stack` starts the fixture catalogue, search, drops and the gateway in this order (see [Every service with one command](#every-service-with-one-command)).
-
-- **Offline:** a service worker answers data network-first and artwork
-  cache-first; captured species live in their own cache that browsing cannot
-  evict. The collection itself is in localStorage (web) or AsyncStorage
-  (native) and is never overwritten by a build that cannot read it.
-- **Upstream safety:** the API rejects queries that could cost more than 201
-  upstream reads, charges each client the estimated cost of every query, caps
-  upstream traffic for the whole server and remembers 404s briefly.
-- **Releases:** deployed by hand with `.github/workflows/pages.yml`;
-  a rollback is the same workflow run on the last good commit
-  ([docs/rollback.md](docs/rollback.md)), rehearsed by an e2e test.
-
-**Results (measured in this repo).**
-
-| Check                                                          | Result                                                                                                                       |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Unit tests                                                     | web 139, `@pokedex/core` 10, native 8, API 138 (all passing)                                                                 |
-| Browser tests (Playwright, offline fixtures, production build) | 194 passing, desktop and mobile Chromium                                                                                     |
-| Browser matrix                                                 | Chromium, WebKit, Firefox × 4 widths × dark/light: 24/24, three runs                                                         |
-| Accessibility                                                  | axe WCAG 2.0/2.1/2.2 A and AA: 8 pages × 2 themes × desktop/mobile, plus scripted keyboard, reflow and reduced-motion checks |
-| Layout stability                                               | worst CLS 0.018 across pages (mobile list was 0.21 before the fix)                                                           |
-| CSS shipped                                                    | 35 kB (197 kB before Bootstrap was removed)                                                                                  |
-| Native app                                                     | Maestro flows on the iOS simulator and the Android emulator (not on physical devices)                                        |
-
-**Ask: smart search with grounded answers.** The Ask page turns a
-question into a typed filter ("fast water creatures" → type water, speed
-at least 75) and shows it as chips you can remove. Type pills count what
-each type would give with the other filters kept, and "Refine the
-filter" edits type, a minimum stat, sort order and item evolutions. Every
-edit lives in the URL, so a refined search survives reload and can be
+Ask turns a question into a typed filter ("fast water creatures" → type
+water, speed at least 75) and shows it as chips you can remove. Type pills
+count what each type would give with the other filters kept, and "Refine
+the filter" edits type, a minimum stat, sort order and item evolutions.
+Every edit lives in the URL, so a refined search survives reload and can be
 shared. Above the results (each with its small picture) sits a one-sentence
-answer grounded in the top hits, with links to every creature it cites.
-The search service writes it from catalogue facts, or with a local model
-(Ollama qwen3:1.7b) and checks it first: citations must be hits, and
-every number must come from the cited facts or the question. A model
-answer that fails the check is replaced by the facts answer.
+answer grounded in the top hits, with links to every creature it cites. The
+search service writes it from catalogue facts, or with a local model
+(Ollama qwen3:1.7b) and checks it first: citations must be hits, and every
+number must come from the cited facts or the question. A model answer that
+fails the check is replaced by the facts answer
+([ADR 0003](docs/adr/0003-grounding-check-and-facts-fallback.md)).
 
-The answer streams: the matches appear first, then the model's draft as
-it writes (marked as a draft, announced politely to screen readers), then
-the checked answer replaces it. **Stop** (keyboard reachable) aborts the
-request through the API to the model and keeps the matches. If the model
-gives up, the page says so instead of leaving a gap.
+The answer streams ([ADR 0002](docs/adr/0002-sse-streaming-through-the-gateway.md)):
+the matches appear first, then the model's draft as it writes (marked as a
+draft, announced politely to screen readers), then the checked answer
+replaces it. **Stop** (keyboard reachable) aborts the request through the
+API to the model and keeps the matches. If the model gives up, the page says
+so instead of leaving a gap.
 
 | Streamed answer, live (local qwen3:1.7b, warm, 3 runs, this Mac) | Result     |
 | ---------------------------------------------------------------- | ---------- |
@@ -154,28 +266,32 @@ gives up, the page says so instead of leaving a gap.
 | First words of the draft                                         | 103–233 ms |
 | Checked answer                                                   | 282–453 ms |
 
-| Measure (142 eval questions, this Mac)                   | Result                                |
-| -------------------------------------------------------- | ------------------------------------- |
-| Facts answers grounded                                   | 142/142                               |
-| Local model answers grounded (rest fell back to facts)   | 133/142                               |
-| Local model latency p50 / p95                            | 676 / 1223 ms                         |
-| Browser tests (API + Python service, desktop and mobile) | 24 for Ask, 48 adapter tests in total |
+| Measure (142 eval questions, this Mac, 2026-12-19)       | Result                                           |
+| -------------------------------------------------------- | ------------------------------------------------ |
+| Facts answers grounded                                   | 142/142                                          |
+| Local model answers grounded (rest fell back to facts)   | 133/142                                          |
+| Local model latency p50 / p95                            | 676 / 1223 ms                                    |
+| Browser tests (API + Python service, desktop and mobile) | adapter suite: 59 passed, 1 skipped (2026-12-20) |
 
 Details: [services/search/evals/results/search-rag.md](services/search/evals/results/search-rag.md).
+A later provider run on a much busier machine (load average 23 → 106) kept
+93.7% of the model's answers (9 of 142 fell back), p50 1.6 s, p95 6.8 s:
+[providers.md](services/search/evals/results/providers.md).
 
-**Describe it: find a creature by its looks, on the device.** The
-Describe page searches a visual index (PokeAPI colour, shape, habitat,
+### Describe it: find a creature by its looks, on the device
+
+The Describe page searches a visual index (PokeAPI colour, shape, habitat,
 genus, size and types for all 1025 species, 155 KiB) with word matching
-that knows synonyms ("golden" → yellow, "lightning" → electric), typos
-and comparisons ("mouse-like"), and explains every result. Types are
-matched but never written into the description.
-An optional in-browser model (Transformers.js, all-MiniLM-L6-v2 q8,
-about 23 MB, in a Web Worker) adds ranking by meaning. Nothing downloads
-until the user taps "Download model"; after that the model, its runtime
-and the embeddings are cached, so it works offline, and "Remove model"
-deletes all of it. The worker is not in the service worker's precache.
+that knows synonyms ("golden" → yellow, "lightning" → electric), typos and
+comparisons ("mouse-like"), and explains every result. Types are matched but
+never written into the description. An optional in-browser model
+(Transformers.js, all-MiniLM-L6-v2 q8, about 23 MB, in a Web Worker) adds
+ranking by meaning. Nothing downloads until the user taps "Download model";
+after that the model, its runtime and the embeddings are cached, so it works
+offline, and "Remove model" deletes all of it. The worker is not in the
+service worker's precache.
 
-| Measure (Chromium, this Mac, WebAssembly)                                                                      | Result                                                                      |
+| Measure (Chromium, this Mac, WebAssembly, 2026-12-19)                                                          | Result                                                                      |
 | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Fixture evals, word match (135 queries)                                                                        | recall@1 0.88, recall@5 1.00                                                |
 | First install: download, load, embed 1025 descriptions                                                         | 18.5 s                                                                      |
@@ -183,6 +299,10 @@ deletes all of it. The worker is not in the service worker's precache.
 | Query, submit to merged results (p50 / p95)                                                                    | 63 / 78 ms                                                                  |
 | Real catalogue recall@5 (20 questions), words only / words + meaning                                           | 90% / 90%                                                                   |
 | Real catalogue recall@5, word match, 26 questions (20 above + 6 by type, e.g. "lightning mouse-like creature") | 24/26 browser tier, 24/26 server tier (19 and 20 before types were indexed) |
+
+Meaning does not raise recall on the real catalogue yet: its index holds
+structured fields only (flavour texts are game text and are not committed).
+Details: [services/search/evals/results/browser-model.md](services/search/evals/results/browser-model.md).
 
 **Written answer (server RAG).** With the GraphQL API configured, "Get a
 written answer" asks `describe` in pokedex-api, which calls the Python
@@ -202,34 +322,72 @@ the matches are always returned. Spans `describe.retrieve` and
 
 Details: [services/search/evals/results/describe-rag.md](services/search/evals/results/describe-rag.md).
 
-Meaning does not raise recall on the real catalogue yet: its index holds
-structured fields only (flavour texts are game text and are not committed).
-Details: [services/search/evals/results/browser-model.md](services/search/evals/results/browser-model.md).
+### Agent mode: questions that take several lookups
 
-**Drops nearby (Rust service, opt-in build flag).** Creatures from the
-catalogue drop in H3 map cells for 15 minutes; the Nearby page lists them
-nearest first with distance and direction in words, and a Catch button
-within 40 m. Spawns are a keyed hash of (seed, cell, window), so nothing
-but catches is stored; the server checks range, time, travel speed and
-duplicates; the player's coordinates are never stored or logged. Web flow:
-browser → pokedex-api (`dropsNearby`, `catchDrop`) →
-[services/drops-rs](services/drops-rs/README.md). Measured: 25 800 req/s,
-p99 4 ms on `GET /drops` (one process, this laptop). Enable with
-`REACT_APP_DROPS=1` in the app and `DROPS_SERVICE_URL` in the API.
+`POST /agent/stream` (relayed by pokedex-api) answers questions such as
+"compare the two fastest water types" with a bounded loop of four typed,
+read-only tools: `search`, `get_creature`, `compare`, `evolution`. A guard
+refuses unsafe and off-topic questions before any tool runs. At most 6 tool
+calls, 20 s and 4 000 model tokens; the final answer passes the same
+grounding check. The rules planner is the default; `AGENT_LLM=ollama:qwen3:1.7b`
+lets the model pick tool calls, and the rules take over when it fails
+([ADR 0010](docs/adr/0010-agent-mode-bounded-tool-loop.md)). The stream shows
+the plan, each tool call and result, then the cited answer; the Expo app
+renders it today; the web app's Smart search popup is in progress.
 
-The native app has the same list ("Drops nearby" on the home screen): location is asked for only when you press "Use my location" and only while the app is open (expo-location, when-in-use), a typed place works the same way, and replies are announced to screen readers. The words, device-token and coordinate checks are shared through `@pokedex/core`. iOS and Android bundles build; not driven on a simulator yet.
+| Planner (30 tasks: 22 answers, 4 off-topic, 4 unsafe) | Passed      | p50 / p95      | Tokens (30 tasks) |
+| ----------------------------------------------------- | ----------- | -------------- | ----------------- |
+| rules (default)                                       | 30/30, 100% | 1.08 / 2.57 ms | 0                 |
+| `qwen3:1.7b` tool calling                             | 24/30, 80%  | 1.20 / 2.73 s  | 44 979            |
 
-**Known limitations.**
+Six of the model's 16 kept answers were grounded but wrong (it compared the
+wrong pair): the grounding check proves where a fact came from, not that the
+right question was asked. Details: [agent-rules.md](services/search/evals/results/agent-rules.md),
+[agent-model.md](services/search/evals/results/agent-model.md) and
+[services/search/README.md](services/search/README.md#agent-mode).
 
-- Screen-reader checks (VoiceOver, NVDA, TalkBack) have not been run by a person.
-- The native app is verified on the iOS simulator and the Android emulator only.
-- The Pages workflow has not run on GitHub yet; its steps were run locally.
-- Builds that read from GraphQL show an offline notice instead of saved data
-  (Cache Storage cannot key POST requests).
-- One commit in the history (`8594172`) does not build on its own: a file move
-  was split across two commits.
+### Your data: bring your own catalogue
 
-## Ops
+The **Your data** page (web builds with the API) uploads a CSV or JSON file
+(or **Try the sample shop**), shows the inferred column roles (id, name,
+searchable text, numbers, categories) and the problem rows, lets the person
+correct the mapping, then searches and asks it with the same parser, hybrid
+retrieval, streaming and grounding check
+([ADR 0009](docs/adr/0009-own-catalogue-column-mapping.md)). On a 34-question
+eval over a 60-row outdoor-gear shop: recall@5 1.000, MRR 0.985 (gate 0.90),
+facts answers 34/34 grounded, local model 32/34 kept. Limits: 1 MB,
+5 000 rows, 8 catalogues, in one process's memory. Full write-up:
+[docs/custom-catalogue.md](docs/custom-catalogue.md).
+
+### Drops nearby (Rust service) with an OpenStreetMap map
+
+Creatures from the catalogue drop in H3 map cells for 15 minutes; the Nearby
+page lists them nearest first with distance and direction in words, and a
+Catch button within 40 m. Spawns are a keyed hash of (seed, cell, window),
+so nothing but catches is stored
+([ADR](docs/architecture/adr-drops-deterministic-spawns.md)); the server
+checks range, time, travel speed and duplicates; the player's coordinates
+are never stored or logged. Web flow: browser → pokedex-api (`dropsNearby`,
+`catchDrop`) → [services/drops-rs](services/drops-rs/README.md). Measured:
+25 800 req/s, p99 4 ms on `GET /drops` (one process, this laptop,
+2026-12-18). Enable with `REACT_APP_DROPS=1` in the app and
+`DROPS_SERVICE_URL` in the API.
+
+The page opens at a default place (Amsterdam Centraal,
+`REACT_APP_NEARBY_DEFAULT`) with no permission prompt. An OpenStreetMap map
+(Leaflet, lazy chunk) shows the current point, the 40 m catch circle and one
+keyboard-operable marker per drop, kept in sync with the list. Place search
+is an ARIA combobox over Nominatim (debounced, at most 1 request/s, cached);
+"Use my location" is opt-in, with words for every geolocation state. The
+last place is kept in localStorage, rounded to 3 decimals.
+
+The Expo app has the same list and an OSM map with place search: location
+is asked for only when you press "Use my location" and only while the app is
+open (expo-location, when-in-use), a typed place works the same way, and
+replies are announced to screen readers. The words, device-token and
+coordinate checks are shared through `@pokedex/core`.
+
+### Ops
 
 ![The Ops page after nine questions answered by a local model](docs/demo/ops.png)
 
@@ -250,50 +408,86 @@ the tab is hidden and starts off under reduced motion. Dark theme:
 Measured once on this Mac (2026-12-20), the fixture app and pokedex-api in
 front of services/search with `SEARCH_ANSWER_LLM=ollama:qwen3:1.7b`: 8 Ask
 questions, then two on the sample shop in Your data (the script opened Ops
-before the second finished, so the search window holds one). Load average 18.40 before the run and
-68.40 after it (1-minute), so the latencies are pessimistic.
+before the second finished, so the search window holds one). Load average
+18.40 before the run and 68.40 after it (1-minute), so the latencies are
+pessimistic.
 
-| What | Value |
-| --- | --- |
-| Search requests in the window | 9 (8 Ask streams, 1 Your data stream) |
-| Retrieval p50 / p95 | 1.3 / 3.9 ms |
-| First words p50 / p95 | 424 / 720 ms |
-| Whole request p50 / p95 | 1.85 / 10.54 s |
-| Answers shown as the model wrote them | 7 of 9 |
-| Fallback to the facts answer (failed the grounding check) | 2 of 9 (22.2%) |
-| Errors | 0 |
-| Tokens | 2,488 in, 581 out (341 per request) |
-| Cost | $0 (local model; a hosted model is priced from `gateway/prices.py`, never guessed) |
-| API requests / cache hit rate | 19 / 47.8% (32 of 67 upstream reads) |
+| What                                                      | Value                                                                              |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Search requests in the window                             | 9 (8 Ask streams, 1 Your data stream)                                              |
+| Retrieval p50 / p95                                       | 1.3 / 3.9 ms                                                                       |
+| First words p50 / p95                                     | 424 / 720 ms                                                                       |
+| Whole request p50 / p95                                   | 1.85 / 10.54 s                                                                     |
+| Answers shown as the model wrote them                     | 7 of 9                                                                             |
+| Fallback to the facts answer (failed the grounding check) | 2 of 9 (22.2%)                                                                     |
+| Errors                                                    | 0                                                                                  |
+| Tokens                                                    | 2,488 in, 581 out (341 per request)                                                |
+| Cost                                                      | $0 (local model; a hosted model is priced from `gateway/prices.py`, never guessed) |
+| API requests / cache hit rate                             | 19 / 47.8% (32 of 67 upstream reads)                                               |
 
 In the browser, six of the eight Ask questions reached "Answer ready" in 1.5
-to 2.1 s; two took 7.1 and 10.9 s, which is the p95 above. Tests: `services/search/tests/test_metrics.py`,
-`packages/pokedex-api/test/ops.spec.ts`, `packages/pokedex/src/features/ops`
-and `e2e/adapter-specs/ops.spec.ts` (asks questions, checks the numbers
-moved, axe WCAG 2.2 A/AA in both themes).
+to 2.1 s; two took 7.1 and 10.9 s, which is the p95 above. Tests:
+`services/search/tests/test_metrics.py`, `packages/pokedex-api/test/ops.spec.ts`,
+`packages/pokedex/src/features/ops` and `e2e/adapter-specs/ops.spec.ts`
+(asks questions, checks the numbers moved, axe WCAG 2.2 A/AA in both themes).
 
-## Demo in five minutes (offline, no PokeAPI)
+### Tracing
 
-```bash
-nvm use && corepack enable pnpm && pnpm install --frozen-lockfile
-pnpm --filter @monorepo/pokemon-app run e2e:build:current   # production build against local fixtures
-pnpm --filter @monorepo/pokemon-app run e2e:serve           # http://127.0.0.1:5207/pokedex/
-```
+Every request carries a W3C `traceparent` from the gateway to search, drops
+and the model calls; GraphQL search and drops answers return their
+`traceId`. The search service exports OpenTelemetry spans when
+`OTEL_EXPORTER_OTLP_ENDPOINT` is set (`search`, `gateway.decide`,
+`describe.retrieve`, `describe.generate`, `chat <model>` with token counts,
+`invoke_agent` / `execute_tool` for the agent); search-rs and drops-rs emit
+their own spans (tested in `tests/spans.rs`). Spans record lengths and
+tokens, never question text or coordinates. See
+[docs/runbook.md](docs/runbook.md#logs-and-traces).
 
-Then: search "lynx", open Fernlynx, capture it, open Collection, and open
-Compare (`/pokedex/compare?names=fernlynx,cloudseal,ripplet`). Switch the theme
-in the header. Everything runs from the fixture server; no request leaves it.
+### Languages
 
-- Recorded tour of the full stack (search, drops and the gateway included): `pnpm --filter @monorepo/pokemon-app run demo:record`, written to [docs/demo](docs/demo).
-- CI, the same checks locally: `bash scripts/ci.sh` (also `.github/workflows/ci.yml`).
-- Architecture decisions: [docs/architecture/decisions.md](docs/architecture/decisions.md).
-- Rollback: [docs/rollback.md](docs/rollback.md).
+The Expo app's settings menu offers 8 languages (en, de, fr, es, it, ja, ko,
+zh-Hans) for the interface and creature names, and System/Light/Dark themes.
+On the web, creature names on detail pages follow a language chosen from
+PokeAPI's list; a full 8-language web interface is in progress and was not
+committed at the time of writing.
 
-## Getting started
+### Offline, upstream safety and releases
 
-Pinned toolchain: **Node 24.14.1** (`.nvmrc`, LTS, supported until April 2028) and **pnpm 10.33.0** (`packageManager` in `package.json`).
-The workspace moved from Node 16, which reached end of life in 2023 and blocks current build tools (Vite and recent Playwright need Node 18 or newer). On a fresh clone, every package builds and tests the same on Node 24 as on Node 16.
-The root `pnpm-lock.yaml` is the only lockfile used by the workspaces.
+- **Offline:** a service worker answers data network-first and artwork
+  cache-first; captured species live in their own cache that browsing cannot
+  evict. The collection itself is in localStorage (web) or AsyncStorage
+  (native) and is never overwritten by a build that cannot read it.
+- **Upstream safety:** the API rejects queries that could cost more than 201
+  upstream reads, charges each client the estimated cost of every query,
+  caps upstream traffic for the whole server and remembers 404s briefly
+  ([ADR 0007](docs/adr/0007-one-graphql-gateway.md)).
+- **Releases:** deployed by hand with `.github/workflows/pages.yml`; a
+  rollback is the same workflow run on the last good commit
+  ([docs/rollback.md](docs/rollback.md)), rehearsed by an e2e test. The
+  Compose stack has its own runbook ([docs/runbook.md](docs/runbook.md)).
+
+### Quality numbers in detail
+
+| Check                                                          | Result                                                                                                                        |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Unit tests (2026-12-20, re-run for this README)                | core 77, API 195, mobile 41, Python 174, Rust 16: all passing. Web: 315 passing in a working tree with other work in progress |
+| Browser tests (Playwright, offline fixtures, production build) | 222 tests listed in the committed offline suite (desktop and mobile Chromium); 6 adapter spec files; visual 14                |
+| Browser matrix                                                 | Chromium, WebKit, Firefox × 4 widths × dark/light: 24/24, three runs (2026-12-18)                                             |
+| Accessibility                                                  | axe WCAG 2.0/2.1/2.2 A and AA 8 pages × 2 themes × desktop/mobile, plus scripted keyboard, reflow and reduced-motion checks   |
+| Layout stability                                               | worst CLS 0.018 across pages (mobile list was 0.21 before the fix; 2026-12-18)                                                |
+| CSS shipped                                                    | main stylesheet 78–105 kB raw, about 13 kB gzipped in current builds (197 kB before Bootstrap was removed)                    |
+| Native app                                                     | Maestro flows on the iOS simulator and the Android emulator (not on physical devices)                                         |
+| Evals                                                          | 142 retrieval questions, 135 + 26 + 18 Describe queries, 45 Describe answers, 30 agent tasks, 34 own-catalogue questions      |
+
+## Reference
+
+### Toolchain
+
+Pinned toolchain: **Node 24.14.1** (`.nvmrc`, LTS, supported until April 2028) and **pnpm 10.33.0** (`packageManager` in `package.json`). The
+workspace moved from Node 16, which reached end of life in 2023 and blocks
+current build tools (Vite and recent Playwright need Node 18 or newer). The
+root `pnpm-lock.yaml` is the only lockfile used by the workspaces (`mobile/`
+and `desktop/` keep their own npm lockfiles).
 
 ```bash
 nvm install && nvm use                      # reads .nvmrc -> 24.14.1
@@ -301,6 +495,12 @@ corepack enable pnpm
 pnpm install --frozen-lockfile              # never rewrites pnpm-lock.yaml
 CYPRESS_INSTALL_BINARY=0 pnpm install --frozen-lockfile   # skip Cypress binary download
 ```
+
+Also in the repo: TypeScript with TypeDoc (`pnpm docs`), ESLint and
+Prettier, Husky hooks, a commit message template (`.gitmessage`), a PR
+template, Vite, Vitest, Jest (API), Playwright, Cypress, Lighthouse CI and
+GitHub Actions workflows (`ci`, `pages`, `evals`, `search`, `desktop`; all
+run by hand).
 
 ### Run
 
@@ -320,14 +520,29 @@ With `REACT_APP_GRAPHQL_URL` set (for example `http://127.0.0.1:3100/graphql`), 
 
 ```bash
 pnpm build                # pnpm -r run build (all packages)
-pnpm test                 # pnpm -r run test (Jest, then Cypress where configured)
+pnpm test                 # pnpm -r run test
 pnpm typecheck            # tsc in packages that define it
 pnpm lint                 # ESLint in packages that define it
 pnpm check:scripts        # verifies every root script and command in this README resolves
+pnpm verify:tests         # core, API, web unit and mobile tests in one go
 pnpm --filter @monorepo/pokemon-app run build     # type-check, then Vite production build -> packages/pokedex/build
 pnpm --filter @monorepo/pokemon-app run preview   # serve that build under /pokedex/ (PORT, default 3001)
 pnpm --filter @monorepo/pokemon-app run test:unit       # Vitest + coverage
 ```
+
+CI, the same checks locally: `bash scripts/ci.sh` (also `.github/workflows/ci.yml`).
+
+### Demo in five minutes (offline, no PokeAPI, no services)
+
+```bash
+nvm use && corepack enable pnpm && pnpm install --frozen-lockfile
+pnpm --filter @monorepo/pokemon-app run e2e:build:current   # production build against local fixtures
+pnpm --filter @monorepo/pokemon-app run e2e:serve           # http://127.0.0.1:5207/pokedex/
+```
+
+Then: search "lynx", open Fernlynx, capture it, open Collection, and open
+Compare (`/pokedex/compare?names=fernlynx,cloudseal,ripplet`). Switch the theme
+in the header. Everything runs from the fixture server; no request leaves it.
 
 ### Every service with one command
 
@@ -343,16 +558,18 @@ Each service starts only after the one before it answers its health check;
 logs go to `.stack/logs/<service>.log`. A service already running on its port
 is reused, not started twice.
 
-| Service  | Language            | Port | Health                            | Role                                                                   |
-| -------- | ------------------- | ---- | --------------------------------- | ---------------------------------------------------------------------- |
-| fixtures | Node                | 5203 | `/api/v2/pokemon-species?limit=1` | PokeAPI-shaped catalogue of 30 invented creatures; offline web build   |
-| search   | Python (FastAPI)    | 5310 | `/health`                         | question → filter, hybrid retrieval, grounded answers                  |
-| drops    | Rust (axum)         | 5222 | `/health`                         | spawns per map cell, server-side catch rules                           |
-| api      | TypeScript (NestJS) | 5204 | `/health/ready`                   | REST + GraphQL gateway; cache, budgets, `traceparent` to every service |
+| Service  | Language            | Port | Health                            | Role                                                                     |
+| -------- | ------------------- | ---- | --------------------------------- | ------------------------------------------------------------------------ |
+| fixtures | Node                | 5203 | `/api/v2/pokemon-species?limit=1` | PokeAPI-shaped catalogue of 30 invented creatures; offline web build     |
+| search   | Python (FastAPI)    | 5310 | `/health`                         | question → filter, hybrid retrieval, grounded answers, agent, catalogues |
+| drops    | Rust (axum)         | 5222 | `/health`                         | spawns per map cell, server-side catch rules                             |
+| api      | TypeScript (NestJS) | 5204 | `/health/ready`                   | REST + GraphQL gateway; cache, budgets, `traceparent` to every service   |
 
 Ports can be changed with `STACK_<NAME>_PORT`. `/health/ready` on the API
 reports each service behind it (see the
-[API README](packages/pokedex-api/README.md#health)).
+[API README](packages/pokedex-api/README.md#health)). For a single-host
+deployment with Docker Compose, see [deploy/README.md](deploy/README.md) and
+[docs/runbook.md](docs/runbook.md).
 
 ### Pokédex API adapter
 
@@ -364,15 +581,28 @@ pnpm --filter @monorepo/pokedex-api run build
 pnpm --filter @monorepo/pokedex-api run start   # http://127.0.0.1:3100/api/v2/
 ```
 
+### Desktop app (`desktop/`, Tauri)
+
+The web build in a native window, with Ask answered by the Rust search
+engine running inside the app over a catalogue compiled into the binary:
+asking needs no server and no network. Release `.app` 11.6 MiB; a smoke
+build that asks a question in the real window passed 3 of 3 runs. See
+[desktop/README.md](desktop/README.md).
+
 ### Native app (`mobile/`, Expo)
 
-An Expo (SDK 58, Expo Router) app for iOS and Android, kept outside the Yarn
-workspaces so its React Native dependencies never touch the web app's. It
+An Expo (SDK 58, Expo Router) app for iOS and Android, kept outside the pnpm
+workspace so its React Native dependencies never touch the web app's. It
 reuses the web app's typed GraphQL queries and client, the collection
-normaliser and the comparison model (Metro watches those folders), and the
-Forma native components from `vendor/forma-ui-0.2.0.tgz`, the same release the
-web app uses.
+normaliser, the comparison model, the explore engine and the stream reducers
+through `@pokedex/core` (Metro watches those folders), and the Forma native
+components from `vendor/forma-ui-0.2.0.tgz`, the same release the web app
+uses.
 
+- **Search:** one screen (header search icon) with Find (on-device ranking
+  with `@pokedex/core`, merged with the search service's matches), Ask (the
+  streamed answer, with Stop), Describe and Agent (plan, steps and the cited
+  answer). Deep links `search?mode=&q=` work also while Search is open.
 - **Discover:** a virtualised list of every species with search; each row
   opens the creature and has its own Catch/Release button.
 - **Details:** types, size, abilities and base stats; add to or remove from
@@ -380,6 +610,7 @@ web app uses.
 - **Collection and comparison** are kept on the device (AsyncStorage) and
   survive the app being closed. A caught creature's details are saved too,
   so the collection, its pages and the comparison open with no connection.
+- **Settings** (header ⋮): language (8) and theme, persisted on the device.
 - **Reduced motion:** with the system setting on, screens appear without
   sliding.
 - Deep links: `pokedex://pokemon/<name>`, `pokedex://collection`,
@@ -493,6 +724,7 @@ cd packages/pokedex && pnpm perf    # CHROME_PATH=<Chrome> if Chrome is not inst
 
 Lighthouse runs three times on Explore, a creature page and Compare, against
 the offline fixture build with mobile emulation and simulated throttling.
+Budgets are in `packages/pokedex/lighthouserc.cjs`; measured on 2026-12-19.
 
 | Budget                   | Fails at          | Measured (3 pages × 3 runs) |
 | ------------------------ | ----------------- | --------------------------- |
@@ -524,7 +756,8 @@ pnpm --filter @monorepo/pokemon-app run e2e:adapter   # the app through pokedex-
 `e2e` builds the app with `REACT_APP_POKEAPI_BASE_URL`, `REACT_APP_SPRITE_BASE_URL`,
 `REACT_APP_LOGO_URL` and `REACT_APP_RANDOM_SEED` pointing at a local fixture server
 (`packages/pokedex/e2e/fixtures`) with original synthetic creatures and generated artwork.
-Any request that leaves the fixture origin fails the test.
+Any request that leaves the fixture origin fails the test
+([ADR 0008](docs/adr/0008-offline-fixtures-for-tests.md)).
 
 `e2e:adapter` builds pokedex-api and an app build that reads the catalog and detail through its GraphQL endpoint.
 The browser may reach exactly two origins: the fixture server on :5203 (app, sprites) and the adapter on :5204 (`E2E_APP_PORT` / `E2E_ADAPTER_PORT` move them, e.g. `E2E_APP_PORT=5208 E2E_ADAPTER_PORT=5209 pnpm --filter @monorepo/pokemon-app run e2e:adapter`);
@@ -532,48 +765,36 @@ the adapter uses the fixture server's `/api/v2/` as its upstream. A browser requ
 on the fixture origin (bypassing the adapter), fails the test. Error states are exercised by making upstream paths
 fail on purpose (`FIXTURE_FAULTS=1`, see `e2e/fixtures/server.js`).
 
-## Technologies & Approaches:
+## Known limitations
 
-- [x] General:
-  - [x] Monorepo
-  - [x] pnpm
-  - [x] TypeScript and Typedoc
-  - [x] Reusable components
-  - [x] Documentation:
-    - [x] ADd documents folder
-    - [x] Doc - how to start
-    - [x] Doc - how it works with architectural diagram
-    - [x] add structure description readme
-    - [x] Added troubleshooting doc
-    - [x] Add TypeDoc
-- [x] Testing:
-  - [x] Cypress
-    - [x] lighthouse and a11y review
-    - [x] Visual Regression Testing
-    - [x] unit tests
-- [x] Styles
-  - [x] SCSS
-  - [x] Forma design tokens (one release for web and React Native)
-- [x] DevOps and EngExcellence:
-  - [x] DotFiles:
-    - [x] add .nvmrc with version
-    - [x] Add .npmrc
-  - [x] Linters:
-    - [x] Move linter configs to separate files
-    - [x] Add Eslint, Prettier
-    - [x] Add Husky
-  - [x] Git Commit template
-  - [x] Git PR template
-  - [x] Git auto PR deployment
-  - [x] Eslint, Stylelint, Prettier, Husky precommit
-  - [x] Stylelint, scss support
-  - [x] GitHub issues templates and workflows action "Build to GitHub pages"
-  - [x] Browsers list with browser support: latest 2 versions of Chrome, Firefox, Safari, Edge, Opera.
-  - [x] Vite
-
-## Next Plans
-
-- [ ] Add Mirage.js support
-- [ ] Add TypeScript Decorators
-- [ ] Add Progressive Web Application support (Workbox)
-- [ ] export vscode configs extensions and settings
+- **Simulator only.** The native app is verified on the iOS simulator and
+  the Android emulator, not on physical devices; installing a newer native
+  binary over an older one was not tried.
+- **No hosted LLM run.** The hosted re-ranker (`anthropic:claude-opus-5-5`)
+  is wired and priced but was never called (paid); every model number here
+  is from local models. Deploy passes no API key, so it cannot be switched
+  on from `.env`.
+- **No GPU runs.** Every model ran on an Apple-silicon laptop under Ollama,
+  often with a load average above 40 from other work; latency numbers are
+  pessimistic and say so where measured. vLLM, llama.cpp and the
+  Transformers.js server are supported by the gateway but were not running
+  for the last provider report.
+- **Docker not run here.** No Docker daemon was available: the Compose file
+  and Dockerfiles are validated (`docker compose config`,
+  `deploy/compose.test.mjs`) and each image's build commands were run
+  natively, but no image was built and no container started.
+- **Small local model.** `qwen3:1.7b` fails the grounding check on 6–9% of
+  answers (replaced by facts answers), and as an agent planner it passes
+  24/30 with 6 grounded-but-wrong answers; the rules planner stays default.
+- **Your data** lives in one process's memory (restart or a second replica
+  loses it), with no per-customer auth or synonyms.
+- **Not finished at the time of writing:** the web Smart search popup and
+  the 8-language web interface.
+- Screen-reader checks (VoiceOver, NVDA, TalkBack) have not been run by a
+  person.
+- The Pages workflow has not run on GitHub yet; its steps were run locally.
+- Builds that read from GraphQL show an offline notice instead of saved data
+  (Cache Storage cannot key POST requests).
+- The Ops gateway summary does not relay the agent's per-tool block yet.
+- One commit in the history (`8594172`) does not build on its own: a file move
+  was split across two commits.

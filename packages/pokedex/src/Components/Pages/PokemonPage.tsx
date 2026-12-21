@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useGlobalContext } from '../../Services/Context';
 import PokemonImage from '../UI/PokemonImage';
 import CaptureButton from '../UI/CaptureButton';
 import TypeChips from '../UI/TypeChips';
@@ -14,6 +13,7 @@ import MoveList from '../UI/MoveList';
 import BackButton from '../UI/BackButton';
 import EvolutionExplorer, { EvolutionNeighbours } from '../UI/EvolutionExplorer';
 import { useEvolutionChain } from '../../Hooks/useEvolutionChain';
+import { useI18n } from '../../i18n';
 
 type DetailState =
   | { status: 'loading' }
@@ -21,18 +21,12 @@ type DetailState =
   | { status: 'not_found' }
   | { status: 'ready'; detail: PokemonDetail };
 
-/** PokeAPI height is in decimetres and weight in hectograms. */
-const metres = (decimetres: string | number) =>
-  `${(Number(decimetres) / 10).toLocaleString('en', { maximumFractionDigits: 1 })} m`;
-const kilograms = (hectograms: string | number) =>
-  `${(Number(hectograms) / 10).toLocaleString('en', { maximumFractionDigits: 1 })} kg`;
-
 /** One creature: artwork, number, name, types, stats, profile, evolution and moves. */
 const PokemonPage: React.FC = () => {
   const params = useParams<{ name: string }>();
   const [state, setState] = useState<DetailState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  const { language } = useGlobalContext();
+  const { language, t, nameOf, formatUnit } = useI18n();
   const detail = state.status === 'ready' ? state.detail : undefined;
   const evolution = useEvolutionChain(detail?.species?.evolution_chain?.url);
 
@@ -67,7 +61,11 @@ const PokemonPage: React.FC = () => {
   }
   if (state.status === 'error') {
     return (
-      <LoadError title={`Couldn't load "${params.name}"`} error={state.error} onRetry={() => setAttempt(attempt + 1)} />
+      <LoadError
+        title={t('common.couldNotLoad', { name: params.name ?? '' })}
+        error={state.error}
+        onRetry={() => setAttempt(attempt + 1)}
+      />
     );
   }
   if (state.status === 'not_found') {
@@ -75,18 +73,20 @@ const PokemonPage: React.FC = () => {
       <div className="page not-found">
         <PageState
           tone="warning"
-          title={`No Pokémon called "${params.name}"`}
-          action={<Link to="/">Back to the list</Link>}
+          title={t('detail.notFound', { name: params.name ?? '' })}
+          action={<Link to="/">{t('common.backToList')}</Link>}
         />
       </div>
     );
   }
 
   const { pokemon, species: pokemonSpecies, warnings } = state.detail;
-  const name =
-    (pokemonSpecies?.names as Array<{ name: string; language?: { name: string } }> | undefined)?.find(
-      (n) => n.language?.name === language
-    )?.name || params.name;
+  // The species' own names first (they come with the page); then the shared table; then the PokeAPI name.
+  const ownName = (pokemonSpecies?.names as Array<{ name: string; language?: { name: string } }> | undefined)?.find(
+    (n) => n.language?.name.toLowerCase() === language.toLowerCase()
+  )?.name;
+  const tableName = nameOf(pokemon.name, pokemon.id);
+  const name = ownName || (tableName !== pokemon.name ? tableName : undefined) || params.name || pokemon.name;
 
   return (
     <article className="page detail-page pokemon">
@@ -103,7 +103,7 @@ const PokemonPage: React.FC = () => {
           <div className="detail-hero__actions">
             <CaptureButton pokemon={pokemon} />
             <ButtonLink variant="secondary" to={`/compare?names=${pokemon.name}`}>
-              Compare
+              {t('detail.compare')}
             </ButtonLink>
           </div>
         </div>
@@ -117,23 +117,24 @@ const PokemonPage: React.FC = () => {
 
       <div className="detail-grid">
         <section className="panel" aria-labelledby="stats-title">
-          <h2 id="stats-title">Base stats</h2>
+          <h2 id="stats-title">{t('detail.baseStats')}</h2>
           <StatTable creature={name} stats={pokemon.stats} />
         </section>
 
         <section className="panel" aria-labelledby="profile-title">
-          <h2 id="profile-title">Profile</h2>
+          <h2 id="profile-title">{t('detail.profile')}</h2>
           <dl className="pokemon-properties facts">
             <div>
-              <dt>Height</dt>
-              <dd>{metres(pokemon.height)}</dd>
+              <dt>{t('detail.height')}</dt>
+              {/* PokeAPI height is in decimetres and weight in hectograms. */}
+              <dd>{formatUnit(Number(pokemon.height) / 10, 'meter')}</dd>
             </div>
             <div>
-              <dt>Weight</dt>
-              <dd>{kilograms(pokemon.weight)}</dd>
+              <dt>{t('detail.weight')}</dt>
+              <dd>{formatUnit(Number(pokemon.weight) / 10, 'kilogram')}</dd>
             </div>
           </dl>
-          <h3>Abilities</h3>
+          <h3>{t('detail.abilities')}</h3>
           <ul className="pokemon-abilities plain-chips">
             {pokemon.abilities.map((ability) => (
               <li key={ability.ability.name}>

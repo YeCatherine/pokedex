@@ -57,4 +57,20 @@ test.describe('pages', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await shot(page, 'not-found');
   });
+
+  test('smart search', async ({ page }) => {
+    await page.goto('');
+    await expect(page.getByRole('heading', { name: 'All species 30' })).toBeVisible();
+    await page.keyboard.press('Control+k');
+    await expect(page.getByRole('combobox', { name: 'Search the Pokédex' })).toBeFocused();
+    await page.keyboard.type('blue');
+    const results = page.getByRole('listbox', { name: 'Results' });
+    await expect(results.getByRole('option').first()).toBeVisible();
+    // The page behind keeps its lazy sprites below the fold; only the popup's own need to load.
+    await page.waitForFunction(() =>
+      Array.from(document.querySelectorAll<HTMLImageElement>('[role="dialog"] img')).every((img) => img.complete)
+    );
+    // The popup over the page, as people see it (not the whole scrolled page).
+    await expect(page).toHaveScreenshot('smart-search.png', { animations: 'disabled' });
+  });
 });

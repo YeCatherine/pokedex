@@ -3,6 +3,7 @@ import { IconButton } from './kit';
 import useCollection from '../../Hooks/useCollection';
 import { getIdFromURL } from '../../Services/Common';
 import IPokemonSimpleComponent from '../../Types/IPokemonSimpleComponent';
+import { useI18n } from '../../i18n';
 
 /**
  * Adds the Pokémon to the collection or releases it. A toggle button: its
@@ -10,15 +11,17 @@ import IPokemonSimpleComponent from '../../Types/IPokemonSimpleComponent';
  */
 const CaptureButton: React.FC<IPokemonSimpleComponent> = ({ pokemon }) => {
   const { isCaptured, toggle } = useCollection();
+  const { t, nameOf } = useI18n();
   const captured = isCaptured(pokemon.name);
   const id = typeof pokemon.id === 'number' ? pokemon.id : getIdFromURL(pokemon.url);
+  const name = nameOf(pokemon.name, id);
   return (
     <IconButton
       variant="secondary"
       className="capture-button"
       aria-pressed={captured}
-      label={`Capture ${pokemon.name}`}
-      title={captured ? `Release ${pokemon.name}` : `Capture ${pokemon.name}`}
+      label={t('capture.capture', { name })}
+      title={t(captured ? 'capture.release' : 'capture.capture', { name })}
       onPress={() => toggle({ name: pokemon.name, id: typeof id === 'number' && !Number.isNaN(id) ? id : undefined })}
       icon={
         <svg

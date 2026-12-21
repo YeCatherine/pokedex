@@ -1,17 +1,20 @@
 import React from 'react';
 import { IconButton } from '@forma/ui';
 import { useTheme } from './theme';
+import { useT } from '../i18n';
 
 /** Switches between the dark and light themes. */
 const ThemeToggle: React.FC = () => {
   const [mode, setMode] = useTheme();
   const next = mode === 'dark' ? 'light' : 'dark';
+  const t = useT();
+  const label = t(next === 'dark' ? 'theme.toDark' : 'theme.toLight');
   return (
     <IconButton
       variant="secondary"
       className="theme-toggle"
-      label={`Switch to ${next} theme`}
-      title={`Switch to ${next} theme`}
+      label={label}
+      title={label}
       onPress={() => setMode(next)}
       icon={
         <svg

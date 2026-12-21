@@ -2,6 +2,8 @@
 
 Short records of the decisions behind the current `packages/pokedex` and
 `packages/pokedex-api`. Each says what was decided, why, and what it costs.
+Later decisions (search, models, streaming, agents, catalogues) have full
+records in [docs/adr](../adr/README.md).
 
 1. **Node 24 LTS and Vite instead of Node 16 and Create React App.** CRA is
    unmaintained and Node 16 is end of life; Vite builds in about 3 s instead

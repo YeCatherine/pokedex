@@ -8,8 +8,8 @@ import PokemonMovePage from './Components/Pages/PokemonMovePage';
 import CollectionPage from './Components/Pages/CollectionPage';
 import Page404 from './Components/Pages/Page404';
 import ComparePage from './Components/Pages/ComparePage';
-import AskPage from './Components/Pages/AskPage';
-import DescribePage from './features/describe/DescribePage';
+import SmartSearch from './features/smart-search/SmartSearch';
+import SmartSearchRoute from './features/smart-search/SmartSearchRoute';
 import NearbyPage from './features/nearby/NearbyPage';
 import CataloguePage from './features/catalogue/CataloguePage';
 import OpsPage from './features/ops/OpsPage';
@@ -18,10 +18,13 @@ import { DROPS_AVAILABLE, OPS_AVAILABLE } from './config';
 function App() {
   return (
     <Layout>
+      {/* The popup renders into <body>; mounted here it sits inside the router. */}
+      <SmartSearch />
       <Routes>
         <Route path="/" element={<PokemonList />} />
-        <Route path="/ask" element={<AskPage />} />
-        <Route path="/describe" element={<DescribePage />} />
+        {/* Deep links that open Smart search in Ask or Describe mode. */}
+        <Route path="/ask" element={<SmartSearchRoute mode="ask" />} />
+        <Route path="/describe" element={<SmartSearchRoute mode="describe" />} />
         {DROPS_AVAILABLE && <Route path="/nearby" element={<NearbyPage />} />}
         <Route path="/data" element={<CataloguePage />} />
         {OPS_AVAILABLE && <Route path="/ops" element={<OpsPage />} />}

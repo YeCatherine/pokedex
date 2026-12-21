@@ -82,6 +82,13 @@ for (const theme of ['dark', 'light']) {
       await expect(page.locator('html')).toHaveAttribute('data-forma-theme', theme);
       await page.addScriptTag({ path: AXE });
       const violations = await page.evaluate(async () => {
+        // Measure the settled page: an entry animation (fade, rise) blends colours mid-way.
+        await Promise.all(
+          document
+            .getAnimations()
+            .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+            .map((a) => a.finished.catch(() => undefined))
+        );
         const result = await (window as any).axe.run(document, {
           runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }
         });

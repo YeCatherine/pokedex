@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 /**
  * Light/dark mode for the pokedex brand. The mode lives on <html> as
@@ -13,12 +13,35 @@ export const DEFAULT_THEME: ThemeMode = 'dark';
 
 const isMode = (value: unknown): value is ThemeMode => value === 'dark' || value === 'light';
 
-export const readStoredTheme = (): ThemeMode => {
+/** What the person chose: a mode, or "system" to follow the device. */
+export type ThemePreference = ThemeMode | 'system';
+
+const LIGHT_QUERY = '(prefers-color-scheme: light)';
+
+/** The device's colour scheme; dark where it cannot be read. */
+export const systemTheme = (): ThemeMode =>
+  typeof window.matchMedia === 'function' && window.matchMedia(LIGHT_QUERY).matches ? 'light' : 'dark';
+
+export const resolveTheme = (preference: ThemePreference): ThemeMode =>
+  preference === 'system' ? systemTheme() : preference;
+
+export const readThemePreference = (): ThemePreference => {
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return isMode(stored) ? stored : DEFAULT_THEME;
+    return stored === 'system' || isMode(stored) ? stored : DEFAULT_THEME;
   } catch {
     return DEFAULT_THEME;
+  }
+};
+
+/** The mode in effect: the remembered one, or the device's under "system". */
+export const readStoredTheme = (): ThemeMode => resolveTheme(readThemePreference());
+
+const remember = (value: ThemePreference) => {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, value);
+  } catch {
+    // Storage can be unavailable (private mode); the choice then lasts for this page.
   }
 };
 
@@ -33,12 +56,29 @@ export const useTheme = (): [ThemeMode, (mode: ThemeMode) => void] => {
   const [mode, setMode] = useState<ThemeMode>(readStoredTheme);
   const update = useCallback((next: ThemeMode) => {
     applyTheme(next);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Storage can be unavailable (private mode); the choice then lasts for this page.
-    }
+    remember(next);
     setMode(next);
   }, []);
   return [mode, update];
+};
+
+/**
+ * Dark, Light or System, as the options menu offers them. Under System the
+ * theme follows the device, also when it changes while the page is open.
+ */
+export const useThemePreference = (): [ThemePreference, (preference: ThemePreference) => void] => {
+  const [preference, setPreference] = useState<ThemePreference>(readThemePreference);
+  useEffect(() => {
+    if (preference !== 'system' || typeof window.matchMedia !== 'function') return undefined;
+    const query = window.matchMedia(LIGHT_QUERY);
+    const follow = () => applyTheme(systemTheme());
+    query.addEventListener?.('change', follow);
+    return () => query.removeEventListener?.('change', follow);
+  }, [preference]);
+  const update = useCallback((next: ThemePreference) => {
+    applyTheme(resolveTheme(next));
+    remember(next);
+    setPreference(next);
+  }, []);
+  return [preference, update];
 };

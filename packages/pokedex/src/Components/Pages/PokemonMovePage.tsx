@@ -5,6 +5,7 @@ import LoadError from '../UI/LoadError';
 import { EmptyState, PageState, Skeleton } from '../UI/kit';
 import { loadMove } from '../../Services/pokedexData';
 import { DataError, toDataError } from '@pokedex/core';
+import { MessageKey, useT } from '../../i18n';
 
 type Named = { name: string } | null | undefined;
 
@@ -25,12 +26,12 @@ type MoveState =
   | { status: 'not_found' }
   | { status: 'ready'; move: Move };
 
-const FACTS: Array<[keyof Move, string]> = [
-  ['type', 'Type'],
-  ['damage_class', 'Damage class'],
-  ['target', 'Target'],
-  ['generation', 'Generation'],
-  ['contest_type', 'Contest type']
+const FACTS: Array<[keyof Move, MessageKey]> = [
+  ['type', 'move.type'],
+  ['damage_class', 'move.damageClass'],
+  ['target', 'move.target'],
+  ['generation', 'move.generation'],
+  ['contest_type', 'move.contestType']
 ];
 
 /** A move: its effect, facts and the species that learn it. */
@@ -38,6 +39,8 @@ const PokemonMovePage: React.FC = () => {
   const params = useParams<{ name: string }>();
   const [state, setState] = useState<MoveState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const t = useT();
+  const name = params.name ?? '';
 
   useEffect(() => {
     if (!params.name) {
@@ -58,7 +61,11 @@ const PokemonMovePage: React.FC = () => {
 
   if (state.status === 'error') {
     return (
-      <LoadError title={`Couldn't load "${params.name}"`} error={state.error} onRetry={() => setAttempt(attempt + 1)} />
+      <LoadError
+        title={t('common.couldNotLoad', { name })}
+        error={state.error}
+        onRetry={() => setAttempt(attempt + 1)}
+      />
     );
   }
   if (state.status === 'not_found') {
@@ -66,8 +73,8 @@ const PokemonMovePage: React.FC = () => {
       <div className="page not-found">
         <PageState
           tone="warning"
-          title={`No move called "${params.name}"`}
-          action={<Link to="/">Back to the list</Link>}
+          title={t('move.notFound', { name })}
+          action={<Link to="/">{t('common.backToList')}</Link>}
         />
       </div>
     );
@@ -80,20 +87,20 @@ const PokemonMovePage: React.FC = () => {
   return (
     <article className="page move-page">
       <div className="page-heading">
-        <p className="eyebrow">Move</p>
-        <h1>{`"${params.name}" move`}</h1>
+        <p className="eyebrow">{t('move.eyebrow')}</p>
+        <h1>{t('move.heading', { name })}</h1>
       </div>
       {move ? (
         <section className="panel">
           {effect && <p className="move-effect">{effect}</p>}
           <dl className="facts move-facts">
             <div>
-              <dt>Power</dt>
+              <dt>{t('move.power')}</dt>
               <dd className="move-power">{move.power ?? '—'}</dd>
             </div>
             {FACTS.map(([key, label]) => (
               <div key={key}>
-                <dt>{label}</dt>
+                <dt>{t(label)}</dt>
                 <dd>{(move[key] as Named)?.name ?? '—'}</dd>
               </div>
             ))}
@@ -107,14 +114,14 @@ const PokemonMovePage: React.FC = () => {
       )}
       <section aria-labelledby="learners-title">
         <h2 id="learners-title" className="section-title">
-          Learned by
+          {t('move.learnedBy')}
         </h2>
         {!move ? (
           <PokemonGrid pokemons={[]} loading placeholders={4} />
         ) : learners.length ? (
           <PokemonGrid pokemons={learners} />
         ) : (
-          <EmptyState title="No species learn this move" />
+          <EmptyState title={t('move.noLearners')} />
         )}
       </section>
     </article>

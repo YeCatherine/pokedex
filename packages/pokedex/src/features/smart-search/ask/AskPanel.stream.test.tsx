@@ -1,11 +1,11 @@
 import React from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useSearchParams } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import AskPage from './AskPage';
+import AskPanel from './AskPanel';
 
-vi.mock('../../config', () => ({
+vi.mock('../../../config', () => ({
   DESKTOP: false,
   ASK_AVAILABLE: true,
   GRAPHQL_URL: 'http://api.test/graphql',
@@ -52,14 +52,20 @@ function scriptedStream() {
   return { fetchMock, send, end: () => act(async () => push.close()), aborted: () => Boolean(signal?.aborted) };
 }
 
+/** The panel bound to the URL, as the popup binds it on /ask. */
+const OnAskRoute: React.FC = () => {
+  const [params, setParams] = useSearchParams();
+  return <AskPanel params={params} setParams={setParams} />;
+};
+
 const renderAt = (url: string) =>
   render(
     <MemoryRouter initialEntries={[url]}>
-      <AskPage />
+      <OnAskRoute />
     </MemoryRouter>
   );
 
-describe('AskPage streaming', () => {
+describe('Ask streaming in Smart search', () => {
   let stream: ReturnType<typeof scriptedStream>;
   beforeEach(() => {
     stream = scriptedStream();
@@ -122,7 +128,9 @@ describe('AskPage streaming', () => {
     await stream.end();
     expect(screen.getByRole('list', { name: 'Matches' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Stop' })).not.toBeInTheDocument();
-    expect(screen.getByText('The answer could not be written this time. The matches below are complete.')).toBeInTheDocument();
+    expect(
+      screen.getByText('The answer could not be written this time. The matches below are complete.')
+    ).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('2 matches for “fastest water”. No written answer this time.');
   });
 
