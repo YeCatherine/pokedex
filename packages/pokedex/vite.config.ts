@@ -74,6 +74,12 @@ export default defineConfig({
     globals: true,
     setupFiles: ['src/setupTests.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
-    coverage: { provider: 'v8', include: ['src/**'], reportsDirectory: 'coverage' }
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      reportsDirectory: 'coverage',
+      // The measured level rounded down: coverage may rise, never fall. Raise these with it.
+      thresholds: { statements: 92, branches: 85, functions: 88, lines: 92 }
+    }
   }
 });

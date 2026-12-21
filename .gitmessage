@@ -1,1 +1,6 @@
-<FEATURE NAME> : <feature description>
+# type(scope): what changes, lower case, no full stop
+#
+# Why the change is needed, what it does, and which checks ran.
+#
+# Types: feat fix test docs build ci refactor chore style
+# Scopes: web api core mobile search search-rs drops-rs desktop deploy dev deps

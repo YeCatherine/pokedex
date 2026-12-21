@@ -1,0 +1,33 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Policy only: nothing runs until the owner installs the Renovate app. pnpm, the Expo app's npm lockfile and the inbrowser tool use the npm manager; Rust uses cargo; the search service's pyproject.toml and uv.lock use pep621.",
+  "extends": ["config:recommended", "schedule:weekly", "group:expoMonorepo"],
+  "enabledManagers": ["npm", "cargo", "pep621"],
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "automerge": false,
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/vendor/**",
+    "**/examples/**",
+    "**/__fixtures__/**"
+  ],
+  "packageRules": [
+    {
+      "description": "Nx and its plugins move together.",
+      "groupName": "nx",
+      "matchPackageNames": ["nx", "@nx/**"]
+    },
+    {
+      "description": "NestJS packages move together.",
+      "groupName": "nestjs",
+      "matchPackageNames": ["@nestjs/**"]
+    },
+    {
+      "description": "Forma ships as a vendored, checksummed tarball (vendor/); it is updated by hand.",
+      "matchPackageNames": ["@forma/ui"],
+      "enabled": false
+    }
+  ]
+}

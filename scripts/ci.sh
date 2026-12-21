@@ -20,7 +20,7 @@ step "api: unit and contract tests" pnpm --silent run test --ci
 cd ../pokedex
 step "web: lint (errors fail; 6 known hook-deps warnings)" pnpm exec eslint src
 step "web: typecheck (incl. GraphQL codegen drift)" pnpm --silent run typecheck
-step "web: unit" pnpm exec vitest run src
+step "web: unit (coverage gate)" pnpm --silent run test:unit
 step "web: fixture sprite PNG for every creature" node scripts/render-fixture-sprites.mjs --check
 step "web: bench helpers" pnpm --silent run test:bench
 step "web: browsers" pnpm exec playwright install chromium
