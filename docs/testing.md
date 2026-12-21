@@ -7,6 +7,7 @@ measurements say when they were taken.
 ## Every test target
 
 ```bash
+(cd mobile && npm ci)     # once after the root pnpm install, and when the mobile lockfile changes
 pnpm test                 # nx run-many -t test: TypeScript, Python and Rust
 pnpm affected             # only what changed since main
 bash scripts/ci.sh        # the CI checks locally (also .github/workflows/ci.yml)
@@ -17,9 +18,9 @@ One project at a time:
 ```bash
 pnpm --filter @pokedex/core run test                               # 77 tests: explore search, Ask edits, stream reducers
 pnpm --filter @monorepo/pokedex-api run test                       # 227 tests: gateway, limits, relays, Ops
-pnpm --filter @monorepo/pokemon-app run test:unit                  # 361 tests: web unit and component tests
+pnpm --filter @monorepo/pokemon-app run test:unit                  # 405 tests: web unit and component tests
 pnpm --dir mobile run test                                         # 48 tests: Expo app logic
-(cd services/search && uv run pytest -q)                           # 197 tests: retrieval, grounding, agent, catalogues, metrics
+(cd services/search && uv run pytest -q)                           # 213 tests: retrieval, grounding, agent, catalogues, metrics
 (cd services/search && uv run python -m pokedex_search.evals)      # retrieval gate on 142 questions
 (cd services/search && uv run python -m pokedex_search.agent.evals)  # agent gate on 30 tasks (rules planner)
 (cd services/search-rs && cargo test)                              # Rust parity: same top 10 as Python on 142 questions
@@ -87,7 +88,7 @@ Other suites, all offline:
 | `pnpm --filter @monorepo/pokemon-app run e2e:pages-demo` | the static GitHub Pages demo (`build-pages/`) on a Pages-like host: tour, deep link, Find, Describe, capture, language, theme, axe with the tour open, no other host |
 | `pnpm verify:visual`                                     | visual regression of the main screens                                                                                                                                |
 
-Measured on this commit: offline 244 passed (4 skipped), adapter 79 passed
+Earlier Playwright run (source now at `8326e2e`, before the Pages demo) — offline 244 passed (4 skipped), adapter 79 passed
 (1 skipped), nearby 14, Compare remote 24, visual 14.
 
 ## Performance budgets (Lighthouse CI)

@@ -1,4 +1,4 @@
 # Formatting-only commits; git blame skips them with
 # git config blame.ignoreRevsFile .git-blame-ignore-revs
 # style(pokedex): format the app with Prettier
-832d44ab7f6cefabc350e41ae3e67875c05ca5be
+ad1d1f6404e7b740391e342605836990a881a070

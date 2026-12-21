@@ -94,19 +94,26 @@ and the rules are in [docs/development.md](docs/development.md#monorepo-nx);
 
 ## Results
 
-All numbers were measured at commit `2234d67` (2026-12-21) on an
-Apple-silicon laptop, offline, without a model:
+On 21 December 2026, [`35b90d6`](https://github.com/YeCatherine/pokedex-monorepo/commit/35b90d6f9ca48aacca8635668aec767431c6462b)
+passed all seven workspace test targets with the Nx cache disabled. These
+runs used offline fixtures on Apple silicon, without a language model.
 
-| Area                                   | Result                                                                                                 |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Unit and service tests (`pnpm test`)   | web 361, API 227, Python 197, core 77, mobile 48, Rust 16 (search-rs 7, drops-rs 9): all pass          |
-| Browser tests (Playwright)             | offline suite 244 (4 skipped), through the API 79 (1 skipped), nearby 14, Compare remote 24, visual 14 |
-| Retrieval eval, 142 questions          | recall@5 0.968, MRR 0.970 with no model (gate 0.95 / 0.95)                                             |
-| Agent eval, 30 tasks                   | rules planner 30/30, p50 0.57 ms; 8/8 off-topic and unsafe questions refused                           |
-| Coverage gates (stmts/branch/fn/lines) | web 92/85/88/92 · API 98/85/97/98 · core 97/93/95/97 · mobile 15/81/58/15 · Python lines 85            |
+| Check                      | Result                                                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Retrieval on 142 questions | Recall@5 **0.968**, mean reciprocal rank **0.970**. Both exceeded the [0.95 thresholds](services/search/evals/thresholds.json).     |
+| Rules planner on 30 tasks  | **30/30 passed**, including 22 answers and 8 correct refusals. Median latency was 0.60 ms.                                          |
+| Unit and service tests     | **986 passed** across web (405), API (227), Python search (213), shared core (77), mobile (48), Rust search (7) and Rust drops (9). |
 
-Earlier measurements with local models, kept with their dates in
-[docs/features.md](docs/features.md):
+[Reproduce the results](#run-the-tests-and-benchmarks) or see the
+[coverage requirements and browser suites](docs/testing.md).
+
+The earlier Playwright run used the source now at
+[`8326e2e`](https://github.com/YeCatherine/pokedex-monorepo/commit/8326e2e21d1634e9867de4dbb456c315726dc422).
+It passed 244 offline tests (4 skipped), 79 API tests (1 skipped), 14 nearby
+tests, 24 Compare remote tests and 14 visual checks. It predates the Pages demo.
+
+[Feature measurements](docs/features.md) also cover earlier local-model,
+Rust and Lighthouse runs.
 
 - A local re-ranker raises retrieval to recall@5 0.983 and MRR 0.987.
 - `qwen3:1.7b` kept 133 of 142 answers; the other 9 were replaced by the facts answer.
@@ -115,21 +122,50 @@ Earlier measurements with local models, kept with their dates in
 
 ## Run it
 
-Needs Node 24.14.1 (`.nvmrc`), [uv](https://docs.astral.sh/uv/) and a Rust
-toolchain. Ollama with `qwen3:1.7b` is optional; without it, answers are
-written from catalogue facts.
+### Try the offline catalogue
+
+Start in the repository root. The project pins Node 24.14.1 and pnpm 10.33.0.
+Install [nvm](https://github.com/nvm-sh/nvm),
+[uv](https://docs.astral.sh/uv/) and [Rust with Cargo](https://rustup.rs/).
+The first run needs internet access to download dependencies. The catalogue
+itself runs locally with 30 invented creatures.
 
 ```bash
-nvm use && corepack enable pnpm
+nvm install
+nvm use
+corepack enable pnpm
 pnpm install --frozen-lockfile
-pnpm dev:offline          # every service + the web app on 30 invented creatures; opens the app and Ops
-pnpm dev                  # the same on real PokeAPI data
-pnpm test                 # every test target: TypeScript, Python and Rust
+pnpm dev:offline --no-llm
 ```
 
-The app opens at http://localhost:5201/pokedex/ and the GraphQL gateway at
-http://127.0.0.1:5204/graphql. To run the whole stack on one host instead,
-use Docker Compose ([deploy/README.md](deploy/README.md)).
+Open [the app](http://localhost:5201/pokedex/), press **Ctrl+K** or **⌘K**,
+choose **Ask** and try “fast water creatures”. Answers come from catalogue
+facts. You should see Ripplet, Reefray and Glimmerfin.
+The [GraphQL gateway](http://127.0.0.1:5204/graphql) runs alongside the app.
+
+Press **Ctrl+C** to stop the stack. Use `pnpm dev` for live PokéAPI data or
+`pnpm dev:offline` to keep the fixture catalogue. Both commands use the local
+`qwen3:1.7b` model if Ollama already has it. For a container setup, see
+[Docker Compose](deploy/README.md).
+
+### Run the tests and benchmarks
+
+After the root install, install the Expo app's dependencies separately.
+Mobile has its own npm lockfile and participates in the workspace tests.
+
+```bash
+(cd mobile && npm ci)
+pnpm test --skip-nx-cache --output-style=static
+```
+
+Run the two offline benchmarks from the repository root. They use the
+[142 search questions](services/search/evals/queries.jsonl) and
+[30 agent tasks](services/search/evals/agent_tasks.jsonl).
+
+```bash
+(cd services/search && uv run python -m pokedex_search.evals)
+(cd services/search && uv run python -m pokedex_search.agent.evals --no-write)
+```
 
 ## Docs
 
@@ -160,7 +196,8 @@ use Docker Compose ([deploy/README.md](deploy/README.md)).
   has never been called. Every model number comes from local models on a
   laptop, often under heavy load, so the latencies are pessimistic.
 - **Docker.** The Compose stack was verified with `docker compose up` on
-  OrbStack at `991cd1e`. Later commits were checked with `docker build` of
+  OrbStack using the source now at [`6f84c66`](https://github.com/YeCatherine/pokedex-monorepo/commit/6f84c66f6e9a30ecc0309065b4aefef2c8f522d4).
+  Later commits were checked with `docker build` of
   the web image and `deploy/compose.test.mjs`, not with another full stack
   run.
 - **GitHub Pages.** The Pages workflow (`.github/workflows/pages.yml`)
