@@ -26,10 +26,11 @@
     "clean": "nx reset",
     "clean:update": "pnpm run clean && pnpm install --frozen-lockfile",
     "docs": "pnpm -r run docs",
-    "check:scripts": "node scripts/check-scripts.js && pnpm run check:agents && node --test scripts/dev.test.mjs scripts/dev-ui.test.mjs scripts/workspace.test.mjs",
+    "check:scripts": "node scripts/check-scripts.js && pnpm run check:agents && node --test scripts/dev.test.mjs scripts/dev-ui.test.mjs scripts/workspace.test.mjs scripts/load/load.test.mjs",
     "check:agents": "node --test scripts/agents.test.mjs",
     "stack": "node scripts/stack.mjs",
     "stack:check": "node scripts/stack.mjs --check",
+    "load:graphql": "node scripts/load/graphql-load.mjs",
     "verify:tests": "pnpm --filter @pokedex/core run test && pnpm --filter @monorepo/pokedex-api run test --ci && pnpm --filter @monorepo/pokemon-app run test:bench && pnpm --filter @monorepo/pokemon-app exec vitest run src && pnpm --dir mobile run test",
     "verify:e2e": "pnpm --filter @monorepo/pokemon-app run e2e && pnpm --filter @monorepo/pokemon-app run e2e:remote && pnpm --filter @monorepo/pokemon-app run e2e:adapter && pnpm --filter @monorepo/pokemon-app run e2e:pages-demo",
     "verify:visual": "pnpm --filter @monorepo/pokemon-app run e2e:build:current && pnpm --filter @monorepo/pokemon-app run test:visual"
