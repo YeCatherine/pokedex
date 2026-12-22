@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import re
 import shutil
@@ -33,6 +34,15 @@ from .search import Searcher
 
 RS = Path(__file__).resolve().parents[3] / "search-rs"
 ROUNDS = 20
+#: ApacheBench rounds per server; the table shows their median and range.
+AB_ROUNDS = 3
+#: Above this 1-minute load average, latency and throughput are flagged as measured under load.
+BUSY_LOAD = 40.0
+
+
+def median(values: list[float]) -> float:
+    ordered = sorted(values)
+    return ordered[len(ordered) // 2]
 
 
 def in_process_python() -> dict:
@@ -130,6 +140,17 @@ def rss_mb(base: str) -> float:
     return round(sum(int(out) for pid in pids if (out := sh("ps", "-o", "rss=", "-p", pid))) / 1024, 1)
 
 
+def _load(load) -> str:
+    return " / ".join(f"{x:.2f}" for x in load)
+
+
+def _rps(side: dict) -> str:
+    runs = side.get("rps_runs")
+    if not runs or len(runs) < 2:
+        return str(side["rps"])
+    return f"{side['rps']} ({min(runs)}–{max(runs)})"
+
+
 def table(r: dict) -> str:
     p, s = r["python"], r["rust"]
     rows = [
@@ -146,14 +167,26 @@ def table(r: dict) -> str:
             f"{p['http']['p50_ms']} / {p['http']['p99_ms']}",
             f"{s['http']['p50_ms']} / {s['http']['p99_ms']}",
         ),
-        (f"throughput req/s (ab, {r['concurrency']} concurrent, new connection each)", p["rps"], s["rps"]),
+        (
+            f"throughput req/s, median of {len(p.get('rps_runs') or [1])} (min–max) "
+            f"(ab, {r['concurrency']} concurrent, new connection each)",
+            _rps(p),
+            _rps(s),
+        ),
         ("server memory MB (RSS after load)", p["rss_mb"], s["rss_mb"]),
     ]
     head = (
         f"Measured by `python -m pokedex_search.vs_rust` on {r['machine']}; Python {r['python_version']} "
         f"(uvicorn, 1 worker), Rust release build (axum, tokio multi-thread). Same machine, same client, "
         f"servers on 127.0.0.1, hashing embedder, no re-ranker. Throughput: {r['requests']} requests of "
-        f'"{AB_QUESTION}" with ApacheBench. Other processes kept the machine\'s load average above 40.\n\n'
+        f'"{AB_QUESTION}" with ApacheBench. Machine load average (1 / 5 / 15 min): '
+        f"{_load(r['load_start'])} at the start, {_load(r['load_end'])} at the end."
+        + (
+            f" The 1-minute load was above {BUSY_LOAD:.0f}: the numbers are from a busy machine."
+            if max(r["load_start"][0], r["load_end"][0]) > BUSY_LOAD
+            else ""
+        )
+        + "\n\n"
     )
     lines = ["| | Python (FastAPI) | Rust (axum) |", "|---|---|---|"]
     lines += [f"| {a} | {b} | {c} |" for a, b, c in rows]
@@ -174,6 +207,7 @@ def main(argv: list[str] | None = None) -> int:
         "python_version": platform.python_version(),
         "requests": args.requests,
         "concurrency": args.concurrency,
+        "load_start": os.getloadavg(),
     }
     golden = json.loads((ROOT / "golden" / "top10.json").read_text())
     for name, base, local in (
@@ -183,9 +217,13 @@ def main(argv: list[str] | None = None) -> int:
         quality = score(Remote(base), cases)
         row = {"recall_at_5": quality["recall_at_5"], "mrr": quality["mrr"], **local()}
         row["http"] = http_latency(base, questions)
-        row["rps"] = throughput(base, args.requests, args.concurrency) or "not measured (no ab)"
+        runs = [throughput(base, args.requests, args.concurrency) for _ in range(AB_ROUNDS)]
+        runs = [x for x in runs if x is not None]
+        row["rps_runs"] = runs
+        row["rps"] = median(runs) if runs else "not measured (no ab)"
         row["rss_mb"] = rss_mb(base)
         report[name] = row
+    report["load_end"] = os.getloadavg()
     rust = Remote(args.rust)
     report["same_top10"] = sum([h.name for h in rust.search(g["q"], 10).hits] == g["names"] for g in golden)
     out = ROOT / "results"
