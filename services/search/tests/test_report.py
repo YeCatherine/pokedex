@@ -87,6 +87,25 @@ def test_offline_run_writes_the_table_and_passes_the_gate(tmp_path):
     assert facts["grounded_rate"] == 1.0  # every facts answer passes the same grounding check
 
 
+def test_the_table_has_p99_and_memory(tmp_path):
+    out = tmp_path / "providers.md"
+    data = tmp_path / "providers.json"
+    assert report.main(["--offline", "--out", str(out), "--json", str(data)]) == 0
+    header = next(line for line in out.read_text().splitlines() if line.startswith("| Job"))
+    assert "| p50 ms | p95 ms | p99 ms |" in header
+    assert "| memory MB |" in header
+    rows = json.loads(data.read_text())["rows"]
+    for r in rows:
+        if r["status"] == "run":
+            assert r["p50_ms"] <= r["p95_ms"] <= r["p99_ms"]
+    hashing = next(r for r in rows if r["provider"] == "hashing")
+    assert hashing["memory"] == "in-process"
+    facts = next(r for r in rows if r["provider"] == "facts")
+    assert facts["memory"] == "in-process"
+    paid = next(r for r in rows if r["status"] == "not run: paid")
+    assert paid["memory"] is None and paid["p99_ms"] is None
+
+
 def test_the_cli_exits_non_zero_when_a_threshold_drops(tmp_path):
     strict = tmp_path / "thresholds.json"
     strict.write_text(json.dumps({"recall_at_5": 1.01}))

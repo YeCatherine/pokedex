@@ -33,7 +33,7 @@ import httpx
 
 from pokedex_search import answer as answers
 from pokedex_search import corpus, describe, evals
-from pokedex_search.compare import TimedSearcher
+from pokedex_search.compare import TimedSearcher, memory_mb
 from pokedex_search.gateway.decision import DecisionModel
 from pokedex_search.gateway.openai_compat import ProviderError
 from pokedex_search.gateway.prices import PER_MILLION
@@ -121,6 +121,8 @@ def _row(job: str, provider: str, status: str = "run", **values) -> dict:
             "cites_relevant_rate",
             "p50_ms",
             "p95_ms",
+            "p99_ms",
+            "memory",
             "input_tokens_per_query",
             "output_tokens_per_query",
             "cost_per_query_usd",
@@ -151,6 +153,8 @@ def retrieval_row(spec: str, rerank: str, catalogue, cases) -> dict:
         mrr=scored["mrr"],
         p50_ms=_ms(timed.latencies, 50),
         p95_ms=_ms(timed.latencies, 95),
+        p99_ms=_ms(timed.latencies, 99),
+        memory=_memory(spec, rerank),
         llm_calls=len(calls),
         llm_errors=sum(1 for c in calls if c.error),
         input_tokens_per_query=per_query(sum(c.input_tokens for c in calls), n) if calls else None,
@@ -210,11 +214,19 @@ def answer_row(spec: str, catalogue, cases) -> dict:
         cites_relevant_rate=rate(relevant, answered),
         p50_ms=_ms(latencies, 50),
         p95_ms=_ms(latencies, 95),
+        p99_ms=_ms(latencies, 99),
+        memory=_memory("" if spec == "facts" else spec),
         input_tokens_per_query=per_query(tin, n) if model else None,
         output_tokens_per_query=per_query(tout, n) if model else None,
         cost_per_query_usd=0.0,  # local models and the facts writer: $0 (hardware not counted)
         queries=n,
     )
+
+
+def _memory(spec: str, rerank: str = "") -> str:
+    """What the serving processes hold once the run is over (models still loaded), in MB."""
+    held = memory_mb(spec)
+    return f"{held} + {memory_mb(rerank)}" if rerank else held
 
 
 def hosted_rows() -> list[dict]:
@@ -297,14 +309,15 @@ def render(rows: list[dict], meta: dict, failures: list[str] = ()) -> str:
     lines += [
         "",
         "| Job | Provider | Status | recall@5 | MRR | grounded | fell back to facts | cites relevant "
-        "| p50 ms | p95 ms | tokens in / out per query | cost per query | queries |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| p50 ms | p95 ms | p99 ms | memory MB | tokens in / out per query | cost per query | queries |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         lines.append(
             f"| {r['job']} | `{r['provider']}` | {_status(r)} | {_f(r['recall_at_5'])} | {_f(r['mrr'])} "
             f"| {_pct(r['grounded_rate'])} | {_pct(r['fallback_rate'])} | {_pct(r['cites_relevant_rate'])} "
-            f"| {_f(r['p50_ms'], 2)} | {_f(r['p95_ms'], 2)} | {_tokens(r)} | {_cost(r)} "
+            f"| {_f(r['p50_ms'], 2)} | {_f(r['p95_ms'], 2)} | {_f(r['p99_ms'], 2)} | {r['memory'] or '—'} "
+            f"| {_tokens(r)} | {_cost(r)} "
             f"| {r['queries'] if r['queries'] is not None else '—'} |"
         )
     thresholds = meta.get("thresholds", {})
