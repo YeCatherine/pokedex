@@ -1,7 +1,7 @@
 import type { ExpoConfig } from "expo/config";
 import { describe, expect, it } from "vitest";
 import withMapsKey from "../app.config";
-import { ANDROID_MAP_KEY_NOTE, showsNativeMap } from "./mapSupport";
+import { ANDROID_MAP_KEY_NOTE, isExpoGo, showsNativeMap } from "./mapSupport";
 
 describe("showsNativeMap", () => {
   it("shows the map on iOS without any key (Apple Maps)", () => {
@@ -30,6 +30,48 @@ describe("showsNativeMap", () => {
 
   it("says why the map is missing", () => {
     expect(ANDROID_MAP_KEY_NOTE).toMatch(/Google Maps key/);
+  });
+});
+
+describe("isExpoGo", () => {
+  // Observed on the Android emulator, Expo Go 58.0.7 (see docs/mobile.md):
+  // executionEnvironment "bare", appOwnership null, expoGoConfig present.
+  it("recognises Expo Go 58, which reports a bare execution environment", () => {
+    expect(
+      isExpoGo({
+        executionEnvironment: "bare",
+        appOwnership: null,
+        expoGoConfig: { debuggerHost: "127.0.0.1:8093" },
+      }),
+    ).toBe(true);
+  });
+
+  it("recognises older Expo Go by its store client environment", () => {
+    expect(
+      isExpoGo({ executionEnvironment: "storeClient", appOwnership: "expo" }),
+    ).toBe(true);
+    expect(
+      isExpoGo({ executionEnvironment: "storeClient", appOwnership: null }),
+    ).toBe(true);
+  });
+
+  it("recognises Expo Go by its ownership alone", () => {
+    expect(
+      isExpoGo({ executionEnvironment: "bare", appOwnership: "expo" }),
+    ).toBe(true);
+  });
+
+  it("is false in a dev or store build, which has no Expo Go config", () => {
+    expect(
+      isExpoGo({
+        executionEnvironment: "standalone",
+        appOwnership: null,
+        expoGoConfig: null,
+      }),
+    ).toBe(false);
+    expect(isExpoGo({ executionEnvironment: "bare", appOwnership: null })).toBe(
+      false,
+    );
   });
 });
 

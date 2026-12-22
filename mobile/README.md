@@ -27,7 +27,9 @@ When the variable is set, `app.config.ts` puts it into
 key does not draw a blank map. Instead, Nearby shows the note "The map needs
 a Google Maps key in Android builds" and keeps the drops list, which is the
 accessible primary view either way. The decision is `showsNativeMap` in
-`src/mapSupport.ts`, unit-tested in `src/mapSupport.test.ts`.
+`src/mapSupport.ts`, unit-tested in `src/mapSupport.test.ts`. Expo Go is
+detected with `isExpoGo` in the same file: Expo Go 58 reports a `bare`
+execution environment, so `expoGoConfig` and `appOwnership` count too.
 
 To check what a build will get, run:
 

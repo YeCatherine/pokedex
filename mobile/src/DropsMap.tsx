@@ -1,5 +1,5 @@
 import { FormaText, useFormaTheme } from "@forma/ui/native";
-import Constants, { ExecutionEnvironment } from "expo-constants";
+import Constants from "expo-constants";
 import { useEffect, useRef } from "react";
 import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 import MapView, { Marker, UrlTile } from "react-native-maps";
@@ -10,9 +10,14 @@ import {
   regionFor,
   type Place,
 } from "./geo";
-import { ANDROID_MAP_KEY_NOTE, showsNativeMap } from "./mapSupport";
+import { ANDROID_MAP_KEY_NOTE, isExpoGo, showsNativeMap } from "./mapSupport";
 
-export type MapDrop = { id: string; label: string; lat?: number | null; lng?: number | null };
+export type MapDrop = {
+  id: string;
+  label: string;
+  lat?: number | null;
+  lng?: number | null;
+};
 
 /**
  * OpenStreetMap around the current place, with the drops that carry
@@ -116,7 +121,11 @@ export function DropsMap({
 const MAP_AVAILABLE = showsNativeMap({
   os: Platform.OS,
   googleMapsKey: Constants.expoConfig?.extra?.googleMapsAndroid === true,
-  inExpoGo: Constants.executionEnvironment === ExecutionEnvironment.StoreClient,
+  inExpoGo: isExpoGo({
+    executionEnvironment: Constants.executionEnvironment,
+    appOwnership: Constants.appOwnership,
+    expoGoConfig: Constants.expoGoConfig,
+  }),
 });
 
 const styles = StyleSheet.create({

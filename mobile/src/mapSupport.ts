@@ -18,5 +18,30 @@ export function showsNativeMap({
   return googleMapsKey || inExpoGo;
 }
 
+type ExpoGoSignals = {
+  executionEnvironment?: string | null;
+  appOwnership?: string | null;
+  expoGoConfig?: object | null;
+};
+
+/**
+ * Whether the app runs inside Expo Go. The execution environment alone is not
+ * enough: Expo Go 58 reports "bare" there (observed on the Android emulator,
+ * Expo Go 58.0.7), where older versions reported "storeClient". Only Expo Go
+ * carries `expoGoConfig`, and `appOwnership` is "expo" in some versions, so
+ * all three count. A dev or store build has none of them.
+ */
+export function isExpoGo({
+  executionEnvironment,
+  appOwnership,
+  expoGoConfig,
+}: ExpoGoSignals): boolean {
+  return (
+    executionEnvironment === "storeClient" ||
+    appOwnership === "expo" ||
+    (expoGoConfig !== undefined && expoGoConfig !== null)
+  );
+}
+
 export const ANDROID_MAP_KEY_NOTE =
   "The map needs a Google Maps key in Android builds. The drops are listed below.";
