@@ -179,13 +179,44 @@ iOS simulator 3/3, Android emulator 3/3 (each run on a freshly started,
 pinned drops service: `DROPS_FIXED_NOW=1800000000 DROPS_SEED=e2e pnpm stack`).
 
 Rerun on 2026-12-21, after the Android map key and the list fallback were
-added: on the Android emulator (Expo Go 58.0.7) the flow now fails 0/2 at
-"Map data © OpenStreetMap contributors". The app shows its fallback note
-("The map needs a Google Maps key in Android builds") instead of the map,
-so the check that Expo Go supplies its own key does not hold on that
-version. The drops list and the place header still appear. Not yet fixed;
-the earlier Android 3/3 above predates that change. `11-place-search`
+added: on the Android emulator (Expo Go 58.0.7) the flow failed 0/2 at
+"Map data © OpenStreetMap contributors". The app showed its fallback note
+("The map needs a Google Maps key in Android builds") instead of the map.
+The earlier Android 3/3 above predates that change. `11-place-search`
 passed 2/2 on the Android emulator the same day.
+
+Cause, found on 2026-12-22 (a temporary log of `expo-constants` in
+`DropsMap.tsx`, not committed): Expo Go 58.0.7 on Android reports
+`Constants.executionEnvironment === "bare"` and `Constants.appOwnership ===
+null`, not `"storeClient"`, so the old Expo Go check was false and the
+fallback note was shown. `Constants.expoGoConfig` is present in Expo Go and
+only there, so `isExpoGo` (`src/mapSupport.ts`) now also looks at it and at
+`appOwnership`. Expo Go does still ship its own Google Maps key: with the
+fallback bypassed, the map drew with the Google logo, the drop markers and no
+authorization error, so the fallback stays right for dev and store builds
+without a key and the flow's map assertion stays. The unit test for
+`isExpoGo` failed before the change (4 failed, 7 passed) and passes after
+(11 passed).
+
+Reruns on 2026-12-22 with the fix (Android emulator, Expo Go 58.0.7): the map
+and its attribution now show and the flow gets past "Map data © OpenStreetMap
+contributors", but it does not yet pass: 0/3 complete runs. The first run
+failed at "Longitude": the bare `scroll` after the Latitude field overshoots
+on Android, where the keyboard covers the coordinates form without moving
+it. The step file now centres the field with `scrollUntilVisible` and, on
+Android only, closes the keyboard before tapping "Show drops here" (iOS keeps
+the `scroll` and the tap with the keyboard up). With that the third run taps
+"Show drops here" but "Around 52.5200, 13.4050" never appears, so the
+coordinates were not applied; why is not found yet. So the Android result
+for this flow is open, not 3/3. iOS simulator (iPhone 18 Pro, iOS 27.2) on
+the same step file: 1/1 passed.
+
+One more finding from the screenshots: the OpenStreetMap tile server answers
+the Expo Go emulator's tile requests with its "Access blocked, app is not
+following the tile usage policy" image (HTTP 403 text drawn as the tiles),
+so on that run the map shows markers over a block notice rather than streets.
+The assertion only checks the attribution text, which is drawn by the app, so
+it does not catch this. Not investigated on iOS and not fixed here.
 
 Ask (a question, the grounded answer and its sources, removing a part of
 how it was understood, narrowing by a type, a catch from the results):
