@@ -15,7 +15,8 @@ appId: host.exp.exponent # replaced by the platform wrapper
 - inputText: 'grove'
 - assertVisible: '1 of 30 shown'
 - hideKeyboard
-- tapOn: 'Grovelynx, number 3'
+# Android folds the card's types into its name ("Grovelynx, number 3, forest, earth"); iOS reads them as the value.
+- tapOn: 'Grovelynx, number 3.*'
 - assertVisible: 'Grovelynx #003'
 - assertVisible: 'Types: Forest, Earth'
 - assertVisible: 'Base stats'

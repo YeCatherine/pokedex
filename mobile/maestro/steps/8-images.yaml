@@ -17,7 +17,8 @@ appId: host.exp.exponent # replaced by the platform wrapper
 # List-row pictures are decorative (hidden from screen readers, so also
 # from iOS UI tests): checked by the screenshot, and on the detail page.
 - takeScreenshot: list-with-sprites
-- tapOn: 'Fernlynx, number 1'
+# Android folds the card's types into its name (see 1-discover.yaml).
+- tapOn: 'Fernlynx, number 1.*'
 - assertVisible: 'Fernlynx #001'
 - extendedWaitUntil:
     visible:

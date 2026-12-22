@@ -35,7 +35,10 @@ appId: host.exp.exponent # replaced by the platform wrapper
     visible: 'reefray has the highest speed among water types.*'
     timeout: 25000
 - assertVisible: 'type: water'
-- assertVisible: '5 matches'
+# The answer card, its sources and the type chips fill the area above the keyboard: scroll to the count.
+- scrollUntilVisible:
+    element: '5 matches'
+    direction: DOWN
 # Agent: the same question, answered in steps.
 - scrollUntilVisible:
     element: 'Agent'
