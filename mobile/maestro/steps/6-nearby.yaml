@@ -19,59 +19,87 @@ appId: host.exp.exponent # replaced by the platform wrapper
           timeout: 30000
 - openLink: ${APP_URL}/--/collection
 - extendedWaitUntil:
-    visible: '(Nothing caught yet|Release .*)'
+    visible: "(Nothing caught yet|Release .*)"
     timeout: 15000
 - repeat:
     while:
-      visible: 'Release .*'
+      visible: "Release .*"
     commands:
-      - tapOn: 'Release .*'
-- assertVisible: 'Nothing caught yet'
+      - tapOn: "Release .*"
+- assertVisible: "Nothing caught yet"
 - openLink: ${APP_URL}/--/nearby
 - extendedWaitUntil:
-    visible: 'Creatures drop around you every 15 minutes.*'
+    visible: "Creatures drop around you every 15 minutes.*"
     timeout: 20000
 # The default place loads at once, without asking for the location.
-- assertVisible: 'Around Berlin, Alexanderplatz'
+- assertVisible: "Around Berlin, Alexanderplatz"
 - extendedWaitUntil:
     visible: '\d+ creatures nearby\.'
     timeout: 15000
-- assertVisible: 'Map data © OpenStreetMap contributors'
-- assertVisible: 'Use my location'
+- assertVisible: "Map data © OpenStreetMap contributors"
+- assertVisible: "Use my location"
 - scrollUntilVisible:
-    element: 'Latitude'
+    element: "Latitude"
     direction: DOWN
-- tapOn: 'Latitude'
-- inputText: '52.52'
+- tapOn: "Latitude"
+- inputText: "52.52"
 # Maestro counts a view under the keyboard as visible: scroll the next
-# field and the button above the keyboard first, as a person would.
-- scroll
-- tapOn: 'Longitude'
-- inputText: '13.405'
-# One tap with the keyboard still up must act, not only close the keyboard.
-- scroll
-- tapOn: 'Show drops here'
+# field and the button above the keyboard first, as a person would. On
+# Android the keyboard covers the form without moving it, and a bare
+# `scroll` overshoots, so there the field is centred and the keyboard is
+# closed before the button (see docs/mobile.md).
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scroll
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element: "Longitude"
+          direction: DOWN
+          centerElement: true
+- tapOn: "Longitude"
+- inputText: "13.405"
+# On iOS one tap with the keyboard still up must act, not only close the
+# keyboard.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scroll
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+      - scrollUntilVisible:
+          element: "Show drops here"
+          direction: DOWN
+- tapOn: "Show drops here"
 - scrollUntilVisible:
-    element: 'Around 52.5200, 13.4050'
+    element: "Around 52.5200, 13.4050"
     direction: UP
 - extendedWaitUntil:
     visible: '\d+ creatures nearby\.'
     timeout: 15000
 - scrollUntilVisible:
-    element: 'Ripplet'
+    element: "Ripplet"
     direction: DOWN
 - scrollUntilVisible:
-    element: 'Catch Ripplet'
+    element: "Catch Ripplet"
     direction: DOWN
-- tapOn: 'Catch Ripplet'
+- tapOn: "Catch Ripplet"
 - extendedWaitUntil:
-    visible: 'You caught Ripplet. It is in your collection.'
+    visible: "You caught Ripplet. It is in your collection."
     timeout: 15000
-- tapOn: 'Catch Ripplet'
+- tapOn: "Catch Ripplet"
 - extendedWaitUntil:
-    visible: 'You already caught this one.'
+    visible: "You already caught this one."
     timeout: 15000
 - openLink: ${APP_URL}/--/collection
 - extendedWaitUntil:
-    visible: 'Release Ripplet'
+    visible: "Release Ripplet"
     timeout: 15000
