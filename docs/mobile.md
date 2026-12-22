@@ -178,6 +178,15 @@ when it loads drops, so the list is not hidden under it. After that fix:
 iOS simulator 3/3, Android emulator 3/3 (each run on a freshly started,
 pinned drops service: `DROPS_FIXED_NOW=1800000000 DROPS_SEED=e2e pnpm stack`).
 
+Rerun on 2026-12-21, after the Android map key and the list fallback were
+added: on the Android emulator (Expo Go 58.0.7) the flow now fails 0/2 at
+"Map data © OpenStreetMap contributors". The app shows its fallback note
+("The map needs a Google Maps key in Android builds") instead of the map,
+so the check that Expo Go supplies its own key does not hold on that
+version. The drops list and the place header still appear. Not yet fixed;
+the earlier Android 3/3 above predates that change. `11-place-search`
+passed 2/2 on the Android emulator the same day.
+
 Ask (a question, the grounded answer and its sources, removing a part of
 how it was understood, narrowing by a type, a catch from the results):
 

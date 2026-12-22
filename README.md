@@ -117,11 +117,11 @@ On 21 December 2026, [`35b90d6`](https://github.com/YeCatherine/pokedex/commit/3
 passed all seven workspace test targets with the Nx cache disabled. These
 runs used offline fixtures on Apple silicon, without a language model.
 
-| Check                      | Result                                                                                                                              |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Retrieval on 142 questions | Recall@5 **0.968**, mean reciprocal rank **0.970**. Both exceeded the [0.95 thresholds](services/search/evals/thresholds.json).     |
-| Rules planner on 30 tasks  | **30/30 passed**, including 22 answers and 8 correct refusals. Median latency was 0.60 ms.                                          |
-| Unit and service tests     | **986 passed** across web (405), API (227), Python search (213), shared core (77), mobile (48), Rust search (7) and Rust drops (9). |
+| Check                      | Result                                                                                                                                                            |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Retrieval on 142 questions | Recall@5 **0.968**, mean reciprocal rank **0.970**. Both exceeded the [0.95 thresholds](services/search/evals/thresholds.json).                                   |
+| Rules planner on 30 tasks  | **30/30 passed**, including 22 answers and 8 correct refusals. Latency p50 1.08 ms, p95 2.57 ms ([agent-rules.md](services/search/evals/results/agent-rules.md)). |
+| Unit and service tests     | **986 passed** across web (405), API (227), Python search (213), shared core (77), mobile (48), Rust search (7) and Rust drops (9).                               |
 
 [Reproduce the results](#run-the-tests-and-benchmarks) or see the
 [coverage requirements and browser suites](docs/testing.md).
@@ -141,11 +141,11 @@ also busy (1-minute load average between 5.84 and 9.73 across the two runs on th
 All figures come from the committed files in
 [scripts/load/results](scripts/load/results).
 
-| Run                                              | Result                                                                                                                         | Source                                                                                  |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| Paced at 1.5 req/s for 180 s (270 requests)      | list p95 **10.5 ms** and search p95 **18.0 ms** (objectives 150 and 300 ms); 0 failed, 0 refused                                | [compose-paced.md](scripts/load/results/2026-12-21-compose-paced.md)                    |
-| One client at 16 workers for 15 s (22,288 requests) | 120 served, 22,168 refused with 429, 0 failed; refusals p95 **81.8 ms** (objective 100 ms)                                   | [compose-overload.md](scripts/load/results/2026-12-21-compose-overload.md)              |
-| Gateway alone, list only, limits raised, 20 s    | 3,065 req/s, p95 5.5 ms, 0 failed; a host process on fixtures with search off, so not comparable with the rows above           | [local-capacity-list.md](scripts/load/results/2026-12-21-local-capacity-list.md)        |
+| Run                                                 | Result                                                                                                               | Source                                                                           |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Paced at 1.5 req/s for 180 s (270 requests)         | list p95 **10.5 ms** and search p95 **18.0 ms** (objectives 150 and 300 ms); 0 failed, 0 refused                     | [compose-paced.md](scripts/load/results/2026-12-21-compose-paced.md)             |
+| One client at 16 workers for 15 s (22,288 requests) | 120 served, 22,168 refused with 429, 0 failed; refusals p95 **81.8 ms** (objective 100 ms)                           | [compose-overload.md](scripts/load/results/2026-12-21-compose-overload.md)       |
+| Gateway alone, list only, limits raised, 20 s       | 3,065 req/s, p95 5.5 ms, 0 failed; a host process on fixtures with search off, so not comparable with the rows above | [local-capacity-list.md](scripts/load/results/2026-12-21-local-capacity-list.md) |
 
 The compose stack limits each client to 120 requests a minute, so one machine
 cannot measure its throughput; the paced run stays inside the limit and the
@@ -175,8 +175,9 @@ machine, so its rows say "not run".
 
 What it shows: the small in-browser model nearly matches the local
 embedders at a fraction of their latency, which is why the PWA offers it.
-The re-ranker adds 0.017 MRR for half a second on the questions it is
-routed to.
+On the same embedder the re-ranker adds 0.007 MRR (0.980 → 0.987 with
+`nomic-embed-text`; 0.017 over the hashing baseline) and up to 650 ms (p99)
+on the 14 of 142 questions it is routed to.
 
 ### Python vs Rust, same retrieval
 

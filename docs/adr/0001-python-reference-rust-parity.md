@@ -29,9 +29,11 @@ desktop app links the Rust engine in-process.
 ## Trade-offs
 
 - Gains: same answers on 142 of 142 eval questions (recall@5 0.9676, MRR
-  0.9701 for both); in-process p50 0.52 ms → 0.031 ms, throughput 1360 →
-  24 315 req/s, memory 183 → 11 MB (busy machine, one run). Desktop Ask
-  works with no network.
+  0.9701 for both); in-process p50 0.55 ms → 0.031 ms, HTTP throughput
+  987 → 5,019 req/s (ApacheBench, 32 concurrent, median of 3), server
+  memory 201.7 → 9.4 MB, from
+  [rust-vs-python.md](../../services/search/evals/results/rust-vs-python.md).
+  Desktop Ask works with no network.
 - Costs: every retrieval change lands twice. The golden file must be
   regenerated when Python changes (a Python test fails if it is stale).
   The Rust port has the hashing embedder only; model calls stay in Python.

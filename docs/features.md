@@ -68,6 +68,9 @@ so instead of leaving a gap.
 | Browser tests (API + Python service, desktop and mobile) | adapter suite: 79 passed, 1 skipped (2026-12-21) |
 
 Details: [services/search/evals/results/search-rag.md](../services/search/evals/results/search-rag.md).
+A later run in the provider comparison (2026-12-22,
+[providers.md](../services/search/evals/results/providers.md)) measured 93.0%
+grounded, with 10 of 142 falling back to the facts answer.
 A later provider run on a much busier machine (load average 23 → 106) kept
 93.7% of the model's answers (9 of 142 fell back), p50 1.6 s, p95 6.8 s:
 [providers.md](../services/search/evals/results/providers.md).
