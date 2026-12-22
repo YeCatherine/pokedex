@@ -92,6 +92,25 @@ and the rules are in [docs/development.md](docs/development.md#monorepo-nx);
 `pnpm graph` opens it in the browser. Why it is built this way: the
 [architecture decision records](docs/adr/README.md).
 
+## Why this shape, not simpler
+
+A Pokédex does not need four backends. Each one is here because it
+answers a question this project set out to measure, and each has a
+simpler fallback, written down below. The [architecture decision
+records](docs/adr/README.md) hold the full trade-offs.
+
+| Piece                                 | Why it exists                                                                                                                                                                                                                                           | The simpler option, and why not (yet)                                                                                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **pokedex-api** (NestJS, GraphQL)     | One door for three clients: it caches PokéAPI, caps the cost of each query, relays streamed answers and holds per-client limits. ([ADR 0007](docs/adr/0007-one-graphql-gateway.md))                                                                     | Clients call PokéAPI and the search service directly. Then the web, Expo and desktop apps would each repeat the cache, the limits and the retry rules.                                  |
+| **services/search** (Python, FastAPI) | Retrieval, the grounding check, the agent and the evals. Python is where the model libraries and the eval tooling are. ([ADR 0001](docs/adr/0001-python-reference-rust-parity.md), [0004](docs/adr/0004-local-models-via-openai-compatible-gateway.md)) | Search inside the Node gateway. It would work for BM25 alone, but every model, eval and fine-tuning step would need a second ecosystem.                                                 |
+| **services/search-rs** (Rust, axum)   | A measurement, not a second product: the same retrieval, held to the same top 10 on all 142 questions. The plan gave it a fixed 5-day budget and a narrow scope (retrieval only; no model gateway). The desktop app embeds it to answer offline.        | Drop it. The service of record stays Python either way; the port shows what moving the hot path would buy (table below) and what it costs: two code bases, kept equal by a parity test. |
+| **services/drops-rs** (Rust)          | Location and catch rules for Drops nearby. Spawns are deterministic per place and time window, so the rules sit in one small service with their own tests.                                                                                              | Fold it into the API. This is the weakest case for a separate service: it is small, and if it stays small, merging it is the simpler choice.                                            |
+
+Not built, on purpose: no vector database (1,025 entries fit in memory and
+index in about 5 ms), no message queue, no Kubernetes, no user accounts. The
+hosted model is wired in but never called: a run costs money, so it needs
+the owner's go-ahead.
+
 ## Results
 
 On 21 December 2026, [`35b90d6`](https://github.com/YeCatherine/pokedex-monorepo/commit/35b90d6f9ca48aacca8635668aec767431c6462b)
@@ -112,13 +131,51 @@ The earlier Playwright run used the source now at
 It passed 244 offline tests (4 skipped), 79 API tests (1 skipped), 14 nearby
 tests, 24 Compare remote tests and 14 visual checks. It predates the Pages demo.
 
-[Feature measurements](docs/features.md) also cover earlier local-model,
-Rust and Lighthouse runs.
+### Models compared on the same 142 questions
 
-- A local re-ranker raises retrieval to recall@5 0.983 and MRR 0.987.
-- `qwen3:1.7b` kept 133 of 142 answers; the other 9 were replaced by the facts answer.
-- The Rust port returns the same top 10 as Python on all 142 questions and runs about 17× faster in-process.
-- Lighthouse scored 1.0 for both accessibility and best practices.
+Run on 22 December 2026 on an Apple silicon Mac (14 cores, 36 GB), one query
+at a time after a warm-up, load average 9 at the start and 22 at the end.
+Full table, with tokens and the hosted row: [providers.md](services/search/evals/results/providers.md).
+
+| Provider                                    | Kind                          | recall@5       | MRR   | p50 / p99 ms   | Memory MB   | Cost per query              |
+| ------------------------------------------- | ----------------------------- | -------------- | ----- | -------------- | ----------- | --------------------------- |
+| `hashing` (built in)                        | lexical + hashed vectors      | 0.968          | 0.970 | 0.55 / 0.86    | in process  | $0                          |
+| Transformers.js `all-MiniLM-L6-v2` (q8)     | in-browser model, run in Node | 0.975          | 0.979 | 2.08 / 4.05    | 149         | $0                          |
+| Ollama `all-minilm`                         | local embedder                | 0.976          | 0.979 | 7.86 / 120.13  | 25          | $0                          |
+| Ollama `nomic-embed-text`                   | local embedder                | 0.980          | 0.980 | 13.28 / 61.03  | 353         | $0                          |
+| `nomic-embed-text` + `qwen3:1.7b` re-ranker | local, routed to 14 of 142    | 0.983          | 0.987 | 12.64 / 649.29 | 353 + 5,057 | $0                          |
+| Claude Opus 5.5 re-ranker                   | hosted                        | not run (paid) |       |                |             | list $4 / $20 per 1M tokens |
+
+Answers written by `qwen3:1.7b`: 93.0% passed the grounding check and
+7.0% (10 of 142) were replaced by the facts answer; p50 574 ms, p99 2,094 ms,
+347 tokens in and 62 out per question. llama.cpp was not installed on this
+machine, so its rows say "not run".
+
+What it shows: the small in-browser model nearly matches the local
+embedders at a fraction of their latency, which is why the PWA offers it.
+The re-ranker adds 0.017 MRR for half a second on the questions it is
+routed to.
+
+### Python vs Rust, same retrieval
+
+Run on 22 December 2026, same machine, load average about 4. Full table:
+[rust-vs-python.md](services/search/evals/results/rust-vs-python.md).
+
+|                                 | Python (FastAPI) | Rust (axum)                               |
+| ------------------------------- | ---------------- | ----------------------------------------- |
+| recall@5 / MRR                  | 0.968 / 0.970    | 0.968 / 0.970 (same top 10 on 142 of 142) |
+| in-process p50 / p99 ms         | 0.55 / 0.85      | 0.031 / 0.076                             |
+| HTTP p50 / p99 ms               | 1.69 / 2.41      | 0.29 / 0.55                               |
+| throughput, req/s (median of 3) | 987              | 5,019                                     |
+| server memory MB                | 201.7            | 9.4                                       |
+
+What it shows: Rust is about 5× the throughput at a twentieth of the
+memory, but Python answers in under 2.5 ms at p99 already. At this
+catalogue's size Python stays the service of record; the port pays off on
+the desktop, where it runs in-process with no Python at all.
+
+[Feature measurements](docs/features.md) also cover earlier Lighthouse
+runs (1.0 for accessibility and best practices).
 
 ## Run it
 

@@ -3,37 +3,57 @@
  "python_version": "3.13.17",
  "requests": 10000,
  "concurrency": 32,
+ "load_start": [
+  4.17724609375,
+  9.12939453125,
+  18.330078125
+ ],
  "python": {
   "recall_at_5": 0.9676,
   "mrr": 0.9701,
-  "index_build_ms": 5.06,
-  "p50_ms": 0.52,
-  "p99_ms": 0.86,
+  "index_build_ms": 4.905,
+  "p50_ms": 0.55,
+  "p99_ms": 0.85,
   "samples": 2840,
   "http": {
-   "p50_ms": 1.28,
-   "p99_ms": 1.9,
+   "p50_ms": 1.69,
+   "p99_ms": 2.41,
    "samples": 710
   },
-  "rps": 1360,
-  "rss_mb": 183.1
+  "rps_runs": [
+   988,
+   967,
+   987
+  ],
+  "rps": 987,
+  "rss_mb": 201.7
  },
  "rust": {
   "recall_at_5": 0.9676,
   "mrr": 0.9701,
   "implementation": "rust",
-  "index_build_ms": 3.244,
+  "index_build_ms": 2.06,
   "p50_ms": 0.031,
-  "p99_ms": 0.079,
+  "p99_ms": 0.076,
   "questions": 142,
   "samples": 2840,
   "http": {
    "p50_ms": 0.29,
-   "p99_ms": 0.62,
+   "p99_ms": 0.55,
    "samples": 710
   },
-  "rps": 24315,
-  "rss_mb": 11.0
+  "rps_runs": [
+   5023,
+   5019,
+   4942
+  ],
+  "rps": 5019,
+  "rss_mb": 9.4
  },
+ "load_end": [
+  3.87744140625,
+  8.4228515625,
+  17.64794921875
+ ],
  "same_top10": 142
 }
