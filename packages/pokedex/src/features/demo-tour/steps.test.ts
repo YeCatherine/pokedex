@@ -40,7 +40,7 @@ describe('tour steps', () => {
     expect(welcome.link?.href).toBe(README_URL);
     expect(finish.body).toMatch(/pnpm dev/);
     expect(finish.link?.href).toBe(README_URL);
-    expect(README_URL).toBe('https://github.com/YeCatherine/pokedex-monorepo#readme');
+    expect(README_URL).toBe('https://github.com/YeCatherine/pokedex#readme');
   });
 
   test('says what the static demo does, and the model download is opt-in', () => {

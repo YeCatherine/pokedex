@@ -91,7 +91,7 @@ every route on a first load and a reload.
 The Pages site is the static live demo, not this build: Pages cannot run an
 API or answer query strings. `pnpm --filter @monorepo/pokemon-app run
 build:pages-demo` (`packages/pokedex/scripts/build-pages-demo.mjs`) builds the
-app for `/pokedex-monorepo/` into `packages/pokedex/build-pages` with
+app for `/pokedex/` into `packages/pokedex/build-pages` with
 `VITE_STATIC_API=1` and `VITE_DEMO_TOUR=1`:
 
 - `VITE_STATIC_API=1` adds an axios request interceptor that reads each REST

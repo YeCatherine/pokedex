@@ -34,10 +34,10 @@ describe('http-common', () => {
   test('the static demo reads each answer from its JSON file under the same base', async () => {
     const http = await loadHttp({
       VITE_STATIC_API: '1',
-      VITE_POKEAPI_BASE_URL: '/pokedex-monorepo/demo-data/api/v2/'
+      VITE_POKEAPI_BASE_URL: '/pokedex/demo-data/api/v2/'
     });
     expect((await http.get('/pokemon-species?limit=1200')).data).toEqual({
-      baseURL: '/pokedex-monorepo/demo-data/api/v2/',
+      baseURL: '/pokedex/demo-data/api/v2/',
       url: 'pokemon-species/__q/limit=1200.json'
     });
     expect((await http.get('/pokemon/Fernlynx')).data.url).toBe('pokemon/fernlynx.json');

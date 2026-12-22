@@ -1,12 +1,12 @@
 # Rollback (Pokédex)
 
-The live demo (https://yecatherine.github.io/pokedex-monorepo/) is a static site
+The live demo (https://yecatherine.github.io/pokedex/) is a static site
 on GitHub Pages, deployed only by hand with `.github/workflows/pages.yml`
 (Actions → "Deploy to GitHub Pages" → Run workflow). The workflow checks out the
 commit given as `ref` (default `main`), runs lint, the type check and the unit
 tests, builds the static demo into `packages/pokedex/build-pages` with
 `pnpm --filter @monorepo/pokemon-app run build:pages-demo` (base
-`/pokedex-monorepo/`, the 30 fixture creatures, every API answer and sprite
+`/pokedex/`, the 30 fixture creatures, every API answer and sprite
 inside the build) and checks it with the `playwright.pages-demo.config.ts` spec.
 It then builds the live demo on real Pokémon with `build:pages-demo:live`
 (read from PokéAPI by the visitor's browser) and publishes that as the Pages

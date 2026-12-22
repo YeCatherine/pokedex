@@ -1,7 +1,7 @@
 name: Deploy to GitHub Pages
 
 # Manual only (Actions tab, "Run workflow"). Deploys the live demo
-# (https://yecatherine.github.io/pokedex-monorepo/): the app with the guided
+# (https://yecatherine.github.io/pokedex/): the app with the guided
 # tour on real Pokémon, which the visitor's browser reads from PokéAPI. It first
 # builds and checks the same demo on the 30 offline fixture creatures
 # (packages/pokedex/scripts/build-pages-demo.mjs). To roll back, run
@@ -56,14 +56,14 @@ jobs:
       - name: Build the static demo into packages/pokedex/build-pages
         working-directory: packages/pokedex
         env:
-          PUBLIC_BASE: /pokedex-monorepo/
+          PUBLIC_BASE: /pokedex/
           VITE_BUILD_ID: ${{ github.sha }}
         run: pnpm build:pages-demo
 
       - name: Check the demo as GitHub Pages serves it
         working-directory: packages/pokedex
         env:
-          PUBLIC_BASE: /pokedex-monorepo/
+          PUBLIC_BASE: /pokedex/
         run: pnpm exec playwright test -c playwright.pages-demo.config.ts
 
       # What is published: the same demo on real Pokémon, read from PokéAPI by
@@ -71,7 +71,7 @@ jobs:
       - name: Build the live demo (real Pokémon from PokéAPI) into packages/pokedex/build-pages
         working-directory: packages/pokedex
         env:
-          PUBLIC_BASE: /pokedex-monorepo/
+          PUBLIC_BASE: /pokedex/
           VITE_BUILD_ID: ${{ github.sha }}
         run: pnpm build:pages-demo:live
 

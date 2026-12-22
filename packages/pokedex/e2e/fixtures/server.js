@@ -39,7 +39,7 @@
  * BUILD_DIR.
  *
  * BASE_PATH (default /pokedex/) is where the build is served; the GitHub
- * Pages demo is built for /pokedex-monorepo/. With STATIC_ONLY=1 the server
+ * Pages demo is built for /pokedex/. With STATIC_ONLY=1 the server
  * is a plain static host: only the build, none of the API, sprite or
  * fixture routes above (the static demo carries its own data, see
  * scripts/build-pages-demo.mjs).

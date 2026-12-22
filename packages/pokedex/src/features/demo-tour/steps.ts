@@ -7,7 +7,7 @@
  */
 
 /** Where the full local stack is described (Ask, the agent, drops, your data, ops). */
-export const README_URL = 'https://github.com/YeCatherine/pokedex-monorepo#readme';
+export const README_URL = 'https://github.com/YeCatherine/pokedex#readme';
 
 /** localStorage: "done" once the tour was finished or skipped in this browser. */
 export const TOUR_STORAGE_KEY = 'pokedex.demoTour';

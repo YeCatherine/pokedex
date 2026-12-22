@@ -48,7 +48,7 @@ describe('staticApiFile', () => {
 });
 
 describe('staticApiUrl', () => {
-  const base = '/pokedex-monorepo/demo-data/api/v2/';
+  const base = '/pokedex/demo-data/api/v2/';
   const origin = 'https://yecatherine.github.io';
 
   test('maps URLs under the API base to their static file', () => {
@@ -61,7 +61,7 @@ describe('staticApiUrl', () => {
   });
 
   test('leaves every other URL alone', () => {
-    const sprite = `${origin}/pokedex-monorepo/demo-data/sprites/pokemon/1.png`;
+    const sprite = `${origin}/pokedex/demo-data/sprites/pokemon/1.png`;
     expect(staticApiUrl(sprite, base, origin)).toBe(sprite);
     expect(staticApiUrl('https://pokeapi.co/api/v2/pokemon/1', base, origin)).toBe(
       'https://pokeapi.co/api/v2/pokemon/1'

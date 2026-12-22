@@ -18,7 +18,7 @@ const Page: React.FC = () => (
       </ul>
     </main>
     <nav className="app-header__nav">
-      <a className="nav-item" href="/pokedex-monorepo/compare">
+      <a className="nav-item" href="/pokedex/compare">
         compare
       </a>
     </nav>
@@ -126,7 +126,7 @@ describe('toJoyrideSteps', () => {
     document.querySelector<HTMLElement>('.app-header__nav a')!.hidden = true;
     const bottom = document.createElement('a');
     bottom.className = 'nav-item';
-    bottom.href = '/pokedex-monorepo/compare';
+    bottom.href = '/pokedex/compare';
     document.body.append(bottom);
     expect(compare()).toBe(bottom);
 

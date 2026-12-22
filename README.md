@@ -1,4 +1,4 @@
-**Live demo:** [yecatherine.github.io/pokedex-monorepo](https://yecatherine.github.io/pokedex-monorepo/)
+**Live demo:** [yecatherine.github.io/pokedex](https://yecatherine.github.io/pokedex/)
 
 The demo shows real Pokémon, read from [PokéAPI](https://pokeapi.co) by your browser, with Find, Describe, Explore, Compare, the Collection and a guided tour. Ask, the agent, drops nearby and your own data need the full local stack (`pnpm dev`, below).
 
@@ -113,7 +113,7 @@ the owner's go-ahead.
 
 ## Results
 
-On 21 December 2026, [`35b90d6`](https://github.com/YeCatherine/pokedex-monorepo/commit/35b90d6f9ca48aacca8635668aec767431c6462b)
+On 21 December 2026, [`35b90d6`](https://github.com/YeCatherine/pokedex/commit/35b90d6f9ca48aacca8635668aec767431c6462b)
 passed all seven workspace test targets with the Nx cache disabled. These
 runs used offline fixtures on Apple silicon, without a language model.
 
@@ -127,7 +127,7 @@ runs used offline fixtures on Apple silicon, without a language model.
 [coverage requirements and browser suites](docs/testing.md).
 
 The earlier Playwright run used the source now at
-[`8326e2e`](https://github.com/YeCatherine/pokedex-monorepo/commit/8326e2e21d1634e9867de4dbb456c315726dc422).
+[`8326e2e`](https://github.com/YeCatherine/pokedex/commit/8326e2e21d1634e9867de4dbb456c315726dc422).
 It passed 244 offline tests (4 skipped), 79 API tests (1 skipped), 14 nearby
 tests, 24 Compare remote tests and 14 visual checks. It predates the Pages demo.
 
@@ -253,7 +253,7 @@ Run the two offline benchmarks from the repository root. They use the
   has never been called. Every model number comes from local models on a
   laptop, often under heavy load, so the latencies are pessimistic.
 - **Docker.** The Compose stack was verified with `docker compose up` on
-  OrbStack using the source now at [`6f84c66`](https://github.com/YeCatherine/pokedex-monorepo/commit/6f84c66f6e9a30ecc0309065b4aefef2c8f522d4).
+  OrbStack using the source now at [`6f84c66`](https://github.com/YeCatherine/pokedex/commit/6f84c66f6e9a30ecc0309065b4aefef2c8f522d4).
   Later commits were checked with `docker build` of
   the web image and `deploy/compose.test.mjs`, not with another full stack
   run.

@@ -269,7 +269,7 @@ German and Japanese and runs axe on Explore, Ops and Your data.
   caps upstream traffic for the whole server and remembers 404s briefly
   ([ADR 0007](adr/0007-one-graphql-gateway.md)).
 - **Releases:** the static live demo
-  (https://yecatherine.github.io/pokedex-monorepo/, 30 fixture creatures,
+  (https://yecatherine.github.io/pokedex/, 30 fixture creatures,
   guided tour) is deployed by hand with `.github/workflows/pages.yml`; a
   rollback is the same workflow run on the last good commit
   ([docs/rollback.md](rollback.md)), rehearsed by an e2e test. The

@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 
 /**
  * The static live demo (build-pages/) on a host that behaves like GitHub
- * Pages at /pokedex-monorepo/: no API server, no SPA fallback (deep links
+ * Pages at /pokedex/: no API server, no SPA fallback (deep links
  * boot from 404.html), and nothing may come from any other host. Run with
  * `pnpm e2e:pages-demo`. PAGES_DEMO_SCREENSHOT=1 also writes the README's
  * screenshot of the tour (docs/demo/pages-demo-tour.png).
@@ -13,7 +13,7 @@ const AXE = path.join(path.dirname(require.resolve('axe-core/package.json')), 'a
 const SCREENSHOT = path.resolve(__dirname, '../../../../docs/demo/pages-demo-tour.png');
 const TOUR_KEY = 'pokedex.demoTour';
 /** The served path, as in playwright.pages-demo.config.ts. */
-const BASE = (process.env.PUBLIC_BASE || '/pokedex-monorepo/').replace(/\/?$/, '/');
+const BASE = (process.env.PUBLIC_BASE || '/pokedex/').replace(/\/?$/, '/');
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const at = (rest: string) => new RegExp(`${escape(BASE)}${rest}$`);
 /** Explore: the router writes the base without its trailing slash. */
@@ -99,7 +99,7 @@ test('a first visit takes the tour with the keyboard, then the whole demo works 
   await expect(note).toContainText('Static demo');
   await expect(note.getByRole('link', { name: /README/ })).toHaveAttribute(
     'href',
-    'https://github.com/YeCatherine/pokedex-monorepo#readme'
+    'https://github.com/YeCatherine/pokedex#readme'
   );
 
   // The tour opens by itself on the first visit; focus moves into each popup; Enter goes on.

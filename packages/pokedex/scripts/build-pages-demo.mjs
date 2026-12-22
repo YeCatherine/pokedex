@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Builds the static live demo for GitHub Pages
- * (https://yecatherine.github.io/pokedex-monorepo/) into build-pages/: the app
+ * (https://yecatherine.github.io/pokedex/) into build-pages/: the app
  * on the 30 original creatures of the offline fixtures, with the guided tour,
  * and every REST answer, sprite and data file it can ask for inside the build.
- * The folder works from any static host at /pokedex-monorepo/ and makes no
+ * The folder works from any static host at /pokedex/ and makes no
  * request to any other host.
  *
  *   pnpm build:pages-demo            (from packages/pokedex)
@@ -33,7 +33,7 @@
  * theirs is copied into the build. Steps 2-3 are skipped and the walk allows
  * pokeapi.co and raw.githubusercontent.com (it needs the network).
  *
- * PUBLIC_BASE (default /pokedex-monorepo/) is the path the site is served at.
+ * PUBLIC_BASE (default /pokedex/) is the path the site is served at.
  *
  * Ports: PAGES_DEMO_API_PORT (default 7741) and PAGES_DEMO_PORT (default 7742).
  * Never contacts the network.
@@ -49,7 +49,7 @@ import { staticApiFile } from '../src/shared/data/staticApi.ts';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** Where the site is served: the repository's GitHub Pages path unless PUBLIC_BASE says otherwise. */
-const BASE = (process.env.PUBLIC_BASE || '/pokedex-monorepo/').replace(/\/?$/, '/');
+const BASE = (process.env.PUBLIC_BASE || '/pokedex/').replace(/\/?$/, '/');
 const OUT_NAME = 'build-pages';
 const OUT = path.join(ROOT, OUT_NAME);
 const DATA = 'demo-data';

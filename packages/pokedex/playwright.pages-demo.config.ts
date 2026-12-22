@@ -2,12 +2,12 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * The static GitHub Pages demo (build-pages/, from `pnpm build:pages-demo`),
- * served exactly like Pages serves it at /pokedex-monorepo/: a plain static
+ * served exactly like Pages serves it at /pokedex/: a plain static
  * host (no API, sprite or fixture routes), 404.html for anything missing.
  * `pnpm e2e:pages-demo` builds it and runs e2e/pages-demo/.
  */
 const PORT = Number(process.env.E2E_PAGES_DEMO_PORT || 7743);
-const BASE = (process.env.PUBLIC_BASE || '/pokedex-monorepo/').replace(/\/?$/, '/');
+const BASE = (process.env.PUBLIC_BASE || '/pokedex/').replace(/\/?$/, '/');
 
 export default defineConfig({
   testDir: './e2e/pages-demo',
