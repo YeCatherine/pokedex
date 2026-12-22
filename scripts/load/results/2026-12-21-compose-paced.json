@@ -1,0 +1,228 @@
+{
+  "label": "compose stack, paced inside the rate limit (list + search)",
+  "startedAt": "2026-12-22T07:32:39.350Z",
+  "config": {
+    "url": "http://127.0.0.1:8080/graphql",
+    "mode": "paced",
+    "concurrency": 4,
+    "durationS": 180,
+    "rps": 1.5,
+    "ops": [
+      "list",
+      "search"
+    ],
+    "timeoutMs": 10000
+  },
+  "machine": {
+    "platform": "darwin arm64",
+    "cpu": "Apple M3 Max",
+    "cpus": 14,
+    "memoryGiB": 36,
+    "node": "v24.14.1"
+  },
+  "load": {
+    "oneMinuteAvgStart": 7.05810546875,
+    "oneMinuteAvgEnd": 5.84375,
+    "oneMinuteAvgMaxSampled": 9.33,
+    "note": "kernel load average (smoothed), not CPU %"
+  },
+  "docker": {
+    "before": [
+      {
+        "name": "pokedex-verify-drops-1",
+        "cpu": "0.00%",
+        "mem": "1.375MiB / 128MiB"
+      },
+      {
+        "name": "pokedex-verify-api-1",
+        "cpu": "0.00%",
+        "mem": "42.62MiB / 384MiB"
+      },
+      {
+        "name": "pokedex-verify-web-1",
+        "cpu": "0.00%",
+        "mem": "11.55MiB / 128MiB"
+      },
+      {
+        "name": "pokedex-verify-search-1",
+        "cpu": "0.10%",
+        "mem": "156.2MiB / 768MiB"
+      },
+      {
+        "name": "pokedex-verify-catalogue-1",
+        "cpu": "0.00%",
+        "mem": "16.67MiB / 96MiB"
+      }
+    ],
+    "after": [
+      {
+        "name": "pokedex-verify-drops-1",
+        "cpu": "0.00%",
+        "mem": "1.363MiB / 128MiB"
+      },
+      {
+        "name": "pokedex-verify-api-1",
+        "cpu": "0.01%",
+        "mem": "55.11MiB / 384MiB"
+      },
+      {
+        "name": "pokedex-verify-web-1",
+        "cpu": "0.00%",
+        "mem": "12.7MiB / 128MiB"
+      },
+      {
+        "name": "pokedex-verify-search-1",
+        "cpu": "0.12%",
+        "mem": "155.6MiB / 768MiB"
+      },
+      {
+        "name": "pokedex-verify-catalogue-1",
+        "cpu": "0.00%",
+        "mem": "22.59MiB / 96MiB"
+      }
+    ]
+  },
+  "elapsedS": 179.3,
+  "throughputRps": 1.51,
+  "schedulerLagMs": {
+    "max": 2,
+    "over100ms": 0
+  },
+  "summary": {
+    "overall": {
+      "requests": 270,
+      "ok": 270,
+      "limited": 0,
+      "failed": 0,
+      "errorRate": 0,
+      "reasons": {},
+      "latencyOk": {
+        "n": 270,
+        "min": 2.1,
+        "p50": 5,
+        "p95": 17.4,
+        "p99": 19.9,
+        "max": 34.7,
+        "mean": 5.9
+      },
+      "latencyLimited": {
+        "n": 0,
+        "min": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null,
+        "mean": null
+      }
+    },
+    "byOp": {
+      "list": {
+        "requests": 135,
+        "ok": 135,
+        "limited": 0,
+        "failed": 0,
+        "errorRate": 0,
+        "reasons": {},
+        "latencyOk": {
+          "n": 135,
+          "min": 2.1,
+          "p50": 2.5,
+          "p95": 10.5,
+          "p99": 19.4,
+          "max": 19.8,
+          "mean": 3.7
+        },
+        "latencyLimited": {
+          "n": 0,
+          "min": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null,
+          "mean": null
+        }
+      },
+      "search": {
+        "requests": 135,
+        "ok": 135,
+        "limited": 0,
+        "failed": 0,
+        "errorRate": 0,
+        "reasons": {},
+        "latencyOk": {
+          "n": 135,
+          "min": 4.4,
+          "p50": 5.7,
+          "p95": 18,
+          "p99": 24.2,
+          "max": 34.7,
+          "mean": 8.1
+        },
+        "latencyLimited": {
+          "n": 0,
+          "min": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null,
+          "mean": null
+        }
+      }
+    }
+  },
+  "slo": {
+    "objectives": {
+      "list": {
+        "p95Ms": 150,
+        "p99Ms": 400
+      },
+      "search": {
+        "p95Ms": 300,
+        "p99Ms": 1000
+      },
+      "maxErrorRate": 0.005,
+      "shed": {
+        "p95Ms": 100
+      }
+    },
+    "checks": [
+      {
+        "name": "list p95",
+        "target": "<= 150 ms",
+        "actual": "10.5 ms",
+        "pass": true
+      },
+      {
+        "name": "list p99",
+        "target": "<= 400 ms",
+        "actual": "19.4 ms",
+        "pass": true
+      },
+      {
+        "name": "search p95",
+        "target": "<= 300 ms",
+        "actual": "18 ms",
+        "pass": true
+      },
+      {
+        "name": "search p99",
+        "target": "<= 1000 ms",
+        "actual": "24.2 ms",
+        "pass": true
+      },
+      {
+        "name": "error rate",
+        "target": "<= 0.5%",
+        "actual": "0.00%",
+        "pass": true
+      },
+      {
+        "name": "refused inside the limit",
+        "target": "0 requests",
+        "actual": "0 requests",
+        "pass": true
+      }
+    ],
+    "pass": true
+  }
+}

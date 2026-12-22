@@ -1,0 +1,89 @@
+{
+  "label": "capacity: gateway process on the host, fixture catalogue upstream, limits raised, search off (not the compose stack)",
+  "startedAt": "2026-12-22T07:38:25.101Z",
+  "config": {
+    "url": "http://127.0.0.1:7304/graphql",
+    "mode": "capacity",
+    "concurrency": 8,
+    "durationS": 20,
+    "rps": null,
+    "ops": [
+      "list"
+    ],
+    "timeoutMs": 10000
+  },
+  "machine": {
+    "platform": "darwin arm64",
+    "cpu": "Apple M3 Max",
+    "cpus": 14,
+    "memoryGiB": 36,
+    "node": "v24.14.1"
+  },
+  "load": {
+    "oneMinuteAvgStart": 10.39599609375,
+    "oneMinuteAvgEnd": 11.30419921875,
+    "oneMinuteAvgMaxSampled": 11.59,
+    "note": "kernel load average (smoothed), not CPU %"
+  },
+  "docker": null,
+  "elapsedS": 20,
+  "throughputRps": 3065.42,
+  "schedulerLagMs": null,
+  "summary": {
+    "overall": {
+      "requests": 61330,
+      "ok": 61330,
+      "limited": 0,
+      "failed": 0,
+      "errorRate": 0,
+      "reasons": {},
+      "latencyOk": {
+        "n": 61330,
+        "min": 0.4,
+        "p50": 2.1,
+        "p95": 5.5,
+        "p99": 7.7,
+        "max": 63.6,
+        "mean": 2.6
+      },
+      "latencyLimited": {
+        "n": 0,
+        "min": null,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null,
+        "mean": null
+      }
+    },
+    "byOp": {
+      "list": {
+        "requests": 61330,
+        "ok": 61330,
+        "limited": 0,
+        "failed": 0,
+        "errorRate": 0,
+        "reasons": {},
+        "latencyOk": {
+          "n": 61330,
+          "min": 0.4,
+          "p50": 2.1,
+          "p95": 5.5,
+          "p99": 7.7,
+          "max": 63.6,
+          "mean": 2.6
+        },
+        "latencyLimited": {
+          "n": 0,
+          "min": null,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null,
+          "mean": null
+        }
+      }
+    }
+  },
+  "slo": null
+}

@@ -131,6 +131,28 @@ The earlier Playwright run used the source now at
 It passed 244 offline tests (4 skipped), 79 API tests (1 skipped), 14 nearby
 tests, 24 Compare remote tests and 14 visual checks. It predates the Pages demo.
 
+### Gateway load test and SLOs
+
+The [objectives and their reasons](docs/slo.md) cover the `list` and `search`
+queries. On 21 December 2026 a zero-dependency load generator
+(`pnpm load:graphql`, source in [scripts/load](scripts/load)) ran against the
+compose stack at `http://127.0.0.1:8080/graphql`, on an Apple M3 Max that was
+also busy (1-minute load average between 5.84 and 9.73 across the two runs on that stack).
+All figures come from the committed files in
+[scripts/load/results](scripts/load/results).
+
+| Run                                              | Result                                                                                                                         | Source                                                                                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| Paced at 1.5 req/s for 180 s (270 requests)      | list p95 **10.5 ms** and search p95 **18.0 ms** (objectives 150 and 300 ms); 0 failed, 0 refused                                | [compose-paced.md](scripts/load/results/2026-12-21-compose-paced.md)                    |
+| One client at 16 workers for 15 s (22,288 requests) | 120 served, 22,168 refused with 429, 0 failed; refusals p95 **81.8 ms** (objective 100 ms)                                   | [compose-overload.md](scripts/load/results/2026-12-21-compose-overload.md)              |
+| Gateway alone, list only, limits raised, 20 s    | 3,065 req/s, p95 5.5 ms, 0 failed; a host process on fixtures with search off, so not comparable with the rows above           | [local-capacity-list.md](scripts/load/results/2026-12-21-local-capacity-list.md)        |
+
+The compose stack limits each client to 120 requests a minute, so one machine
+cannot measure its throughput; the paced run stays inside the limit and the
+overload run checks the limiter. The catalogue has 30 invented species, the
+load generator shared the host with the containers, and peak container CPU was
+not measured. Details and caveats are in [docs/slo.md](docs/slo.md).
+
 ### Models compared on the same 142 questions
 
 Run on 22 December 2026 on an Apple silicon Mac (14 cores, 36 GB), one query
@@ -231,6 +253,7 @@ Run the two offline benchmarks from the repository root. They use the
 | Every feature and its measurements              | [docs/features.md](docs/features.md)                                                          |
 | Set up, run, build-time settings, source layout | [docs/development.md](docs/development.md)                                                    |
 | Tests, coverage gates, browser suites, budgets  | [docs/testing.md](docs/testing.md)                                                            |
+| Latency and error objectives, the load test     | [docs/slo.md](docs/slo.md)                                                                    |
 | The Expo app and its Maestro flows              | [docs/mobile.md](docs/mobile.md)                                                              |
 | The desktop app                                 | [desktop/README.md](desktop/README.md)                                                        |
 | Run the stack on one host and operate it        | [deploy/README.md](deploy/README.md), [docs/runbook.md](docs/runbook.md)                      |

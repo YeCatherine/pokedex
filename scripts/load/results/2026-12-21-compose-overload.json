@@ -1,0 +1,213 @@
+{
+  "label": "compose stack, one client far over the rate limit (list + search)",
+  "startedAt": "2026-12-22T07:36:51.811Z",
+  "config": {
+    "url": "http://127.0.0.1:8080/graphql",
+    "mode": "overload",
+    "concurrency": 16,
+    "durationS": 15,
+    "rps": null,
+    "ops": [
+      "list",
+      "search"
+    ],
+    "timeoutMs": 10000
+  },
+  "machine": {
+    "platform": "darwin arm64",
+    "cpu": "Apple M3 Max",
+    "cpus": 14,
+    "memoryGiB": 36,
+    "node": "v24.14.1"
+  },
+  "load": {
+    "oneMinuteAvgStart": 9.6201171875,
+    "oneMinuteAvgEnd": 9.4521484375,
+    "oneMinuteAvgMaxSampled": 9.73,
+    "note": "kernel load average (smoothed), not CPU %"
+  },
+  "docker": {
+    "before": [
+      {
+        "name": "pokedex-verify-drops-1",
+        "cpu": "0.00%",
+        "mem": "1.414MiB / 128MiB"
+      },
+      {
+        "name": "pokedex-verify-api-1",
+        "cpu": "0.00%",
+        "mem": "47.91MiB / 384MiB"
+      },
+      {
+        "name": "pokedex-verify-web-1",
+        "cpu": "0.86%",
+        "mem": "13.23MiB / 128MiB"
+      },
+      {
+        "name": "pokedex-verify-search-1",
+        "cpu": "0.13%",
+        "mem": "159MiB / 768MiB"
+      },
+      {
+        "name": "pokedex-verify-catalogue-1",
+        "cpu": "0.00%",
+        "mem": "16.32MiB / 96MiB"
+      }
+    ],
+    "after": [
+      {
+        "name": "pokedex-verify-drops-1",
+        "cpu": "0.00%",
+        "mem": "1.414MiB / 128MiB"
+      },
+      {
+        "name": "pokedex-verify-api-1",
+        "cpu": "0.01%",
+        "mem": "56.03MiB / 384MiB"
+      },
+      {
+        "name": "pokedex-verify-web-1",
+        "cpu": "0.00%",
+        "mem": "14.44MiB / 128MiB"
+      },
+      {
+        "name": "pokedex-verify-search-1",
+        "cpu": "0.12%",
+        "mem": "161.9MiB / 768MiB"
+      },
+      {
+        "name": "pokedex-verify-catalogue-1",
+        "cpu": "0.00%",
+        "mem": "15.61MiB / 96MiB"
+      }
+    ]
+  },
+  "elapsedS": 15,
+  "throughputRps": 1481.87,
+  "schedulerLagMs": null,
+  "summary": {
+    "overall": {
+      "requests": 22288,
+      "ok": 120,
+      "limited": 22168,
+      "failed": 0,
+      "errorRate": 0,
+      "reasons": {
+        "http-429": 22168
+      },
+      "latencyOk": {
+        "n": 120,
+        "min": 1.6,
+        "p50": 15.9,
+        "p95": 118.6,
+        "p99": 137.5,
+        "max": 137.8,
+        "mean": 34.7
+      },
+      "latencyLimited": {
+        "n": 22168,
+        "min": 0.4,
+        "p50": 3,
+        "p95": 81.8,
+        "p99": 90.7,
+        "max": 105.2,
+        "mean": 10.7
+      }
+    },
+    "byOp": {
+      "list": {
+        "requests": 11144,
+        "ok": 60,
+        "limited": 11084,
+        "failed": 0,
+        "errorRate": 0,
+        "reasons": {
+          "http-429": 11084
+        },
+        "latencyOk": {
+          "n": 60,
+          "min": 1.6,
+          "p50": 8.4,
+          "p95": 27.6,
+          "p99": 42.1,
+          "max": 42.1,
+          "mean": 10.6
+        },
+        "latencyLimited": {
+          "n": 11084,
+          "min": 0.4,
+          "p50": 2.9,
+          "p95": 81.9,
+          "p99": 90.6,
+          "max": 105.2,
+          "mean": 10.7
+        }
+      },
+      "search": {
+        "requests": 11144,
+        "ok": 60,
+        "limited": 11084,
+        "failed": 0,
+        "errorRate": 0,
+        "reasons": {
+          "http-429": 11084
+        },
+        "latencyOk": {
+          "n": 60,
+          "min": 8.5,
+          "p50": 59.5,
+          "p95": 137.4,
+          "p99": 137.8,
+          "max": 137.8,
+          "mean": 58.8
+        },
+        "latencyLimited": {
+          "n": 11084,
+          "min": 0.6,
+          "p50": 3,
+          "p95": 81.7,
+          "p99": 90.8,
+          "max": 105.2,
+          "mean": 10.6
+        }
+      }
+    }
+  },
+  "slo": {
+    "objectives": {
+      "list": {
+        "p95Ms": 150,
+        "p99Ms": 400
+      },
+      "search": {
+        "p95Ms": 300,
+        "p99Ms": 1000
+      },
+      "maxErrorRate": 0.005,
+      "shed": {
+        "p95Ms": 100
+      }
+    },
+    "checks": [
+      {
+        "name": "failed requests while shedding",
+        "target": "0 requests",
+        "actual": "0 requests",
+        "pass": true
+      },
+      {
+        "name": "requests refused",
+        "target": ">= 1 request",
+        "actual": "22168 requests",
+        "pass": true
+      },
+      {
+        "name": "refusal p95",
+        "target": "<= 100 ms",
+        "actual": "81.8 ms",
+        "pass": true
+      }
+    ],
+    "pass": true
+  }
+}

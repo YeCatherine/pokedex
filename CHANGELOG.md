@@ -142,6 +142,9 @@ gateway, search services in Python and Rust, and one Nx monorepo around them.
   15/81/58/15 (statements/branches/functions/lines) and Python lines 85
   (pytest-cov). CI runs the web unit tests through the gate.
 - `pnpm check:scripts` also checks every `pnpm` command in `docs/`.
+- Gateway load test (`pnpm load:graphql`, `scripts/load`): a dependency-free
+  generator, latency and error objectives for the list and search queries in
+  `docs/slo.md`, and the first results in `scripts/load/results/`.
 
 ### Changed
 
