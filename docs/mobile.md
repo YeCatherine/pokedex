@@ -49,6 +49,47 @@ uses.
 - Deep links: `pokedex://pokemon/<name>`, `pokedex://collection`,
   `pokedex://compare` (in Expo Go: `exp://<host>:<port>/--/pokemon/<name>`).
 
+## Configuration (EXPO_PUBLIC_* variables)
+
+Expo inlines these into the bundle when Metro builds it, so set them on the
+`expo start` command line and restart Metro after changing one (with Metro
+in CI mode, `CI=1`, it does not reload by itself). Then end the Expo Go
+process (`adb shell am force-stop host.exp.exponent`) so it fetches the new bundle.
+
+| Variable                               | Used for                                                                                    | Default                                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `EXPO_PUBLIC_POKEDEX_GRAPHQL_URL`      | The GraphQL endpoint of pokedex-api for every screen, Drops nearby included (`src/api.ts`). | `http://10.0.2.2:5232/graphql` on Android, `http://127.0.0.1:5232/graphql` elsewhere |
+| `EXPO_PUBLIC_POKEDEX_SPRITE_BASE_URL`  | Where artwork comes from.                                                                   | PokeAPI's sprite repository                                                          |
+| `EXPO_PUBLIC_POKEDEX_VISUAL_INDEX_URL` | Visual index for another catalogue.                                                         | The bundled `assets/visual-index.json`                                               |
+| `EXPO_PUBLIC_NOMINATIM_URL`            | Place search on Drops nearby.                                                               | `https://nominatim.openstreetmap.org`                                                |
+
+Drops nearby has no endpoint of its own: the app asks pokedex-api, which
+relays to the drops service (`DROPS_SERVICE_URL`). A trailing slash on the
+URL is ignored.
+
+Against the Docker stack ([runbook](runbook.md)) the gateway answers on the
+web port, so point the app at it. On the Android emulator, `127.0.0.1` is the
+emulator itself, so either forward the port or use the host alias:
+
+```bash
+adb reverse tcp:8080 tcp:8080 && adb reverse tcp:8093 tcp:8093
+cd mobile && EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://127.0.0.1:8080/graphql npx expo start --port 8093
+# or, without adb reverse: EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://10.0.2.2:8080/graphql
+```
+
+**"Drops nearby cannot be reached" while the other screens load.** The app
+reached the API, which could not reach drops. Ask the API:
+
+```bash
+curl -s http://127.0.0.1:3100/health/ready   # "drops":{"configured":true,"ok":false,"error":"unreachable"}
+```
+
+The drops container lives in the api container's network namespace, so after
+the api is recreated it can stay healthy in its own, stale one. Recreate it
+(`docker compose -p <project> -f deploy/compose.yaml --env-file deploy/.env up -d --force-recreate --wait drops`,
+the fix in the [runbook](runbook.md#common-failures)). It is not the
+app's URL: with the URL wrong, every screen fails, not only this one.
+
 Run it against the offline fixtures (no PokeAPI):
 
 ```bash
