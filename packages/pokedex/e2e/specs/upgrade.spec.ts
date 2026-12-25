@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from '@playwright/test';
+import type { BrowserContext, Page, Request } from '@playwright/test';
 import { expect, test } from '../fixtures/test';
 import { goOffline } from '../fixtures/offline';
 
@@ -20,14 +20,36 @@ const build = (page: Page) => expect(page.locator('.app-footer')).toContainText(
 const controlled = (page: Page) =>
   page.waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, { timeout: 15000 });
 /**
- * The page has finished loading (as a person reading the prompt would see
- * it). Accepting while Chromium is still loading the page can leave the new
- * release waiting until the next reload (see pwa/updates.ts).
+ * The requests a page has in flight, from now on. Each one is a fetch the
+ * release in control is still handling, and Chromium holds an accepted
+ * release back until that release has none left (see pwa/updates.ts).
  */
-const settled = async (page: Page) => {
+const inFlight = (page: Page) => {
+  const pending = new Set<Request>();
+  page.on('request', (request) => {
+    // The browser's own update check for the worker script never passes
+    // through the worker, and Playwright never reports it finished.
+    if (new URL(request.url()).pathname.endsWith('/service-worker.js')) return;
+    pending.add(request);
+  });
+  page.on('requestfinished', (request) => pending.delete(request));
+  page.on('requestfailed', (request) => pending.delete(request));
+  return pending;
+};
+/**
+ * The page has loaded and its requests have all finished, as for a person
+ * reading the prompt. A fixed pause was not enough under load: the cards'
+ * data and sprites can still be arriving after the load event, and an
+ * accept made then left the new release waiting.
+ */
+const settled = async (page: Page, ...pending: Set<Request>[]) => {
   await page.waitForLoadState('load');
-  await page.waitForFunction(() => document.readyState === 'complete');
-  await page.waitForTimeout(500);
+  await expect
+    .poll(() => pending.flatMap((set) => [...set].map((request) => request.url())), {
+      message: 'requests still in flight',
+      timeout: 15000
+    })
+    .toEqual([]);
 };
 const prompt = (page: Page) => page.getByRole('status').filter({ hasText: 'A new version of the Pokédex is ready' });
 
@@ -82,6 +104,7 @@ test('a new release is offered, not forced; accepting reloads once into it with 
   baseURL
 }) => {
   const origin = new URL(baseURL as string).origin;
+  const pending = inFlight(page);
   await useFirstRelease(page);
   const firstScript = await pageScript(page);
   await expect(prompt(page)).toHaveCount(0);
@@ -97,7 +120,7 @@ test('a new release is offered, not forced; accepting reloads once into it with 
 
   // Accept once the page has settled (as a person reading the prompt
   // would): exactly one reload, into release 2.
-  await settled(page);
+  await settled(page, pending);
   let loads = 0;
   page.on('load', () => (loads += 1));
   await prompt(page).getByRole('button', { name: 'Reload' }).click();
@@ -126,15 +149,17 @@ test('a new release is offered, not forced; accepting reloads once into it with 
 
 test('accepting in one tab moves every open tab to the new release', async ({ page, context, baseURL }) => {
   const origin = new URL(baseURL as string).origin;
+  const pending = inFlight(page);
   await useFirstRelease(page);
   const other = await context.newPage();
+  const otherPending = inFlight(other);
   await other.goto('collection');
   await expect(other.locator('.app-footer')).toContainText('Build e2e-1');
 
   await deployNext(context, origin);
   await page.reload();
   await expect(prompt(page)).toBeVisible({ timeout: 15000 });
-  await settled(page);
+  await settled(page, pending, otherPending);
   await prompt(page).getByRole('button', { name: 'Reload' }).click();
   await expect(page.locator('.app-footer')).toContainText('Build e2e-2', { timeout: 15000 });
   await expect(other.locator('.app-footer')).toContainText('Build e2e-2', { timeout: 15000 });
