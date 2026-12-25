@@ -11,6 +11,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { useT } from '../../i18n';
+import { declutter } from './declutter';
 import { DEFAULT_ZOOM, OSM_ATTRIBUTION } from './nearbyConfig';
 
 export interface LatLng {
@@ -50,12 +51,15 @@ const escapeHtml = (text: string) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string
   );
 
+/** Each drop marker is a square keyboard button of this many CSS px. */
+const MARKER_SIZE = 32;
+
 const dropIcon = (label: string) =>
   L.divIcon({
     className: 'nearby-marker',
     html: `<span class="nearby-marker__dot" aria-hidden="true"></span><span class="visually-hidden">${escapeHtml(label)}</span>`,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16]
+    iconSize: [MARKER_SIZE, MARKER_SIZE],
+    iconAnchor: [MARKER_SIZE / 2, MARKER_SIZE / 2]
   });
 
 const HERE_ICON = L.divIcon({ className: 'nearby-here', html: '', iconSize: [18, 18], iconAnchor: [9, 9] });
@@ -131,6 +135,41 @@ const FollowSelection: React.FC<{ selectedId?: string; markers: Map<string, L.Ma
   return null;
 };
 
+/**
+ * Drops a few metres apart overlap at street zoom, and an overlapped marker
+ * leaves less than 24 x 24 px to tap (WCAG 2.2, 2.5.8). At every zoom step,
+ * crowded markers are drawn spread just far enough apart that none overlap;
+ * the rest stay on their points. Leaflet sets an icon's margins only when it
+ * creates the icon, so the offset lives there.
+ */
+const Declutter: React.FC<{ drops: MapDrop[]; markers: Map<string, L.Marker> }> = ({ drops, markers }) => {
+  const map = useMap();
+  useEffect(() => {
+    const spread = () => {
+      const shown = drops.flatMap((drop) => {
+        const marker = markers.get(drop.id);
+        const el = marker?.getElement();
+        return marker && el ? [{ marker, el }] : [];
+      });
+      const offsets = declutter(
+        shown.map(({ marker }) => map.latLngToLayerPoint(marker.getLatLng())),
+        MARKER_SIZE
+      );
+      shown.forEach(({ el }, i) => {
+        el.style.marginLeft = `${offsets[i].x - MARKER_SIZE / 2}px`;
+        el.style.marginTop = `${offsets[i].y - MARKER_SIZE / 2}px`;
+      });
+    };
+    spread();
+    // 'zoom' fires on every frame of a flight too, so markers stay apart while the map moves.
+    map.on('zoom zoomend viewreset', spread);
+    return () => {
+      map.off('zoom zoomend viewreset', spread);
+    };
+  }, [map, markers, drops]);
+  return null;
+};
+
 const NearbyMap: React.FC<NearbyMapProps> = ({
   center,
   drops,
@@ -198,6 +237,8 @@ const NearbyMap: React.FC<NearbyMapProps> = ({
           }}
         />
       ))}
+      {/* After the markers, so they are on the map when it measures them. */}
+      <Declutter drops={drops} markers={markers.current} />
     </MapContainer>
   );
 };

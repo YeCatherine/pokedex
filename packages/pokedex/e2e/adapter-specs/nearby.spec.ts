@@ -58,6 +58,12 @@ test('walk up to a drop and catch it with the keyboard', async ({ page, context,
 });
 
 test('a typed location works without sharing one, and the page is accessible', async ({ page }) => {
+  // The map flies to each new list over 0.6 s, frame by frame (not a Web
+  // Animation, so nothing to await), and axe measured whichever frame it
+  // caught: mid-flight the markers sit stacked on one point. With reduced
+  // motion the map jumps straight to its final view, so axe measures the
+  // settled page every time.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('nearby');
   // The page starts at its default place; coordinates are a disclosure for power users.
   await expect(page.getByText(/Showing drops around .+ — use your location or search a place/)).toBeVisible();
@@ -76,13 +82,20 @@ test('a typed location works without sharing one, and the page is accessible', a
 
   await page.addScriptTag({ path: AXE });
   const violations = await page.evaluate(async () => {
+    type AxeNode = { target: string[]; failureSummary: string };
     const axe = (
-      window as unknown as { axe: { run: (n: Node, o: object) => Promise<{ violations: { id: string }[] }> } }
+      window as unknown as {
+        axe: { run: (n: Document, o: object) => Promise<{ violations: { id: string; nodes: AxeNode[] }[] }> };
+      }
     ).axe;
     const r = await axe.run(document, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }
     });
-    return r.violations.map((v) => v.id);
+    // Name the nodes, so a failure says which control and why.
+    return r.violations.map((v) => ({
+      id: v.id,
+      nodes: v.nodes.map((n) => `${n.target.join(' ')}: ${n.failureSummary.replace(/\s+/g, ' ')}`)
+    }));
   });
   expect(violations).toEqual([]);
 });
