@@ -1,0 +1,682 @@
+[
+ {
+  "q": "a move that pounces from cover with leaves",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: a move that pounces from cover with leaves\n\nCandidates:\n1. mossnail: mossnail Mossnail forest forest canopy-cover leaf-pounce Springs from cover and strikes with a flurry of leaves. quick-dash Dashes at the target before it can move.\n2. vineguard: vineguard Vineguard forest forest canopy-cover leaf-pounce Springs from cover and strikes with a flurry of leaves. quick-dash Dashes at the target before it can move.\n3. petalfox: petalfox Petalfox forest forest canopy-cover leaf-pounce Springs from cover and strikes with a flurry of leaves. quick-dash Dashes at the target before it can move.\n4. grovelynx: grovelynx Grovelynx forest earth forest earth canopy-cover steady-footing leaf-pounce Springs from cover and strikes with a flurry of leaves. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves from thornlynx\n5. thornlynx: thornlynx Thornlynx forest earth forest earth canopy-cover steady-footing leaf-pounce Springs from cover and strikes with a flurry of leaves. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves from fernlynx evolves into grovelynx\n6. fernlynx: fernlynx Fernlynx forest earth forest earth canopy-cover steady-footing leaf-pounce Springs from cover and strikes with a flurry of leaves. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves into thornlynx\n7. blazebruin: blazebruin Blazebruin ember ember warm-glow ember-dust Scatters glowing dust that may leave the target singed. quick-dash Dashes at the target before it can move. evolves from cindercub\n8. tidewhisk: tidewhisk Tidewhisk water water slick-coat tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move. evolves from ripplet"
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "mossnail",
+          "vineguard",
+          "petalfox",
+          "grovelynx",
+          "thornlynx",
+          "fernlynx",
+          "blazebruin",
+          "tidewhisk"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "a leafy ambush",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: a leafy ambush\n\nCandidates:\n1. fernlynx: fernlynx Fernlynx forest earth forest earth canopy-cover steady-footing leaf-pounce Springs from cover and strikes with a flurry of leaves. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves into thornlynx\n2. thornlynx: thornlynx Thornlynx forest earth forest earth canopy-cover steady-footing leaf-pounce Springs from cover and strikes with a flurry of leaves. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves from fernlynx evolves into grovelynx\n3. grovelynx: grovelynx Grovelynx forest earth forest earth canopy-cover steady-footing leaf-pounce Springs from cover and strikes with a flurry of leaves. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves from thornlynx\n4. mossnail: mossnail Mossnail forest forest canopy-cover leaf-pounce Springs from cover and strikes with a flurry of leaves. quick-dash Dashes at the target before it can move.\n5. vineguard: vineguard Vineguard forest forest canopy-cover leaf-pounce Springs from cover and strikes with a flurry of leaves. quick-dash Dashes at the target before it can move.\n6. petalfox: petalfox Petalfox forest forest canopy-cover leaf-pounce Springs from cover and strikes with a flurry of leaves. quick-dash Dashes at the target before it can move."
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "fernlynx",
+          "thornlynx",
+          "grovelynx",
+          "mossnail",
+          "vineguard",
+          "petalfox"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "a move that stomps so loose stones fly",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: a move that stomps so loose stones fly\n\nCandidates:\n1. pebblit: pebblit Pebblit earth earth steady-footing stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves into boulderox\n2. dunecoil: dunecoil Dunecoil earth earth steady-footing stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move.\n3. fernlynx: fernlynx Fernlynx forest earth forest earth canopy-cover steady-footing leaf-pounce Springs from cover and strikes with a flurry of leaves. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves into thornlynx\n4. boulderox: boulderox Boulderox earth earth steady-footing stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves from pebblit\n5. grovelynx: grovelynx Grovelynx forest earth forest earth canopy-cover steady-footing leaf-pounce Springs from cover and strikes with a flurry of leaves. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves from thornlynx\n6. crystalram: crystalram Crystalram crystal earth crystal earth refraction steady-footing prism-shard Fires a shard of crystal that splits light into colours. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move.\n7. thornlynx: thornlynx Thornlynx forest earth forest earth canopy-cover steady-footing leaf-pounce Springs from cover and strikes with a flurry of leaves. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves from fernlynx evolves into grovelynx\n8. magmole: magmole Magmole ember earth ember earth warm-glow steady-footing ember-dust Scatters glowing dust that may leave the target singed. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move."
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "pebblit",
+          "dunecoil",
+          "fernlynx",
+          "boulderox",
+          "grovelynx",
+          "crystalram",
+          "thornlynx",
+          "magmole"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "a move that scatters glowing dust that singes",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: a move that scatters glowing dust that singes\n\nCandidates:\n1. galewing: galewing Galewing air air tailwind-rider gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves from breezlet\n2. cindercub: cindercub Cindercub ember ember warm-glow ember-dust Scatters glowing dust that may leave the target singed. quick-dash Dashes at the target before it can move. evolves into blazebruin\n3. blazebruin: blazebruin Blazebruin ember ember warm-glow ember-dust Scatters glowing dust that may leave the target singed. quick-dash Dashes at the target before it can move. evolves from cindercub\n4. magmole: magmole Magmole ember earth ember earth warm-glow steady-footing ember-dust Scatters glowing dust that may leave the target singed. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move.\n5. emberlarva: emberlarva Emberlarva ember air ember air warm-glow tailwind-rider ember-dust Scatters glowing dust that may leave the target singed. gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves into embermoth\n6. embermoth: embermoth Embermoth ember air ember air warm-glow tailwind-rider ember-dust Scatters glowing dust that may leave the target singed. gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves from emberlarva\n7. breezlet: breezlet Breezlet air air tailwind-rider gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves into galewing\n8. mossnail: mossnail Mossnail forest forest canopy-cover leaf-pounce Springs from cover and strikes with a flurry of leaves. quick-dash Dashes at the target before it can move."
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "galewing",
+          "cindercub",
+          "blazebruin",
+          "magmole",
+          "emberlarva",
+          "embermoth",
+          "breezlet",
+          "mossnail"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "an attack that leaves the target burned",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: an attack that leaves the target burned\n\nCandidates:\n1. vineguard: vineguard Vineguard forest forest canopy-cover leaf-pounce Springs from cover and strikes with a flurry of leaves. quick-dash Dashes at the target before it can move.\n2. mossnail: mossnail Mossnail forest forest canopy-cover leaf-pounce Springs from cover and strikes with a flurry of leaves. quick-dash Dashes at the target before it can move.\n3. petalfox: petalfox Petalfox forest forest canopy-cover leaf-pounce Springs from cover and strikes with a flurry of leaves. quick-dash Dashes at the target before it can move.\n4. embermoth: embermoth Embermoth ember air ember air warm-glow tailwind-rider ember-dust Scatters glowing dust that may leave the target singed. gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves from emberlarva\n5. owlumen: owlumen Owlumen air shade air shade tailwind-rider night-sight gust-flick Flicks a sharp gust of wind at the target. dusk-step Strikes from the shadows before the target can react. quick-dash Dashes at the target before it can move.\n6. emberlarva: emberlarva Emberlarva ember air ember air warm-glow tailwind-rider ember-dust Scatters glowing dust that may leave the target singed. gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves into embermoth\n7. grovelynx: grovelynx Grovelynx forest earth forest earth canopy-cover steady-footing leaf-pounce Springs from cover and strikes with a flurry of leaves. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves from thornlynx\n8. blazebruin: blazebruin Blazebruin ember ember warm-glow ember-dust Scatters glowing dust that may leave the target singed. quick-dash Dashes at the target before it can move. evolves from cindercub"
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "vineguard",
+          "mossnail",
+          "petalfox",
+          "embermoth",
+          "owlumen",
+          "emberlarva",
+          "grovelynx",
+          "blazebruin"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "a move that flicks a sharp gust of wind",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: a move that flicks a sharp gust of wind\n\nCandidates:\n1. breezlet: breezlet Breezlet air air tailwind-rider gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves into galewing\n2. galewing: galewing Galewing air air tailwind-rider gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves from breezlet\n3. owlumen: owlumen Owlumen air shade air shade tailwind-rider night-sight gust-flick Flicks a sharp gust of wind at the target. dusk-step Strikes from the shadows before the target can react. quick-dash Dashes at the target before it can move.\n4. stormgull: stormgull Stormgull air spark air spark tailwind-rider static-charge gust-flick Flicks a sharp gust of wind at the target. static-jolt Releases a small jolt of static that may stun. quick-dash Dashes at the target before it can move.\n5. aurorafly: aurorafly Aurorafly cloud air cloud air soft-landing tailwind-rider mist-veil Wraps the user in mist, raising its evasiveness. gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move.\n6. embermoth: embermoth Embermoth ember air ember air warm-glow tailwind-rider ember-dust Scatters glowing dust that may leave the target singed. gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves from emberlarva\n7. emberlarva: emberlarva Emberlarva ember air ember air warm-glow tailwind-rider ember-dust Scatters glowing dust that may leave the target singed. gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves into embermoth"
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "breezlet",
+          "galewing",
+          "owlumen",
+          "stormgull",
+          "aurorafly",
+          "embermoth",
+          "emberlarva"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "a breezy slash",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: a breezy slash\n\nCandidates:\n1. breezlet: breezlet Breezlet air air tailwind-rider gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves into galewing\n2. glimmerfin: glimmerfin Glimmerfin water crystal water crystal slick-coat refraction tide-slap Slaps the target with a heavy wave. prism-shard Fires a shard of crystal that splits light into colours. quick-dash Dashes at the target before it can move.\n3. tidewhisk: tidewhisk Tidewhisk water water slick-coat tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move. evolves from ripplet\n4. galewing: galewing Galewing air air tailwind-rider gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves from breezlet\n5. reefray: reefray Reefray water water slick-coat tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move. evolves from ripplet evolves with item tide-stone\n6. cloudseal: cloudseal Cloudseal cloud water cloud water soft-landing slick-coat mist-veil Wraps the user in mist, raising its evasiveness. tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move.\n7. ripplet: ripplet Ripplet water water slick-coat tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move. evolves into tidewhisk evolves into reefray\n8. frostfawn: frostfawn Frostfawn crystal crystal refraction prism-shard Fires a shard of crystal that splits light into colours. quick-dash Dashes at the target before it can move."
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "breezlet",
+          "glimmerfin",
+          "tidewhisk",
+          "galewing",
+          "reefray",
+          "cloudseal",
+          "ripplet",
+          "frostfawn"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "a move that slaps with a heavy wave",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: a move that slaps with a heavy wave\n\nCandidates:\n1. tidewhisk: tidewhisk Tidewhisk water water slick-coat tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move. evolves from ripplet\n2. ripplet: ripplet Ripplet water water slick-coat tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move. evolves into tidewhisk evolves into reefray\n3. reefray: reefray Reefray water water slick-coat tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move. evolves from ripplet evolves with item tide-stone\n4. cloudseal: cloudseal Cloudseal cloud water cloud water soft-landing slick-coat mist-veil Wraps the user in mist, raising its evasiveness. tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move.\n5. glimmerfin: glimmerfin Glimmerfin water crystal water crystal slick-coat refraction tide-slap Slaps the target with a heavy wave. prism-shard Fires a shard of crystal that splits light into colours. quick-dash Dashes at the target before it can move.\n6. mossnail: mossnail Mossnail forest forest canopy-cover leaf-pounce Springs from cover and strikes with a flurry of leaves. quick-dash Dashes at the target before it can move.\n7. dunecoil: dunecoil Dunecoil earth earth steady-footing stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move.\n8. shadewisp: shadewisp Shadewisp shade shade night-sight dusk-step Strikes from the shadows before the target can react. quick-dash Dashes at the target before it can move."
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "tidewhisk",
+          "ripplet",
+          "reefray",
+          "cloudseal",
+          "glimmerfin",
+          "mossnail",
+          "dunecoil",
+          "shadewisp"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "a move that wraps itself in a veil of mist",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: a move that wraps itself in a veil of mist\n\nCandidates:\n1. lumipuff: lumipuff Lumipuff cloud cloud soft-landing mist-veil Wraps the user in mist, raising its evasiveness. quick-dash Dashes at the target before it can move.\n2. cloudseal: cloudseal Cloudseal cloud water cloud water soft-landing slick-coat mist-veil Wraps the user in mist, raising its evasiveness. tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move.\n3. aurorafly: aurorafly Aurorafly cloud air cloud air soft-landing tailwind-rider mist-veil Wraps the user in mist, raising its evasiveness. gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move."
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "lumipuff",
+          "cloudseal",
+          "aurorafly"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "a move that fires a shard that splits light into colours",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: a move that fires a shard that splits light into colours\n\nCandidates:\n1. frostfawn: frostfawn Frostfawn crystal crystal refraction prism-shard Fires a shard of crystal that splits light into colours. quick-dash Dashes at the target before it can move.\n2. glimmerfin: glimmerfin Glimmerfin water crystal water crystal slick-coat refraction tide-slap Slaps the target with a heavy wave. prism-shard Fires a shard of crystal that splits light into colours. quick-dash Dashes at the target before it can move.\n3. crystalram: crystalram Crystalram crystal earth crystal earth refraction steady-footing prism-shard Fires a shard of crystal that splits light into colours. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move.\n4. pebblit: pebblit Pebblit earth earth steady-footing stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves into boulderox\n5. ripplet: ripplet Ripplet water water slick-coat tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move. evolves into tidewhisk evolves into reefray\n6. shadewisp: shadewisp Shadewisp shade shade night-sight dusk-step Strikes from the shadows before the target can react. quick-dash Dashes at the target before it can move.\n7. fernlynx: fernlynx Fernlynx forest earth forest earth canopy-cover steady-footing leaf-pounce Springs from cover and strikes with a flurry of leaves. stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves into thornlynx\n8. cindercub: cindercub Cindercub ember ember warm-glow ember-dust Scatters glowing dust that may leave the target singed. quick-dash Dashes at the target before it can move. evolves into blazebruin"
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "frostfawn",
+          "glimmerfin",
+          "crystalram",
+          "pebblit",
+          "ripplet",
+          "shadewisp",
+          "fernlynx",
+          "cindercub"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "a move that releases a jolt of static that stuns",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: a move that releases a jolt of static that stuns\n\nCandidates:\n1. sparkit: sparkit Sparkit spark spark static-charge static-jolt Releases a small jolt of static that may stun. quick-dash Dashes at the target before it can move.\n2. voltbug: voltbug Voltbug spark spark static-charge static-jolt Releases a small jolt of static that may stun. quick-dash Dashes at the target before it can move.\n3. stormgull: stormgull Stormgull air spark air spark tailwind-rider static-charge gust-flick Flicks a sharp gust of wind at the target. static-jolt Releases a small jolt of static that may stun. quick-dash Dashes at the target before it can move.\n4. frostfawn: frostfawn Frostfawn crystal crystal refraction prism-shard Fires a shard of crystal that splits light into colours. quick-dash Dashes at the target before it can move.\n5. dunecoil: dunecoil Dunecoil earth earth steady-footing stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move.\n6. shadewisp: shadewisp Shadewisp shade shade night-sight dusk-step Strikes from the shadows before the target can react. quick-dash Dashes at the target before it can move.\n7. pebblit: pebblit Pebblit earth earth steady-footing stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves into boulderox\n8. boulderox: boulderox Boulderox earth earth steady-footing stone-stomp Stamps the ground so hard that loose stones fly up. quick-dash Dashes at the target before it can move. evolves from pebblit"
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "sparkit",
+          "voltbug",
+          "stormgull",
+          "frostfawn",
+          "dunecoil",
+          "shadewisp",
+          "pebblit",
+          "boulderox"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "zaps and paralyses the target",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: zaps and paralyses the target\n\nCandidates:\n1. owlumen: owlumen Owlumen air shade air shade tailwind-rider night-sight gust-flick Flicks a sharp gust of wind at the target. dusk-step Strikes from the shadows before the target can react. quick-dash Dashes at the target before it can move.\n2. cindercub: cindercub Cindercub ember ember warm-glow ember-dust Scatters glowing dust that may leave the target singed. quick-dash Dashes at the target before it can move. evolves into blazebruin\n3. emberlarva: emberlarva Emberlarva ember air ember air warm-glow tailwind-rider ember-dust Scatters glowing dust that may leave the target singed. gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves into embermoth\n4. embermoth: embermoth Embermoth ember air ember air warm-glow tailwind-rider ember-dust Scatters glowing dust that may leave the target singed. gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves from emberlarva\n5. tidewhisk: tidewhisk Tidewhisk water water slick-coat tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move. evolves from ripplet\n6. ripplet: ripplet Ripplet water water slick-coat tide-slap Slaps the target with a heavy wave. quick-dash Dashes at the target before it can move. evolves into tidewhisk evolves into reefray\n7. galewing: galewing Galewing air air tailwind-rider gust-flick Flicks a sharp gust of wind at the target. quick-dash Dashes at the target before it can move. evolves from breezlet\n8. blazebruin: blazebruin Blazebruin ember ember warm-glow ember-dust Scatters glowing dust that may leave the target singed. quick-dash Dashes at the target before it can move. evolves from cindercub"
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "owlumen",
+          "cindercub",
+          "emberlarva",
+          "embermoth",
+          "tidewhisk",
+          "ripplet",
+          "galewing",
+          "blazebruin"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "a move that strikes from the shadows",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: a move that strikes from the shadows\n\nCandidates:\n1. shadewisp: shadewisp Shadewisp shade shade night-sight dusk-step Strikes from the shadows before the target can react. quick-dash Dashes at the target before it can move.\n2. owlumen: owlumen Owlumen air shade air shade tailwind-rider night-sight gust-flick Flicks a sharp gust of wind at the target. dusk-step Strikes from the shadows before the target can react. quick-dash Dashes at the target before it can move."
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "shadewisp",
+          "owlumen"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ },
+ {
+  "q": "a sneak attack out of the dark",
+  "body": {
+   "model": "qwen3:1.7b",
+   "temperature": 0,
+   "messages": [
+    {
+     "role": "system",
+     "content": "You rank creatures from a fictional catalogue by how well each one answers a question. Judge only from the descriptions given; do not use outside knowledge. Return every candidate name exactly once, best match first."
+    },
+    {
+     "role": "user",
+     "content": "Question: a sneak attack out of the dark\n\nCandidates:\n1. shadewisp: shadewisp Shadewisp shade shade night-sight dusk-step Strikes from the shadows before the target can react. quick-dash Dashes at the target before it can move.\n2. owlumen: owlumen Owlumen air shade air shade tailwind-rider night-sight gust-flick Flicks a sharp gust of wind at the target. dusk-step Strikes from the shadows before the target can react. quick-dash Dashes at the target before it can move."
+    }
+   ],
+   "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+     "name": "ranking",
+     "strict": true,
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ranking": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "shadewisp",
+          "owlumen"
+         ]
+        }
+       }
+      },
+      "required": [
+       "ranking"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "reasoning_effort": "none"
+  }
+ }
+]

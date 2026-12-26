@@ -1,34 +1,98 @@
-"""Top-10 answers of this implementation for every eval question: the parity target for other ports.
+"""Answers of this implementation for every eval question: the parity targets for other ports.
 
-uv run python -m pokedex_search.golden   # writes evals/golden/top10.json
+uv run python -m pokedex_search.golden
+
+writes
+  evals/golden/top10.json       top 10 and parsed filter per question (retrieval)
+  evals/golden/decisions.json   the decision model's intent, confidence and probabilities per question
+  evals/golden/rerank.json      the re-rank request a local model gets for each question routed to it
+  data/decision-model.json      the decision model's trained weights, which the Rust port runs
 """
 
 from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 from . import corpus
 from .evals import ROOT, load_cases
+from .gateway.decision import DecisionModel
+from .gateway.rerank import Candidate, chat_body
 from .search import Searcher
 
+DATA = ROOT.parent / "data"
+MODEL_PATH = DATA / "decision-model.json"
+#: The local model the desktop app asks by default; the request body names it.
+RERANK_PROVIDER, RERANK_MODEL = "ollama", "qwen3:1.7b"
 
-def main() -> int:
-    searcher = Searcher(corpus.load())
+
+def top10(searcher: Searcher) -> list[dict]:
     rows = []
     for case in load_cases():
         result = searcher.search(case.q, 10)
+        names = [h.name for h in result.hits]
+        rows.append({"q": case.q, "names": names, "parsed": result.parsed.model_dump()})
+    return rows
+
+
+def decisions(model: DecisionModel) -> list[dict]:
+    rows = []
+    for case in load_cases():
+        d = model.decide(case.q)
         rows.append(
             {
                 "q": case.q,
-                "names": [h.name for h in result.hits],
-                "parsed": result.parsed.model_dump(),
+                "kind": case.kind,
+                "intent": d.intent,
+                "confidence": d.confidence,
+                "probabilities": model.probabilities(case.q),
             }
         )
-    out = ROOT / "golden" / "top10.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(rows, indent=1) + "\n")
-    print(f"{len(rows)} answers -> {out}")
+    return rows
+
+
+def rerank_requests(searcher: Searcher, model: DecisionModel) -> list[dict]:
+    """The body sent for each question the search would re-rank (describe, unsorted, two hits or more)."""
+    by_name = {c.name: c for c in searcher.catalogue}
+    rows = []
+    for case in load_cases():
+        result = searcher.search(case.q, searcher.rerank_top)
+        if not model.decide(case.q).needs_llm or result.parsed.sort_by or len(result.hits) < 2:
+            continue
+        candidates = [Candidate(h.name, by_name[h.name].text()) for h in result.hits]
+        rows.append({"q": case.q, "body": chat_body(RERANK_PROVIDER, RERANK_MODEL, case.q, candidates)})
+    return rows
+
+
+def write(path: Path, data: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=1) + "\n")
+
+
+def model_json(export: dict) -> str:
+    """The weights with one feature per line, so a retrain reads as a diff of the n-grams that moved."""
+    head = {k: v for k, v in export.items() if k != "features"}
+    lines = [f" {json.dumps(k)}: {json.dumps(v)}," for k, v in head.items()]
+    grams = [f"  {json.dumps(g)}: {json.dumps(w)}" for g, w in export["features"].items()]
+    return "{\n" + "\n".join(lines) + '\n "features": {\n' + ",\n".join(grams) + "\n }\n}\n"
+
+
+def main() -> int:
+    catalogue = corpus.load()
+    searcher = Searcher(catalogue)
+    model = DecisionModel(catalogue)
+    outputs = {
+        ROOT / "golden" / "top10.json": top10(searcher),
+        ROOT / "golden" / "decisions.json": decisions(model),
+        ROOT / "golden" / "rerank.json": rerank_requests(searcher, model),
+    }
+    for path, rows in outputs.items():
+        write(path, rows)
+        print(f"{len(rows)} rows -> {path}")
+    export = model.export()
+    MODEL_PATH.write_text(model_json(export))
+    print(f"{len(export['features'])} features -> {MODEL_PATH}")
     return 0
 
 

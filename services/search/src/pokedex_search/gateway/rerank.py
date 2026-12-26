@@ -76,6 +76,26 @@ def keep_known(answer: str, names: list[str]) -> list[str]:
     return order + [n for n in names if n not in order]
 
 
+def chat_body(provider: str, model: str, question: str, candidates: list[Candidate]) -> dict:
+    """The `POST /chat/completions` body for an OpenAI-compatible server (the desktop app sends the same)."""
+    names = [c.name for c in candidates]
+    body: dict = {
+        "model": model,
+        "temperature": 0,
+        "messages": [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": prompt(question, candidates)},
+        ],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "ranking", "strict": True, "schema": schema(names)},
+        },
+    }
+    if provider == "ollama":
+        body["reasoning_effort"] = "none"  # thinking models answer directly
+    return body
+
+
 @dataclass
 class OpenAICompatibleReranker:
     provider: str
@@ -87,20 +107,7 @@ class OpenAICompatibleReranker:
 
     def rerank(self, question: str, candidates: list[Candidate]) -> RerankResult:
         names = [c.name for c in candidates]
-        body: dict = {
-            "model": self.model,
-            "temperature": 0,
-            "messages": [
-                {"role": "system", "content": SYSTEM},
-                {"role": "user", "content": prompt(question, candidates)},
-            ],
-            "response_format": {
-                "type": "json_schema",
-                "json_schema": {"name": "ranking", "strict": True, "schema": schema(names)},
-            },
-        }
-        if self.provider == "ollama":
-            body["reasoning_effort"] = "none"  # thinking models answer directly
+        body = chat_body(self.provider, self.model, question, candidates)
         before = (self.client.stats.input_tokens, self.client.stats.output_tokens)
         start = time.perf_counter()
         data = self.client.post("/chat/completions", body)

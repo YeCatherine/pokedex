@@ -1,0 +1,1706 @@
+[
+ {
+  "q": "Fernlynx",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7904,
+  "probabilities": {
+   "describe": 0.039525966237942224,
+   "evolution": 0.0931107844742451,
+   "filter": 0.07697558667142798,
+   "lookup": 0.7903876626163847
+  }
+ },
+ {
+  "q": "Thornlynx",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7529,
+  "probabilities": {
+   "describe": 0.054948945954773905,
+   "evolution": 0.10392449089563591,
+   "filter": 0.08825256082493428,
+   "lookup": 0.752874002324656
+  }
+ },
+ {
+  "q": "Grovelynx",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.8252,
+  "probabilities": {
+   "describe": 0.04530813692460015,
+   "evolution": 0.07490062303375337,
+   "filter": 0.05461453097534004,
+   "lookup": 0.8251767090663064
+  }
+ },
+ {
+  "q": "Cindercub",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7817,
+  "probabilities": {
+   "describe": 0.055269858046706005,
+   "evolution": 0.0808989799776838,
+   "filter": 0.0821680564179133,
+   "lookup": 0.781663105557697
+  }
+ },
+ {
+  "q": "Blazebruin",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7917,
+  "probabilities": {
+   "describe": 0.05695617390484358,
+   "evolution": 0.08878522742331155,
+   "filter": 0.06256023616512262,
+   "lookup": 0.7916983625067223
+  }
+ },
+ {
+  "q": "Ripplet",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.825,
+  "probabilities": {
+   "describe": 0.05307886107088184,
+   "evolution": 0.06327086607418927,
+   "filter": 0.05866734302958428,
+   "lookup": 0.8249829298253446
+  }
+ },
+ {
+  "q": "Tidewhisk",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7527,
+  "probabilities": {
+   "describe": 0.04950436561083187,
+   "evolution": 0.08314747845744584,
+   "filter": 0.11462729489681882,
+   "lookup": 0.7527208610349035
+  }
+ },
+ {
+  "q": "Pebblit",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7713,
+  "probabilities": {
+   "describe": 0.056138159216408766,
+   "evolution": 0.07946949255399227,
+   "filter": 0.09309079506586411,
+   "lookup": 0.7713015531637348
+  }
+ },
+ {
+  "q": "Boulderox",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.8164,
+  "probabilities": {
+   "describe": 0.04202767652953163,
+   "evolution": 0.07464023914366828,
+   "filter": 0.06691948529450853,
+   "lookup": 0.8164125990322915
+  }
+ },
+ {
+  "q": "Emberlarva",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7621,
+  "probabilities": {
+   "describe": 0.05171587845812513,
+   "evolution": 0.07616847242586752,
+   "filter": 0.1100085047364654,
+   "lookup": 0.762107144379542
+  }
+ },
+ {
+  "q": "Embermoth",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.6261,
+  "probabilities": {
+   "describe": 0.04643879075820403,
+   "evolution": 0.09535535171816259,
+   "filter": 0.232094034805804,
+   "lookup": 0.6261118227178294
+  }
+ },
+ {
+  "q": "Breezlet",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7808,
+  "probabilities": {
+   "describe": 0.05891822259099727,
+   "evolution": 0.08348931922803936,
+   "filter": 0.07677709565324312,
+   "lookup": 0.7808153625277203
+  }
+ },
+ {
+  "q": "Galewing",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7556,
+  "probabilities": {
+   "describe": 0.07882681941612384,
+   "evolution": 0.07834480455520776,
+   "filter": 0.08722822395665944,
+   "lookup": 0.755600152072009
+  }
+ },
+ {
+  "q": "Mossnail",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.8012,
+  "probabilities": {
+   "describe": 0.04536789654157946,
+   "evolution": 0.0715597281697304,
+   "filter": 0.08186436948566904,
+   "lookup": 0.8012080058030212
+  }
+ },
+ {
+  "q": "Sparkit",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.6319,
+  "probabilities": {
+   "describe": 0.06086102119292566,
+   "evolution": 0.07200212810211594,
+   "filter": 0.2351997991698959,
+   "lookup": 0.6319370515350625
+  }
+ },
+ {
+  "q": "Dunecoil",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7551,
+  "probabilities": {
+   "describe": 0.05307183295434366,
+   "evolution": 0.0910170827174086,
+   "filter": 0.10083698992438223,
+   "lookup": 0.7550740944038654
+  }
+ },
+ {
+  "q": "Cloudseal",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7045,
+  "probabilities": {
+   "describe": 0.042129248814186726,
+   "evolution": 0.06785097071887972,
+   "filter": 0.18549405211906686,
+   "lookup": 0.7045257283478668
+  }
+ },
+ {
+  "q": "Frostfawn",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7686,
+  "probabilities": {
+   "describe": 0.0758122824483701,
+   "evolution": 0.08965005830294777,
+   "filter": 0.06597131039223955,
+   "lookup": 0.7685663488564426
+  }
+ },
+ {
+  "q": "Glimmerfin",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7888,
+  "probabilities": {
+   "describe": 0.053994592947466724,
+   "evolution": 0.08463706814954587,
+   "filter": 0.07253144545645916,
+   "lookup": 0.7888368934465282
+  }
+ },
+ {
+  "q": "Lumipuff",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7986,
+  "probabilities": {
+   "describe": 0.048198564889679635,
+   "evolution": 0.07996446513877607,
+   "filter": 0.07320063217329614,
+   "lookup": 0.7986363377982482
+  }
+ },
+ {
+  "q": "Shadewisp",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.6922,
+  "probabilities": {
+   "describe": 0.07300053154963884,
+   "evolution": 0.0747535323079634,
+   "filter": 0.1600442418300195,
+   "lookup": 0.6922016943123782
+  }
+ },
+ {
+  "q": "Vineguard",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7529,
+  "probabilities": {
+   "describe": 0.052238737720290994,
+   "evolution": 0.09087217581585869,
+   "filter": 0.10399309950329311,
+   "lookup": 0.7528959869605573
+  }
+ },
+ {
+  "q": "Stormgull",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.762,
+  "probabilities": {
+   "describe": 0.04644314568616223,
+   "evolution": 0.10667351409775121,
+   "filter": 0.08483595404415423,
+   "lookup": 0.7620473861719324
+  }
+ },
+ {
+  "q": "Crystalram",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.6595,
+  "probabilities": {
+   "describe": 0.06786379094926173,
+   "evolution": 0.08221660401939745,
+   "filter": 0.19044279501668487,
+   "lookup": 0.659476810014656
+  }
+ },
+ {
+  "q": "Magmole",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7758,
+  "probabilities": {
+   "describe": 0.0597295007362149,
+   "evolution": 0.07666189510678184,
+   "filter": 0.08779222380072806,
+   "lookup": 0.7758163803562752
+  }
+ },
+ {
+  "q": "Reefray",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.762,
+  "probabilities": {
+   "describe": 0.07370690840308981,
+   "evolution": 0.07757017889625842,
+   "filter": 0.08676800027779276,
+   "lookup": 0.761954912422859
+  }
+ },
+ {
+  "q": "Owlumen",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7813,
+  "probabilities": {
+   "describe": 0.06106883950304991,
+   "evolution": 0.07860607832688501,
+   "filter": 0.0789866972792079,
+   "lookup": 0.7813383848908572
+  }
+ },
+ {
+  "q": "Petalfox",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7974,
+  "probabilities": {
+   "describe": 0.043437428905525766,
+   "evolution": 0.07955277239536263,
+   "filter": 0.07961474395616956,
+   "lookup": 0.7973950547429419
+  }
+ },
+ {
+  "q": "Voltbug",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7511,
+  "probabilities": {
+   "describe": 0.059043522525619,
+   "evolution": 0.1097859040399679,
+   "filter": 0.08007229759807373,
+   "lookup": 0.7510982758363395
+  }
+ },
+ {
+  "q": "Aurorafly",
+  "kind": "name",
+  "intent": "lookup",
+  "confidence": 0.7494,
+  "probabilities": {
+   "describe": 0.06840626432342604,
+   "evolution": 0.09132085607408308,
+   "filter": 0.09089255401726849,
+   "lookup": 0.7493803255852225
+  }
+ },
+ {
+  "q": "fenrlynx",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.8656,
+  "probabilities": {
+   "describe": 0.04145562639672654,
+   "evolution": 0.04508032982987452,
+   "filter": 0.047908454393992925,
+   "lookup": 0.865555589379406
+  }
+ },
+ {
+  "q": "thornlyx",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.6314,
+  "probabilities": {
+   "describe": 0.0923272451442485,
+   "evolution": 0.12190854962255909,
+   "filter": 0.1544071443508606,
+   "lookup": 0.6313570608823319
+  }
+ },
+ {
+  "q": "grvoelynx",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.8257,
+  "probabilities": {
+   "describe": 0.03476591560969477,
+   "evolution": 0.09361057751704827,
+   "filter": 0.045907834112242564,
+   "lookup": 0.8257156727610143
+  }
+ },
+ {
+  "q": "cindercb",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7282,
+  "probabilities": {
+   "describe": 0.07469893440469318,
+   "evolution": 0.08628482711637193,
+   "filter": 0.11079686284693974,
+   "lookup": 0.7282193756319951
+  }
+ },
+ {
+  "q": "blzaebruin",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7707,
+  "probabilities": {
+   "describe": 0.07204522894161768,
+   "evolution": 0.08504798678320223,
+   "filter": 0.07221013383364291,
+   "lookup": 0.7706966504415372
+  }
+ },
+ {
+  "q": "ripplt",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7206,
+  "probabilities": {
+   "describe": 0.08674588307163013,
+   "evolution": 0.08039929727309719,
+   "filter": 0.11226884103431224,
+   "lookup": 0.7205859786209605
+  }
+ },
+ {
+  "q": "tiedwhisk",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.6447,
+  "probabilities": {
+   "describe": 0.07796260763160802,
+   "evolution": 0.08731089204004588,
+   "filter": 0.1899777037317025,
+   "lookup": 0.6447487965966436
+  }
+ },
+ {
+  "q": "pebblt",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7263,
+  "probabilities": {
+   "describe": 0.058145173333280675,
+   "evolution": 0.08255903847857415,
+   "filter": 0.13302120899030054,
+   "lookup": 0.7262745791978447
+  }
+ },
+ {
+  "q": "boluderox",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7709,
+  "probabilities": {
+   "describe": 0.052587019493234105,
+   "evolution": 0.083524512881349,
+   "filter": 0.09295735454905553,
+   "lookup": 0.7709311130763614
+  }
+ },
+ {
+  "q": "emberlara",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.714,
+  "probabilities": {
+   "describe": 0.061917720922169614,
+   "evolution": 0.07804084000275781,
+   "filter": 0.14606796665610897,
+   "lookup": 0.7139734724189636
+  }
+ },
+ {
+  "q": "emebrmoth",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.6848,
+  "probabilities": {
+   "describe": 0.05754902608586243,
+   "evolution": 0.10335146449624122,
+   "filter": 0.15430415660620042,
+   "lookup": 0.684795352811696
+  }
+ },
+ {
+  "q": "breezlt",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.6901,
+  "probabilities": {
+   "describe": 0.08496798621166793,
+   "evolution": 0.09648292535546202,
+   "filter": 0.12843866556718933,
+   "lookup": 0.6901104228656807
+  }
+ },
+ {
+  "q": "gaelwing",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.6447,
+  "probabilities": {
+   "describe": 0.14990348384876195,
+   "evolution": 0.07696511062574996,
+   "filter": 0.12847810405073942,
+   "lookup": 0.6446533014747486
+  }
+ },
+ {
+  "q": "mossnal",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7651,
+  "probabilities": {
+   "describe": 0.056853086227160156,
+   "evolution": 0.07480601811321089,
+   "filter": 0.10326466468038156,
+   "lookup": 0.7650762309792475
+  }
+ },
+ {
+  "q": "sprakit",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.6961,
+  "probabilities": {
+   "describe": 0.10648201581155427,
+   "evolution": 0.08445587113025516,
+   "filter": 0.11295992487795424,
+   "lookup": 0.6961021881802363
+  }
+ },
+ {
+  "q": "dunecol",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.6668,
+  "probabilities": {
+   "describe": 0.07571236526070503,
+   "evolution": 0.12124043681612079,
+   "filter": 0.13628246035136266,
+   "lookup": 0.6667647375718114
+  }
+ },
+ {
+  "q": "cluodseal",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7132,
+  "probabilities": {
+   "describe": 0.055075893227650434,
+   "evolution": 0.06828191201341495,
+   "filter": 0.16348860512635185,
+   "lookup": 0.7131535896325828
+  }
+ },
+ {
+  "q": "frostfan",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7078,
+  "probabilities": {
+   "describe": 0.13610683935986134,
+   "evolution": 0.08470212102939982,
+   "filter": 0.07138553699654507,
+   "lookup": 0.7078055026141938
+  }
+ },
+ {
+  "q": "glmimerfin",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7938,
+  "probabilities": {
+   "describe": 0.05931448091585199,
+   "evolution": 0.0707586475115486,
+   "filter": 0.07614523182121719,
+   "lookup": 0.7937816397513822
+  }
+ },
+ {
+  "q": "lumipuf",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.8035,
+  "probabilities": {
+   "describe": 0.04752749092117948,
+   "evolution": 0.07069779019213453,
+   "filter": 0.07823342070063584,
+   "lookup": 0.8035412981860501
+  }
+ },
+ {
+  "q": "shdaewisp",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7603,
+  "probabilities": {
+   "describe": 0.0623630940389989,
+   "evolution": 0.06124548872359839,
+   "filter": 0.11613657562393971,
+   "lookup": 0.7602548416134629
+  }
+ },
+ {
+  "q": "vineguad",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7323,
+  "probabilities": {
+   "describe": 0.06249276217018608,
+   "evolution": 0.10085502500661138,
+   "filter": 0.10431297714194407,
+   "lookup": 0.7323392356812585
+  }
+ },
+ {
+  "q": "stromgull",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7797,
+  "probabilities": {
+   "describe": 0.08337858791953096,
+   "evolution": 0.04501909988340935,
+   "filter": 0.09187845077810981,
+   "lookup": 0.7797238614189499
+  }
+ },
+ {
+  "q": "crystalrm",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.4782,
+  "probabilities": {
+   "describe": 0.07460173411700799,
+   "evolution": 0.12240249815102491,
+   "filter": 0.32480569228847483,
+   "lookup": 0.4781900754434922
+  }
+ },
+ {
+  "q": "mamgole",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.753,
+  "probabilities": {
+   "describe": 0.08358380008896331,
+   "evolution": 0.06579446171836632,
+   "filter": 0.09759138096011895,
+   "lookup": 0.7530303572325514
+  }
+ },
+ {
+  "q": "reefry",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.6598,
+  "probabilities": {
+   "describe": 0.12347692175243596,
+   "evolution": 0.07470701846991251,
+   "filter": 0.14205109155153406,
+   "lookup": 0.6597649682261175
+  }
+ },
+ {
+  "q": "owulmen",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7641,
+  "probabilities": {
+   "describe": 0.08036347862878093,
+   "evolution": 0.06657994251113197,
+   "filter": 0.08890953285532928,
+   "lookup": 0.7641470460047578
+  }
+ },
+ {
+  "q": "petalfx",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7996,
+  "probabilities": {
+   "describe": 0.047692966921947876,
+   "evolution": 0.060594056726144624,
+   "filter": 0.09212481345907166,
+   "lookup": 0.7995881628928359
+  }
+ },
+ {
+  "q": "votlbug",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7231,
+  "probabilities": {
+   "describe": 0.08909760919617625,
+   "evolution": 0.08562273322760863,
+   "filter": 0.10219497209595939,
+   "lookup": 0.7230846854802557
+  }
+ },
+ {
+  "q": "aurorafy",
+  "kind": "typo",
+  "intent": "lookup",
+  "confidence": 0.7132,
+  "probabilities": {
+   "describe": 0.09283595912020465,
+   "evolution": 0.09260821161569871,
+   "filter": 0.10131011192352089,
+   "lookup": 0.7132457173405758
+  }
+ },
+ {
+  "q": "forest type creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.9878,
+  "probabilities": {
+   "describe": 0.004512777880173611,
+   "evolution": 0.005914324640069847,
+   "filter": 0.987815576160903,
+   "lookup": 0.001757321318853577
+  }
+ },
+ {
+  "q": "show me grass creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.7923,
+  "probabilities": {
+   "describe": 0.07361995190271901,
+   "evolution": 0.03411473673213755,
+   "filter": 0.7923363579578099,
+   "lookup": 0.09992895340733354
+  }
+ },
+ {
+  "q": "earth type creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.9918,
+  "probabilities": {
+   "describe": 0.00344440165892988,
+   "evolution": 0.002704739382268665,
+   "filter": 0.9918399583266508,
+   "lookup": 0.00201090063215066
+  }
+ },
+ {
+  "q": "show me rock creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.721,
+  "probabilities": {
+   "describe": 0.16118594940447226,
+   "evolution": 0.03071746674863836,
+   "filter": 0.7210009782370402,
+   "lookup": 0.08709560560984911
+  }
+ },
+ {
+  "q": "ember type creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.9889,
+  "probabilities": {
+   "describe": 0.0035487577350307394,
+   "evolution": 0.0038736968860944234,
+   "filter": 0.9889312141312248,
+   "lookup": 0.0036463312476501314
+  }
+ },
+ {
+  "q": "show me fire creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.8062,
+  "probabilities": {
+   "describe": 0.09186737458764589,
+   "evolution": 0.028929042160593624,
+   "filter": 0.8061536137148444,
+   "lookup": 0.07304996953691602
+  }
+ },
+ {
+  "q": "air type creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.9893,
+  "probabilities": {
+   "describe": 0.004983344090712353,
+   "evolution": 0.003097482603091071,
+   "filter": 0.989342897042493,
+   "lookup": 0.0025762762637035765
+  }
+ },
+ {
+  "q": "show me flying creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.7854,
+  "probabilities": {
+   "describe": 0.11047971908488673,
+   "evolution": 0.03307182242105322,
+   "filter": 0.7853927102096776,
+   "lookup": 0.07105574828438246
+  }
+ },
+ {
+  "q": "water type creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.9874,
+  "probabilities": {
+   "describe": 0.006282856872441258,
+   "evolution": 0.0035917459771401135,
+   "filter": 0.9873565723975191,
+   "lookup": 0.00276882475289954
+  }
+ },
+ {
+  "q": "show me sea creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.8018,
+  "probabilities": {
+   "describe": 0.09356822445126878,
+   "evolution": 0.027060030665950616,
+   "filter": 0.801804488995886,
+   "lookup": 0.07756725588689457
+  }
+ },
+ {
+  "q": "cloud type creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.9882,
+  "probabilities": {
+   "describe": 0.00392705499727666,
+   "evolution": 0.0038876303573875935,
+   "filter": 0.9881518024891557,
+   "lookup": 0.004033512156180053
+  }
+ },
+ {
+  "q": "show me misty creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.8483,
+  "probabilities": {
+   "describe": 0.07803040665328173,
+   "evolution": 0.020269571116748045,
+   "filter": 0.8482976674307393,
+   "lookup": 0.053402354799231
+  }
+ },
+ {
+  "q": "crystal type creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.9842,
+  "probabilities": {
+   "describe": 0.0058399026755109615,
+   "evolution": 0.004212789864740719,
+   "filter": 0.9841571379929343,
+   "lookup": 0.0057901694668138935
+  }
+ },
+ {
+  "q": "show me ice creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.8631,
+  "probabilities": {
+   "describe": 0.05472856452026394,
+   "evolution": 0.022370682671827336,
+   "filter": 0.863081372840822,
+   "lookup": 0.05981937996708665
+  }
+ },
+ {
+  "q": "spark type creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.9892,
+  "probabilities": {
+   "describe": 0.003960646844682906,
+   "evolution": 0.0033473775967262248,
+   "filter": 0.9891573250298156,
+   "lookup": 0.003534650528775273
+  }
+ },
+ {
+  "q": "show me electric creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.5972,
+  "probabilities": {
+   "describe": 0.19043218734628886,
+   "evolution": 0.04514746018319663,
+   "filter": 0.5971980875917653,
+   "lookup": 0.16722226487874908
+  }
+ },
+ {
+  "q": "shade type creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.9851,
+  "probabilities": {
+   "describe": 0.007693429334278766,
+   "evolution": 0.0040176899768376685,
+   "filter": 0.9850915783460655,
+   "lookup": 0.0031973023428180283
+  }
+ },
+ {
+  "q": "show me ghost creatures",
+  "kind": "type",
+  "intent": "filter",
+  "confidence": 0.8783,
+  "probabilities": {
+   "describe": 0.047969032150323394,
+   "evolution": 0.02110623636988875,
+   "filter": 0.878349003048788,
+   "lookup": 0.052575728430999655
+  }
+ },
+ {
+  "q": "forest and earth",
+  "kind": "two-types",
+  "intent": "filter",
+  "confidence": 0.9042,
+  "probabilities": {
+   "describe": 0.038686152036927476,
+   "evolution": 0.02862264415158094,
+   "filter": 0.9042377400341104,
+   "lookup": 0.028453463777381085
+  }
+ },
+ {
+  "q": "ember and air",
+  "kind": "two-types",
+  "intent": "filter",
+  "confidence": 0.7753,
+  "probabilities": {
+   "describe": 0.056572795142896724,
+   "evolution": 0.029038458816362977,
+   "filter": 0.7753374598139463,
+   "lookup": 0.139051286226794
+  }
+ },
+ {
+  "q": "cloud and water",
+  "kind": "two-types",
+  "intent": "filter",
+  "confidence": 0.8066,
+  "probabilities": {
+   "describe": 0.06426988194607706,
+   "evolution": 0.026137376845932606,
+   "filter": 0.8066062111836654,
+   "lookup": 0.1029865300243248
+  }
+ },
+ {
+  "q": "water and crystal",
+  "kind": "two-types",
+  "intent": "filter",
+  "confidence": 0.7981,
+  "probabilities": {
+   "describe": 0.07462264399043518,
+   "evolution": 0.02222499917905161,
+   "filter": 0.7980538881880741,
+   "lookup": 0.10509846864243891
+  }
+ },
+ {
+  "q": "air and spark",
+  "kind": "two-types",
+  "intent": "filter",
+  "confidence": 0.8058,
+  "probabilities": {
+   "describe": 0.057577044086558345,
+   "evolution": 0.022484440244860536,
+   "filter": 0.8057909652843498,
+   "lookup": 0.11414755038423123
+  }
+ },
+ {
+  "q": "crystal and earth",
+  "kind": "two-types",
+  "intent": "filter",
+  "confidence": 0.8547,
+  "probabilities": {
+   "describe": 0.043502054936178654,
+   "evolution": 0.017537603429584582,
+   "filter": 0.8546952891408487,
+   "lookup": 0.0842650524933882
+  }
+ },
+ {
+  "q": "ember and earth",
+  "kind": "two-types",
+  "intent": "filter",
+  "confidence": 0.8604,
+  "probabilities": {
+   "describe": 0.036239666181067956,
+   "evolution": 0.021068397764383295,
+   "filter": 0.8603552380653717,
+   "lookup": 0.08233669798917713
+  }
+ },
+ {
+  "q": "air and shade",
+  "kind": "two-types",
+  "intent": "filter",
+  "confidence": 0.7605,
+  "probabilities": {
+   "describe": 0.11490433191082025,
+   "evolution": 0.02559628776997622,
+   "filter": 0.7605440321974087,
+   "lookup": 0.09895534812179486
+  }
+ },
+ {
+  "q": "cloud and air",
+  "kind": "two-types",
+  "intent": "filter",
+  "confidence": 0.7876,
+  "probabilities": {
+   "describe": 0.05601042545839998,
+   "evolution": 0.026136254237582708,
+   "filter": 0.787644502020044,
+   "lookup": 0.13020881828397338
+  }
+ },
+ {
+  "q": "creatures that know leaf-pounce",
+  "kind": "move",
+  "intent": "filter",
+  "confidence": 0.7518,
+  "probabilities": {
+   "describe": 0.13881788587235253,
+   "evolution": 0.05081993968113497,
+   "filter": 0.751828462655789,
+   "lookup": 0.058533711790723454
+  }
+ },
+ {
+  "q": "a move that pounces from cover with leaves",
+  "kind": "effect",
+  "intent": "describe",
+  "confidence": 0.5235,
+  "probabilities": {
+   "describe": 0.5234544446683336,
+   "evolution": 0.11533355952014936,
+   "filter": 0.2696101167920573,
+   "lookup": 0.09160187901945982
+  }
+ },
+ {
+  "q": "a leafy ambush",
+  "kind": "paraphrase",
+  "intent": "describe",
+  "confidence": 0.5181,
+  "probabilities": {
+   "describe": 0.5180792011677839,
+   "evolution": 0.04525598664504513,
+   "filter": 0.1765380609960961,
+   "lookup": 0.2601267511910747
+  }
+ },
+ {
+  "q": "creatures that know stone-stomp",
+  "kind": "move",
+  "intent": "filter",
+  "confidence": 0.7357,
+  "probabilities": {
+   "describe": 0.13759453494607854,
+   "evolution": 0.07216188027572033,
+   "filter": 0.735717968337386,
+   "lookup": 0.05452561644081512
+  }
+ },
+ {
+  "q": "a move that stomps so loose stones fly",
+  "kind": "effect",
+  "intent": "describe",
+  "confidence": 0.5252,
+  "probabilities": {
+   "describe": 0.5251849140845953,
+   "evolution": 0.09399830979890067,
+   "filter": 0.1729188967312412,
+   "lookup": 0.20789787938526286
+  }
+ },
+ {
+  "q": "an earthquake stomp",
+  "kind": "paraphrase",
+  "intent": "filter",
+  "confidence": 0.4883,
+  "probabilities": {
+   "describe": 0.1799783314618802,
+   "evolution": 0.05364733413507366,
+   "filter": 0.48830630577457185,
+   "lookup": 0.2780680286284743
+  }
+ },
+ {
+  "q": "creatures that know ember-dust",
+  "kind": "move",
+  "intent": "filter",
+  "confidence": 0.7729,
+  "probabilities": {
+   "describe": 0.12210443096738187,
+   "evolution": 0.05956235808850601,
+   "filter": 0.7728731657974532,
+   "lookup": 0.04546004514665884
+  }
+ },
+ {
+  "q": "a move that scatters glowing dust that singes",
+  "kind": "effect",
+  "intent": "describe",
+  "confidence": 0.7648,
+  "probabilities": {
+   "describe": 0.7648297043618602,
+   "evolution": 0.07523619771143338,
+   "filter": 0.08228543423739998,
+   "lookup": 0.07764866368930659
+  }
+ },
+ {
+  "q": "an attack that leaves the target burned",
+  "kind": "paraphrase",
+  "intent": "describe",
+  "confidence": 0.932,
+  "probabilities": {
+   "describe": 0.9319639895480136,
+   "evolution": 0.021541268148694236,
+   "filter": 0.02907121956549553,
+   "lookup": 0.01742352273779674
+  }
+ },
+ {
+  "q": "creatures that know gust-flick",
+  "kind": "move",
+  "intent": "filter",
+  "confidence": 0.6973,
+  "probabilities": {
+   "describe": 0.20404154194544472,
+   "evolution": 0.052727090688083504,
+   "filter": 0.6972983344986332,
+   "lookup": 0.045933032867838675
+  }
+ },
+ {
+  "q": "a move that flicks a sharp gust of wind",
+  "kind": "effect",
+  "intent": "describe",
+  "confidence": 0.8297,
+  "probabilities": {
+   "describe": 0.8296790163150549,
+   "evolution": 0.06359668129763309,
+   "filter": 0.07197934469172611,
+   "lookup": 0.034744957695585776
+  }
+ },
+ {
+  "q": "a breezy slash",
+  "kind": "paraphrase",
+  "intent": "describe",
+  "confidence": 0.5849,
+  "probabilities": {
+   "describe": 0.5848899690822377,
+   "evolution": 0.0543720575311627,
+   "filter": 0.10602946268228824,
+   "lookup": 0.25470851070431133
+  }
+ },
+ {
+  "q": "creatures that know tide-slap",
+  "kind": "move",
+  "intent": "filter",
+  "confidence": 0.6906,
+  "probabilities": {
+   "describe": 0.17870780634142464,
+   "evolution": 0.065614263797767,
+   "filter": 0.6905937687284198,
+   "lookup": 0.06508416113238866
+  }
+ },
+ {
+  "q": "a move that slaps with a heavy wave",
+  "kind": "effect",
+  "intent": "describe",
+  "confidence": 0.7743,
+  "probabilities": {
+   "describe": 0.774346772022742,
+   "evolution": 0.0535657258453475,
+   "filter": 0.10860164424646132,
+   "lookup": 0.06348585788544905
+  }
+ },
+ {
+  "q": "hits with a big wall of water",
+  "kind": "paraphrase",
+  "intent": "filter",
+  "confidence": 0.523,
+  "probabilities": {
+   "describe": 0.26378148121491923,
+   "evolution": 0.09591287772011378,
+   "filter": 0.5229969524893261,
+   "lookup": 0.11730868857564092
+  }
+ },
+ {
+  "q": "creatures that know mist-veil",
+  "kind": "move",
+  "intent": "filter",
+  "confidence": 0.7285,
+  "probabilities": {
+   "describe": 0.14727735087951768,
+   "evolution": 0.06244293754625825,
+   "filter": 0.7285313394683863,
+   "lookup": 0.06174837210583777
+  }
+ },
+ {
+  "q": "a move that wraps itself in a veil of mist",
+  "kind": "effect",
+  "intent": "describe",
+  "confidence": 0.6895,
+  "probabilities": {
+   "describe": 0.6895250665773572,
+   "evolution": 0.12720014556622358,
+   "filter": 0.06475300645881363,
+   "lookup": 0.1185217813976056
+  }
+ },
+ {
+  "q": "makes itself harder to hit",
+  "kind": "paraphrase",
+  "intent": "lookup",
+  "confidence": 0.3646,
+  "probabilities": {
+   "describe": 0.2565019836137946,
+   "evolution": 0.13128010773556142,
+   "filter": 0.24760642528298607,
+   "lookup": 0.3646114833676579
+  }
+ },
+ {
+  "q": "creatures that know prism-shard",
+  "kind": "move",
+  "intent": "filter",
+  "confidence": 0.7108,
+  "probabilities": {
+   "describe": 0.17240860268237523,
+   "evolution": 0.06559262945103574,
+   "filter": 0.7107549019691805,
+   "lookup": 0.05124386589740856
+  }
+ },
+ {
+  "q": "a move that fires a shard that splits light into colours",
+  "kind": "effect",
+  "intent": "describe",
+  "confidence": 0.7947,
+  "probabilities": {
+   "describe": 0.7946723386985278,
+   "evolution": 0.08255880094151338,
+   "filter": 0.06776842728395255,
+   "lookup": 0.05500043307600613
+  }
+ },
+ {
+  "q": "a rainbow beam",
+  "kind": "paraphrase",
+  "intent": "lookup",
+  "confidence": 0.4375,
+  "probabilities": {
+   "describe": 0.3934671140201664,
+   "evolution": 0.08214314391624095,
+   "filter": 0.08693654422065651,
+   "lookup": 0.43745319784293607
+  }
+ },
+ {
+  "q": "creatures that know static-jolt",
+  "kind": "move",
+  "intent": "filter",
+  "confidence": 0.6868,
+  "probabilities": {
+   "describe": 0.17653368650518692,
+   "evolution": 0.057537821191857845,
+   "filter": 0.6867742651450766,
+   "lookup": 0.07915422715787869
+  }
+ },
+ {
+  "q": "a move that releases a jolt of static that stuns",
+  "kind": "effect",
+  "intent": "describe",
+  "confidence": 0.7942,
+  "probabilities": {
+   "describe": 0.7942172687453568,
+   "evolution": 0.06319538715798677,
+   "filter": 0.05229838867414354,
+   "lookup": 0.09028895542251289
+  }
+ },
+ {
+  "q": "zaps and paralyses the target",
+  "kind": "paraphrase",
+  "intent": "describe",
+  "confidence": 0.4855,
+  "probabilities": {
+   "describe": 0.48550335851525167,
+   "evolution": 0.051675557304369776,
+   "filter": 0.259102310838875,
+   "lookup": 0.20371877334150343
+  }
+ },
+ {
+  "q": "creatures that know dusk-step",
+  "kind": "move",
+  "intent": "filter",
+  "confidence": 0.7293,
+  "probabilities": {
+   "describe": 0.15432311837312823,
+   "evolution": 0.06184123453672674,
+   "filter": 0.7292787392565576,
+   "lookup": 0.05455690783358752
+  }
+ },
+ {
+  "q": "a move that strikes from the shadows",
+  "kind": "effect",
+  "intent": "describe",
+  "confidence": 0.9258,
+  "probabilities": {
+   "describe": 0.9257711681669084,
+   "evolution": 0.023523312528091558,
+   "filter": 0.02485962391764016,
+   "lookup": 0.02584589538735986
+  }
+ },
+ {
+  "q": "a sneak attack out of the dark",
+  "kind": "paraphrase",
+  "intent": "describe",
+  "confidence": 0.8624,
+  "probabilities": {
+   "describe": 0.8624096670407158,
+   "evolution": 0.031440172713017904,
+   "filter": 0.05793810105336593,
+   "lookup": 0.04821205919290061
+  }
+ },
+ {
+  "q": "what does fernlynx evolve into",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.9844,
+  "probabilities": {
+   "describe": 0.003784822917537676,
+   "evolution": 0.9843808844671839,
+   "filter": 0.003470689003679599,
+   "lookup": 0.008363603611598788
+  }
+ },
+ {
+  "q": "what does thornlynx evolve into",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.983,
+  "probabilities": {
+   "describe": 0.004683935006974643,
+   "evolution": 0.9829928150393139,
+   "filter": 0.003838620956393134,
+   "lookup": 0.008484628997318229
+  }
+ },
+ {
+  "q": "what evolves into thornlynx",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.9765,
+  "probabilities": {
+   "describe": 0.006023735431481331,
+   "evolution": 0.9764779339221813,
+   "filter": 0.005106806920149065,
+   "lookup": 0.012391523726188262
+  }
+ },
+ {
+  "q": "what evolves into grovelynx",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.967,
+  "probabilities": {
+   "describe": 0.007482012753524973,
+   "evolution": 0.9669548646047607,
+   "filter": 0.005255565017100401,
+   "lookup": 0.020307557624613875
+  }
+ },
+ {
+  "q": "what does cindercub evolve into",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.973,
+  "probabilities": {
+   "describe": 0.006934734812550721,
+   "evolution": 0.9729614491413311,
+   "filter": 0.005639222164161445,
+   "lookup": 0.014464593881956827
+  }
+ },
+ {
+  "q": "what evolves into blazebruin",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.9582,
+  "probabilities": {
+   "describe": 0.009965934752753581,
+   "evolution": 0.9582065139737752,
+   "filter": 0.006770941769856699,
+   "lookup": 0.025056609503614508
+  }
+ },
+ {
+  "q": "what does ripplet evolve into",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.9799,
+  "probabilities": {
+   "describe": 0.005684313485383516,
+   "evolution": 0.9799430704250621,
+   "filter": 0.003677911187013465,
+   "lookup": 0.010694704902540991
+  }
+ },
+ {
+  "q": "what evolves into tidewhisk",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.9642,
+  "probabilities": {
+   "describe": 0.007835405322777244,
+   "evolution": 0.964196365176652,
+   "filter": 0.008823836760463076,
+   "lookup": 0.01914439274010776
+  }
+ },
+ {
+  "q": "what does pebblit evolve into",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.9813,
+  "probabilities": {
+   "describe": 0.005207003153609747,
+   "evolution": 0.9812771664255042,
+   "filter": 0.004356735264943953,
+   "lookup": 0.009159095155942001
+  }
+ },
+ {
+  "q": "what evolves into boulderox",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.9661,
+  "probabilities": {
+   "describe": 0.007188954872514018,
+   "evolution": 0.9660880648029188,
+   "filter": 0.006178434921352914,
+   "lookup": 0.02054454540321436
+  }
+ },
+ {
+  "q": "what does emberlarva evolve into",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.9725,
+  "probabilities": {
+   "describe": 0.0067257295558615674,
+   "evolution": 0.9724588090189588,
+   "filter": 0.00673933571147966,
+   "lookup": 0.014076125713700158
+  }
+ },
+ {
+  "q": "what evolves into embermoth",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.9724,
+  "probabilities": {
+   "describe": 0.005702827494509304,
+   "evolution": 0.9724311942954107,
+   "filter": 0.010431948678315048,
+   "lookup": 0.01143402953176487
+  }
+ },
+ {
+  "q": "what does breezlet evolve into",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.9792,
+  "probabilities": {
+   "describe": 0.005853107556204491,
+   "evolution": 0.9791846895579963,
+   "filter": 0.004249668974657562,
+   "lookup": 0.010712533911141723
+  }
+ },
+ {
+  "q": "what evolves into galewing",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.9695,
+  "probabilities": {
+   "describe": 0.009376423108630315,
+   "evolution": 0.969456656372518,
+   "filter": 0.006223417548739277,
+   "lookup": 0.01494350297011233
+  }
+ },
+ {
+  "q": "what evolves into reefray",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.9713,
+  "probabilities": {
+   "describe": 0.008630209886056138,
+   "evolution": 0.9712661817796796,
+   "filter": 0.0058548350594299844,
+   "lookup": 0.014248773274834483
+  }
+ },
+ {
+  "q": "creatures that evolve with an item",
+  "kind": "evolution",
+  "intent": "evolution",
+  "confidence": 0.5664,
+  "probabilities": {
+   "describe": 0.15556978446138814,
+   "evolution": 0.5664065671572794,
+   "filter": 0.262551136485713,
+   "lookup": 0.015472511895619328
+  }
+ },
+ {
+  "q": "the fastest creature",
+  "kind": "superlative",
+  "intent": "filter",
+  "confidence": 0.839,
+  "probabilities": {
+   "describe": 0.11469877593790176,
+   "evolution": 0.016686530631875862,
+   "filter": 0.8390328383667116,
+   "lookup": 0.02958185506351075
+  }
+ },
+ {
+  "q": "strongest creature",
+  "kind": "superlative",
+  "intent": "filter",
+  "confidence": 0.8565,
+  "probabilities": {
+   "describe": 0.07792605060631716,
+   "evolution": 0.01917662401374999,
+   "filter": 0.8565428351757164,
+   "lookup": 0.046354490204216524
+  }
+ },
+ {
+  "q": "heaviest one",
+  "kind": "superlative",
+  "intent": "filter",
+  "confidence": 0.7302,
+  "probabilities": {
+   "describe": 0.08151196175511842,
+   "evolution": 0.04447645077997533,
+   "filter": 0.7301722350778812,
+   "lookup": 0.14383935238702494
+  }
+ },
+ {
+  "q": "the tallest creature",
+  "kind": "superlative",
+  "intent": "filter",
+  "confidence": 0.8537,
+  "probabilities": {
+   "describe": 0.11240797101513435,
+   "evolution": 0.012450967567017154,
+   "filter": 0.8536667239837223,
+   "lookup": 0.02147433743412626
+  }
+ },
+ {
+  "q": "toughest creature",
+  "kind": "superlative",
+  "intent": "filter",
+  "confidence": 0.8576,
+  "probabilities": {
+   "describe": 0.06493581257800295,
+   "evolution": 0.030352233515650275,
+   "filter": 0.8575784101075933,
+   "lookup": 0.04713354379875347
+  }
+ },
+ {
+  "q": "fast water creatures",
+  "kind": "composite",
+  "intent": "filter",
+  "confidence": 0.9561,
+  "probabilities": {
+   "describe": 0.020845233627804795,
+   "evolution": 0.011777454491477761,
+   "filter": 0.956096854282472,
+   "lookup": 0.011280457598245551
+  }
+ },
+ {
+  "q": "strong fire creatures",
+  "kind": "composite",
+  "intent": "filter",
+  "confidence": 0.8258,
+  "probabilities": {
+   "describe": 0.10212576055308842,
+   "evolution": 0.027266965992903305,
+   "filter": 0.8258336945691723,
+   "lookup": 0.044773578884836004
+  }
+ },
+ {
+  "q": "fast flying creatures",
+  "kind": "composite",
+  "intent": "filter",
+  "confidence": 0.8594,
+  "probabilities": {
+   "describe": 0.07200429914838952,
+   "evolution": 0.03355412954644355,
+   "filter": 0.8593555679498325,
+   "lookup": 0.03508600335533438
+  }
+ },
+ {
+  "q": "tough rock creatures",
+  "kind": "composite",
+  "intent": "filter",
+  "confidence": 0.6775,
+  "probabilities": {
+   "describe": 0.19376056423004184,
+   "evolution": 0.054693595245180845,
+   "filter": 0.6774809219280646,
+   "lookup": 0.07406491859671267
+  }
+ },
+ {
+  "q": "strong grass creatures",
+  "kind": "composite",
+  "intent": "filter",
+  "confidence": 0.8226,
+  "probabilities": {
+   "describe": 0.08308935808814846,
+   "evolution": 0.03354076212119314,
+   "filter": 0.8225542941599945,
+   "lookup": 0.06081558563066398
+  }
+ },
+ {
+  "q": "fast electric creatures",
+  "kind": "composite",
+  "intent": "filter",
+  "confidence": 0.665,
+  "probabilities": {
+   "describe": 0.16136459603083156,
+   "evolution": 0.05261898062325325,
+   "filter": 0.6650409757957179,
+   "lookup": 0.12097544755019736
+  }
+ },
+ {
+  "q": "powerful ice creatures",
+  "kind": "composite",
+  "intent": "filter",
+  "confidence": 0.9289,
+  "probabilities": {
+   "describe": 0.021002461664379926,
+   "evolution": 0.016468827044296412,
+   "filter": 0.9288851692275104,
+   "lookup": 0.03364354206381339
+  }
+ }
+]

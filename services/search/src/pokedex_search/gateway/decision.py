@@ -146,8 +146,40 @@ class DecisionModel:
         )
         self.model.fit([q for q, _ in data], [label for _, label in data])
 
+    def probabilities(self, question: str) -> dict[str, float]:
+        """Each intent's probability, in the model's class order."""
+        row = self.model.predict_proba([question])[0]
+        return {str(c): float(p) for c, p in zip(self.model.classes_, row, strict=True)}
+
     def decide(self, question: str) -> Decision:
         probabilities = self.model.predict_proba([question])[0]
         best = int(probabilities.argmax())
         confidence = round(float(probabilities[best]), 4)
         return Decision(intent=str(self.model.classes_[best]), confidence=confidence)
+
+    def export(self) -> dict:
+        """The trained weights, for ports that only run the model (services/search-rs).
+
+        A port reproduces `predict_proba` from these: char_wb n-grams of the
+        lowercased question, counts -> 1 + ln(count) -> times idf -> L2
+        normalised, then softmax(features . weights + intercept) over `classes`.
+        """
+        vectorizer = self.model.named_steps["tfidfvectorizer"]
+        logreg = self.model.named_steps["logisticregression"]
+        settings = (vectorizer.analyzer, vectorizer.lowercase, vectorizer.sublinear_tf, vectorizer.norm)
+        if settings != ("char_wb", True, True, "l2") or not vectorizer.use_idf:
+            raise ValueError(f"ports implement char_wb, lowercase, sublinear tf, l2, idf; got {settings}")
+        idf = vectorizer.idf_
+        features = {
+            gram: [float(idf[j]), *(float(w) for w in logreg.coef_[:, j])]
+            for gram, j in sorted(vectorizer.vocabulary_.items())
+        }
+        low, high = vectorizer.ngram_range
+        return {
+            "name": self.name,
+            "ngram_range": [low, high],
+            "classes": [str(c) for c in logreg.classes_],
+            "intercept": [float(b) for b in logreg.intercept_],
+            "needs_llm": ["describe"],
+            "features": features,
+        }
