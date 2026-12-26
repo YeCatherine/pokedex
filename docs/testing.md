@@ -124,12 +124,16 @@ service worker is blocked during these runs; with it, Lighthouse waits out its
 
 The tour is code, not a screen capture:
 [`e2e/demo/tour.spec.ts`](../packages/pokedex/e2e/demo/tour.spec.ts) drives
-the real local stack, and each step's expectations must pass before it is
-recorded. Re-record after any change:
+the app `pnpm start` serves, on real PokéAPI data, and each step's
+expectations must pass before it is recorded. Each still waits until the
+artwork and map tiles have loaded. Re-record after any change:
 
 ```bash
-pnpm --filter @monorepo/pokemon-app run demo:record   # needs uv, cargo and ffmpeg; writes docs/demo/
+pnpm start --no-open                                 # terminal 1: production build, real data, every service
+pnpm --filter @monorepo/pokemon-app run demo:record  # terminal 2: needs ffmpeg; writes docs/demo/
 ```
+
+`DEMO_URL` and `DEMO_API` point the recording at another stack.
 
 ## Other checks (dated)
 

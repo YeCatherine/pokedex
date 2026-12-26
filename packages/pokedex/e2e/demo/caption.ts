@@ -47,5 +47,33 @@ export const caption = async (page: Page, step: number, total: number, title: st
 /** Hold a frame long enough to read in the recording. */
 export const hold = (page: Page, ms = 2600) => page.waitForTimeout(ms);
 
-export const still = (page: Page, name: string) =>
-  page.screenshot({ path: path.join(DEMO_DIR, name + '.png'), animations: 'disabled' });
+/**
+ * Wait until what is on screen has loaded: the network is quiet, every
+ * visible image (artwork from PokéAPI) has decoded and, on the map, the
+ * tiles are in. Best effort: a slow network gives up after `ms` rather than
+ * failing the tour, and the still shows what loaded by then.
+ */
+export const settle = async (page: Page, ms = 20000) => {
+  await page.waitForLoadState('networkidle', { timeout: ms }).catch(() => undefined);
+  await page
+    .waitForFunction(
+      () => {
+        const inView = (el: Element) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+        };
+        const images = [...document.images].filter(inView);
+        const tiles = document.querySelectorAll('.leaflet-tile-container');
+        const tilesIn = !tiles.length || document.querySelectorAll('.leaflet-tile-loaded').length > 0;
+        return tilesIn && images.every((img) => img.complete && img.naturalWidth > 0);
+      },
+      undefined,
+      { timeout: ms, polling: 250 }
+    )
+    .catch(() => undefined);
+};
+
+export const still = async (page: Page, name: string) => {
+  await settle(page);
+  await page.screenshot({ path: path.join(DEMO_DIR, name + '.png'), animations: 'disabled' });
+};

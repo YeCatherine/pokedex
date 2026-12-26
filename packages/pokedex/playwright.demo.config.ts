@@ -1,18 +1,29 @@
 import { defineConfig } from '@playwright/test';
-import adapter from './playwright.adapter.config';
 
 /**
- * The recorded product tour: the same offline stack as the adapter tests
- * (fixture server, pokedex-api, the Python search service and the Rust
- * drops service), one desktop browser with video on, and a phone-size pass
- * for screenshots. `pnpm demo:record` runs it and writes docs/demo/.
+ * The recorded product tour, on real Pokémon. It drives the app that
+ * `pnpm start` serves (production build, PokéAPI data, every service), so
+ * start that first; `pnpm demo:record` then runs the tour with video on, a
+ * phone-size pass for stills, and writes docs/demo/.
+ *
+ * DEMO_URL and DEMO_API point it at another stack (defaults: pnpm start's
+ * ports from scripts/ports.mjs).
  */
+const APP = process.env.DEMO_URL ?? 'http://localhost:5200/pokedex/';
+
 export default defineConfig({
-  ...adapter,
   testDir: './e2e/demo',
   outputDir: './test-results/demo',
-  timeout: 180000,
+  timeout: 240000,
+  expect: { timeout: 30000 },
+  workers: 1,
   reporter: [['list']],
+  use: {
+    baseURL: APP,
+    serviceWorkers: 'block',
+    actionTimeout: 30000,
+    navigationTimeout: 60000
+  },
   projects: [
     {
       name: 'demo-desktop',
@@ -20,7 +31,7 @@ export default defineConfig({
       use: {
         browserName: 'chromium',
         viewport: { width: 1280, height: 800 },
-        colorScheme: 'light',
+        colorScheme: 'dark',
         video: { mode: 'on', size: { width: 1280, height: 800 } }
       }
     },

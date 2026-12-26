@@ -16,22 +16,23 @@ is wired in but never called.
 The same domain package serves three clients: a web app (PWA), an Expo app
 for iOS and Android, and a Tauri desktop app. Behind them sit a NestJS
 GraphQL gateway, a Python search service with a Rust parity port, and a Rust
-location service. One Nx monorepo builds and tests all of it, and everything
-runs offline on fixture data.
+location service. One Nx monorepo builds and tests all of it. The app runs on
+all 1,025 real Pokémon from PokéAPI; the automated tests use a small offline
+catalogue so they never depend on the network.
 
 ![Product tour: Explore, Ask, Describe it, Detail, Compare, Drops nearby, Collection, light theme](docs/demo/pokedex-tour.gif)
 
-| Ask: grounded answer                                                                                                                                     | Describe it: search by looks                                                                                                | Drops nearby (Rust service)                                                                                                        |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/demo/02-ask.png" width="300" alt="Ask page: lightning mouse-like creature understood as type spark, a grounded answer and three matches"> | <img src="docs/demo/03-describe.png" width="300" alt="Describe it page with on-device matches and the optional model card"> | <img src="docs/demo/06-nearby.png" width="300" alt="Drops nearby: creatures within walking distance with direction and time left"> |
+| Ask: grounded answer                                                                                                                                                           | Describe it: search by looks                                                                                                | Drops nearby (Rust service)                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/demo/02-ask.png" width="300" alt="Ask page: lightning mouse-like creature understood as type electric, a grounded answer and its matches: Pawmi, Pawmo, Pichu"> | <img src="docs/demo/03-describe.png" width="300" alt="Describe it page with on-device matches and the optional model card"> | <img src="docs/demo/06-nearby.png" width="300" alt="Drops nearby: creatures within walking distance with direction and time left"> |
 
-| Phone web                                                                    | Phone web                                                            | iOS app (simulator)                                                                                          | Android app (emulator)                                                                                                  |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/demo/phone-explore.png" width="180" alt="Explore on a phone"> | <img src="docs/demo/phone-ask.png" width="180" alt="Ask on a phone"> | <img src="docs/demo/native-ios-list.png" width="180" alt="Expo app on the iOS simulator: list with sprites"> | <img src="docs/demo/native-android-detail.png" width="180" alt="Expo app on the Android emulator: detail with artwork"> |
+| Phone web                                                                    | Phone web                                                            | iOS app (simulator)                                                                                                          | Android app (emulator)                                                                                                          |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/demo/phone-explore.png" width="180" alt="Explore on a phone"> | <img src="docs/demo/phone-ask.png" width="180" alt="Ask on a phone"> | <img src="docs/demo/native-ios-list.png" width="180" alt="Expo app on the iOS simulator: list of real Pokémon with sprites"> | <img src="docs/demo/native-android-detail.png" width="180" alt="Expo app on the Android emulator: Pikachu detail with artwork"> |
 
 ![The live demo's guided tour: the Smart search step, spotlit, in the dark theme](docs/demo/pages-demo-tour.png)
 
-[MP4 version of the tour](docs/demo/pokedex-tour.mp4) · more stills in [docs/demo](docs/demo) · the tour is a Playwright script ([testing.md](docs/testing.md#recording-the-demo))
+[MP4 version of the tour](docs/demo/pokedex-tour.mp4) · more stills in [docs/demo](docs/demo) · the tour is a Playwright script that runs on real PokéAPI data ([testing.md](docs/testing.md#recording-the-demo))
 
 ## What is in it
 
@@ -202,29 +203,29 @@ runs (1.0 for accessibility and best practices).
 
 ## Run it
 
-### Try the offline catalogue
+### Try it
 
 Start in the repository root. The project pins Node 24.14.1 and pnpm 10.33.0.
 Install [nvm](https://github.com/nvm-sh/nvm),
 [uv](https://docs.astral.sh/uv/) and [Rust with Cargo](https://rustup.rs/).
-The first run needs internet access to download dependencies. The catalogue
-itself runs locally with 30 invented creatures.
+The first run needs internet access to download dependencies; `pnpm dev`
+reads the real catalogue from PokéAPI.
 
 ```bash
 nvm install
 nvm use
 corepack enable pnpm
 pnpm install --frozen-lockfile
-pnpm dev:offline --no-llm
+pnpm dev --no-llm
 ```
 
 Open [the app](http://localhost:5201/pokedex/), press **Ctrl+K** or **⌘K**,
-choose **Ask** and try “fast water creatures”. Answers come from catalogue
-facts. You should see Ripplet, Reefray and Glimmerfin.
+choose **Ask** and try “lightning mouse-like creature”. Answers come from
+catalogue facts. You should see Pawmi, Pawmo, Pichu, Raichu and Pikachu.
 The [GraphQL gateway](http://127.0.0.1:5204/graphql) runs alongside the app.
 
-Press **Ctrl+C** to stop the stack. Use `pnpm dev` for live PokéAPI data or
-`pnpm dev:offline` to keep the fixture catalogue. Both commands use the local
+Press **Ctrl+C** to stop the stack. With no network, `pnpm dev:offline` runs
+the same stack on the small test catalogue the automated tests use. Both commands use the local
 `qwen3:1.7b` model if Ollama already has it. For a container setup, see
 [Docker Compose](deploy/README.md).
 

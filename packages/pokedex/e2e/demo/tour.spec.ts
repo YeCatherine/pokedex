@@ -1,12 +1,13 @@
-import { expect, test, ADAPTER_ORIGIN } from '../fixtures/adapter-test';
+import { expect, test } from '@playwright/test';
 import { caption, hold, still } from './caption';
 
 /**
  * The product tour recorded into docs/demo (video -> GIF by
- * scripts/demo-gif.mjs). Every step runs against the real local stack, and
- * the expectations double as a smoke test: a tour that shows a broken page
- * fails instead of recording it.
+ * scripts/demo-gif.mjs), on real Pokémon: every step runs against the stack
+ * `pnpm start` serves, and the expectations double as a smoke test: a tour
+ * that shows a broken page fails instead of recording it.
  */
+const API = process.env.DEMO_API ?? 'http://127.0.0.1:5204';
 const STEPS = 8;
 const HOME = { latitude: 52.52, longitude: 13.405 };
 
@@ -18,11 +19,11 @@ test('product tour', async ({ page, context, request }) => {
     1,
     STEPS,
     'Explore',
-    'Offline-first catalogue: React + TypeScript, the Forma design system, installable as a PWA.'
+    'All 1,025 Pokémon from PokéAPI: React + TypeScript, the Forma design system, installable as a PWA and offline-ready.'
   );
   await hold(page, 1500);
-  await page.getByRole('searchbox', { name: 'Search species' }).pressSequentially('lynx', { delay: 120 });
-  await expect(page.getByRole('link', { name: /fernlynx/i }).first()).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search species' }).pressSequentially('pika', { delay: 140 });
+  await expect(page.getByRole('link', { name: /pikachu/i }).first()).toBeVisible();
   await still(page, '01-explore');
   await hold(page);
 
@@ -33,25 +34,25 @@ test('product tour', async ({ page, context, request }) => {
     2,
     STEPS,
     'Ask: smart search',
-    'The Python service turns the question into a typed filter ("lightning" = spark type), ranks with words + vectors, and answers only from what it found.'
+    'The Python service turns the question into a typed filter ("lightning" = electric type), ranks with words + vectors, and answers only from what it found.'
   );
   const question = page.getByRole('searchbox', { name: 'Question' });
   await question.pressSequentially('lightning mouse-like creature', { delay: 70 });
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('list', { name: 'Matches' }).getByRole('link').first()).toHaveText('sparkit');
+  await expect(page.getByRole('list', { name: 'Matches' }).getByRole('link', { name: /pikachu/i })).toBeVisible();
   await caption(
     page,
     2,
     STEPS,
     'Ask: smart search',
-    'The Python service turns the question into a typed filter ("lightning" = spark type), ranks with words + vectors, and answers only from what it found.'
+    'The Python service turns the question into a typed filter ("lightning" = electric type), ranks with words + vectors, and answers only from what it found.'
   );
   await still(page, '02-ask');
   await hold(page, 3500);
 
   // 3. Describe it: on-device visual search
   await page.goto('describe?q=lightning%20mouse-like%20creature');
-  await expect(page.getByRole('list', { name: 'Matches' }).getByRole('link').first()).toHaveText('sparkit');
+  await expect(page.getByRole('list', { name: 'Matches' }).getByRole('link').first()).toHaveText(/pikachu/i);
   await caption(
     page,
     3,
@@ -63,8 +64,8 @@ test('product tour', async ({ page, context, request }) => {
   await hold(page, 3200);
 
   // 4. Detail and capture
-  await page.goto('pokemon/sparkit');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sparkit');
+  await page.goto('pokemon/pikachu');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/pikachu/i);
   await caption(
     page,
     4,
@@ -73,12 +74,15 @@ test('product tour', async ({ page, context, request }) => {
     'Stats, evolution and artwork; Capture adds it to one collection shared by every open tab.'
   );
   await hold(page, 1500);
-  await page.locator('.detail-hero').getByRole('button', { name: 'Capture sparkit' }).click();
+  await page
+    .locator('.detail-hero')
+    .getByRole('button', { name: /capture pikachu/i })
+    .click();
   await still(page, '04-detail');
   await hold(page);
 
   // 5. Compare
-  await page.goto('compare?names=sparkit,voltbug,stormgull');
+  await page.goto('compare?names=pichu,pikachu,raichu');
   await expect(page.getByRole('table', { name: /^Comparing/ })).toBeVisible();
   await caption(
     page,
@@ -91,7 +95,7 @@ test('product tour', async ({ page, context, request }) => {
   await hold(page);
 
   // 6. Drops nearby: the Rust service
-  const res = await request.post(`${ADAPTER_ORIGIN}/graphql`, {
+  const res = await request.post(`${API}/graphql`, {
     data: {
       query: 'query($lat: Float!, $lng: Float!) { dropsNearby(lat: $lat, lng: $lng) { drops { species lat lng } } }',
       variables: { lat: HOME.latitude, lng: HOME.longitude }
