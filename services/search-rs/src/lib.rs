@@ -9,6 +9,7 @@ pub mod corpus;
 pub mod decision;
 pub mod embed;
 pub mod query;
+pub mod rerank;
 pub mod search;
 #[cfg(feature = "server")]
 pub mod server;

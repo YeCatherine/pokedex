@@ -1,10 +1,13 @@
 //! Hybrid search: structured filter, BM25 and hashing-vector retrieval, fused with
-//! reciprocal rank fusion (port of search.py without the model gateway).
+//! reciprocal rank fusion, then optionally routed by the decision model to a
+//! re-ranker (port of search.py; the re-ranker's transport is the caller's).
 
 use crate::bm25::Bm25;
 use crate::corpus::Creature;
+use crate::decision::DecisionModel;
 use crate::embed::{cosine, embed};
 use crate::query::{ParsedQuery, parse};
+use crate::rerank::{Candidate, LlmCall, Reranker};
 use crate::text::{edit_distance, terms};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -51,9 +54,26 @@ pub struct SearchResult {
     pub parsed: ParsedQuery,
     pub hits: Vec<Hit>,
     pub timings_ms: BTreeMap<&'static str, f64>,
-    /// No decision model or re-ranker in this port: always null.
+    /// The decision model's intent, when the search was routed.
     pub route: Option<String>,
-    pub llm: Option<()>,
+    /// The re-rank call, when the route asked for one and a re-ranker was given.
+    pub llm: Option<LlmCall>,
+}
+
+/// How many of the best matches a re-ranker orders (Python's `rerank_top`).
+pub const RERANK_TOP: usize = 8;
+
+/// A search up to its fused order, before it is cut to k.
+struct Ranked {
+    parsed: ParsedQuery,
+    order: Vec<usize>,
+    scores: Vec<f64>,
+    why: Vec<Vec<String>>,
+    timings: BTreeMap<&'static str, f64>,
+}
+
+fn millis(since: Instant) -> f64 {
+    (since.elapsed().as_secs_f64() * 1_000_000.0).round() / 1000.0
 }
 
 pub struct Searcher {
@@ -109,6 +129,127 @@ impl Searcher {
     }
 
     pub fn search(&self, query: &str, k: usize) -> SearchResult {
+        self.finish(query, self.rank(query), k, None, None)
+    }
+
+    /// The Python service's search with a decision model and, optionally, a re-ranker:
+    /// questions the model routes to an LLM (describe) have their best
+    /// [`RERANK_TOP`] matches re-ordered, unless the question sorts by a stat or
+    /// has fewer than two matches. A failed re-rank keeps the retrieval order and
+    /// reports the error in `llm`.
+    pub fn search_routed(
+        &self,
+        query: &str,
+        k: usize,
+        router: &DecisionModel,
+        reranker: Option<&dyn Reranker>,
+    ) -> SearchResult {
+        let mut ranked = self.rank(query);
+        let clock = Instant::now();
+        let decision = router.decide(query);
+        ranked.timings.insert("decide", millis(clock));
+        let mut llm = None;
+        if let Some(reranker) = reranker
+            && decision.needs_llm
+            && ranked.parsed.sort_by.is_none()
+            && ranked.order.len() > 1
+        {
+            let clock = Instant::now();
+            llm = Some(self.rerank(query, &mut ranked, reranker));
+            ranked.timings.insert("rerank", millis(clock));
+        }
+        self.finish(query, ranked, k, Some(decision.intent), llm)
+    }
+
+    fn rerank(&self, query: &str, ranked: &mut Ranked, reranker: &dyn Reranker) -> LlmCall {
+        let top: Vec<usize> = ranked.order.iter().copied().take(RERANK_TOP).collect();
+        let candidates: Vec<Candidate> = top
+            .iter()
+            .map(|&i| Candidate {
+                name: self.catalogue[i].name.clone(),
+                text: self.catalogue[i].text(),
+            })
+            .collect();
+        let mut call = LlmCall {
+            provider: reranker.provider().to_string(),
+            model: reranker.model().to_string(),
+            input_tokens: 0,
+            output_tokens: 0,
+            cost_usd: None,
+            latency_ms: 0.0,
+            error: None,
+        };
+        let result = match reranker.rerank(query, &candidates) {
+            Ok(result) => result,
+            Err(e) => {
+                call.error = Some(e.kind.to_string());
+                return call;
+            }
+        };
+        let mut reordered: Vec<usize> = Vec::with_capacity(ranked.order.len());
+        for name in &result.order {
+            if let Some(&i) = top.iter().find(|&&i| &self.catalogue[i].name == name)
+                && !reordered.contains(&i)
+            {
+                reordered.push(i);
+            }
+        }
+        // A re-ranker that drops or invents names still keeps every candidate once.
+        let missing: Vec<usize> = top
+            .iter()
+            .copied()
+            .filter(|i| !reordered.contains(i))
+            .collect();
+        reordered.extend(missing);
+        reordered.extend_from_slice(&ranked.order[top.len()..]);
+        ranked.why[reordered[0]].push(format!("ranked first by {}", reranker.model()));
+        ranked.order = reordered;
+        LlmCall {
+            model: result.model,
+            input_tokens: result.input_tokens,
+            output_tokens: result.output_tokens,
+            cost_usd: result.cost_usd,
+            latency_ms: result.latency_ms,
+            ..call
+        }
+    }
+
+    fn finish(
+        &self,
+        query: &str,
+        ranked: Ranked,
+        k: usize,
+        route: Option<String>,
+        llm: Option<LlmCall>,
+    ) -> SearchResult {
+        let Ranked {
+            parsed,
+            order,
+            scores,
+            why,
+            timings,
+        } = ranked;
+        let hits = order
+            .iter()
+            .take(k)
+            .map(|&i| Hit {
+                id: self.catalogue[i].id,
+                name: self.catalogue[i].name.clone(),
+                score: (scores[i] * 10_000.0).round() / 10_000.0,
+                why: why[i].clone(),
+            })
+            .collect();
+        SearchResult {
+            query: query.to_string(),
+            parsed,
+            hits,
+            timings_ms: timings,
+            route,
+            llm,
+        }
+    }
+
+    fn rank(&self, query: &str) -> Ranked {
         let mut timings = BTreeMap::new();
         let mut clock = Instant::now();
         let mut lap = |name: &'static str, timings: &mut BTreeMap<&'static str, f64>| {
@@ -222,24 +363,12 @@ impl Searcher {
             order
         });
         lap("fuse", &mut timings);
-
-        let hits = order
-            .iter()
-            .take(k)
-            .map(|&i| Hit {
-                id: self.catalogue[i].id,
-                name: self.catalogue[i].name.clone(),
-                score: (scores[i] * 10_000.0).round() / 10_000.0,
-                why: why[i].clone(),
-            })
-            .collect();
-        SearchResult {
-            query: query.to_string(),
+        Ranked {
             parsed,
-            hits,
-            timings_ms: timings,
-            route: None,
-            llm: None,
+            order,
+            scores,
+            why,
+            timings,
         }
     }
 }
