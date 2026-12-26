@@ -1,10 +1,12 @@
 //! Rust port of the Pokédex search service's retrieval path (parser, filter, BM25,
 //! hashing vectors, RRF fusion), built to compare with the Python service on the
-//! same evals. The model gateway (other embedders, decision model, re-ranker)
-//! stays in Python.
+//! same evals, and of the decision model that says when a question is worth a
+//! model call (it runs weights Python trains). Other embedders and the model
+//! clients stay in Python.
 
 pub mod bm25;
 pub mod corpus;
+pub mod decision;
 pub mod embed;
 pub mod query;
 pub mod search;
