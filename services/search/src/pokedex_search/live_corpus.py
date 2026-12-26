@@ -96,7 +96,26 @@ def creature_from(
         "evolvesFrom": (species.get("evolves_from_species") or {}).get("name"),
         "evolvesTo": [],
         "evolution": None,
+        # What the species is called and looks like ("Mouse", yellow, quadruped):
+        # the words people search with that names, types and moves do not carry.
+        "genus": _english(species.get("genera"), "genus").removesuffix(" Pokémon") or None,
+        "color": (species.get("color") or {}).get("name"),
+        "shape": (species.get("shape") or {}).get("name"),
+        "habitat": (species.get("habitat") or {}).get("name"),
     }
+
+
+LOOKS = ("genus", "color", "shape", "habitat")
+
+
+def enrich(creatures: list[dict[str, Any]], visual_index: dict[str, Any]) -> list[dict[str, Any]]:
+    """Fill genus, colour, shape and habitat from the web app's visual index (same species, no network)."""
+    by_name = {e["name"]: e for e in visual_index.get("entries", [])}
+    for c in creatures:
+        seen = by_name.get(c["name"], {})
+        for key in LOOKS:
+            c[key] = c.get(key) or seen.get(key) or None
+    return creatures
 
 
 def evolution_items(chain: dict[str, Any] | None) -> dict[str, str]:
@@ -172,7 +191,17 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--api", default=API)
     parser.add_argument("--limit", type=int, default=1025)
     parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument(
+        "--enrich-from",
+        type=Path,
+        help="visual-index.json: add genus/colour/shape/habitat to the existing --out file, no network",
+    )
     args = parser.parse_args(argv)
+    if args.enrich_from:
+        creatures = enrich(json.loads(args.out.read_text()), json.loads(args.enrich_from.read_text()))
+        args.out.write_text(json.dumps(creatures, separators=(",", ":")) + "\n")
+        print(f"{len(creatures)} creatures enriched from {args.enrich_from} -> {args.out}")
+        return
     creatures = asyncio.run(build(args.api, args.limit))
     args.out.write_text(json.dumps(creatures, separators=(",", ":")) + "\n")
     size = args.out.stat().st_size / 1024

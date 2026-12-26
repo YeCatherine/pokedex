@@ -47,6 +47,13 @@ SPECIES = {
         {"language": {"name": "en"}, "name": "Pikachu"},
     ],
     "evolves_from_species": {"name": "pichu"},
+    "genera": [
+        {"language": {"name": "ja"}, "genus": "ねずみポケモン"},
+        {"language": {"name": "en"}, "genus": "Mouse Pokémon"},
+    ],
+    "color": {"name": "yellow"},
+    "shape": {"name": "quadruped"},
+    "habitat": {"name": "forest"},
 }
 MOVES = {
     "thunderbolt": {
@@ -81,7 +88,9 @@ def test_a_corpus_entry_has_the_fixture_shape_with_english_names_and_move_effect
     # A move PokeAPI did not return still names the creature's move.
     assert c["moves"][0]["name"] == "thunder-shock" and c["moves"][0]["power"] == 0
     fixture_keys = set(corpus.json.loads(corpus.DATA.read_text())[0])
-    assert set(c) == fixture_keys
+    assert set(c) == fixture_keys | {"genus", "color", "shape", "habitat"}
+    # What a species looks like and is called, so "mouse" or "yellow" can find it.
+    assert (c["genus"], c["color"], c["shape"], c["habitat"]) == ("Mouse", "yellow", "quadruped", "forest")
 
 
 def test_evolves_to_is_the_inverse_of_evolves_from():
@@ -111,6 +120,10 @@ def test_the_committed_real_corpus_answers_about_real_species(real):
     assert "pikachu" in names("electric creatures") or "pikachu" in [
         c.name for c in real.catalogue if "electric" in c.types
     ]
+    # Species words ("mouse") and looks reach the real catalogue, not only types.
+    assert "pikachu" in names("lightning mouse-like creature")[:5]
+    assert "pikachu" in names("electric mouse")[:5]
+    assert "charmander" in names("fire lizard")[:5]
     fastest = real.search("fastest water creature").hits[0]
     water = [c for c in real.catalogue if "water" in c.types]
     assert fastest.name == max(water, key=lambda c: c.stats["speed"]).name
@@ -166,3 +179,30 @@ def test_evolution_items_come_from_use_item_triggers_in_the_chain(real):
     assert evolution_items(None) == {}
     # The committed corpus carries them, so "evolve with an item" works on real data.
     assert "raichu" in [h.name for h in real.search("electric creatures that evolve with an item").hits]
+
+
+def test_enrich_fills_looks_from_the_visual_index_without_the_network(tmp_path):
+    from pokedex_search.live_corpus import enrich
+
+    entries = [{"id": 25, "name": "pikachu"}, {"id": 1, "name": "bulbasaur", "genus": "Seed"}]
+    index = {
+        "entries": [
+            {
+                "name": "pikachu",
+                "genus": "Mouse",
+                "color": "yellow",
+                "shape": "quadruped",
+                "habitat": "forest",
+            }
+        ]
+    }
+    out = enrich(entries, index)
+    assert out[0]["genus"] == "Mouse" and out[0]["habitat"] == "forest"
+    assert out[1] == {
+        "id": 1,
+        "name": "bulbasaur",
+        "genus": "Seed",
+        "color": None,
+        "shape": None,
+        "habitat": None,
+    }

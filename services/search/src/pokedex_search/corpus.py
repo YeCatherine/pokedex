@@ -39,10 +39,15 @@ class Creature:
     evolves_from: str | None
     evolves_to: tuple[str, ...]
     evolution_item: str | None
+    genus: str | None = None
+    looks: tuple[str, ...] = ()
 
     def text(self) -> str:
-        """What lexical and vector search index: names, types, abilities, moves, evolution."""
+        """What lexical and vector search index: names, genus, looks, types, abilities, moves, evolution."""
         parts = [self.name, self.display_name, *self.types, *self.types, *self.abilities]
+        if self.genus:
+            parts += [self.genus, self.genus]
+        parts += list(self.looks)
         for move in self.moves:
             parts += [move.name, move.effect]
         if self.evolves_from:
@@ -72,6 +77,8 @@ def load(path: Path | str | None = None) -> list[Creature]:
             evolves_from=c["evolvesFrom"],
             evolves_to=tuple(c["evolvesTo"]),
             evolution_item=(c["evolution"] or {}).get("item"),
+            genus=c.get("genus"),
+            looks=tuple(v for v in (c.get("color"), c.get("shape"), c.get("habitat")) if v),
         )
         for c in raw
     ]
