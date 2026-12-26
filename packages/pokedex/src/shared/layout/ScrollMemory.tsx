@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { useLocation, useNavigationType } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router';
 
 /** sessionStorage key; positions live as long as the tab's history does. */
 export const SCROLL_STORE = 'pokedex-scroll';

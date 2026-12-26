@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router';
 import { FACET_IDS, type FacetId, type FacetSelection } from '@pokedex/core';
 import IPokemonData from '../../Types/IPokemonData';
 

@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import useCatalog from '../../shared/hooks/useCatalog';
 import { CompareCreature, namesFromParam } from '../../contracts/compare';
 import { loadPokemonDetail } from '../../shared/data/pokedexData';

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { DESKTOP, SPRITE_BASE_URL } from '../../../config';
 import useAsk, { ASK_STREAMS, AskAnswer, useAskStream } from './useAsk';
 import { Button } from '../../../shared/ui/kit';

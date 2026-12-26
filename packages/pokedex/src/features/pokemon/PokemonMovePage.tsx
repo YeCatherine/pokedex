@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import PokemonGrid from '../../shared/ui/PokemonGrid';
 import LoadError from '../../shared/ui/LoadError';
 import { EmptyState, PageState, Skeleton } from '../../shared/ui/kit';

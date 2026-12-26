@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { DEMO_DATA } from '../../config';
 import { README_URL, TOUR_DONE, TOUR_STORAGE_KEY, TOUR_TEXT, demoNote, tourStart, withoutTourParam } from './steps';
 import './demo-tour.css';

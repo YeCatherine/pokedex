@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import PokemonImage from '../../shared/ui/PokemonImage';
 import CaptureButton from '../../shared/ui/CaptureButton';
 import TypeChips from '../../shared/ui/TypeChips';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import LanguageSwitcher from '../../i18n/LanguageSwitcher';
 import NavItems from './NavItems';
 import { LOGO_URL } from '../../config';

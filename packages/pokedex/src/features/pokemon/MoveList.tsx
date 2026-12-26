@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Button } from '../../shared/ui/kit';
 import { useT } from '../../i18n';
 

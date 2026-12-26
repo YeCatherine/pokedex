@@ -1,7 +1,7 @@
 import React from 'react';
 import './App.css';
 import Layout from './shared/layout/Layout';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
 import PokemonList from './features/explore/PokemonList';
 import PokemonPage from './features/pokemon/PokemonPage';
 import PokemonMovePage from './features/pokemon/PokemonMovePage';

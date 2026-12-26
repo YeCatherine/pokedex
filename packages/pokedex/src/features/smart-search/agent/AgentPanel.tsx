@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Button } from '../../../shared/ui/kit';
 import { useI18n } from '../../../i18n';
 import { useAgentStream } from './useAgentStream';

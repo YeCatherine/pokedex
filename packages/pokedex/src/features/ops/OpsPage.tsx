@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Button, Card, EmptyState, ErrorState, PageState, Skeleton } from '../../shared/ui/kit';
 import { GRAPHQL_URL, OPS_AVAILABLE } from '../../config';
 import { useI18n, type I18n, type MessageKey } from '../../i18n';

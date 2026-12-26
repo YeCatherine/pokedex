@@ -80,9 +80,9 @@ importers:
       react-leaflet:
         specifier: 5.0.0
         version: 5.0.0(leaflet@1.9.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      react-router-dom:
-        specifier: ^6.4.0
-        version: 6.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      react-router:
+        specifier: ^7.18.8
+        version: 7.18.8(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       typedoc:
         specifier: 0.28.20
         version: 0.28.20(typescript@6.0.3)
@@ -255,7 +255,7 @@ importers:
         version: 5.14.0
       ts-jest:
         specifier: 29.4.15
-        version: 29.4.15(@babel/core@7.29.20)(@jest/transform@30.5.2)(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.20))(jest-util@30.5.1)(jest@30.5.2(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(ts-node@10.9.1(@types/node@24.19.5)(typescript@6.0.3)))(typescript@6.0.3)
+        version: 29.4.15(@babel/core@8.1.8)(@jest/transform@30.5.2)(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@8.1.8))(jest-util@30.5.1)(jest@30.5.2(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(ts-node@10.9.1(@types/node@24.19.5)(typescript@6.0.3)))(typescript@6.0.3)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -2416,10 +2416,6 @@ packages:
       react: ^19.0.0
       react-dom: ^19.0.0
 
-  '@remix-run/router@1.0.0':
-    resolution: {integrity: sha512-SCR1cxRSMNKjaVYptCzBApPDqGwa3FGdjVHc+rOToocNPHQdIYLZBfv/3f+KvYuXDkUGVIW9IAzmPNZDRL1I4A==}
-    engines: {node: '>=14'}
-
   '@repeaterjs/repeater@3.1.0':
     resolution: {integrity: sha512-TaoVksZRSx2KWYYpyLQtMQXXeS98VsgZImzW65xmiVgbYhXLk+aEsmzPLirqVuE4/XuUapH2iMtxUzaBNDzdSQ==}
 
@@ -3669,6 +3665,10 @@ packages:
   cookie@0.7.2:
     resolution: {integrity: sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w==}
     engines: {node: '>= 0.6'}
+
+  cookie@1.1.1:
+    resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
+    engines: {node: '>=18'}
 
   core-js-compat@3.52.0:
     resolution: {integrity: sha512-Lms1atqlfKPJyc4eB3hMYNoRUWBa8lyg2TyZwff2NdnGTLciuOLpJfnvaurfb/5L3pZDiqiXvJ6VHj2SQhVUuw==}
@@ -5788,18 +5788,18 @@ packages:
     resolution: {integrity: sha512-QgT5//D3jfjJb6Gsjxv0Slpj23ip+HtOpnNgnb2S5zU3CB26G/IDPGoy4RJB42wzFE46DRsstbW6tKHoKbhAxw==}
     engines: {node: '>=0.10.0'}
 
-  react-router-dom@6.4.0:
-    resolution: {integrity: sha512-4Aw1xmXKeleYYQ3x0Lcl2undHR6yMjXZjd9DKZd53SGOYqirrUThyUb0wwAX5VZAyvSuzjNJmZlJ3rR9+/vzqg==}
-    engines: {node: '>=14'}
+  react-router@7.18.8:
+    resolution: {integrity: sha512-LnPnMZTy6gMR7HWjFAC30coppvwdLOfLgjG0qCkagWg5lc6mwlZngf1UxIW4iONj/DM91q+uttSr4w298Jytsw==}
+    engines: {node: '>=20.0.0'}
     peerDependencies:
-      react: '>=16.8'
-      react-dom: '>=16.8'
-
-  react-router@6.4.0:
-    resolution: {integrity: sha512-B+5bEXFlgR1XUdHYR6P94g299SjrfCBMmEDJNcFbpAyRH1j1748yt9NdDhW3++nw1lk3zQJ6aOO66zUx3KlTZg==}
-    engines: {node: '>=14'}
-    peerDependencies:
-      react: '>=16.8'
+      '@types/react': '>=18'
+      react: '>=18'
+      react-dom: '>=18'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react-dom:
+        optional: true
 
   react@19.3.0:
     resolution: {integrity: sha512-E8LUcbtBWt20bbl2YoHfx4ZDBdxVTfOKtCZn9cDSJ4l6/nuoApcpIBcj47t2wZoVX8g2ZHuMHbiShgCR1T5Sog==}
@@ -7346,20 +7346,44 @@ snapshots:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
+  '@babel/plugin-syntax-async-generators@7.8.4(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
+
   '@babel/plugin-syntax-bigint@7.8.3(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
+
+  '@babel/plugin-syntax-bigint@7.8.3(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
 
   '@babel/plugin-syntax-class-properties@7.12.13(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
+  '@babel/plugin-syntax-class-properties@7.12.13(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
+
   '@babel/plugin-syntax-class-static-block@7.14.5(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
+
+  '@babel/plugin-syntax-class-static-block@7.14.5(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
 
   '@babel/plugin-syntax-decorators@7.29.17(@babel/core@7.29.20)':
     dependencies:
@@ -7381,15 +7405,33 @@ snapshots:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
+  '@babel/plugin-syntax-import-attributes@7.29.7(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
+
   '@babel/plugin-syntax-import-meta@7.10.4(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
+  '@babel/plugin-syntax-import-meta@7.10.4(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
+
   '@babel/plugin-syntax-json-strings@7.8.3(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
+
+  '@babel/plugin-syntax-json-strings@7.8.3(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
 
   '@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.20)':
     dependencies:
@@ -7401,40 +7443,88 @@ snapshots:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
+  '@babel/plugin-syntax-logical-assignment-operators@7.10.4(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
+
   '@babel/plugin-syntax-nullish-coalescing-operator@7.8.3(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
+
+  '@babel/plugin-syntax-nullish-coalescing-operator@7.8.3(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
 
   '@babel/plugin-syntax-numeric-separator@7.10.4(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
+  '@babel/plugin-syntax-numeric-separator@7.10.4(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
+
   '@babel/plugin-syntax-object-rest-spread@7.8.3(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
+
+  '@babel/plugin-syntax-object-rest-spread@7.8.3(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
 
   '@babel/plugin-syntax-optional-catch-binding@7.8.3(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
+  '@babel/plugin-syntax-optional-catch-binding@7.8.3(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
+
   '@babel/plugin-syntax-optional-chaining@7.8.3(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
+
+  '@babel/plugin-syntax-optional-chaining@7.8.3(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
 
   '@babel/plugin-syntax-private-property-in-object@7.14.5(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
 
+  '@babel/plugin-syntax-private-property-in-object@7.14.5(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
+
   '@babel/plugin-syntax-top-level-await@7.14.5(@babel/core@7.29.20)':
     dependencies:
       '@babel/core': 7.29.20
       '@babel/helper-plugin-utils': 7.29.17
+
+  '@babel/plugin-syntax-top-level-await@7.14.5(@babel/core@8.1.8)':
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/helper-plugin-utils': 7.29.17
+    optional: true
 
   '@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.20)':
     dependencies:
@@ -9481,8 +9571,6 @@ snapshots:
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 
-  '@remix-run/router@1.0.0': {}
-
   '@repeaterjs/repeater@3.1.0': {}
 
   '@rolldown/pluginutils@1.0.0-rc.3': {}
@@ -10372,6 +10460,20 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  babel-jest@30.5.2(@babel/core@8.1.8):
+    dependencies:
+      '@babel/core': 8.1.8
+      '@jest/transform': 30.5.2
+      '@types/babel__core': 7.20.5
+      babel-plugin-istanbul: 8.0.0
+      babel-preset-jest: 30.5.0(@babel/core@8.1.8)
+      chalk: 4.1.2
+      graceful-fs: 4.2.12
+      slash: 3.0.0
+    transitivePeerDependencies:
+      - supports-color
+    optional: true
+
   babel-plugin-const-enum@1.2.0(@babel/core@7.29.20):
     dependencies:
       '@babel/core': 7.29.20
@@ -10459,11 +10561,38 @@ snapshots:
       '@babel/plugin-syntax-private-property-in-object': 7.14.5(@babel/core@7.29.20)
       '@babel/plugin-syntax-top-level-await': 7.14.5(@babel/core@7.29.20)
 
+  babel-preset-current-node-syntax@1.2.0(@babel/core@8.1.8):
+    dependencies:
+      '@babel/core': 8.1.8
+      '@babel/plugin-syntax-async-generators': 7.8.4(@babel/core@8.1.8)
+      '@babel/plugin-syntax-bigint': 7.8.3(@babel/core@8.1.8)
+      '@babel/plugin-syntax-class-properties': 7.12.13(@babel/core@8.1.8)
+      '@babel/plugin-syntax-class-static-block': 7.14.5(@babel/core@8.1.8)
+      '@babel/plugin-syntax-import-attributes': 7.29.7(@babel/core@8.1.8)
+      '@babel/plugin-syntax-import-meta': 7.10.4(@babel/core@8.1.8)
+      '@babel/plugin-syntax-json-strings': 7.8.3(@babel/core@8.1.8)
+      '@babel/plugin-syntax-logical-assignment-operators': 7.10.4(@babel/core@8.1.8)
+      '@babel/plugin-syntax-nullish-coalescing-operator': 7.8.3(@babel/core@8.1.8)
+      '@babel/plugin-syntax-numeric-separator': 7.10.4(@babel/core@8.1.8)
+      '@babel/plugin-syntax-object-rest-spread': 7.8.3(@babel/core@8.1.8)
+      '@babel/plugin-syntax-optional-catch-binding': 7.8.3(@babel/core@8.1.8)
+      '@babel/plugin-syntax-optional-chaining': 7.8.3(@babel/core@8.1.8)
+      '@babel/plugin-syntax-private-property-in-object': 7.14.5(@babel/core@8.1.8)
+      '@babel/plugin-syntax-top-level-await': 7.14.5(@babel/core@8.1.8)
+    optional: true
+
   babel-preset-jest@30.5.0(@babel/core@7.29.20):
     dependencies:
       '@babel/core': 7.29.20
       babel-plugin-jest-hoist: 30.5.0
       babel-preset-current-node-syntax: 1.2.0(@babel/core@7.29.20)
+
+  babel-preset-jest@30.5.0(@babel/core@8.1.8):
+    dependencies:
+      '@babel/core': 8.1.8
+      babel-plugin-jest-hoist: 30.5.0
+      babel-preset-current-node-syntax: 1.2.0(@babel/core@8.1.8)
+    optional: true
 
   balanced-match@1.0.2: {}
 
@@ -10779,6 +10908,8 @@ snapshots:
   cookie-signature@1.2.2: {}
 
   cookie@0.7.2: {}
+
+  cookie@1.1.1: {}
 
   core-js-compat@3.52.0:
     dependencies:
@@ -13330,16 +13461,14 @@ snapshots:
 
   react-refresh@0.18.0: {}
 
-  react-router-dom@6.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
+  react-router@7.18.8(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
     dependencies:
+      cookie: 1.1.1
       react: 19.3.0
+      set-cookie-parser: 2.7.3
+    optionalDependencies:
+      '@types/react': 19.3.4
       react-dom: 19.3.0(react@19.3.0)
-      react-router: 6.4.0(react@19.3.0)
-
-  react-router@6.4.0(react@19.3.0):
-    dependencies:
-      '@remix-run/router': 1.0.0
-      react: 19.3.0
 
   react@19.3.0: {}
 
@@ -14064,7 +14193,7 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  ts-jest@29.4.15(@babel/core@7.29.20)(@jest/transform@30.5.2)(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@7.29.20))(jest-util@30.5.1)(jest@30.5.2(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(ts-node@10.9.1(@types/node@24.19.5)(typescript@6.0.3)))(typescript@6.0.3):
+  ts-jest@29.4.15(@babel/core@8.1.8)(@jest/transform@30.5.2)(@jest/types@30.5.1)(babel-jest@30.5.2(@babel/core@8.1.8))(jest-util@30.5.1)(jest@30.5.2(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(ts-node@10.9.1(@types/node@24.19.5)(typescript@6.0.3)))(typescript@6.0.3):
     dependencies:
       bs-logger: 0.2.6
       fast-json-stable-stringify: 2.1.0
@@ -14078,10 +14207,10 @@ snapshots:
       typescript: 6.0.3
       yargs-parser: 21.1.1
     optionalDependencies:
-      '@babel/core': 7.29.20
+      '@babel/core': 8.1.8
       '@jest/transform': 30.5.2
       '@jest/types': 30.5.1
-      babel-jest: 30.5.2(@babel/core@7.29.20)
+      babel-jest: 30.5.2(@babel/core@8.1.8)
       jest-util: 30.5.1
 
   ts-log@3.0.3: {}

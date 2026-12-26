@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Button } from '../../shared/ui/kit';
 import { useI18n, type MessageKey } from '../../i18n';
 import type { AnswerState } from './useDescribeAnswer';

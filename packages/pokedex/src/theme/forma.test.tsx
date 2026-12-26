@@ -2,7 +2,7 @@ import { createHash } from 'crypto';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { render, screen } from '@testing-library/react';
 import formaPackage from '@forma/ui/package.json';
 import { Button, ButtonLink, Card, Skeleton } from '../shared/ui/kit';

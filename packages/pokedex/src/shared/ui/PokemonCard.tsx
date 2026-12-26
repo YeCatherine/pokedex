@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import PokemonImage from './PokemonImage';
 import CaptureButton from './CaptureButton';
 import TypeChips from './TypeChips';

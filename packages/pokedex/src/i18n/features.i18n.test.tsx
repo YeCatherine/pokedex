@@ -6,7 +6,7 @@
  */
 import React from 'react';
 import { act, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { I18nProvider } from './I18nProvider';
 import { STORAGE_KEY } from './languages';

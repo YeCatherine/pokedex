@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router } from 'react-router-dom';
+import { BrowserRouter as Router } from 'react-router';
 import Header from './Header';
 import Footer from './Footer';
 import BottomNav from './BottomNav';
@@ -24,7 +24,11 @@ const Shell: React.FC<Props> = ({ className = '', notice, children }) => {
   return (
     <ToastProvider>
       <UpdatePrompt />
-      <Router basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+      {/* React Router 7 wraps location updates in startTransition by default.
+          The search boxes are controlled by the URL (?q=…), so a deferred
+          update re-renders them with the old value and drops keystrokes;
+          keep updates synchronous as they were in v6. */}
+      <Router basename={import.meta.env.BASE_URL.replace(/\/$/, '')} useTransitions={false}>
         <ScrollMemory />
         <div className={`app-shell ${className}`.trim()}>
           <a className="skip-link" href="#main">

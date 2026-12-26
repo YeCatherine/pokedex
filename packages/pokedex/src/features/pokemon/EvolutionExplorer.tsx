@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import PokemonImage from '../../shared/ui/PokemonImage';
 import { formatId } from '../../shared/ui/PokemonCard';
 import { Button } from '../../shared/ui/kit';

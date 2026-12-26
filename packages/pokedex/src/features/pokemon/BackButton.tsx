@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { Button, ButtonLink } from '../../shared/ui/kit';
 import { ArrowLeftIcon } from '../../shared/ui/icons';
 import { useT } from '../../i18n';

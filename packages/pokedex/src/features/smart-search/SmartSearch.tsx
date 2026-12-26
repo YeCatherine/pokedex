@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ASK_EXAMPLES } from '@pokedex/core';
 import { ASK_AVAILABLE, DESKTOP, GRAPHQL_URL } from '../../config';
 import { AgentIcon, AskIcon, CloseIcon, DescribeIcon, SearchIcon } from '../../shared/ui/icons';

@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
 import ComparePage from './ComparePage';
 import { COMPARE_CONTRACT_VERSION } from '../../contracts/compare';

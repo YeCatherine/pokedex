@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router';
 import { vi } from 'vitest';
 import DemoMode from './DemoMode';
 import { README_URL, TOUR_STORAGE_KEY } from './steps';

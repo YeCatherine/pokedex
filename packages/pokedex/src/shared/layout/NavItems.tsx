@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router';
 import { CATALOGUE_AVAILABLE, DROPS_AVAILABLE, OPS_AVAILABLE } from '../../config';
 import { CollectionIcon, CompareIcon, DataIcon, ExploreIcon, NearbyIcon, OpsIcon } from '../ui/icons';
 import { navLabel, navLabelEn, useT, type NavKey } from '../../i18n';

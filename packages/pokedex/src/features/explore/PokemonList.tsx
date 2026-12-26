@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import { Dialog } from '@forma/ui';
 import { FACET_IDS, type FacetId, type FacetSelection, type Interpretation } from '@pokedex/core';
 import IPokemonData from '../../Types/IPokemonData';
