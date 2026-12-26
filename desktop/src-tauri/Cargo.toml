@@ -20,3 +20,5 @@ tauri = { version = "2", features = [] }
 serde_json = "1"
 # The same engine as the Rust search service, without its HTTP server.
 pokedex-search-rs = { path = "../../services/search-rs", default-features = false }
+# Plain-HTTP client for a model on this machine (no TLS: only loopback URLs are allowed).
+ureq = { version = "3.6", default-features = false }
