@@ -16,6 +16,12 @@
  *   routes read it when their own cache has nothing.
  * - GraphQL is POST, which Cache Storage cannot key, so builds that read
  *   from GraphQL show the offline state instead of saved data.
+ * - Map tiles and place search: never. The OpenStreetMap tile policy allows
+ *   no offline use or prefetching of its tiles, only the browser's normal
+ *   HTTP cache (which follows the servers' caching headers), and place
+ *   search answers are not ours to keep. Any *.openstreetmap.org host and
+ *   the configured tile and geocoder servers are left alone, even when they
+ *   sit under a base the worker caches.
  *
  * Cache names carry a version, so a release can change what is stored, or
  * how, without reading entries written by an older one: when a release
@@ -56,6 +62,48 @@ export const isSpriteRequest = (url: string, method: string, spriteBase: string,
 /** True for the header logo, an image like the artwork (cross-origin in production). */
 export const isLogoRequest = (url: string, method: string, logoUrl: string, origin: string): boolean =>
   method === 'GET' && url === new URL(logoUrl, origin).href;
+
+/** OpenStreetMap's own services: tiles, Nominatim and the rest. */
+const isOsmHost = (hostname: string): boolean =>
+  hostname === 'openstreetmap.org' || hostname.endsWith('.openstreetmap.org');
+
+/**
+ * True for a map tile or place search request: an OpenStreetMap host, or a
+ * URL under one of `mapUrls` (a tile template such as
+ * `https://tiles.example.org/{z}/{x}/{y}.png`, or a geocoder base URL).
+ */
+export const isMapServiceRequest = (url: string, mapUrls: readonly string[], origin: string): boolean => {
+  let parsed: URL;
+  try {
+    parsed = new URL(url, origin);
+  } catch {
+    return false;
+  }
+  if (isOsmHost(parsed.hostname)) return true;
+  return mapUrls.some((template) => {
+    const fixed = template.split('{')[0];
+    if (!fixed) return false;
+    return parsed.href.startsWith(prefixOf(fixed, origin));
+  });
+};
+
+export interface RuntimeBases {
+  api: string;
+  sprites: string;
+  logo: string;
+  origin: string;
+  /** Tile template and geocoder base: never cached. */
+  map: readonly string[];
+}
+
+/** Which runtime cache, if any, the worker keeps a request in. */
+export const runtimeRoute = (url: string, method: string, bases: RuntimeBases): 'api' | 'images' | null => {
+  if (isMapServiceRequest(url, bases.map, bases.origin)) return null;
+  if (isApiRequest(url, method, bases.api, bases.origin)) return 'api';
+  if (isSpriteRequest(url, method, bases.sprites, bases.origin) || isLogoRequest(url, method, bases.logo, bases.origin))
+    return 'images';
+  return null;
+};
 
 /** True for a runtime cache this app made under another version: deleted when a release activates. */
 export const isOutdatedRuntimeCache = (name: string): boolean =>

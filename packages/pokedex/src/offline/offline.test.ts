@@ -4,7 +4,9 @@ import {
   isApiRequest,
   isOutdatedRuntimeCache,
   isLogoRequest,
+  isMapServiceRequest,
   isSpriteRequest,
+  runtimeRoute,
   SAVED_CACHE,
   savedFallback,
   SPRITE_CACHE,
@@ -18,6 +20,39 @@ const PROD_API = 'https://pokeapi.co/api/v2/';
 const PROD_SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
 
 describe('cache policy', () => {
+  // OSM tile policy: no offline use or prefetch of tile.openstreetmap.org, only
+  // the normal HTTP cache. Place search answers are not kept either.
+  const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  const NOMINATIM = 'https://nominatim.openstreetmap.org';
+  const MAP = [OSM_TILES, NOMINATIM];
+
+  test('map tiles and place search are map services, whatever server is configured', () => {
+    expect(isMapServiceRequest('https://tile.openstreetmap.org/16/33656/21534.png', MAP, ORIGIN)).toBe(true);
+    expect(isMapServiceRequest('https://a.tile.openstreetmap.org/1/0/0.png', [], ORIGIN)).toBe(true);
+    expect(isMapServiceRequest(`${NOMINATIM}/search?q=Dam&format=jsonv2`, [], ORIGIN)).toBe(true);
+    const own = ['https://tiles.example.org/osm/{z}/{x}/{y}.png', '/pokedex/__stub/geocoder'];
+    expect(isMapServiceRequest('https://tiles.example.org/osm/3/4/5.png', own, ORIGIN)).toBe(true);
+    expect(isMapServiceRequest(`${ORIGIN}/pokedex/__stub/geocoder/search?q=Dam`, own, ORIGIN)).toBe(true);
+    expect(isMapServiceRequest(`${ORIGIN}/pokedex/__stub/graphql`, own, ORIGIN)).toBe(false);
+    expect(isMapServiceRequest(`${PROD_API}pokemon/fernlynx`, MAP, ORIGIN)).toBe(false);
+    expect(isMapServiceRequest('https://tile.openstreetmap.org.evil.test/1/0/0.png', [], ORIGIN)).toBe(false);
+  });
+
+  test('the worker never caches a map service, even under a cached base', () => {
+    const bases = { api: PROD_API, sprites: PROD_SPRITES, logo: `${ORIGIN}/logo.svg`, origin: ORIGIN, map: MAP };
+    expect(runtimeRoute(`${PROD_API}pokemon/fernlynx`, 'GET', bases)).toBe('api');
+    expect(runtimeRoute(`${PROD_SPRITES}/other/official-artwork/1.png`, 'GET', bases)).toBe('images');
+    expect(runtimeRoute(`${ORIGIN}/logo.svg`, 'GET', bases)).toBe('images');
+    expect(runtimeRoute('https://tile.openstreetmap.org/16/33656/21534.png', 'GET', bases)).toBeNull();
+    expect(runtimeRoute(`${NOMINATIM}/search?q=Dam`, 'GET', bases)).toBeNull();
+    // A tile or geocoder server under a base the worker caches stays uncached.
+    const shared = { ...bases, api: 'https://maps.example.org/', sprites: 'https://maps.example.org/' };
+    const own = { ...shared, map: ['https://maps.example.org/tiles/{z}/{x}/{y}.png', 'https://maps.example.org/geo'] };
+    expect(runtimeRoute('https://maps.example.org/tiles/1/0/0.png', 'GET', own)).toBeNull();
+    expect(runtimeRoute('https://maps.example.org/geo/search?q=Dam', 'GET', own)).toBeNull();
+    expect(runtimeRoute('https://maps.example.org/pokemon/1', 'GET', own)).toBe('api');
+  });
+
   test('API: GETs under the API base, same-origin or cross-origin; never POST or other hosts', () => {
     expect(isApiRequest(`${PROD_API}pokemon/fernlynx`, 'GET', PROD_API, ORIGIN)).toBe(true);
     expect(isApiRequest('https://pokeapi.co/api/v2', 'GET', PROD_API, ORIGIN)).toBe(false);

@@ -15,16 +15,15 @@ import { registerRoute } from 'workbox-routing';
 import { CacheFirst, NetworkFirst } from 'workbox-strategies';
 import { API_BASE_URL, LOGO_URL, SPRITE_BASE_URL } from './config';
 import { MODEL_RUNTIME_CACHE } from './features/describe/semantic/protocol';
+import { GEOCODER_URL, TILE_URL } from './features/nearby/nearbyConfig';
 import {
   API_CACHE,
   API_CACHEABLE_STATUSES,
   API_MAX_ENTRIES,
   API_NETWORK_TIMEOUT_SECONDS,
-  isApiRequest,
-  isLogoRequest,
   isOutdatedRuntimeCache,
-  isSpriteRequest,
   MAX_AGE_SECONDS,
+  runtimeRoute,
   SAVED_CACHE,
   savedFallback,
   SPRITE_CACHE,
@@ -76,10 +75,19 @@ registerRoute(
 
 // Saved data for offline browsing (rules in offline/cachePolicy.ts). The
 // app saves captured species into SAVED_CACHE, which both routes fall back to.
+// Map tiles and place search are never cached here (OSM tile policy): only
+// the browser's own HTTP cache keeps them.
 const origin = self.location.origin;
+const bases = {
+  api: API_BASE_URL,
+  sprites: SPRITE_BASE_URL,
+  logo: LOGO_URL,
+  origin,
+  map: [TILE_URL, GEOCODER_URL].filter((u): u is string => !!u)
+};
 const fromSaved = savedFallback((name) => caches.open(name));
 registerRoute(
-  ({ url, request }) => isApiRequest(url.href, request.method, API_BASE_URL, origin),
+  ({ url, request }) => runtimeRoute(url.href, request.method, bases) === 'api',
   new NetworkFirst({
     cacheName: API_CACHE,
     networkTimeoutSeconds: API_NETWORK_TIMEOUT_SECONDS,
@@ -91,9 +99,7 @@ registerRoute(
   })
 );
 registerRoute(
-  ({ url, request }) =>
-    isSpriteRequest(url.href, request.method, SPRITE_BASE_URL, origin) ||
-    isLogoRequest(url.href, request.method, LOGO_URL, origin),
+  ({ url, request }) => runtimeRoute(url.href, request.method, bases) === 'images',
   new CacheFirst({
     cacheName: SPRITE_CACHE,
     plugins: [
