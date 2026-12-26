@@ -176,15 +176,54 @@ The page opens at a default place (Amsterdam Centraal,
 `VITE_NEARBY_DEFAULT`) with no permission prompt. An OpenStreetMap map
 (Leaflet, lazy chunk) shows the current point, the 40 m catch circle and one
 keyboard-operable marker per drop, kept in sync with the list. Place search
-is an ARIA combobox over Nominatim (debounced, at most 1 request/s, cached);
+is an ARIA combobox over Nominatim (sent on Enter or Search only, at most 1
+request/s, cached);
 "Use my location" is opt-in, with words for every geolocation state. The
 last place is kept in localStorage, rounded to 3 decimals.
 
-The Expo app has the same list and an OSM map with place search: location
+The Expo app has the same list and place search, an OSM map on iOS and its
+own plan of the drops on Android (see below): location
 is asked for only when you press "Use my location" and only while the app is
 open (expo-location, when-in-use), a typed place works the same way, and
 replies are announced to screen readers. The words, device-token and
 coordinate checks are shared through `@pokedex/core`.
+
+### Maps and the OpenStreetMap usage policies
+
+The default tile server (`tile.openstreetmap.org`) and place search
+(`nominatim.openstreetmap.org`) are run by volunteers for light use under
+the [tile](https://operations.osmfoundation.org/policies/tiles/) and
+[Nominatim](https://operations.osmfoundation.org/policies/nominatim/) usage
+policies. Checked against them on 2026-12-25:
+
+| Policy point                                                       | Web app                                                                                                                             | Expo app                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visible attribution, linked to the copyright page                  | Leaflet's control, bottom right, on an opaque surface (`nearbyConfig.ts`; e2e `nearby-map.spec.ts`)                                 | "© OpenStreetMap contributors" link on the map (iOS); the Android plan shows no OSM data, so no attribution                                                                                                                                        |
+| Tile requests identify the app                                     | The browser sends its own User-Agent and the page's Referer; no page sets a no-referrer policy (`tilePolicy.test.ts`)               | iOS: the platform's User-Agent, which names the app (CFNetwork), and no Referer (expected, not captured on the wire; the server sends real tiles). Android: `react-native-maps` sends a default User-Agent that cannot be changed, so no OSM tiles |
+| Canonical tile URL, configurable without code changes              | `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, `VITE_MAP_TILE_URL`                                                               | Same URL, `EXPO_PUBLIC_MAP_TILE_URL` (`mobile/README.md`)                                                                                                                                                                                          |
+| No bulk download, prefetch or offline tiles; HTTP caching honoured | Only the tiles in view are loaded; the service worker caches no map tile or place search (`runtimeRoute`, `offline/cachePolicy.ts`) | Only the tiles in view, through the platform's HTTP cache; no offline tile cache (`tileCachePath` unset)                                                                                                                                           |
+| Nominatim: no autocomplete, at most 1 request/s, results cached    | Sent on Enter or Search only, never while typing; a 1 s gate and a 50-entry cache (`nominatim.ts`)                                  | Sent on "Find place" or the keyboard's Search key only; a 1 s gate and a 50-entry cache (`mobile/src/geo.ts`)                                                                                                                                      |
+| Nominatim: identify the app                                        | The browser's Referer                                                                                                               | `User-Agent: PokedexMobile/1.0 (…)`                                                                                                                                                                                                                |
+
+Fixed on 2026-12-25: web place search searched as you typed (debounced
+700 ms), which the Nominatim policy forbids even when debounced; it now
+searches only when submitted. The Android app requested OSM tiles with a
+default User-Agent and was answered with the "Access blocked" picture; it now
+draws its own plan unless another tile server is configured.
+
+**More than light use, or offline maps, needs other servers.** Point
+`VITE_MAP_TILE_URL` / `EXPO_PUBLIC_MAP_TILE_URL` at a self-hosted raster
+server (for example
+[openstreetmap-tile-server](https://github.com/Overv/openstreetmap-tile-server))
+or a commercial provider that allows your use (MapTiler, Stadia Maps,
+Thunderforest and others, usually with a key in the URL), and
+`VITE_GEOCODER_URL` / `EXPO_PUBLIC_NOMINATIM_URL` at your own
+[Nominatim](https://nominatim.org/release-docs/latest/admin/Installation/)
+or a hosted geocoder with a Nominatim-compatible `/search`. Keep the
+OpenStreetMap attribution for OSM-based tiles and add the provider's own.
+The service worker leaves the configured tile and geocoder servers uncached
+as well; caching a self-hosted server for offline use would be allowed but
+is not built.
 
 ## Ops
 

@@ -12,9 +12,10 @@ per drop, no tiles) where it does not. The list below stays the accessible
 primary view either way; the plan reads as one sentence to screen readers
 ("Plan of 9 drops around …, 1 within catch range").
 
-- **iOS**: OpenStreetMap tiles on Apple Maps, no key. The tile requests name
-  the app in their User-Agent (CFNetwork adds the app's name), as the policy
-  asks, and send no Referer.
+- **iOS**: OpenStreetMap tiles on Apple Maps, no key. The tile requests
+  carry the platform's User-Agent, which names the app (CFNetwork), and no
+  Referer, as the policy asks (expected from the platform, not captured on
+  the wire; the server sends real tiles, not its block notice).
 - **Android**: the plan. `react-native-maps` fetches Android tiles with a
   bare `URLConnection`, so every request carries the platform's default
   User-Agent, which the app cannot change. The policy forbids that, and
