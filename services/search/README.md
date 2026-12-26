@@ -173,7 +173,10 @@ questions built from the catalogue, written separately from the evals; a test
 checks that no training question equals an eval question. On the 142 eval
 questions it picks the right intent 138 times (0.972). The templates were
 revised once after the first measurement (0.81), so treat 0.972 as measured on
-data the templates were adjusted for, not as a held-out score.
+data the templates were adjusted for, not as a held-out score. The trained
+weights are exported to `data/decision-model.json` (`python -m
+pokedex_search.golden`) for the Rust port the desktop app runs; a test fails
+when they no longer match this model.
 
 ### Same evals, every provider
 

@@ -5,11 +5,15 @@ question with numbers: what does moving the hot path from Python to Rust buy,
 and what does it cost?
 
 It ports the parser, structured filter, BM25, hashing vectors and reciprocal
-rank fusion. It does **not** port the model gateway (other embedders, decision
-model, LLM re-ranker): those stay in Python, where the libraries are.
+rank fusion. For the desktop app it also runs the decision model (on weights
+Python trains and exports) and holds the re-rank contract: prompt, schema,
+request body and answer reading, with the HTTP left to the caller
+(`Searcher::search_routed` with a `Reranker`). Training, other embedders and
+the model clients stay in Python, where the libraries are; the HTTP server
+never routes (`route` and `llm` stay null).
 
 ```bash
-cargo test                                   # unit tests + parity with Python on 142 questions
+cargo test                                   # unit tests + parity with Python on 142 questions (search, decisions, re-rank request)
 cargo run --release                          # POST /search {q, k}, GET /health on PORT (default 5340)
 cargo run --release --bin bench              # in-process latency
 ```
@@ -45,6 +49,15 @@ parsed filter that `python -m pokedex_search.golden` recorded in
 stale). It passes 142 of 142. Changing the fusion constant breaks 5 answers
 and fails it; the fuzzy-name length rule changes no eval answer, so a unit
 test covers it (`query::tests`).
+
+`tests/decision_parity.rs` requires Python's intent and rounded confidence
+on all 142 questions and each probability within 1e-9
+(`evals/golden/decisions.json`); it matches 142 of 142, largest difference
+3.3e-16, and failed on all 142 against a stub. `tests/rerank_parity.rs`
+requires the request body Python sends for each of the 14 questions it
+routes to a model, and no request for the others (`evals/golden/rerank.json`).
+`python -m pokedex_search.golden` writes all three golden files and the
+weights; Python tests fail when any is stale.
 
 ## Python vs Rust
 

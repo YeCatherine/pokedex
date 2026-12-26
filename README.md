@@ -104,7 +104,7 @@ records](docs/adr/README.md) hold the full trade-offs.
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **pokedex-api** (NestJS, GraphQL)     | One door for three clients: it caches PokéAPI, caps the cost of each query, relays streamed answers and holds per-client limits. ([ADR 0007](docs/adr/0007-one-graphql-gateway.md))                                                                     | Clients call PokéAPI and the search service directly. Then the web, Expo and desktop apps would each repeat the cache, the limits and the retry rules.                                  |
 | **services/search** (Python, FastAPI) | Retrieval, the grounding check, the agent and the evals. Python is where the model libraries and the eval tooling are. ([ADR 0001](docs/adr/0001-python-reference-rust-parity.md), [0004](docs/adr/0004-local-models-via-openai-compatible-gateway.md)) | Search inside the Node gateway. It would work for BM25 alone, but every model, eval and fine-tuning step would need a second ecosystem.                                                 |
-| **services/search-rs** (Rust, axum)   | A measurement, not a second product: the same retrieval, held to the same top 10 on all 142 questions. The plan gave it a fixed 5-day budget and a narrow scope (retrieval only; no model gateway). The desktop app embeds it to answer offline.        | Drop it. The service of record stays Python either way; the port shows what moving the hot path would buy (table below) and what it costs: two code bases, kept equal by a parity test. |
+| **services/search-rs** (Rust, axum)   | A measurement, not a second product: the same retrieval, held to the same top 10 on all 142 questions. The plan gave it a fixed 5-day budget and a narrow scope (retrieval only; no model gateway). The desktop app embeds it to answer offline, with the decision model ported so it decides offline too. | Drop it. The service of record stays Python either way; the port shows what moving the hot path would buy (table below) and what it costs: two code bases, kept equal by a parity test. |
 | **services/drops-rs** (Rust)          | Location and catch rules for Drops nearby. Spawns are deterministic per place and time window, so the rules sit in one small service with their own tests.                                                                                              | Fold it into the API. This is the weakest case for a separate service: it is small, and if it stays small, merging it is the simpler choice.                                            |
 
 Not built, on purpose: no vector database (1,025 entries fit in memory and
@@ -287,6 +287,11 @@ Run the two offline benchmarks from the repository root. They use the
   (`pnpm --filter @monorepo/pokemon-app run build:pages-demo`), then deploys
   the live build on real Pokémon (`build:pages-demo:live`). It has not run on
   GitHub; its steps were run locally.
+- **Desktop.** macOS arm64 only, unsigned: no notarised build (needs an
+  Apple developer account) and no Windows or Linux build tried. It decides
+  offline when a question is worth a model call, but re-ranks only when a
+  model runs on the same machine (Ollama by default); otherwise describe
+  questions keep the retrieval order, with a note.
 - **Small local model.** `qwen3:1.7b` fails the grounding check on 6–9% of
   answers, which are then replaced by facts answers. As an agent planner it
   passes 24 of 30 tasks, so the rules planner stays the default.

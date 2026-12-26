@@ -74,6 +74,10 @@ gateway, search services in Python and Rust, and one Nx monorepo around them.
 
 - Tauri 2 app that wraps the web build and answers Ask offline with the Rust
   search engine compiled in.
+- The decision model, ported to Rust and held to Python's call on all 142
+  eval questions, decides offline when a question is worth a model call; a
+  model on the same machine (Ollama by default) then re-ranks, and every
+  failure keeps the retrieval order with a note on the first match.
 
 #### Rust services
 
