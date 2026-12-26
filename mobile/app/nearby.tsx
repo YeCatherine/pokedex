@@ -31,6 +31,7 @@ import {
   NOMINATIM_URL,
   type NamedPlace,
 } from "../src/geo";
+import { useKeyboardInset } from "../src/useKeyboardInset";
 import { useReduceMotion } from "../src/motion";
 import { useSettings } from "../src/settingsStore";
 import { useStore } from "../src/store";
@@ -77,6 +78,7 @@ export default function Nearby() {
   const { saved, catchToggle } = useStore();
   const { settings, nameOf } = useSettings();
   const reduceMotion = useReduceMotion();
+  const keyboardInset = useKeyboardInset();
   const [place, setPlace] = useState<NamedPlace>(DEFAULT_PLACE);
   const [drops, setDrops] = useState<Drop[] | null>(null);
   // The service's clock (seconds) when the list was read: time left is
@@ -227,11 +229,17 @@ export default function Nearby() {
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={styles.page}
+      contentContainerStyle={[
+        styles.page,
+        keyboardInset > 0 && { paddingBottom: 16 + keyboardInset },
+      ]}
       // One tap on a button while the keyboard is up must act, not only
-      // close the keyboard.
-      keyboardShouldPersistTaps="handled"
-      // The coordinates are last on the page: scroll them above the keyboard.
+      // close the keyboard. "handled" is not enough on Android, where the
+      // first tap on "Show drops here" was lost to the focused field; the
+      // buttons that submit text close the keyboard themselves.
+      keyboardShouldPersistTaps="always"
+      // The coordinates are last on the page: scroll them above the keyboard
+      // (iOS here; Android pads the content by the keyboard's height).
       automaticallyAdjustKeyboardInsets
     >
       <FormaText variant="caption">
@@ -248,6 +256,7 @@ export default function Nearby() {
         drops={(drops ?? []).map((d) => ({
           id: d.id,
           label: nameOf({ id: d.speciesId, name: d.species }),
+          inRange: d.inRange,
           ...coordsOf(d),
         }))}
       />

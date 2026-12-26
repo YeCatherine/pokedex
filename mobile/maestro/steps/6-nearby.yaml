@@ -1,5 +1,7 @@
 # Drops nearby: opens on the default place (no permission prompt) with the
-# OpenStreetMap map and its attribution; type coordinates, see what dropped
+# OpenStreetMap map and its attribution (iOS) or the app's own plan of the
+# drops (Android); "Use my location" at the device's set location; type
+# coordinates, see what dropped
 # there, catch one, find it in the collection; a second catch of the same
 # drop is refused by the server. Needs pokedex-api with DROPS_SERVICE_URL and drops-rs pinned and
 # freshly started (it remembers catches):
@@ -36,18 +38,49 @@ appId: host.exp.exponent # replaced by the platform wrapper
 - extendedWaitUntil:
     visible: '\d+ creatures nearby\.'
     timeout: 15000
-- assertVisible: "Map data © OpenStreetMap contributors"
-- assertVisible: "Use my location"
+# iOS draws the OpenStreetMap tiles with their attribution. Android cannot
+# meet the OSM tile policy (its tile requests carry the platform's default
+# User-Agent), so there the app draws its own plan of the drops instead.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: "Map data © OpenStreetMap contributors"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: 'Plan of \d+ drops around Berlin, Alexanderplatz, \d+ within catch range\..*'
+      - assertVisible: "Plan of the drops, north up.*"
+      - assertNotVisible: "Map data © OpenStreetMap contributors"
+# "Use my location" with the device's location set (the emulator's geo fix,
+# the simulator's simulated location): asks once, then lists drops there.
+- setLocation:
+    latitude: 52.52
+    longitude: 13.405
+- scrollUntilVisible:
+    element: "Use my location"
+    direction: DOWN
+- tapOn: "Use my location"
+- tapOn:
+    text: "(While using the app|Allow While Using App|Only this time|Allow Once)"
+    optional: true
+- extendedWaitUntil:
+    visible: "Around your location"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: '\d+ creatures nearby\.'
+    timeout: 15000
 - scrollUntilVisible:
     element: "Latitude"
     direction: DOWN
 - tapOn: "Latitude"
 - inputText: "52.52"
-# Maestro counts a view under the keyboard as visible: scroll the next
-# field and the button above the keyboard first, as a person would. On
-# Android the keyboard covers the form without moving it, and a bare
-# `scroll` overshoots, so there the field is centred and the keyboard is
-# closed before the button (see docs/mobile.md).
+# Maestro counts a view under the keyboard as visible: bring the next field
+# and the button above the keyboard first, as a person would. On iOS a bare
+# `scroll` does it; on Android, which draws edge to edge, the keyboard covers
+# the form (the screen pads its content by the keyboard's height so it can
+# scroll), and a bare `scroll` overshoots, so the element is centred instead.
 - runFlow:
     when:
       platform: iOS
@@ -63,8 +96,7 @@ appId: host.exp.exponent # replaced by the platform wrapper
           centerElement: true
 - tapOn: "Longitude"
 - inputText: "13.405"
-# On iOS one tap with the keyboard still up must act, not only close the
-# keyboard.
+# One tap with the keyboard still up must act, not only close the keyboard.
 - runFlow:
     when:
       platform: iOS
@@ -74,10 +106,10 @@ appId: host.exp.exponent # replaced by the platform wrapper
     when:
       platform: Android
     commands:
-      - hideKeyboard
       - scrollUntilVisible:
           element: "Show drops here"
           direction: DOWN
+          centerElement: true
 - tapOn: "Show drops here"
 - scrollUntilVisible:
     element: "Around 52.5200, 13.4050"

@@ -1,7 +1,15 @@
 import type { ExpoConfig } from "expo/config";
 import { describe, expect, it } from "vitest";
 import withMapsKey from "../app.config";
-import { ANDROID_MAP_KEY_NOTE, isExpoGo, showsNativeMap } from "./mapSupport";
+import {
+  ANDROID_MAP_KEY_NOTE,
+  chooseMap,
+  isExpoGo,
+  isOsmTileServer,
+  MAP_PLAN_NOTE,
+  mapTileUrl,
+  showsNativeMap,
+} from "./mapSupport";
 
 describe("showsNativeMap", () => {
   it("shows the map on iOS without any key (Apple Maps)", () => {
@@ -30,6 +38,126 @@ describe("showsNativeMap", () => {
 
   it("says why the map is missing", () => {
     expect(ANDROID_MAP_KEY_NOTE).toMatch(/Google Maps key/);
+  });
+});
+
+const OSM = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const OWN = "https://tiles.example.org/osm/{z}/{x}/{y}.png";
+
+describe("chooseMap", () => {
+  it("draws the OpenStreetMap tiles on iOS, whose requests name the app", () => {
+    expect(
+      chooseMap({
+        os: "ios",
+        googleMapsKey: false,
+        inExpoGo: true,
+        tileUrl: OSM,
+      }),
+    ).toEqual({ kind: "tiles" });
+  });
+
+  // react-native-maps fetches Android tiles with a bare URLConnection: the
+  // platform's default User-Agent, which the OSM tile policy rejects (the
+  // server answers with its "Access blocked" picture, seen on the emulator).
+  it("draws the plan, not tile.openstreetmap.org, in Expo Go on Android", () => {
+    expect(
+      chooseMap({
+        os: "android",
+        googleMapsKey: false,
+        inExpoGo: true,
+        tileUrl: OSM,
+      }),
+    ).toEqual({ kind: "plan", reason: "tile-policy" });
+  });
+
+  it("draws the plan on an Android build with a key but the OSM tile server", () => {
+    expect(
+      chooseMap({
+        os: "android",
+        googleMapsKey: true,
+        inExpoGo: false,
+        tileUrl: OSM,
+      }),
+    ).toEqual({ kind: "plan", reason: "tile-policy" });
+  });
+
+  it("draws the tiles on Android from a tile server of one's own", () => {
+    expect(
+      chooseMap({
+        os: "android",
+        googleMapsKey: true,
+        inExpoGo: false,
+        tileUrl: OWN,
+      }),
+    ).toEqual({ kind: "tiles" });
+    expect(
+      chooseMap({
+        os: "android",
+        googleMapsKey: false,
+        inExpoGo: true,
+        tileUrl: OWN,
+      }),
+    ).toEqual({ kind: "tiles" });
+  });
+
+  it("draws the plan on an Android build without a Google Maps key", () => {
+    expect(
+      chooseMap({
+        os: "android",
+        googleMapsKey: false,
+        inExpoGo: false,
+        tileUrl: OWN,
+      }),
+    ).toEqual({ kind: "plan", reason: "no-key" });
+  });
+
+  it("draws the plan everywhere when tiles are switched off", () => {
+    for (const os of ["ios", "android"])
+      expect(
+        chooseMap({ os, googleMapsKey: true, inExpoGo: true, tileUrl: null }),
+      ).toEqual({ kind: "plan", reason: "no-tiles" });
+  });
+
+  it("explains the plan in words", () => {
+    expect(MAP_PLAN_NOTE).toMatch(/north/i);
+  });
+});
+
+describe("isOsmTileServer", () => {
+  it("knows the OpenStreetMap tile server and its old subdomains", () => {
+    expect(isOsmTileServer(OSM)).toBe(true);
+    expect(
+      isOsmTileServer("https://a.tile.openstreetmap.org/{z}/{x}/{y}.png"),
+    ).toBe(true);
+    expect(
+      isOsmTileServer("HTTPS://TILE.OPENSTREETMAP.ORG/{z}/{x}/{y}.png"),
+    ).toBe(true);
+  });
+
+  it("does not count other servers, even ones that look alike", () => {
+    expect(isOsmTileServer(OWN)).toBe(false);
+    expect(
+      isOsmTileServer(
+        "https://tile.openstreetmap.org.evil.test/{z}/{x}/{y}.png",
+      ),
+    ).toBe(false);
+    expect(
+      isOsmTileServer(
+        "https://tiles.example.org/tile.openstreetmap.org/{z}.png",
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("mapTileUrl", () => {
+  it("defaults to the OpenStreetMap tile server", () => {
+    expect(mapTileUrl(undefined)).toBe(OSM);
+    expect(mapTileUrl("  ")).toBe(OSM);
+  });
+
+  it("takes a tile server from the build, or none", () => {
+    expect(mapTileUrl(` ${OWN} `)).toBe(OWN);
+    expect(mapTileUrl("none")).toBeNull();
   });
 });
 

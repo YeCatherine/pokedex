@@ -62,6 +62,7 @@ process (`adb shell am force-stop host.exp.exponent`) so it fetches the new bund
 | `EXPO_PUBLIC_POKEDEX_SPRITE_BASE_URL`  | Where artwork comes from.                                                                   | PokeAPI's sprite repository                                                          |
 | `EXPO_PUBLIC_POKEDEX_VISUAL_INDEX_URL` | Visual index for another catalogue.                                                         | The bundled `assets/visual-index.json`                                               |
 | `EXPO_PUBLIC_NOMINATIM_URL`            | Place search on Drops nearby.                                                               | `https://nominatim.openstreetmap.org`                                                |
+| `EXPO_PUBLIC_MAP_TILE_URL`             | Map tiles on Drops nearby; `none` draws the plan instead (see `mobile/README.md`).          | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` (iOS only; Android draws the plan)   |
 
 Drops nearby has no endpoint of its own: the app asks pokedex-api, which
 relays to the drops service (`DROPS_SERVICE_URL`). A trailing slash on the
@@ -147,8 +148,8 @@ $F mobile/maestro/ios/5-upgrade.yaml
 $F mobile/maestro/ios/4-cleanup.yaml   # and set the version back
 ```
 
-Drops nearby (type a place, catch a drop, refused second catch, catch in
-the collection) runs against the Rust drops service with a pinned clock.
+Drops nearby (the map or plan, use my location, type a place, catch a drop,
+refused second catch, catch in the collection) runs against the Rust drops service with a pinned clock.
 The service remembers catches, so start it fresh for each run, and end
 Expo Go first: it keeps the last bundle across Maestro's `stopApp`, so a run
 could otherwise test old code.
@@ -217,6 +218,36 @@ following the tile usage policy" image (HTTP 403 text drawn as the tiles),
 so on that run the map shows markers over a block notice rather than streets.
 The assertion only checks the attribution text, which is drawn by the app, so
 it does not catch this. Not investigated on iOS and not fixed here.
+
+Fixed on 2026-12-25. Two causes, both on Android:
+
+- **Tiles.** `react-native-maps` fetches Android tiles with a bare
+  `URLConnection`, so the requests carry the platform's default User-Agent,
+  which the OSM tile policy forbids and the app cannot change. Android now
+  draws the app's own plan of the drops (no tiles) unless
+  `EXPO_PUBLIC_MAP_TILE_URL` names another tile server (`chooseMap`,
+  `src/mapSupport.ts`; see `mobile/README.md`). iOS still draws the OSM tiles
+  (its requests name the app); a screenshot shows streets, not the block
+  notice. The flow asserts the attribution on iOS and the plan, without the
+  attribution, on Android. The unit tests for `chooseMap` and the plan failed
+  first (11 failed, 11 passed) and pass after.
+- **Coordinates.** Android draws edge to edge, so the keyboard covered the
+  coordinates form and the page could not scroll it into view; and with
+  `keyboardShouldPersistTaps="handled"` the first tap on "Show drops here"
+  with a field focused was lost. The page now pads its content by the
+  keyboard's height on Android (`src/useKeyboardInset.ts`) and keeps every
+  tap (`"always"`; the buttons that submit text close the keyboard). The
+  step file taps the button with the keyboard up on both platforms. With
+  `"handled"` put back, the flow fails again at "Around 52.5200, 13.4050".
+
+The flow also covers "Use my location": Maestro's `setLocation` sets the
+emulator's or simulator's position to the fixtures' centre, the flow accepts
+the permission prompt when it appears and waits for "Around your location".
+
+Results on 2026-12-25 (simulator/emulator only, Expo Go, each run on a
+freshly started pinned stack, `DROPS_FIXED_NOW=1800000000 DROPS_SEED=e2e pnpm
+stack`): Android emulator (`pokedex_api37`, Expo Go 58.0.7) 3/3, iOS simulator
+(iPhone 18 Pro, iOS 27.2) 3/3.
 
 Ask (a question, the grounded answer and its sources, removing a part of
 how it was understood, narrowing by a type, a catch from the results):

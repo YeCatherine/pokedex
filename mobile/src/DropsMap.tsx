@@ -3,20 +3,26 @@ import Constants from "expo-constants";
 import { useEffect, useRef } from "react";
 import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 import MapView, { Marker, UrlTile } from "react-native-maps";
+import { DropsPlan } from "./DropsPlan";
 import {
   OSM_ATTRIBUTION,
   OSM_COPYRIGHT_URL,
-  OSM_TILE_URL,
   regionFor,
   type Place,
 } from "./geo";
-import { ANDROID_MAP_KEY_NOTE, isExpoGo, showsNativeMap } from "./mapSupport";
+import {
+  ANDROID_MAP_KEY_NOTE,
+  chooseMap,
+  isExpoGo,
+  mapTileUrl,
+} from "./mapSupport";
 
 export type MapDrop = {
   id: string;
   label: string;
   lat?: number | null;
   lng?: number | null;
+  inRange?: boolean;
 };
 
 /**
@@ -24,9 +30,10 @@ export type MapDrop = {
  * coordinates. The map is a picture of the list below it, which stays the
  * accessible primary view: screen readers skip the map and read the list;
  * the attribution stays a reachable link. Tiles replace the platform's own
- * map (Apple's on iOS, Google's on Android). Android still draws them with
- * the Google Maps SDK, so a dev or store build needs a key (app.config.ts);
- * without one this shows a short note instead and the list carries on.
+ * map (Apple's on iOS, Google's on Android). Where tiles may not be drawn
+ * (chooseMap: Android with tile.openstreetmap.org, whose policy its tile
+ * requests cannot meet, or an Android build without a Google Maps key) the
+ * app draws its own plan of the drops instead, and the list carries on.
  */
 export function DropsMap({
   place,
@@ -46,13 +53,13 @@ export function DropsMap({
     map.current?.animateToRegion(regionFor(place), reduceMotion ? 0 : 400);
   }, [place, reduceMotion]);
 
-  if (!MAP_AVAILABLE) {
+  if (MAP.kind === "plan") {
     return (
-      <View
-        testID="drops-map-unavailable"
-        style={[styles.note, { borderColor: theme.color.border }]}
-      >
-        <FormaText variant="caption">{ANDROID_MAP_KEY_NOTE}</FormaText>
+      <View style={styles.planWrap}>
+        <DropsPlan place={place} label={label} drops={drops} />
+        {MAP.reason === "no-key" && (
+          <FormaText variant="caption">{ANDROID_MAP_KEY_NOTE}</FormaText>
+        )}
       </View>
     );
   }
@@ -81,7 +88,7 @@ export function DropsMap({
           toolbarEnabled={false}
         >
           <UrlTile
-            urlTemplate={OSM_TILE_URL}
+            urlTemplate={TILE_URL!}
             maximumZ={19}
             shouldReplaceMapContent
             tileCacheMaxAge={7 * 24 * 3600}
@@ -118,8 +125,10 @@ export function DropsMap({
 }
 
 /** Fixed for the life of the build, so decided once. */
-const MAP_AVAILABLE = showsNativeMap({
+const TILE_URL = mapTileUrl(process.env.EXPO_PUBLIC_MAP_TILE_URL);
+const MAP = chooseMap({
   os: Platform.OS,
+  tileUrl: TILE_URL,
   googleMapsKey: Constants.expoConfig?.extra?.googleMapsAndroid === true,
   inExpoGo: isExpoGo({
     executionEnvironment: Constants.executionEnvironment,
@@ -129,11 +138,7 @@ const MAP_AVAILABLE = showsNativeMap({
 });
 
 const styles = StyleSheet.create({
-  note: {
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 12,
-  },
+  planWrap: { gap: 6 },
   frame: {
     height: 220,
     borderRadius: 16,

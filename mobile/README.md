@@ -3,13 +3,52 @@
 How to run the app, its unit tests and the Maestro flows:
 [docs/mobile.md](../docs/mobile.md).
 
-## Map on Android: Google Maps key
+## Map on Nearby: tiles or the plan
 
-The Nearby screen draws an OpenStreetMap map with `react-native-maps`. On iOS
-that runs on Apple Maps and needs no key. On Android it runs on the Google
-Maps SDK, which needs an API key in dev and store builds, even though the
-tiles come from OpenStreetMap. Expo Go ships its own key, so the map works
-there without one.
+The Nearby screen draws an OpenStreetMap map with `react-native-maps` where
+the [OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
+allows it, and its own plan of the drops (north up, the 40 m catch ring, a dot
+per drop, no tiles) where it does not. The list below stays the accessible
+primary view either way; the plan reads as one sentence to screen readers
+("Plan of 9 drops around …, 1 within catch range").
+
+- **iOS**: OpenStreetMap tiles on Apple Maps, no key. The tile requests name
+  the app in their User-Agent (CFNetwork adds the app's name), as the policy
+  asks, and send no Referer.
+- **Android**: the plan. `react-native-maps` fetches Android tiles with a
+  bare `URLConnection`, so every request carries the platform's default
+  User-Agent, which the app cannot change. The policy forbids that, and
+  `tile.openstreetmap.org` answers with its "Access blocked" picture (seen on
+  the emulator, 2026-12-22). With a tile server of your own (see below)
+  Android draws tiles again, given a Google Maps key.
+- `EXPO_PUBLIC_MAP_TILE_URL=none` draws the plan on both platforms.
+
+The decision is `chooseMap` in `src/mapSupport.ts`, unit-tested in
+`src/mapSupport.test.ts`; the plan's geometry is `src/mapPlan.ts`.
+
+### Your own tile server
+
+Set `EXPO_PUBLIC_MAP_TILE_URL` to a `{z}/{x}/{y}` template at build time
+(restart Metro after changing it):
+
+```bash
+EXPO_PUBLIC_MAP_TILE_URL='https://tiles.example.org/osm/{z}/{x}/{y}.png' npx expo start
+```
+
+It can be a self-hosted server (for example
+[openstreetmap-tile-server](https://github.com/Overv/openstreetmap-tile-server)
+or vector tiles from [OpenMapTiles](https://openmaptiles.org/) rendered to
+raster) or a commercial provider whose terms allow mobile apps (MapTiler,
+Stadia Maps, Thunderforest and others; most need an API key in the URL). Keep
+the "© OpenStreetMap contributors" attribution, which the app draws on every
+tile map, and add the provider's own if its terms ask for one. Heavy use and
+offline packs need such a server: the OSM tile server allows neither.
+
+### Google Maps key (Android builds)
+
+On Android `react-native-maps` draws tiles with the Google Maps SDK, which
+needs an API key in dev and store builds, even though the tiles come from
+your tile server. Expo Go ships its own key.
 
 No key is committed. `app.config.ts` reads it from the environment at build
 time:
@@ -24,11 +63,8 @@ With EAS, set `GOOGLE_MAPS_ANDROID_API_KEY` as an EAS environment variable
 When the variable is set, `app.config.ts` puts it into
 `android.config.googleMaps.apiKey` and sets `extra.googleMapsAndroid` to
 `true`. The key itself is not added to `extra`. An Android build without a
-key does not draw a blank map. Instead, Nearby shows the note "The map needs
-a Google Maps key in Android builds" and keeps the drops list, which is the
-accessible primary view either way. The decision is `showsNativeMap` in
-`src/mapSupport.ts`, unit-tested in `src/mapSupport.test.ts`. Expo Go is
-detected with `isExpoGo` in the same file: Expo Go 58 reports a `bare`
+key draws the plan and says that the map needs a key. Expo Go is detected
+with `isExpoGo` in `src/mapSupport.ts`: Expo Go 58 reports a `bare`
 execution environment, so `expoGoConfig` and `appOwnership` count too.
 
 To check what a build will get, run:
