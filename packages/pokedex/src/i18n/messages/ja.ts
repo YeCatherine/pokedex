@@ -571,6 +571,7 @@ export const ja: Messages = {
   'geo.unsupported':
     'このブラウザーではここで位置情報を共有できません（安全な https ページが必要です）。代わりに場所を検索してください。',
   'place.label': '場所を検索',
+  'place.submit': '検索',
   'place.placeholder': '通り、駅、都市など',
   'place.list': '場所',
   'place.tooShort': '{count} 文字以上入力してください。',

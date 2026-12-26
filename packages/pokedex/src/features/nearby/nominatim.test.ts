@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { createGeocoder, PlaceHit, SEARCH_DEBOUNCE_MS, usePlaceSearch } from './nominatim';
+import { createGeocoder, PlaceHit, usePlaceSearch } from './nominatim';
 
 const BASE = 'https://geo.test';
 const DAM = [{ place_id: 1, lat: '52.3731', lon: '4.8926', display_name: 'Dam, Amsterdam, Netherlands' }];
@@ -85,75 +85,58 @@ describe('createGeocoder', () => {
   });
 });
 
+// Nominatim's policy forbids autocomplete, debounced or not: a search is
+// sent only when the person submits it.
 describe('usePlaceSearch', () => {
-  test(`waits ${SEARCH_DEBOUNCE_MS} ms after the last keystroke, then searches once`, async () => {
+  test('typing alone never searches; a submit searches once', async () => {
     vi.useFakeTimers();
     const search = vi.fn(async () => [] as PlaceHit[]);
-    const geocoder = { search };
-    const { result, rerender } = renderHook(({ text }) => usePlaceSearch(text, geocoder), {
-      initialProps: { text: 'Dam' }
-    });
-    rerender({ text: 'Dam A' });
-    rerender({ text: 'Dam Am' });
+    const { result } = renderHook(() => usePlaceSearch({ search }));
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS - 1);
+      await vi.advanceTimersByTimeAsync(10_000);
     });
     expect(search).not.toHaveBeenCalled();
+    expect(result.current.state.status).toBe('idle');
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(1);
+      result.current.submit('  Dam   Am ');
     });
     expect(search).toHaveBeenCalledTimes(1);
     expect(search).toHaveBeenCalledWith('Dam Am', expect.any(AbortSignal));
-    expect(result.current.status).toBe('done');
+    expect(result.current.state).toEqual({ status: 'done', hits: [], query: 'Dam Am' });
   });
 
-  test('a newer keystroke aborts the search in flight', async () => {
-    vi.useFakeTimers();
+  test('a new submit aborts the search in flight; clearing aborts it too', async () => {
     const signals: AbortSignal[] = [];
     const search = vi.fn((_q: string, signal?: AbortSignal) => {
       signals.push(signal as AbortSignal);
       return new Promise<PlaceHit[]>(() => undefined);
     });
-    const geocoder = { search };
-    const { rerender } = renderHook(({ text }) => usePlaceSearch(text, geocoder), {
-      initialProps: { text: 'Amsterdam' }
-    });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
-    });
-    expect(signals[0].aborted).toBe(false);
-    rerender({ text: 'Amsterdam C' });
+    const { result } = renderHook(() => usePlaceSearch({ search }));
+    act(() => result.current.submit('Amsterdam'));
+    expect(result.current.state.status).toBe('searching');
+    act(() => result.current.submit('Amsterdam C'));
     expect(signals[0].aborted).toBe(true);
+    act(() => result.current.clear());
+    expect(signals[1].aborted).toBe(true);
+    expect(result.current.state.status).toBe('idle');
   });
 
-  test('short text and a skipped value (the place just chosen) do not search', async () => {
-    vi.useFakeTimers();
+  test('short text is explained and never sent', async () => {
     const search = vi.fn(async () => [] as PlaceHit[]);
-    const geocoder = { search };
-    const { result, rerender } = renderHook(({ text, skip }) => usePlaceSearch(text, geocoder, skip), {
-      initialProps: { text: 'Da', skip: undefined as string | undefined }
-    });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS * 2);
-    });
-    expect(result.current.status).toBe('idle');
-    rerender({ text: 'Dam, Amsterdam', skip: 'Dam, Amsterdam' });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS * 2);
-    });
+    const { result } = renderHook(() => usePlaceSearch({ search }));
+    act(() => result.current.submit(' Da '));
     expect(search).not.toHaveBeenCalled();
+    expect(result.current.state).toEqual({ status: 'short', hits: [], query: 'Da' });
   });
 
   test('a failed search says so', async () => {
-    vi.useFakeTimers();
     const search = vi.fn(async () => {
       throw new Error('down');
     });
-    const geocoder = { search };
-    const { result } = renderHook(() => usePlaceSearch('Amsterdam', geocoder));
+    const { result } = renderHook(() => usePlaceSearch({ search }));
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS);
+      result.current.submit('Amsterdam');
     });
-    expect(result.current.status).toBe('error');
+    expect(result.current.state.status).toBe('error');
   });
 });

@@ -583,6 +583,7 @@ export const fr: Messages = {
   'geo.unsupported':
     'Ce navigateur ne peut pas partager une position ici (il faut une page https sécurisée). Cherchez plutôt un lieu.',
   'place.label': 'Rechercher un lieu',
+  'place.submit': 'Rechercher',
   'place.placeholder': 'Une rue, une gare ou une ville',
   'place.list': 'Lieux',
   'place.tooShort': 'Saisissez au moins {count} lettres.',

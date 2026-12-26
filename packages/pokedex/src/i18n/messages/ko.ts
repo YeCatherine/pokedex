@@ -571,6 +571,7 @@ export const ko: Messages = {
   'geo.unsupported':
     '이 브라우저에서는 여기서 위치를 공유할 수 없습니다(보안 https 페이지가 필요합니다). 대신 장소를 검색해 보세요.',
   'place.label': '장소 검색',
+  'place.submit': '검색',
   'place.placeholder': '거리, 역 또는 도시',
   'place.list': '장소',
   'place.tooShort': '{count}글자 이상 입력해 주세요.',

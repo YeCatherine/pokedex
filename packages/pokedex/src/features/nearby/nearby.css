@@ -43,8 +43,15 @@
   line-height: 1.5;
 }
 
+.nearby-search__row {
+  display: flex;
+  gap: var(--forma-space-2);
+}
+
 .nearby-search__input {
   width: 100%;
+  min-width: 0;
+  flex: 1;
 }
 
 .nearby-search__list {

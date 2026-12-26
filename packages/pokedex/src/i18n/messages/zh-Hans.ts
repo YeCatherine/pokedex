@@ -563,6 +563,7 @@ export const zhHans: Messages = {
   'geo.timeout': '获取你的位置耗时过长。请重试，或搜索地点。',
   'geo.unsupported': '此浏览器在这里无法共享位置（需要安全的 https 页面）。请改为搜索地点。',
   'place.label': '搜索地点',
+  'place.submit': '搜索',
   'place.placeholder': '街道、车站或城市',
   'place.list': '地点',
   'place.tooShort': '请至少输入 {count} 个字。',

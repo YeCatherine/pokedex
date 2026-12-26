@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { useI18n } from '../../i18n';
 import { Geocoder, MIN_QUERY_LENGTH, PlaceHit, usePlaceSearch } from './nominatim';
 
@@ -9,20 +9,22 @@ interface Props {
 
 /**
  * "Search for a place": an editable combobox with a list popup (ARIA 1.2).
- * Arrow keys move through the places, Enter chooses, Escape closes the list
- * (and clears the text when it is already closed). Focus stays in the input;
- * the active place is pointed to with aria-activedescendant.
+ * Enter (or the Search button) searches: Nominatim's usage policy forbids
+ * search-as-you-type, so typing alone sends nothing. Arrow keys move through
+ * the places found, Enter chooses, Escape closes the list (and clears the
+ * text when it is already closed). Focus stays in the input; the active
+ * place is pointed to with aria-activedescendant.
  */
 const PlaceSearch: React.FC<Props> = ({ geocoder, onChoose }) => {
   const { t, plural } = useI18n();
   const id = useId();
   const listId = `${id}-places`;
   const hintId = `${id}-hint`;
+  const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
-  const [chosen, setChosen] = useState<string>();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const search = usePlaceSearch(text, geocoder, chosen);
+  const { state: search, submit, clear } = usePlaceSearch(geocoder);
   const hits = search.status === 'done' ? search.hits : [];
   const expanded = open && hits.length > 0;
 
@@ -32,7 +34,7 @@ const PlaceSearch: React.FC<Props> = ({ geocoder, onChoose }) => {
   }, [search]);
 
   const choose = (hit: PlaceHit) => {
-    setChosen(hit.label);
+    clear();
     setText(hit.label);
     setOpen(false);
     setActive(-1);
@@ -51,9 +53,9 @@ const PlaceSearch: React.FC<Props> = ({ geocoder, onChoose }) => {
         return;
       }
       case 'Enter':
-        if (!expanded) return;
         event.preventDefault();
-        choose(hits[active >= 0 ? active : 0]);
+        if (expanded) choose(hits[active >= 0 ? active : 0]);
+        else submit(text);
         return;
       case 'Escape':
         if (expanded) {
@@ -63,7 +65,7 @@ const PlaceSearch: React.FC<Props> = ({ geocoder, onChoose }) => {
         } else if (text) {
           event.preventDefault();
           setText('');
-          setChosen(undefined);
+          clear();
         }
         return;
       default:
@@ -71,10 +73,9 @@ const PlaceSearch: React.FC<Props> = ({ geocoder, onChoose }) => {
   };
 
   const hint = (() => {
-    const q = text.trim();
-    if (!q || (chosen !== undefined && q === chosen.trim())) return '';
-    if (q.length < MIN_QUERY_LENGTH) return t('place.tooShort', { count: MIN_QUERY_LENGTH });
     switch (search.status) {
+      case 'short':
+        return t('place.tooShort', { count: MIN_QUERY_LENGTH });
       case 'searching':
         return t('place.searching');
       case 'error':
@@ -91,30 +92,46 @@ const PlaceSearch: React.FC<Props> = ({ geocoder, onChoose }) => {
       <label htmlFor={id} className="nearby-search__label">
         {t('place.label')}
       </label>
-      <input
-        id={id}
-        className="forma-input nearby-search__input"
-        type="text"
-        role="combobox"
-        autoComplete="off"
-        spellCheck={false}
-        enterKeyHint="search"
-        placeholder={t('place.placeholder')}
-        aria-autocomplete="list"
-        aria-expanded={expanded}
-        aria-controls={listId}
-        aria-describedby={hintId}
-        aria-activedescendant={expanded && active >= 0 ? `${listId}-${active}` : undefined}
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          setChosen(undefined);
-          setOpen(true);
-        }}
-        onKeyDown={onKeyDown}
-        onBlur={() => setOpen(false)}
-        onFocus={() => hits.length && setOpen(true)}
-      />
+      <div className="nearby-search__row">
+        <input
+          ref={input}
+          id={id}
+          className="forma-input nearby-search__input"
+          type="text"
+          role="combobox"
+          autoComplete="off"
+          spellCheck={false}
+          enterKeyHint="search"
+          placeholder={t('place.placeholder')}
+          aria-autocomplete="list"
+          aria-expanded={expanded}
+          aria-controls={listId}
+          aria-describedby={hintId}
+          aria-activedescendant={expanded && active >= 0 ? `${listId}-${active}` : undefined}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            // Places found for other text no longer apply; nothing is searched until Enter.
+            if (search.status !== 'idle') clear();
+          }}
+          onKeyDown={onKeyDown}
+          onBlur={() => setOpen(false)}
+          onFocus={() => hits.length && setOpen(true)}
+        />
+        <button
+          type="button"
+          className="forma-button forma-focusable"
+          data-variant="secondary"
+          data-size="md"
+          onClick={() => {
+            submit(text);
+            // Back to the input, where the arrow keys move through the places found.
+            input.current?.focus();
+          }}
+        >
+          {t('place.submit')}
+        </button>
+      </div>
       <ul id={listId} role="listbox" aria-label={t('place.list')} className="nearby-search__list" hidden={!expanded}>
         {hits.map((hit, i) => (
           // Keyboard choice happens in the combobox input (aria-activedescendant); the click is for pointers.

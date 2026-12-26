@@ -585,6 +585,7 @@ export const en = {
   'geo.unsupported':
     'This browser cannot share a location here (it needs a secure https page). Search for a place instead.',
   'place.label': 'Search for a place',
+  'place.submit': 'Search',
   'place.placeholder': 'A street, station or city',
   'place.list': 'Places',
   'place.tooShort': 'Type at least {count} letters.',

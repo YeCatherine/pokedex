@@ -579,6 +579,7 @@ export const de: Messages = {
   'geo.unsupported':
     'Dieser Browser kann hier keinen Standort teilen (dafür braucht es eine sichere https-Seite). Suche stattdessen einen Ort.',
   'place.label': 'Nach einem Ort suchen',
+  'place.submit': 'Suchen',
   'place.placeholder': 'Eine Straße, ein Bahnhof oder eine Stadt',
   'place.list': 'Orte',
   'place.tooShort': 'Gib mindestens {count} Buchstaben ein.',

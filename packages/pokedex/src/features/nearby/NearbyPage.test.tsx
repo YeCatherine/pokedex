@@ -102,13 +102,17 @@ test('the last chosen place comes back on the next visit', async () => {
   expect(dropsRequests()[0].body?.variables).toEqual({ lat: 52.52, lng: 13.405 });
 });
 
-test('place search is a keyboard combobox: arrows, Enter to choose, Escape to close', async () => {
+test('place search is a keyboard combobox: Enter to search, arrows, Enter to choose, Escape to close', async () => {
   const user = userEvent.setup();
   renderPage();
   await list();
   const box = screen.getByRole('combobox', { name: 'Search for a place' });
   expect(box).toHaveAttribute('aria-expanded', 'false');
   await user.type(box, 'Dam');
+  // Nominatim forbids search-as-you-type: nothing is sent until Enter.
+  await new Promise((done) => setTimeout(done, 1200));
+  expect(requests.some((r) => r.url.includes('/search?'))).toBe(false);
+  await user.keyboard('{Enter}');
   const listbox = await screen.findByRole('listbox', { name: 'Places' }, { timeout: 3000 });
   expect(box).toHaveAttribute('aria-expanded', 'true');
   expect(box).toHaveAttribute('aria-controls', listbox.id);
@@ -134,6 +138,23 @@ test('place search is a keyboard combobox: arrows, Enter to choose, Escape to cl
     lng: 4.893,
     label: 'Dam, Amsterdam'
   });
+  expect(requests.filter((r) => r.url.includes('/search?'))).toHaveLength(1);
+});
+
+test('place search has a Search button; short text is explained and not sent', async () => {
+  const user = userEvent.setup();
+  renderPage();
+  await list();
+  const box = screen.getByRole('combobox', { name: 'Search for a place' });
+  await user.type(box, 'Ce');
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+  expect(screen.getByText('Type at least 3 letters.')).toBeInTheDocument();
+  expect(requests.some((r) => r.url.includes('/search?'))).toBe(false);
+  // Not "Dam": the page's geocoder keeps earlier answers, and this must reach the network.
+  await user.type(box, 'ntraal');
+  await user.click(screen.getByRole('button', { name: 'Search' }));
+  expect(await screen.findByRole('listbox', { name: 'Places' })).toBeInTheDocument();
+  expect(requests.filter((r) => r.url.includes('/search?'))).toHaveLength(1);
 });
 
 test('list and map stay in sync: selecting either highlights both', async () => {

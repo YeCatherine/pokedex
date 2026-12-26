@@ -1,13 +1,14 @@
 /**
  * Place search through OpenStreetMap Nominatim, within its usage policy
- * (https://operations.osmfoundation.org/policies/nominatim/): searches wait
- * until typing pauses, at least 3 characters, at most one request per
- * second, repeated queries answered from a cache, and nothing sent but the
- * typed text (no cookies, no location). The browser's Referer identifies the
+ * (https://operations.osmfoundation.org/policies/nominatim/): a search is
+ * sent only when the person submits it (the policy forbids autocomplete,
+ * debounced or not), at least 3 characters, at most one request per second,
+ * repeated queries answered from a cache, and nothing sent but the typed
+ * text (no cookies, no location). The browser's Referer identifies the
  * app. The base URL is configurable so a self-hosted instance (or the
  * offline tests' stub) can stand in.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface PlaceHit {
   id: string;
@@ -21,7 +22,6 @@ export interface Geocoder {
 }
 
 export const MIN_QUERY_LENGTH = 3;
-export const SEARCH_DEBOUNCE_MS = 700;
 export const MIN_INTERVAL_MS = 1000;
 const MAX_RESULTS = 5;
 const CACHE_SIZE = 50;
@@ -115,7 +115,7 @@ export function createGeocoder({
   };
 }
 
-export type SearchStatus = 'idle' | 'searching' | 'done' | 'error';
+export type SearchStatus = 'idle' | 'short' | 'searching' | 'done' | 'error';
 
 export interface PlaceSearchState {
   status: SearchStatus;
@@ -127,30 +127,40 @@ export interface PlaceSearchState {
 const IDLE: PlaceSearchState = { status: 'idle', hits: [], query: '' };
 
 /**
- * Searches `text` once typing has paused for SEARCH_DEBOUNCE_MS; a newer
- * keystroke cancels the pending or running search. `skip` is a value not to
- * search for (the label of the place just chosen).
+ * Place search on request: `submit` searches the text once (a newer submit
+ * or `clear` cancels a search still running); typing alone sends nothing.
  */
-export function usePlaceSearch(text: string, geocoder: Geocoder, skip?: string): PlaceSearchState {
+export function usePlaceSearch(geocoder: Geocoder) {
   const [state, setState] = useState<PlaceSearchState>(IDLE);
-  useEffect(() => {
-    const q = normalise(text);
-    if (q.length < MIN_QUERY_LENGTH || (skip !== undefined && q === normalise(skip))) {
-      setState(IDLE);
-      return undefined;
-    }
-    const ctl = new AbortController();
-    const timer = setTimeout(() => {
-      setState((s) => ({ ...s, status: 'searching', query: q }));
+  const running = useRef<AbortController | null>(null);
+
+  const clear = useCallback(() => {
+    running.current?.abort();
+    running.current = null;
+    setState(IDLE);
+  }, []);
+
+  const submit = useCallback(
+    (text: string) => {
+      running.current?.abort();
+      const q = normalise(text);
+      if (q.length < MIN_QUERY_LENGTH) {
+        running.current = null;
+        setState({ status: 'short', hits: [], query: q });
+        return;
+      }
+      const ctl = new AbortController();
+      running.current = ctl;
+      setState({ status: 'searching', hits: [], query: q });
       geocoder.search(q, ctl.signal).then(
         (hits) => !ctl.signal.aborted && setState({ status: 'done', hits, query: q }),
         () => !ctl.signal.aborted && setState({ status: 'error', hits: [], query: q })
       );
-    }, SEARCH_DEBOUNCE_MS);
-    return () => {
-      clearTimeout(timer);
-      ctl.abort();
-    };
-  }, [text, geocoder, skip]);
-  return state;
+    },
+    [geocoder]
+  );
+
+  useEffect(() => () => running.current?.abort(), []);
+
+  return { state, submit, clear };
 }

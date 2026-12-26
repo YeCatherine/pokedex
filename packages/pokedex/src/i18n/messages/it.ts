@@ -578,6 +578,7 @@ export const it: Messages = {
   'geo.unsupported':
     'Questo browser non può condividere la posizione qui (serve una pagina https sicura). Cerca invece un luogo.',
   'place.label': 'Cerca un luogo',
+  'place.submit': 'Cerca',
   'place.placeholder': 'Una via, una stazione o una città',
   'place.list': 'Luoghi',
   'place.tooShort': 'Scrivi almeno {count} lettere.',

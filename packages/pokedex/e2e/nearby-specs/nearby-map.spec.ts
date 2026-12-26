@@ -169,6 +169,10 @@ test('keyboard only: search a place, pick a marker, sync with the list, use the 
   const box = page.getByRole('combobox', { name: 'Search for a place' });
   await tabTo(page, box);
   await page.keyboard.type('Dam');
+  // Nominatim forbids search-as-you-type: nothing leaves until Enter.
+  await page.waitForTimeout(1500);
+  expect(stub.searches).toEqual([]);
+  await page.keyboard.press('Enter');
   const options = page.getByRole('listbox', { name: 'Places' }).getByRole('option');
   await expect(options).toHaveCount(2);
   await page.keyboard.press('ArrowDown');
@@ -177,7 +181,7 @@ test('keyboard only: search a place, pick a marker, sync with the list, use the 
   await expect(box).toHaveValue('Dam, Amsterdam');
   await expect(page.getByText('Showing drops around Dam, Amsterdam.')).toBeVisible();
   await expect.poll(() => stub.dropsAt.at(-1)).toEqual(DAM);
-  // Debounced: one request for the whole word, none for the place just chosen.
+  // Sent on Enter only: one request for the whole word, none for the place just chosen.
   expect(stub.searches).toEqual(['Dam']);
   await expect(list(page).getByRole('listitem')).toHaveCount(2);
 
@@ -253,6 +257,7 @@ test('drops service down: a compact error with Retry, while the map and search k
   await expect(page.getByRole('region', { name: /Map of drops/ })).toBeVisible();
 
   await page.getByRole('combobox', { name: 'Search for a place' }).fill('Dam');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page.getByRole('listbox', { name: 'Places' }).getByRole('option')).toHaveCount(2);
 
   stub.drops = 'ok';
