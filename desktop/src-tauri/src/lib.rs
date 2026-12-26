@@ -46,7 +46,7 @@ pub fn answer_with(q: &str, k: usize, reranker: Option<&dyn Reranker>) -> Result
     // The Ask page shows each match's reasons, so the first one says why the order
     // is the retrieval one when the question was worth a model call.
     if let Some(error) = result.llm.as_ref().and_then(|l| l.error.as_deref())
-        && let Some(why) = out["hits"][0]["why"].as_array_mut()
+        && let Some(why) = out.pointer_mut("/hits/0/why").and_then(Value::as_array_mut)
     {
         why.push(json!(fallback_note(error)));
     }
