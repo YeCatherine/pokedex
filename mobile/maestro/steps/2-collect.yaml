@@ -1,12 +1,12 @@
 # Catch two and compare them; both survive closing the app.
-#   run through maestro/ios/ or maestro/android/ (the app id differs):
-#   maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/2-collect.yaml
-appId: host.exp.exponent # replaced by the platform wrapper
+#   run through maestro/ios/ or maestro/android/ ($MAESTRO: see docs/mobile.md):
+#   $MAESTRO mobile/maestro/ios/2-collect.yaml
+appId: dev.example.pokedex
 ---
 - retry:
     maxRetries: 3
     commands:
-      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - openLink: ${OPEN_URL}
       - extendedWaitUntil:
           visible: 'Collection \(\d+\)'
           timeout: 20000
@@ -28,14 +28,14 @@ appId: host.exp.exponent # replaced by the platform wrapper
       - tapOn: 'Catch Thornlynx'
 - assertVisible: 'Release Fernlynx'
 - assertVisible: 'Collection \(2\)'
-- openLink: ${APP_URL}/--/pokemon/fernlynx
+- openLink: ${LINK}pokemon/fernlynx
 - runFlow:
     when:
       visible: 'Add to compare'
     commands:
       - tapOn: 'Add to compare'
 - assertVisible: 'Remove from compare'
-- openLink: ${APP_URL}/--/pokemon/thornlynx
+- openLink: ${LINK}pokemon/thornlynx
 - runFlow:
     when:
       visible: 'Add to compare'

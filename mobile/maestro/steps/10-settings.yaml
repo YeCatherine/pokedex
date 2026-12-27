@@ -2,12 +2,12 @@
 # once and kept on the device across a restart. Ends on English + System.
 # The ids end in ":selected" on the chosen option (Maestro on iOS cannot
 # read a radio's checked state).
-appId: host.exp.exponent # replaced by the platform wrapper
+appId: dev.example.pokedex
 ---
 - retry:
     maxRetries: 3
     commands:
-      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - openLink: ${OPEN_URL}
       - extendedWaitUntil:
           visible: 'Collection \(\d+\)'
           timeout: 30000
@@ -25,7 +25,7 @@ appId: host.exp.exponent # replaced by the platform wrapper
 - assertNotVisible: 'Saved on this device.'
 # Kept across a restart.
 - stopApp
-- openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+- openLink: ${OPEN_URL}
 - extendedWaitUntil:
     visible: 'Collection \(\d+\)'
     timeout: 30000

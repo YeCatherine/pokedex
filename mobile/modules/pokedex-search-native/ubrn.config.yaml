@@ -1,0 +1,14 @@
+# uniffi-bindgen-react-native: builds services/search-rs-ffi for iOS and
+# generates the TurboModule around it (TypeScript, C++ and the iOS glue).
+# Android is not set up: the app searches in JavaScript there.
+rust:
+  directory: ../../../services/search-rs-ffi
+  manifestPath: Cargo.toml
+bindings:
+  cpp: cpp/generated
+  ts: src/generated
+ios:
+  targets:
+    - aarch64-apple-ios
+    - aarch64-apple-ios-sim
+  frameworkName: build/PokedexSearchFramework

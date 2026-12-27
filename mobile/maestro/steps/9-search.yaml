@@ -2,13 +2,13 @@
 # (names on the device plus the search service), Ask (the streamed,
 # grounded answer), Agent (the plan and each step, then the answer and its
 # sources) and Describe (by looks). Needs the stack (pnpm stack) and Metro on
-# that API; end Expo Go first (it keeps the last bundle; see README).
-appId: host.exp.exponent # replaced by the platform wrapper
+# that API; end the app first (it keeps the last bundle; see README).
+appId: dev.example.pokedex
 ---
 - retry:
     maxRetries: 3
     commands:
-      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - openLink: ${OPEN_URL}
       - extendedWaitUntil:
           visible: 'Collection \(\d+\)'
           timeout: 30000
@@ -70,11 +70,11 @@ appId: host.exp.exponent # replaced by the platform wrapper
     timeout: 20000
 # A deep link opens Search in its mode and asks at once; a second link
 # while Search is open replaces the mode and the question.
-- openLink: ${APP_URL}/--/search?mode=ask&q=fastest%20water%20creature
+- openLink: ${LINK}search?mode=ask&q=fastest%20water%20creature
 - extendedWaitUntil:
     visible: '5 matches'
     timeout: 25000
-- openLink: ${APP_URL}/--/search?mode=describe&q=small%20blue%20fish
+- openLink: ${LINK}search?mode=describe&q=small%20blue%20fish
 - extendedWaitUntil:
     visible: 'Ripplet, #007 · Ripplet: a medium-sized blue.*'
     timeout: 25000

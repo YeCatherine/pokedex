@@ -1,4 +1,4 @@
-# Expo Go on the iOS simulator; steps in ../steps/5-upgrade.yaml.
-appId: host.exp.Exponent
+# The dev build on the iOS simulator; steps in ../steps/5-upgrade.yaml.
+appId: dev.example.pokedex
 ---
 - runFlow: ../steps/5-upgrade.yaml

@@ -1,4 +1,4 @@
-# Expo Go on the iOS simulator; steps in ../steps/7-ask.yaml.
-appId: host.exp.Exponent
+# The dev build on the iOS simulator; steps in ../steps/7-ask.yaml.
+appId: dev.example.pokedex
 ---
 - runFlow: ../steps/7-ask.yaml

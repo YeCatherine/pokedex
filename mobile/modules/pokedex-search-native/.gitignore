@@ -1,0 +1,8 @@
+# Everything `npm run native:ios` (in mobile/) makes from services/search-rs-ffi:
+# the Rust library and the TurboModule around it. A checkout without them still
+# runs; the app then searches in JavaScript.
+/build/
+/cpp/
+/ios/
+/src/
+*.podspec

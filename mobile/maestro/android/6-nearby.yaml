@@ -1,4 +1,4 @@
-# Expo Go on the Android emulator; steps in ../steps/6-nearby.yaml.
-appId: host.exp.exponent
+# The dev build on the Android emulator; steps in ../steps/6-nearby.yaml.
+appId: dev.example.pokedex
 ---
 - runFlow: ../steps/6-nearby.yaml

@@ -1,12 +1,12 @@
 # With the service down: the saved list, collection, details and comparison still open.
-#   run through maestro/ios/ or maestro/android/ (the app id differs):
-#   stop the API first, then: maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/3-offline.yaml
-appId: host.exp.exponent # replaced by the platform wrapper
+#   run through maestro/ios/ or maestro/android/ ($MAESTRO: see docs/mobile.md):
+#   stop the API first, then: $MAESTRO mobile/maestro/ios/3-offline.yaml
+appId: dev.example.pokedex
 ---
 - retry:
     maxRetries: 3
     commands:
-      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - openLink: ${OPEN_URL}
       - extendedWaitUntil:
           visible: 'Collection \(\d+\)'
           timeout: 20000
@@ -17,5 +17,5 @@ appId: host.exp.exponent # replaced by the platform wrapper
 - tapOn: 'Open Fernlynx'
 - assertVisible: 'Fernlynx #001'
 - assertVisible: 'Offline: showing the details saved on this device.'
-- openLink: ${APP_URL}/--/compare
+- openLink: ${LINK}compare
 - assertVisible: '.*\(highest\)'

@@ -3,16 +3,16 @@
 # EXPO_PUBLIC_NOMINATIM_URL; answers in the app's language, here English),
 # chosen from the results, moves the map and
 # lists the drops there. Run it rarely: Nominatim allows 1 request/s.
-appId: host.exp.exponent # replaced by the platform wrapper
+appId: dev.example.pokedex
 ---
 - retry:
     maxRetries: 3
     commands:
-      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - openLink: ${OPEN_URL}
       - extendedWaitUntil:
           visible: 'Collection \(\d+\)'
           timeout: 30000
-- openLink: ${APP_URL}/--/nearby
+- openLink: ${LINK}nearby
 - extendedWaitUntil:
     visible: 'Around Berlin, Alexanderplatz'
     timeout: 20000

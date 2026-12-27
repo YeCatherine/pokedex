@@ -1,16 +1,16 @@
 # Pictures: the detail page shows the creature's artwork (an image, not
 # the letter placeholder); list rows show the small sprite (screenshot).
-#   run through maestro/ios/ or maestro/android/ (the app id differs):
-#   maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/8-images.yaml
+#   run through maestro/ios/ or maestro/android/ ($MAESTRO: see docs/mobile.md):
+#   $MAESTRO mobile/maestro/ios/8-images.yaml
 # Needs Metro started with EXPO_PUBLIC_POKEDEX_SPRITE_BASE_URL pointing at
 # the fixtures (see README); with sprites unreachable it fails here, at
 # "artwork-image-1", and letter tiles show instead.
-appId: host.exp.exponent # replaced by the platform wrapper
+appId: dev.example.pokedex
 ---
 - retry:
     maxRetries: 3
     commands:
-      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - openLink: ${OPEN_URL}
       - extendedWaitUntil:
           visible: 'Collection \(\d+\)'
           timeout: 20000

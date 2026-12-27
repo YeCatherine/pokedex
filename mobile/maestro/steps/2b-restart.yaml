@@ -1,13 +1,13 @@
 # After the app process was ended: the search is gone (new process), the
 # collection and the comparison are not.
-#   run through maestro/ios/ or maestro/android/ (the app id differs):
-#   maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/2b-restart.yaml
-appId: host.exp.exponent # replaced by the platform wrapper
+#   run through maestro/ios/ or maestro/android/ ($MAESTRO: see docs/mobile.md):
+#   $MAESTRO mobile/maestro/ios/2b-restart.yaml
+appId: dev.example.pokedex
 ---
 - retry:
     maxRetries: 3
     commands:
-      - openLink: ${APP_URL}?__expo_disable_fab=1&__expo_disable_onboarding=1
+      - openLink: ${OPEN_URL}
       - extendedWaitUntil:
           visible: 'Collection \(\d+\)'
           timeout: 20000
