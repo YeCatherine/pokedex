@@ -21,6 +21,7 @@ vi.mock('../../config', () => ({
   DESKTOP: false,
   ASK_AVAILABLE: false,
   DESCRIBE_ANSWER_AVAILABLE: false,
+  CAMERA_AVAILABLE: true,
   CATALOGUE_AVAILABLE: true,
   DROPS_AVAILABLE: false,
   OPS_AVAILABLE: false,

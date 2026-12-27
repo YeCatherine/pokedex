@@ -13,7 +13,7 @@ import SmartSearchRoute from './features/smart-search/SmartSearchRoute';
 import NearbyPage from './features/nearby/NearbyPage';
 import CataloguePage from './features/catalogue/CataloguePage';
 import OpsPage from './features/ops/OpsPage';
-import { DROPS_AVAILABLE, OPS_AVAILABLE } from './config';
+import { CAMERA_AVAILABLE, DROPS_AVAILABLE, OPS_AVAILABLE } from './config';
 
 /** Camera (photo search and card reader): its own chunk, loaded on first visit. */
 const CameraPage = React.lazy(() => import('./features/camera/CameraPage'));
@@ -49,14 +49,16 @@ function App() {
         {OPS_AVAILABLE && <Route path="/ops" element={<OpsPage />} />}
         <Route path="/collection" element={<CollectionPage />} />
         <Route path="/compare" element={<ComparePage />} />
-        <Route
-          path="/camera"
-          element={
-            <React.Suspense fallback={null}>
-              <CameraPage />
-            </React.Suspense>
-          }
-        />
+        {CAMERA_AVAILABLE && (
+          <Route
+            path="/camera"
+            element={
+              <React.Suspense fallback={null}>
+                <CameraPage />
+              </React.Suspense>
+            }
+          />
+        )}
         <Route path="/pokemon/:name" element={<PokemonPage />} />
         <Route path="/move/:name" element={<PokemonMovePage />} />
         <Route path="*" element={<Page404 />} />

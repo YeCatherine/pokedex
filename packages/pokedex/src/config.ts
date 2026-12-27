@@ -64,6 +64,12 @@ export const CATALOGUE_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL);
  */
 export const OPS_AVAILABLE: boolean = !DESKTOP && Boolean(GRAPHQL_URL) && import.meta.env.VITE_OPS !== '0';
 
+/**
+ * Camera (photo search, card reader): web builds. Both download their model
+ * from hosts that the desktop app's content security policy does not allow.
+ */
+export const CAMERA_AVAILABLE: boolean = !DESKTOP;
+
 /** Whether Ask can answer: through the API on the web, built in on desktop. */
 export const ASK_AVAILABLE: boolean = DESKTOP || Boolean(GRAPHQL_URL);
 

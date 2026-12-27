@@ -37,6 +37,8 @@ Agent modes (`mobile/app/search.tsx`).
 `/camera` has two tabs, `?mode=who` and `?mode=card`. Both run in the
 browser, download only after the person agrees to the size shown, and then
 work offline; no photo leaves the device.
+The desktop app leaves the page out: its content security policy allows
+neither download.
 
 **Who is this?** compares a photo with the official artwork of the 1,025
 species, using CLIP ViT-B/32 (q8) on WebGPU, or WebAssembly without it. The
