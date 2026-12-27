@@ -66,6 +66,7 @@
     "e2e:adapter": "pnpm --filter @monorepo/pokedex-api run build && pnpm run e2e:adapter:build && playwright test -c playwright.adapter.config.ts",
     "fixtures:sprites": "node scripts/render-fixture-sprites.mjs",
     "demo:record": "playwright test -c playwright.demo.config.ts && node scripts/demo-gif.mjs",
+    "demo:record:live": "pnpm run build:pages-demo:live && playwright test -c playwright.demo-live.config.ts && node scripts/demo-gif.mjs --live",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

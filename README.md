@@ -1,8 +1,6 @@
-**Live demo:** [yecatherine.github.io/pokedex](https://yecatherine.github.io/pokedex/)
-
-The demo shows real Pokémon, read from [PokéAPI](https://pokeapi.co) by your browser, with Find, Describe, Explore, Compare, the Collection and a guided tour. Ask, the agent, drops nearby and your own data need the full local stack (`pnpm dev`, below).
-
 # Pokédex: AI search on web, phone and desktop
+
+[Watch the demo](docs/demo/pokedex-tour.mp4) · [Run locally](#run-it) · [Explore the architecture](#architecture)
 
 An AI-first Pokédex. Ask a question in plain words and it answers with
 retrieval-augmented search: BM25 and vectors fused with RRF, and a grounded
@@ -20,19 +18,17 @@ location service. One Nx monorepo builds and tests all of it. The app runs on
 all 1,025 real Pokémon from PokéAPI; the automated tests use a small offline
 catalogue so they never depend on the network.
 
-![Product tour: Explore, Ask, Describe it, Detail, Compare, Drops nearby, Collection, light theme](docs/demo/pokedex-tour.gif)
+![Real Pokémon tour: Explore, Describe, Pikachu, starter comparison, Collection and light theme](docs/demo/pokedex-tour.gif)
 
-| Ask: grounded answer                                                                                                                                                           | Describe it: search by looks                                                                                                | Drops nearby (Rust service)                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/demo/02-ask.png" width="300" alt="Ask page: lightning mouse-like creature understood as type electric, a grounded answer and its matches: Pawmi, Pawmo, Pichu"> | <img src="docs/demo/03-describe.png" width="300" alt="Describe it page with on-device matches and the optional model card"> | <img src="docs/demo/06-nearby.png" width="300" alt="Drops nearby: creatures within walking distance with direction and time left"> |
+The [recorded tour](docs/testing.md#recording-the-demo) uses real Pokémon from [PokéAPI](https://pokeapi.co). Run `pnpm dev` to try the full stack, including Ask, the agent and nearby drops.
 
-| Phone web                                                                    | Phone web                                                            | iOS app (simulator)                                                                                                          | Android app (emulator)                                                                                                          |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/demo/phone-explore.png" width="180" alt="Explore on a phone"> | <img src="docs/demo/phone-ask.png" width="180" alt="Ask on a phone"> | <img src="docs/demo/native-ios-list.png" width="180" alt="Expo app on the iOS simulator: list of real Pokémon with sprites"> | <img src="docs/demo/native-android-detail.png" width="180" alt="Expo app on the Android emulator: Pikachu detail with artwork"> |
+**Mobile web**
 
-![The live demo's guided tour: the Smart search step, spotlit, in the dark theme](docs/demo/pages-demo-tour.png)
+| Explore | Describe | Details | Compare |
+| --- | --- | --- | --- |
+| <img src="docs/demo/live-phone-explore.png" width="180" alt="Explore the Pokémon catalogue on a phone"> | <img src="docs/demo/live-phone-describe.png" width="180" alt="Search results for yellow mouse"> | <img src="docs/demo/live-phone-detail.png" width="180" alt="Charizard with Fire and Flying types"> | <img src="docs/demo/live-phone-compare.png" width="180" alt="Compare Bulbasaur, Charmander and Squirtle"> |
 
-[MP4 version of the tour](docs/demo/pokedex-tour.mp4) · more stills in [docs/demo](docs/demo) · the tour is a Playwright script that runs on real PokéAPI data ([testing.md](docs/testing.md#recording-the-demo))
+![The guided tour shows how to open a Pokémon card and add it to your collection](docs/demo/live-guided-tour.png)
 
 ## What is in it
 
@@ -303,4 +299,4 @@ Run the two offline benchmarks from the repository root. They use the
 Pokémon and Pokémon character names are trademarks of Nintendo, Game Freak and
 The Pokémon Company. This is a fan project, not affiliated with them; Pokémon
 data and images in the live demo come from [PokéAPI](https://pokeapi.co) at
-run time and are not stored in this repository.
+run time. The screenshots and recording above show the app using that data.

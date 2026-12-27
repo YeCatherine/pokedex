@@ -122,11 +122,21 @@ service worker is blocked during these runs; with it, Lighthouse waits out its
 
 ## Recording the demo
 
-The tour is code, not a screen capture:
-[`e2e/demo/tour.spec.ts`](../packages/pokedex/e2e/demo/tour.spec.ts) drives
-the app `pnpm start` serves, on real PokéAPI data, and each step's
-expectations must pass before it is recorded. Each still waits until the
-artwork and map tiles have loaded. Re-record after any change:
+The [README tour](../packages/pokedex/e2e/demo/live-tour.spec.ts) records
+the Pages app in Chromium. It checks that the artwork in view has loaded,
+captures six clips and joins them into a GIF and MP4. It also refreshes
+the four mobile web screenshots and the guided tour image. This command needs
+internet access to PokéAPI and its sprite host, plus ffmpeg on your PATH.
+
+```bash
+pnpm --filter @monorepo/pokemon-app run demo:record:live
+```
+
+The [full-stack tour](../packages/pokedex/e2e/demo/tour.spec.ts) also covers Ask
+and nearby drops. It drives the app `pnpm start` serves, on real PokéAPI data,
+and each step's expectations must pass before it is recorded. Both commands
+replace `docs/demo/pokedex-tour.gif` and `docs/demo/pokedex-tour.mp4`; run the
+one above last to keep its tour in the README.
 
 ```bash
 pnpm start --no-open                                 # terminal 1: production build, real data, every service

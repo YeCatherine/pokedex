@@ -4,7 +4,7 @@
  * docs/demo/pokedex-tour.gif (README) and docs/demo/pokedex-tour.mp4
  * (smaller, full quality). Needs ffmpeg on PATH.
  *
- *   node scripts/demo-gif.mjs [--width 960] [--fps 10]
+ *   node scripts/demo-gif.mjs [--live] [--width 960] [--fps 10]
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -18,7 +18,8 @@ const arg = (name, fallback) => {
 };
 const WIDTH = Number(arg('width', '960'));
 const FPS = Number(arg('fps', '10'));
-const RESULTS = path.resolve(here, '../test-results/demo');
+const live = process.argv.includes('--live');
+const RESULTS = path.resolve(here, '../test-results', live ? 'demo-live' : 'demo');
 const OUT = path.resolve(here, '../../../docs/demo');
 
 const videos = [];
@@ -31,10 +32,18 @@ const walk = (dir) => {
 };
 if (fs.existsSync(RESULTS)) walk(RESULTS);
 if (!videos.length) {
-  console.error('No tour video found under test-results/demo; run playwright -c playwright.demo.config.ts first.');
+  console.error(`No tour video found under ${RESULTS}. Run pnpm demo:record${live ? ':live' : ''} first.`);
   process.exit(1);
 }
-const video = videos.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
+const input = () => {
+  if (!live) return ['-i', videos.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0]];
+  const clips = videos.map((file) => path.basename(file)).sort();
+  if (clips.join() !== '1.webm,2.webm,3.webm,4.webm,5.webm,6.webm') throw new Error('Incomplete live tour');
+  const list = path.join(path.dirname(videos[0]), 'clips.txt');
+  fs.writeFileSync(list, clips.map((clip) => 'file ' + clip).join('\n'));
+  return ['-f', 'concat', '-i', list];
+};
+const source = input();
 fs.mkdirSync(OUT, { recursive: true });
 
 const gif = path.join(OUT, 'pokedex-tour.gif');
@@ -42,15 +51,13 @@ const mp4 = path.join(OUT, 'pokedex-tour.mp4');
 const ffmpeg = (args) =>
   execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: 'inherit' });
 ffmpeg([
-  '-i',
-  video,
+  ...source,
   '-vf',
   `fps=${FPS},scale=${WIDTH}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`,
   gif
 ]);
 ffmpeg([
-  '-i',
-  video,
+  ...source,
   '-c:v',
   'libx264',
   '-pix_fmt',

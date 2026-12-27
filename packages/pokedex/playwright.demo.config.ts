@@ -13,6 +13,7 @@ const APP = process.env.DEMO_URL ?? 'http://localhost:5200/pokedex/';
 
 export default defineConfig({
   testDir: './e2e/demo',
+  testIgnore: /live-tour\.spec\.ts/,
   outputDir: './test-results/demo',
   timeout: 240000,
   expect: { timeout: 30000 },
