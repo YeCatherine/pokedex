@@ -3,6 +3,54 @@
 How to run the app, its unit tests and the Maestro flows:
 [docs/mobile.md](../docs/mobile.md).
 
+## Dev build (native modules) and Expo Go
+
+The app has native code of its own, which Expo Go cannot load, so it runs as
+an Expo dev build (`expo-dev-client`):
+
+- `modules/pokedex-search-native`: the Rust search (`services/search-rs`,
+  exported by `services/search-rs-ffi`) as a React Native TurboModule.
+  Everything but its configuration is generated and not committed.
+- `modules/card-ocr`: text recognition for "Read my card" with Apple Vision.
+
+`ios/` is generated too, by Expo from `app.json`, `app.config.ts` and the
+config plugins. On a Mac with Xcode, CocoaPods and Rust
+(`rustup target add aarch64-apple-ios aarch64-apple-ios-sim`):
+
+```bash
+npm ci
+npm run native:ios   # the Rust library and its TurboModule; again after a Rust change
+npm run ios          # generate ios/, build, install on the simulator, start Metro
+npm start            # later: Metro alone, for the installed build
+```
+
+Without `npm run native:ios` the app still builds. It then searches in
+JavaScript, as it does in Expo Go (`npm run start:go`), on the web and on
+Android, where the Rust module is not set up. `src/nativeSearch.ts` makes the
+choice, and falls back the same way when the Rust module fails while running.
+
+"Read my card" works on iOS only. Elsewhere the Camera screen says so.
+The conversion of Vision's boxes and the reading itself are tested on the Mac,
+with cards drawn by the test:
+
+```bash
+cd modules/card-ocr/ios && swift test
+```
+
+### Rust search against JavaScript search
+
+The JavaScript search is the faster one: on the simulator, about 0.2 ms a
+question against about 2 ms, and its index is ready in about 16 ms against
+about 250 ms. The Rust module is there for its answers, which are the search
+service's own, with no network. Both are quick enough to run on every key.
+`bench/native-search.md` has the times and the check against the Python
+service's answers, made in the app by `scripts/bench-search.mjs`:
+
+```bash
+EXPO_PUBLIC_SEARCH_BENCH_URL=http://127.0.0.1:7240 npx expo run:ios --configuration Release --no-bundler
+node scripts/bench-search.mjs "iPhone 17 Pro simulator, iOS 26.4"   # then open the app again
+```
+
 ## Map on Nearby: tiles or the plan
 
 The Nearby screen draws an OpenStreetMap map with `react-native-maps` where

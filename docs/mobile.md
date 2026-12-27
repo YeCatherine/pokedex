@@ -9,7 +9,8 @@ components from `vendor/forma-ui-0.2.0.tgz`, the same release the web app
 uses.
 
 - **Search:** one screen (header search icon) with Find (on-device ranking
-  with `@pokedex/core`, merged with the search service's matches), Ask (the
+  with `@pokedex/core` and the on-device search, merged with the search
+  service's matches), Ask (the
   streamed answer, with Stop), Describe and Agent (plan, steps and the cited
   answer). Deep links `search?mode=&q=` work also while Search is open.
 - **Discover:** a virtualised grid of cards for every species (two columns on
@@ -40,6 +41,13 @@ uses.
 - **Motion:** cards cascade in on first show (first eight only), sink a
   little while pressed, and the detail page eases in. All of it is skipped
   when the system asks for reduced motion.
+- **Search with no network:** Find's on-device matches come from the Rust
+  search compiled into the iOS app (all 1,025 species), or from the JavaScript
+  explore engine where that module is missing or fails, or the loaded
+  catalogue is not the real one. Species that catalogue lacks are left out.
+- **Camera (iOS):** "Read my card" reads the name on a photo of a trading card
+  with Apple Vision, on the phone, and opens that creature; when the name is
+  not clear it offers up to three. Deep link `pokedex://camera?mode=card`.
 - **Collection and comparison** are kept on the device (AsyncStorage) and
   survive the app being closed. A caught creature's details are saved too,
   so the collection, its pages and the comparison open with no connection.
@@ -53,8 +61,9 @@ uses.
 
 Expo inlines these into the bundle when Metro builds it, so set them on the
 `expo start` command line and restart Metro after changing one (with Metro
-in CI mode, `CI=1`, it does not reload by itself). Then end the Expo Go
-process (`adb shell am force-stop host.exp.exponent`) so it fetches the new bundle.
+in CI mode, `CI=1`, it does not reload by itself). Then end the
+app (`xcrun simctl terminate booted dev.example.pokedex`, or
+`adb shell am force-stop dev.example.pokedex`) so it fetches the new bundle.
 
 | Variable                               | Used for                                                                                    | Default                                                                              |
 | -------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -131,27 +140,36 @@ The Android emulator reaches the host at `10.0.2.2` by default; with
 `adb reverse tcp:5232 tcp:5232` and `adb reverse tcp:8092 tcp:8092` the
 same `127.0.0.1` URL works.
 
-End-to-end flows (Maestro, Expo Go; `ios/` and `android/` differ only in
-the app id, the steps are shared in `mobile/maestro/steps/`):
+End-to-end flows (Maestro, against the dev build, see
+[mobile/README.md](../mobile/README.md#dev-build-native-modules-and-expo-go);
+the steps are shared in `mobile/maestro/steps/`). `OPEN_URL` opens the app on
+Metro's bundle and `LINK` starts a deep link:
 
 ```bash
-F="maestro test -e APP_URL=exp://127.0.0.1:8092"
-$F mobile/maestro/ios/4-cleanup.yaml mobile/maestro/ios/1-discover.yaml mobile/maestro/ios/2-collect.yaml
-xcrun simctl terminate booted host.exp.Exponent   # end the process (Android: adb shell am force-stop host.exp.exponent)
-$F mobile/maestro/ios/2b-restart.yaml
+OPEN_URL='pokedex://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8092&__expo_disable_onboarding=1&__expo_disable_auto_launch=1&__expo_disable_fab=1'
+MAESTRO="maestro test -e OPEN_URL=$OPEN_URL -e LINK=pokedex://"
+$MAESTRO mobile/maestro/ios/4-cleanup.yaml mobile/maestro/ios/1-discover.yaml mobile/maestro/ios/2-collect.yaml
+xcrun simctl terminate booted dev.example.pokedex   # end the process (Android: adb shell am force-stop dev.example.pokedex)
+$MAESTRO mobile/maestro/ios/2b-restart.yaml
 # stop serve-fixtures.sh, end the process again, then:
-$F mobile/maestro/ios/3-offline.yaml
+$MAESTRO mobile/maestro/ios/3-offline.yaml
 # start serve-fixtures.sh again (the app stays open), then:
-$F mobile/maestro/ios/3b-reconnect.yaml
+$MAESTRO mobile/maestro/ios/3b-reconnect.yaml
 # upgrade: restart Metro with "version": "1.0.1" in app.json, end the process, then:
-$F mobile/maestro/ios/5-upgrade.yaml
-$F mobile/maestro/ios/4-cleanup.yaml   # and set the version back
+$MAESTRO mobile/maestro/ios/5-upgrade.yaml
+$MAESTRO mobile/maestro/ios/4-cleanup.yaml   # and set the version back
+# with the API stopped, on its own (it clears the app's data):
+$MAESTRO mobile/maestro/ios/12-offline-search.yaml
 ```
+
+The flows were moved from Expo Go to the dev build on 2026-12-27 and have
+**not been run since**: that machine had no Maestro. Every result below is from
+before, in Expo Go. `12-offline-search` is new and has never been run.
 
 Drops nearby (the map or plan, use my location, type a place, catch a drop,
 refused second catch, catch in the collection) runs against the Rust drops service with a pinned clock.
 The service remembers catches, so start it fresh for each run, and end
-Expo Go first: it keeps the last bundle across Maestro's `stopApp`, so a run
+the app first: it can keep the last bundle across Maestro's `stopApp`, so a run
 could otherwise test old code.
 
 ```bash
@@ -163,8 +181,8 @@ POKEAPI_UPSTREAM_URL=http://127.0.0.1:5203/api/v2/ DROPS_SERVICE_URL=http://127.
 # terminal 3
 cd mobile && EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://127.0.0.1:5204/graphql npx expo start --port 8092
 # then
-xcrun simctl terminate booted host.exp.Exponent   # Android: adb shell am force-stop host.exp.exponent
-maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/6-nearby.yaml
+xcrun simctl terminate booted dev.example.pokedex   # Android: adb shell am force-stop dev.example.pokedex
+$MAESTRO mobile/maestro/ios/6-nearby.yaml
 ```
 
 Results (simulator/emulator only, not physical devices): iOS simulator
@@ -255,8 +273,8 @@ how it was understood, narrowing by a type, a catch from the results):
 ```bash
 pnpm stack                                     # terminal 1
 cd mobile && EXPO_PUBLIC_POKEDEX_GRAPHQL_URL=http://127.0.0.1:5204/graphql npx expo start --port 8092
-xcrun simctl terminate booted host.exp.Exponent   # Android: adb shell am force-stop host.exp.exponent
-maestro test -e APP_URL=exp://127.0.0.1:8092 mobile/maestro/ios/7-ask.yaml
+xcrun simctl terminate booted dev.example.pokedex   # Android: adb shell am force-stop dev.example.pokedex
+$MAESTRO mobile/maestro/ios/7-ask.yaml
 ```
 
 Results (simulator/emulator only): iOS simulator 3/3, Android emulator 3/3.
