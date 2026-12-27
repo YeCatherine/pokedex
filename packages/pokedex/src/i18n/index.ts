@@ -22,7 +22,7 @@ export { EN } from './translate';
 export { rich } from './rich';
 
 /** Section keys for the navigation (NavItems): translate with t(navLabel('explore')). */
-export type NavKey = 'explore' | 'ask' | 'describe' | 'nearby' | 'collection' | 'compare' | 'data' | 'ops';
+export type NavKey = 'explore' | 'ask' | 'describe' | 'nearby' | 'collection' | 'compare' | 'camera' | 'data' | 'ops';
 export const navLabel = (key: NavKey): MessageKey => `nav.${key}`;
 
 /** The English label for a section, for code that has no translator. */

@@ -51,7 +51,12 @@ export default defineConfig({
       // user opts in (Describe page) and is then cached at runtime (service-worker.ts).
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,json}'],
-        globIgnores: ['404.html', 'assets/semantic.worker-*.js']
+        globIgnores: [
+          '404.html',
+          'assets/semantic.worker-*.js',
+          // The Camera page's opt-in downloads (see src/features/camera/cachePolicy.ts).
+          'assets/clip.worker-*.js'
+        ]
       }
     })
   ],

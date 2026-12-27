@@ -18,6 +18,7 @@ export const ko: Messages = {
   'nav.nearby': '주변',
   'nav.collection': '컬렉션',
   'nav.compare': '비교',
+  'nav.camera': '카메라',
   'nav.data': '내 데이터',
   'nav.ops': '운영',
 

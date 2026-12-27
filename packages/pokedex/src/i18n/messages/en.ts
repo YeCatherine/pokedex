@@ -24,6 +24,7 @@ export const en = {
   'nav.nearby': 'Nearby',
   'nav.collection': 'Collection',
   'nav.compare': 'Compare',
+  'nav.camera': 'Camera',
   'nav.data': 'Your data',
   'nav.ops': 'Ops',
 

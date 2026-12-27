@@ -18,6 +18,7 @@ export const fr: Messages = {
   'nav.nearby': 'À proximité',
   'nav.collection': 'Collection',
   'nav.compare': 'Comparer',
+  'nav.camera': 'Caméra',
   'nav.data': 'Vos données',
   'nav.ops': 'Exploitation',
 

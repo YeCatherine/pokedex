@@ -15,6 +15,7 @@ import { registerRoute } from 'workbox-routing';
 import { CacheFirst, NetworkFirst } from 'workbox-strategies';
 import { API_BASE_URL, LOGO_URL, SPRITE_BASE_URL } from './config';
 import { MODEL_RUNTIME_CACHE } from './features/describe/semantic/protocol';
+import { CAMERA_RUNTIME_CACHE, isCameraRuntime } from './features/camera/cachePolicy';
 import { GEOCODER_URL, TILE_URL } from './features/nearby/nearbyConfig';
 import {
   API_CACHE,
@@ -119,6 +120,12 @@ registerRoute(
     url.origin === origin &&
     /\/assets\/(semantic\.worker-[^/]+\.js|ort-wasm[^/]*\.(wasm|mjs))$/.test(url.pathname),
   new CacheFirst({ cacheName: MODEL_RUNTIME_CACHE, plugins: [new CacheableResponsePlugin({ statuses: [200] })] })
+);
+
+// The Camera page's worker, photo index and text reader (opt-in), the same way.
+registerRoute(
+  ({ url, request }) => isCameraRuntime(url, request.method, origin),
+  new CacheFirst({ cacheName: CAMERA_RUNTIME_CACHE, plugins: [new CacheableResponsePlugin({ statuses: [200] })] })
 );
 
 // The header logo loads once per page, usually before this worker controls

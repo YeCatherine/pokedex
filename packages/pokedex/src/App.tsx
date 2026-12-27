@@ -15,6 +15,9 @@ import CataloguePage from './features/catalogue/CataloguePage';
 import OpsPage from './features/ops/OpsPage';
 import { DROPS_AVAILABLE, OPS_AVAILABLE } from './config';
 
+/** Camera (photo search and card reader): its own chunk, loaded on first visit. */
+const CameraPage = React.lazy(() => import('./features/camera/CameraPage'));
+
 /**
  * The static GitHub Pages demo's note and guided tour (VITE_DEMO_TOUR=1).
  * The flag is compared right here so other builds drop the chunk, and
@@ -46,6 +49,14 @@ function App() {
         {OPS_AVAILABLE && <Route path="/ops" element={<OpsPage />} />}
         <Route path="/collection" element={<CollectionPage />} />
         <Route path="/compare" element={<ComparePage />} />
+        <Route
+          path="/camera"
+          element={
+            <React.Suspense fallback={null}>
+              <CameraPage />
+            </React.Suspense>
+          }
+        />
         <Route path="/pokemon/:name" element={<PokemonPage />} />
         <Route path="/move/:name" element={<PokemonMovePage />} />
         <Route path="*" element={<Page404 />} />

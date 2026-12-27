@@ -18,6 +18,7 @@ export const zhHans: Messages = {
   'nav.nearby': '附近',
   'nav.collection': '收藏',
   'nav.compare': '比较',
+  'nav.camera': '相机',
   'nav.data': '我的数据',
   'nav.ops': '运维',
 

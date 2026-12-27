@@ -18,6 +18,7 @@ export const ja: Messages = {
   'nav.nearby': '近く',
   'nav.collection': 'コレクション',
   'nav.compare': '比べる',
+  'nav.camera': 'カメラ',
   'nav.data': 'あなたのデータ',
   'nav.ops': '運用',
 

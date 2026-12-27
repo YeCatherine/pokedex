@@ -3,6 +3,7 @@ import { NavLink } from 'react-router';
 import { CATALOGUE_AVAILABLE, DROPS_AVAILABLE, OPS_AVAILABLE } from '../../config';
 import { CollectionIcon, CompareIcon, DataIcon, ExploreIcon, NearbyIcon, OpsIcon } from '../ui/icons';
 import { navLabel, navLabelEn, useT, type NavKey } from '../../i18n';
+import CameraIcon from '../../features/camera/CameraIcon';
 
 /** A section: its route, its i18n key and its English label (for code without a translator). */
 type Section = { to: string; key: NavKey; label: string; icon: React.ReactNode; end: boolean };
@@ -25,6 +26,7 @@ export const SECTIONS: Section[] = [
   ...(DROPS_AVAILABLE ? [section('/nearby', 'nearby', <NearbyIcon />)] : []),
   section('/collection', 'collection', <CollectionIcon />),
   section('/compare', 'compare', <CompareIcon />),
+  section('/camera', 'camera', <CameraIcon />),
   ...(CATALOGUE_AVAILABLE ? [section('/data', 'data', <DataIcon />)] : []),
   ...(OPS_AVAILABLE ? [section('/ops', 'ops', <OpsIcon />)] : [])
 ];
