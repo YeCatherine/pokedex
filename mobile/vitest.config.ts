@@ -10,7 +10,7 @@ export default defineConfig({
       include: ["src/**", "app/**"],
       reportsDirectory: "coverage",
       // The measured level rounded down: coverage may rise, never fall. Raise these with it.
-      thresholds: { statements: 15, branches: 81, functions: 58, lines: 15 },
+      thresholds: { statements: 18, branches: 85, functions: 64, lines: 18 },
     },
   },
 });

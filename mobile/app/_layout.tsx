@@ -6,8 +6,21 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { HeaderActions } from "../src/HeaderActions";
 import { stackAnimation } from "../src/model";
 import { useReduceMotion } from "../src/motion";
+import { nativeBinding } from "../src/nativeSearchModule";
+import { runSearchBench } from "../src/searchBench";
 import { SettingsProvider, useSettings } from "../src/settingsStore";
 import { StoreProvider } from "../src/store";
+import { loadVisualIndex } from "../src/visualIndex";
+
+// Only builds made for scripts/bench-search.mjs set this; see docs/mobile.md.
+const benchUrl = process.env.EXPO_PUBLIC_SEARCH_BENCH_URL;
+if (benchUrl) {
+  const native = nativeBinding();
+  if (native)
+    runSearchBench(benchUrl, native as Parameters<typeof runSearchBench>[1], loadVisualIndex).catch(
+      (error) => console.error("search bench", error),
+    );
+}
 
 export default function RootLayout() {
   const reduceMotion = useReduceMotion();

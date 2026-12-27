@@ -1,0 +1,31 @@
+{
+  "where": "iPhone 17 Pro simulator, iOS 26.4",
+  "machine": "Apple M1, 8 cores, 16 GB",
+  "loadAverage": "13.91 / 15.52 / 15.75",
+  "date": "2026-12-27",
+  "build": "release",
+  "hermes": true,
+  "species": {
+    "native": 1025,
+    "js": 1025
+  },
+  "questions": 26,
+  "rounds": 20,
+  "k": 10,
+  "native": {
+    "loadMs": 246.94,
+    "p50Ms": 1.98,
+    "p95Ms": 2.84,
+    "searches": 520
+  },
+  "js": {
+    "loadMs": 16.006,
+    "p50Ms": 0.241,
+    "p95Ms": 0.876,
+    "searches": 520
+  },
+  "sameTop10AsPython": {
+    "real": "26 of 26",
+    "fixtures": "142 of 142"
+  }
+}
