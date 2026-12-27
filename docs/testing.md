@@ -1,7 +1,7 @@
 # Testing and quality gates
 
 Everything here runs offline on fixture data, without a model. Counts are
-from the commit the [README](../README.md#results) names; older dated
+from the commit the [results](results.md) names; older dated
 measurements say when they were taken.
 
 ## Every test target

@@ -3,7 +3,7 @@
 Every feature of the web app, the Expo app and the services behind them, with
 the measurements taken when each was built (dated; this machine, often under
 heavy load from other work). The numbers re-measured for the current commit
-are in the [README](../README.md#results).
+are in the [results](results.md).
 
 ## Explore: smart faceted search
 
