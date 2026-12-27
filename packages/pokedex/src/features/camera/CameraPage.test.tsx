@@ -62,7 +62,7 @@ describe('CameraPage', () => {
     page();
     expect(screen.getByRole('heading', { level: 1, name: 'Camera' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Who is this?' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('button', { name: /Download model \(89 MB\)/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Download model \(118 MB\)/ })).toBeInTheDocument();
     expect(screen.getByLabelText('Take or choose a photo')).toBeDisabled();
   });
 
@@ -111,8 +111,8 @@ describe('WhoIsThis', () => {
     expect(m.install).toHaveBeenCalled();
   });
 
-  test('shows download progress in MB', () => {
-    show(model({ state: { status: 'downloading', loaded: 44_040_192, total: 93_323_264 } }));
+  test('shows download progress in MB, counted the way the offer counts them', () => {
+    show(model({ state: { status: 'downloading', loaded: 42_000_000, total: 89_000_000 } }));
     expect(screen.getByText(/42 of 89 MB/)).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Model download' })).toBeInTheDocument();
   });
@@ -139,6 +139,14 @@ describe('WhoIsThis', () => {
     expect(links).toEqual(['pikachu', 'pichu', 'raichu']);
     expect(screen.getByRole('status')).toHaveTextContent('Closest matches, best first (searched in 120 ms).');
     expect(screen.getByRole('img', { name: 'Your photo' })).toBeInTheDocument();
+  });
+
+  test('the picker leaves phones the choice between the camera and the photo library', () => {
+    show(model({ state: { status: 'ready', device: 'wasm', loadMs: 1, species: 1025 } }));
+    const input = screen.getByLabelText('Take or choose a photo');
+    expect(input).toHaveAttribute('accept', 'image/*');
+    // capture="environment" would open the camera at once and hide the library.
+    expect(input).not.toHaveAttribute('capture');
   });
 
   test('a photo that cannot be read says so', async () => {

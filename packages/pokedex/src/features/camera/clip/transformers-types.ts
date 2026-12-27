@@ -17,6 +17,7 @@ export interface ClipTransformers {
     useBrowserCache: boolean;
     remoteHost: string;
     remotePathTemplate: string;
+    backends: { onnx: { wasm?: { wasmPaths?: { mjs?: string; wasm?: string } } } };
   };
   RawImage: new (data: Uint8ClampedArray, width: number, height: number, channels: 1 | 2 | 3 | 4) => RawImageLike;
   AutoProcessor: {

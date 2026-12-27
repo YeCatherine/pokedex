@@ -11,7 +11,7 @@ const saveData = () =>
   typeof navigator !== 'undefined' &&
   Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
 
-const mb = (bytes: number) => Math.round((bytes / 1024 / 1024) * 10) / 10;
+const mb = (bytes: number) => Math.round(bytes / 100_000) / 10;
 
 /** Backend names are the same in every language. */
 const DEVICE = { webgpu: 'WebGPU', wasm: 'WebAssembly' };

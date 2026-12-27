@@ -10,8 +10,8 @@ const firstImage = (files: FileList | null | undefined) =>
   Array.from(files ?? []).find((f) => f.type.startsWith('image/'));
 
 /**
- * One way in for every photo: the file input (on phones it opens the camera,
- * on computers the file picker), dropping an image on the area, or pasting
+ * One way in for every photo: the file input (phones offer the camera
+ * and the photo library, computers the file picker), dropping an image on the area, or pasting
  * one. The native input keeps it keyboard and screen-reader friendly.
  */
 const ImagePicker: React.FC<ImagePickerProps> = ({ onPick, disabled = false }) => {
@@ -56,7 +56,6 @@ const ImagePicker: React.FC<ImagePickerProps> = ({ onPick, disabled = false }) =
         className="camera-picker__input"
         type="file"
         accept="image/*"
-        capture="environment"
         disabled={disabled}
         aria-describedby={`${id}-hint`}
         onChange={(event) => {

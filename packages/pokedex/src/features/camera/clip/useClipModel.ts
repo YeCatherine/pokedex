@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  CAMERA_RUNTIME_CACHE,
   CLIP_MODEL,
   MODEL_CACHE,
   type ClipHit,
@@ -9,6 +8,8 @@ import {
   type ImagePixels,
   type ToWorker
 } from './protocol';
+import { forgetCameraFiles } from '../cachePolicy';
+import { whenOfflineReady } from '../whenOfflineReady';
 
 export type ClipState =
   | { status: 'off' }
@@ -27,13 +28,16 @@ export interface WorkerLike {
 const defaultWorker = (): WorkerLike =>
   new Worker(new URL('./clip.worker.ts', import.meta.url), { type: 'module' }) as unknown as WorkerLike;
 
-/** Removes this model's files from the shared Transformers.js cache, leaving the Describe model alone. */
+/**
+ * Removes this model's files, leaving the Describe model alone: its weights
+ * share the Transformers.js cache, and ONNX Runtime itself may serve both.
+ */
 const forgetModelFiles = async () => {
   if (typeof caches === 'undefined') return;
   const cache = await caches.open(MODEL_CACHE);
   const keys = await cache.keys();
   await Promise.all(keys.filter((r) => r.url.includes(CLIP_MODEL)).map((r) => cache.delete(r)));
-  await caches.delete(CAMERA_RUNTIME_CACHE);
+  await forgetCameraFiles('clip');
 };
 
 interface Options {
@@ -58,11 +62,12 @@ const useClipModel = ({ indexUrl, modelHost, createWorker = defaultWorker }: Opt
   const pending = useRef(new Map<number, Pending>());
   const nextId = useRef(1);
 
-  const start = useCallback(() => {
+  const cancelStart = useRef<(() => void) | undefined>(undefined);
+
+  const load = useCallback(() => {
     if (worker.current) return;
     const w = createWorker();
     worker.current = w;
-    setState({ status: 'downloading', loaded: 0, total: 0 });
     w.onmessage = (event) => {
       const message = event.data;
       if (message.type === 'progress')
@@ -85,6 +90,13 @@ const useClipModel = ({ indexUrl, modelHost, createWorker = defaultWorker }: Opt
     w.postMessage({ type: 'load', indexUrl, ...(modelHost && { modelHost }) });
   }, [createWorker, indexUrl, modelHost]);
 
+  const start = useCallback(() => {
+    if (worker.current) return;
+    setState({ status: 'downloading', loaded: 0, total: 0 });
+    cancelStart.current?.();
+    cancelStart.current = whenOfflineReady(load);
+  }, [load]);
+
   const install = useCallback(() => {
     window.localStorage.setItem(INSTALLED_KEY, 'installed');
     start();
@@ -92,6 +104,7 @@ const useClipModel = ({ indexUrl, modelHost, createWorker = defaultWorker }: Opt
 
   const remove = useCallback(async () => {
     window.localStorage.removeItem(INSTALLED_KEY);
+    cancelStart.current?.();
     worker.current?.terminate();
     worker.current = undefined;
     ready.current = false;
@@ -107,6 +120,7 @@ const useClipModel = ({ indexUrl, modelHost, createWorker = defaultWorker }: Opt
 
   useEffect(
     () => () => {
+      cancelStart.current?.();
       worker.current?.terminate();
       worker.current = undefined;
     },

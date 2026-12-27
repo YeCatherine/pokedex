@@ -2,10 +2,14 @@
 
 /** Keep in step with scripts/clip-common.mjs, which builds the index with the same model. */
 export const CLIP_MODEL = 'Xenova/clip-vit-base-patch32';
-/** Weights per backend. q8 on both: one ~89 MB download whichever backend runs it. */
+/** Weights per backend. q8 on both: one ~89 MB file whichever backend runs it. */
 export const CLIP_DTYPE = { webgpu: 'q8', wasm: 'q8' } as const;
-/** Approximate download (vision tower q8 + configs), shown before the user opts in. */
-export const CLIP_SIZE_MB = 89;
+/**
+ * The whole first download in MB, shown before the user opts in: the vision
+ * tower (89.1), ONNX Runtime's WebAssembly (26.9, needed by both backends),
+ * the photo index (1.0) and the worker (0.5).
+ */
+export const CLIP_SIZE_MB = 118;
 /** Transformers.js keeps model files here (Cache Storage); shared with the Describe model. */
 export const MODEL_CACHE = 'transformers-cache';
 /** The worker chunk and the index files, cached by the service worker after opt-in. */

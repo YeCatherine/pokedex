@@ -19,6 +19,13 @@ const { AutoProcessor, CLIPVisionModelWithProjection, RawImage, env } = transfor
 
 env.allowLocalModels = false;
 env.useBrowserCache = true;
+// Transformers.js points ONNX Runtime at a CDN. The build already holds the
+// same files (Vite bundles them with the runtime), so use those: nothing but
+// the model comes from another site, and the service worker keeps the runtime
+// for offline use. Safari before 26 needs a variant that is not bundled and
+// keeps the CDN.
+const runtime = env.backends.onnx.wasm;
+if (runtime?.wasmPaths?.wasm?.includes('.asyncify.')) runtime.wasmPaths = undefined;
 
 let processor: Awaited<ReturnType<ClipTransformers['AutoProcessor']['from_pretrained']>> | undefined;
 let model: Awaited<ReturnType<ClipTransformers['CLIPVisionModelWithProjection']['from_pretrained']>> | undefined;
