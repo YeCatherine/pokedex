@@ -1,0 +1,23 @@
+# MLX-LM LoRA settings for the Ask fine-tune (Apple Silicon; no CUDA, so not Unsloth).
+# Run from services/search, data from `python -m training.build_data <dir>`:
+#   mlx_lm.lora -c training/lora.yaml --data <dir> --adapter-path <out>/adapters
+model: Qwen/Qwen3-1.7B
+train: true
+fine_tune_type: lora
+mask_prompt: true # loss on the filter JSON only, not on the catalogue card
+num_layers: 16 # LoRA on the last 16 of 28 blocks
+batch_size: 2
+iters: 300 # about one pass over the 556 training examples; kept small on a shared machine
+learning_rate: 1.0e-4
+steps_per_report: 10
+steps_per_eval: 50
+val_batches: 16
+save_every: 100
+max_seq_length: 1024 # the longest example is about 830 tokens
+grad_checkpoint: true
+seed: 20261226
+lora_parameters:
+  keys: ["self_attn.q_proj", "self_attn.k_proj", "self_attn.v_proj", "self_attn.o_proj"]
+  rank: 8
+  scale: 20.0
+  dropout: 0.0
