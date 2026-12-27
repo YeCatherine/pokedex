@@ -5,7 +5,8 @@ import { TextDecoder } from 'util';
 import type { ApiConfig } from '../config';
 import { OpsMetrics } from '../ops/ops-metrics';
 import { API_CONFIG } from '../tokens';
-import { childOf } from './trace-context';
+import { childOf, parentOf, type TraceContext } from './trace-context';
+import { FALLBACK, isFallback, SPAN_SINK, spanSinkFromEnv, type Attribute, type SpanSink } from './tracing';
 import type { Json } from '../json';
 
 export const SEARCH_FETCH = Symbol('SEARCH_FETCH');
@@ -121,13 +122,35 @@ export class SearchClient {
   constructor(
     @Inject(API_CONFIG) private readonly config: ApiConfig,
     @Inject(SEARCH_FETCH) private readonly fetchFn: FetchLike,
-    @Optional() private readonly metrics: OpsMetrics = new OpsMetrics()
+    @Optional() private readonly metrics: OpsMetrics = new OpsMetrics(),
+    @Optional() @Inject(SPAN_SINK) private readonly spans: SpanSink | undefined = spanSinkFromEnv()
   ) {}
+
+  /** This adapter's client span for one call to the service (its id is the one sent downstream). */
+  private span(path: string, trace: TraceContext, incomingTraceparent: unknown, startMs: number, attributes: Record<string, Attribute>, error?: string) {
+    this.spans?.record({
+      name: `POST ${path}`,
+      traceId: trace.traceId,
+      spanId: trace.spanId,
+      parentSpanId: parentOf(incomingTraceparent),
+      startMs,
+      endMs: Date.now(),
+      attributes: { 'http.request.method': 'POST', 'url.path': path, ...attributes },
+      error
+    });
+  }
+
+  /** What the answer says about fallback: only when an answer was asked for and came back. */
+  private static answerAttributes(status: unknown): Record<string, Attribute> {
+    if (typeof status !== 'string' || status === 'not-asked') return {};
+    return { 'pokedex.answer_status': status, [FALLBACK]: isFallback(status) };
+  }
 
   /** POSTs to the search service as a child span of the caller; throws SEARCH_* GraphQL errors. */
   private async post(path: string, payload: unknown, incomingTraceparent?: unknown): Promise<{ body: Json; traceId: string }> {
     if (!this.config.searchServiceUrl) throw unavailable('Search is not configured on this server');
     const trace = childOf(incomingTraceparent);
+    const startMs = Date.now();
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.config.searchTimeoutMs);
     let status: number;
@@ -143,6 +166,7 @@ export class SearchClient {
       body = (await res.json()) as Json;
     } catch {
       this.metrics.searchFailure(controller.signal.aborted ? 'timeout' : 'unavailable');
+      this.span(path, trace, incomingTraceparent, startMs, {}, controller.signal.aborted ? 'timeout' : 'unavailable');
       throw controller.signal.aborted
         ? unavailable(`Search did not answer within ${this.config.searchTimeoutMs}ms`, 'SEARCH_TIMEOUT')
         : unavailable('Search is unreachable');
@@ -151,8 +175,10 @@ export class SearchClient {
     }
     if (status !== 200 || !Array.isArray(body?.hits)) {
       this.metrics.searchFailure('unavailable');
+      this.span(path, trace, incomingTraceparent, startMs, { 'http.response.status_code': status }, 'unavailable');
       throw unavailable(`Search answered ${status}`);
     }
+    this.span(path, trace, incomingTraceparent, startMs, { 'http.response.status_code': status, ...SearchClient.answerAttributes(body.answer_status) });
     return { body, traceId: typeof body.trace_id === 'string' ? body.trace_id : trace.traceId };
   }
 
@@ -251,6 +277,9 @@ export class SearchClient {
   ): AsyncGenerator<{ event: string; data: Json; traceId: string }> {
     if (!this.config.searchServiceUrl) throw unavailable('Search is not configured on this server');
     const trace = childOf(incomingTraceparent);
+    const startMs = Date.now();
+    const spanAttributes: Record<string, Attribute> = {};
+    let spanError: string | undefined;
     const controller = options.abort ?? new AbortController();
     let timedOut = false;
     const stop = () => {
@@ -277,10 +306,12 @@ export class SearchClient {
         // The browser leaving aborts too: that is neither a timeout nor an outage.
         if (timedOut) this.metrics.searchFailure('timeout');
         else if (!controller.signal.aborted) this.metrics.searchFailure('unavailable');
+        spanError = timedOut ? 'timeout' : controller.signal.aborted ? undefined : 'unavailable';
         throw timedOut
           ? unavailable(`Search did not answer within ${this.config.searchTimeoutMs}ms`, 'SEARCH_TIMEOUT')
           : unavailable('Search is unreachable');
       }
+      spanAttributes['http.response.status_code'] = res.status;
       if (res.status !== 200 && options.rejected) {
         const body = (await res.json().catch(() => ({}))) as Json;
         const error = options.rejected(res.status, body);
@@ -288,6 +319,7 @@ export class SearchClient {
       }
       if (res.status !== 200 || !res.body) {
         this.metrics.searchFailure('unavailable');
+        spanError = 'unavailable';
         throw unavailable(`Search answered ${res.status}`);
       }
       try {
@@ -296,11 +328,13 @@ export class SearchClient {
             started = true;
             idle();
           }
+          if (event === 'final') Object.assign(spanAttributes, SearchClient.answerAttributes(data.answer_status ?? 'ok'));
           yield { event, data, traceId: trace.traceId };
         }
       } catch (err) {
         if (timedOut) {
           this.metrics.searchFailure('timeout');
+          spanError = 'timeout';
           throw unavailable(`Search did not answer within ${limit()}ms`, 'SEARCH_TIMEOUT');
         }
         throw err;
@@ -309,6 +343,7 @@ export class SearchClient {
       clearTimeout(timer);
       // Leaving early (the caller stopped reading) must stop the service too.
       controller.abort();
+      this.span(path, trace, incomingTraceparent, startMs, spanAttributes, spanError);
     }
   }
 }

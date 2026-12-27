@@ -26,3 +26,9 @@ export const childOf = (incoming: unknown, random: (bytes: number) => string = (
   const spanId = random(8);
   return { traceId, spanId, traceparent: `00-${traceId}-${spanId}-${flags}` };
 };
+
+/** The caller's span id from a valid incoming `traceparent` (the parent of this adapter's span), if any. */
+export const parentOf = (incoming: unknown): string | undefined => {
+  const match = typeof incoming === 'string' ? TRACEPARENT.exec(incoming.trim().toLowerCase()) : null;
+  return match && match[1] !== ZERO_TRACE && match[2] !== ZERO_SPAN ? match[2] : undefined;
+};
