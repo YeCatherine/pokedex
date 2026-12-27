@@ -1,0 +1,40 @@
+{
+  "name": "@pokedex/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Model Context Protocol server for the Pokédex: read-only catalogue tools over the GraphQL gateway, on stdio and Streamable HTTP.",
+  "type": "module",
+  "bin": {
+    "pokedex-mcp": "src/cli.ts"
+  },
+  "scripts": {
+    "start": "vite-node src/cli.ts",
+    "start:fixtures": "vite-node src/cli.ts -- --fixtures",
+    "test": "vitest run --coverage",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "eval": "vite-node evals/run.ts"
+  },
+  "nx": {
+    "tags": [
+      "type:service",
+      "platform:server",
+      "lang:ts"
+    ]
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "24.19.5",
+    "@vitest/coverage-v8": "^3.2.7",
+    "eslint": "^9.39.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite-node": "3.2.4",
+    "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@pokedex/core": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}
