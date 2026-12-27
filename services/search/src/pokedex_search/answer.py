@@ -27,7 +27,7 @@ from pydantic import BaseModel
 from .corpus import Creature
 from .describe import Answerer, DescribeHit, StreamedAnswer
 from .gateway.openai_compat import ProviderError
-from .gateway.telemetry import finish_model_call, start_model_call
+from .gateway.telemetry import failed_model_call, fell_back, finish_model_call, start_model_call
 from .query import ParsedQuery
 from .search import SearchResult
 
@@ -262,7 +262,7 @@ class GroundedAnswering:
             try:
                 text, cited, tin, tout, ms = self.model.answer(question, self._hits(top))
             except ProviderError as e:
-                span.set_attribute("error.type", e.kind)
+                failed_model_call(span, e.kind)
                 return fallback, e.kind
             finish_model_call(
                 span,
@@ -276,6 +276,7 @@ class GroundedAnswering:
                 on_usage(self.model.provider, self.model.model, tin, tout)
             cited, ok = self._checked(result, top, text, cited)
             if not ok:
+                fell_back(span)
                 span.set_attribute("search.answer_status", "ungrounded")
                 return fallback, "ungrounded"
             span.set_attribute("search.answer_status", "ok")
@@ -330,7 +331,7 @@ class GroundedAnswering:
                     else:
                         done = value  # type: ignore[assignment]
             except ProviderError as e:
-                span.set_attribute("error.type", e.kind)
+                failed_model_call(span, e.kind)
                 span.set_attribute("search.answer_status", e.kind)
                 yield final(fallback, e.kind)
                 return
@@ -348,6 +349,7 @@ class GroundedAnswering:
                 on_usage(self.model.provider, self.model.model, done.input_tokens, done.output_tokens)
             cited, ok = self._checked(result, top, done.text, done.cited)
             if not ok:
+                fell_back(span)
                 span.set_attribute("search.answer_status", "ungrounded")
                 yield final(fallback, "ungrounded")
                 return

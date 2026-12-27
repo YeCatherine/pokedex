@@ -9,9 +9,12 @@ gets no cost attribute rather than a guess.
 
 from __future__ import annotations
 
-from opentelemetry.trace import Span
+from opentelemetry.trace import Span, Status, StatusCode
 
 from .prices import cost_usd
+
+#: True when a model was asked but its output was not served (facts, retrieval order or rules instead).
+FALLBACK = "pokedex.fallback"
 
 LOCAL_PROVIDERS = frozenset({"ollama", "llamacpp", "vllm", "transformersjs"})
 
@@ -27,6 +30,21 @@ def start_model_call(span: Span, provider: str, request_model: str, operation: s
     span.set_attribute("gen_ai.operation.name", operation)
     span.set_attribute("gen_ai.provider.name", provider)
     span.set_attribute("gen_ai.request.model", request_model)
+    span.set_attribute(FALLBACK, False)
+
+
+def fell_back(span: Span) -> None:
+    """The model answered, but its output was not used (it failed the grounding check)."""
+    span.set_attribute(FALLBACK, True)
+
+
+def failed_model_call(span: Span, kind: str, error: BaseException | None = None) -> None:
+    """The call itself failed (timeout, unavailable, malformed, ...): an error and a fallback."""
+    span.set_attribute("error.type", kind)
+    span.set_attribute(FALLBACK, True)
+    if error is not None:
+        span.record_exception(error)
+    span.set_status(Status(StatusCode.ERROR, kind))
 
 
 def finish_model_call(

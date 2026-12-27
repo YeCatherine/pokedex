@@ -34,7 +34,7 @@ from opentelemetry.trace import Span
 from ..answer import STATS, SearchAnswerText, UsageHook, facts_answer, grounded_in_facts, question_terms
 from ..corpus import Creature
 from ..gateway.openai_compat import ProviderError
-from ..gateway.telemetry import finish_model_call, start_model_call
+from ..gateway.telemetry import FALLBACK, failed_model_call, finish_model_call, start_model_call
 from ..query import ParsedQuery, parse
 from ..search import Searcher
 from .guard import Guard
@@ -264,7 +264,7 @@ class Agent:
             try:
                 turn = self.model.turn(messages, timeout_s=self._time_left_s(run))
             except ProviderError as e:
-                span.set_attribute("error.type", e.kind)
+                failed_model_call(span, e.kind)
                 span.end()
                 if e.kind == "timeout" and self._time_left_s(run) < _CUT_SLACK_S:
                     # The turn was cut at the run's own limit, not the provider's.
@@ -359,6 +359,9 @@ class Agent:
         )
 
         def final(answer: SearchAnswerText | None, status: str, fallback: str | None = None, refusal=None):
+            if planner == "model":
+                # A model was asked to plan: did its answer reach the person, or did the rules take over?
+                root.set_attribute(FALLBACK, fallback is not None)
             return "final", {
                 "answer": answer.model_dump(mode="json") if answer else None,
                 "answer_status": status,

@@ -14,7 +14,7 @@ from .embed import Embedder, HashingEmbedder, cosine
 from .gateway.decision import DecisionModel
 from .gateway.openai_compat import ProviderError
 from .gateway.rerank import Candidate, Reranker
-from .gateway.telemetry import finish_model_call, start_model_call
+from .gateway.telemetry import failed_model_call, finish_model_call, start_model_call
 from .query import ParsedQuery, parse
 from .text import edit_distance, terms
 
@@ -188,8 +188,7 @@ class Searcher:
                 candidates = [Candidate(self.catalogue[i].name, self.catalogue[i].text()) for i in top]
                 result = self.reranker.rerank(query, candidates)
             except ProviderError as e:
-                span.record_exception(e)
-                span.set_attribute("error.type", e.kind)
+                failed_model_call(span, e.kind, e)
                 span.set_attribute("rerank.fallback", "retrieval order kept")
                 return order, LLMCall(provider=provider, model=model, error=e.kind)
             finish_model_call(

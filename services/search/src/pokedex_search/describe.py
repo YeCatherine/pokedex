@@ -25,7 +25,7 @@ from .bm25 import BM25
 from .embed import Embedder, HashingEmbedder, cosine
 from .gateway.openai_compat import OpenAICompatibleClient, ProviderError
 from .gateway.stream_json import JsonStringField
-from .gateway.telemetry import finish_model_call, start_model_call
+from .gateway.telemetry import failed_model_call, fell_back, finish_model_call, start_model_call
 from .text import terms
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "visual-index.json"
@@ -325,6 +325,10 @@ class Describer:
             start_model_call(span, self.answerer.provider, self.answerer.model)
             result = self._answer(question, hits)
             span.set_attribute("describe.answer_status", result.answer_status)
+            if result.answer_status == "ungrounded":
+                fell_back(span)
+            elif result.answer_status != "ok":
+                failed_model_call(span, result.answer_status)
             if result.answer:
                 finish_model_call(
                     span,
