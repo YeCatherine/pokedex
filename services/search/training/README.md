@@ -4,12 +4,12 @@ The Ask task for a model: a question in, the search filter as JSON out (the
 fields of `ParsedQuery` without the free text), the job the rule parser
 (`pokedex_search.query.parse`) does today. This folder trains a LoRA adapter
 for `Qwen3-1.7B` on it and measures base against tuned on the 142 eval
-questions. Results: [`../evals/results/finetune.md`](../evals/results/finetune.md).
+questions. **No results are committed yet**, so nothing here says the tuned
+model is better.
 
-**MLX was used, not Unsloth.** The training ran with
-[MLX-LM](https://github.com/ml-explore/mlx-lm) on Apple Silicon (this Mac).
-Unsloth needs an NVIDIA GPU (CUDA), which this machine does not have, so it
-was not used; the older recipe in `../finetune/` (Unsloth, for the re-ranker)
+**MLX, not Unsloth.** The recipe uses
+[MLX-LM](https://github.com/ml-explore/mlx-lm), which runs on Apple Silicon.
+Unsloth needs an NVIDIA GPU (CUDA); the older recipe in `../finetune/` (Unsloth, for the re-ranker)
 is still not run.
 
 | File | What it does |
