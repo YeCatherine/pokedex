@@ -24,10 +24,8 @@ is still not run.
 ## Rebuild
 
 Weights, adapters and GGUF files are not committed (the fused model is 3.4 GB,
-the GGUF 4.1 GB, the quantized Ollama model 1.3 GB). On the machine that ran
-it they live outside the repository in `~/Work/Catherine/.cache/pokedex-ft/`
-(`run1/adapters`, `run1/fused`, `run1/*.gguf`), the base weights in the
-Hugging Face cache next to it, and the models in Ollama as
+the GGUF 4.1 GB, the quantized Ollama model 1.3 GB). The steps below keep
+them outside the repository, in `~/ft`, and create two Ollama models,
 `pokedex-ask-lora` and `pokedex-ask-base-control`. To rebuild from scratch
 (about 30 minutes of training on an M3 Max, peak memory 6.7 GB):
 
