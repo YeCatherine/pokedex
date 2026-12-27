@@ -5,7 +5,9 @@
 //! clients stay in Python.
 
 #[cfg(all(feature = "mobile", any(feature = "server", feature = "otel")))]
-compile_error!("the `mobile` feature is built without `server` and `otel`: use --no-default-features --features mobile");
+compile_error!(
+    "the `mobile` feature is built without `server` and `otel`: use --no-default-features --features mobile"
+);
 
 pub mod bm25;
 pub mod corpus;

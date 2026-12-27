@@ -30,7 +30,7 @@ pub struct Hit {
     pub id: i64,
     pub name: String,
     pub score: f64,
-    /// Why it matched ("name", "bm25:fire", ...), as the service reports it.
+    /// Why it matched ("name", "words match", ...), as the service reports it.
     pub why: Vec<String>,
 }
 

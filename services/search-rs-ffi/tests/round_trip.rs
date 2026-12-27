@@ -1,32 +1,29 @@
 //! The exported functions, called as the phone apps call them: a catalogue as
-//! JSON in, typed hits out, the same top 5 as the Python reference on every eval
-//! question (evals/golden/top10.json).
+//! JSON in, typed hits out, the same answers as the Python reference: the top 5 on
+//! every eval question (evals/golden/top10.json) and the top 10 on every question
+//! about real species (top10-real.json).
 
 use pokedex_search_rs_ffi::{Index, SearchError, decide, load, load_bundled};
 use serde_json::Value;
 
 const FIXTURES: &str = include_str!("../../search/data/creatures.json");
 const GOLDEN: &str = include_str!("../../search/evals/golden/top10.json");
+const REAL: &str = include_str!("../../search/data/pokeapi-corpus.json");
+const GOLDEN_REAL: &str = include_str!("../../search/evals/golden/top10-real.json");
 
-#[test]
-fn same_top5_as_python_on_every_eval_question() {
-    let index = load(FIXTURES.to_string()).unwrap();
-    let golden: Vec<Value> = serde_json::from_str(GOLDEN).unwrap();
-    assert_eq!(golden.len(), 142);
+fn assert_golden(index: &Index, golden: &str, questions: usize, k: u32) {
+    let golden: Vec<Value> = serde_json::from_str(golden).unwrap();
+    assert_eq!(golden.len(), questions);
     let mut differ = Vec::new();
     for case in &golden {
         let q = case["q"].as_str().unwrap();
-        let got: Vec<String> = index
-            .search(q.to_string(), 5)
-            .into_iter()
-            .map(|h| h.name)
-            .collect();
-        let want: Vec<String> = case["names"]
+        let got = names(index, q, k);
+        let want: Vec<&str> = case["names"]
             .as_array()
             .unwrap()
             .iter()
-            .take(5)
-            .map(|n| n.as_str().unwrap().to_string())
+            .take(k as usize)
+            .map(|n| n.as_str().unwrap())
             .collect();
         if got != want {
             differ.push(format!("{q:?}: rust {got:?}, python {want:?}"));
@@ -34,10 +31,44 @@ fn same_top5_as_python_on_every_eval_question() {
     }
     assert!(
         differ.is_empty(),
-        "{} of 142 differ:\n{}",
+        "{} of {questions} differ:\n{}",
         differ.len(),
         differ.join("\n")
     );
+}
+
+fn names(index: &Index, query: &str, k: u32) -> Vec<String> {
+    index
+        .search(query.to_string(), k)
+        .into_iter()
+        .map(|h| h.name)
+        .collect()
+}
+
+#[test]
+fn same_top5_as_python_on_every_eval_question() {
+    assert_golden(&load(FIXTURES.to_string()).unwrap(), GOLDEN, 142, 5);
+}
+
+#[test]
+fn same_top10_as_python_over_the_real_catalogue_given_as_json() {
+    let index = load(REAL.to_string()).unwrap();
+    assert_eq!(index.size(), 1025);
+    assert_golden(&index, GOLDEN_REAL, 26, 10);
+}
+
+#[test]
+fn same_top10_as_python_over_the_bundled_catalogue() {
+    assert_golden(&load_bundled(), GOLDEN_REAL, 26, 10);
+}
+
+#[test]
+fn finds_real_species_by_colour_and_genus() {
+    // Colour and genus are fields only the real catalogue has.
+    let index = load_bundled();
+    assert_eq!(names(&index, "blue turtle", 1), ["squirtle"]);
+    let mice = names(&index, "electric mouse", 10);
+    assert!(mice.contains(&"pikachu".to_string()), "{mice:?}");
 }
 
 #[test]
