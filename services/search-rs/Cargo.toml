@@ -6,6 +6,11 @@ edition = "2024"
 [features]
 # The HTTP server; the desktop app uses the library without it.
 default = ["server"]
+# The library for the phone apps (linked through services/search-rs-ffi):
+# no HTTP server, no async runtime, no OpenTelemetry. Build it with
+# `--no-default-features --features mobile`; lib.rs refuses `server` or `otel`
+# alongside it.
+mobile = []
 # Spans through the OpenTelemetry API: no-op until a provider is installed.
 otel = ["dep:opentelemetry"]
 server = [
