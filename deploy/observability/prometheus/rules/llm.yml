@@ -1,0 +1,32 @@
+# Model calls: the dashboard's numbers as recording rules, and one alert.
+#
+# Metric names come from the collector (otel-collector.yaml): spanmetrics gives
+# traces_span_metrics_calls_total and traces_span_metrics_duration_milliseconds_*;
+# the sum connector gives pokedex_llm_{input_tokens,output_tokens,cost_usd}_total.
+groups:
+  - name: pokedex-llm
+    rules:
+      - record: pokedex:llm_latency_p95_ms:5m
+        expr: >
+          histogram_quantile(0.95, sum by (le, gen_ai_provider_name)
+          (rate(traces_span_metrics_duration_milliseconds_bucket{gen_ai_provider_name!=""}[5m])))
+      - record: pokedex:llm_fallback_ratio:5m
+        expr: >
+          sum by (gen_ai_provider_name) (rate(traces_span_metrics_calls_total{pokedex_fallback="true"}[5m]))
+          / sum by (gen_ai_provider_name) (rate(traces_span_metrics_calls_total{gen_ai_provider_name!=""}[5m]))
+      - record: pokedex:llm_error_ratio:5m
+        expr: >
+          sum by (gen_ai_provider_name) (rate(traces_span_metrics_calls_total{status_code="STATUS_CODE_ERROR"}[5m]))
+          / sum by (gen_ai_provider_name) (rate(traces_span_metrics_calls_total{gen_ai_provider_name!=""}[5m]))
+
+      # Budget: 4 s at p95 for one model call. Measured on this Mac with qwen3:1.7b the
+      # answer takes about 0.5-0.7 s at p50 and the agent's turns 2.7 s at p95; the api
+      # gives a streamed answer 20 s (SEARCH_ANSWER_TIMEOUT_MS) before it gives up.
+      - alert: LlmLatencyP95AboveBudget
+        expr: pokedex:llm_latency_p95_ms:5m > 4000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Model calls to {{ $labels.gen_ai_provider_name }} are slow: p95 {{ $value | humanize }} ms over 5 minutes (budget 4000 ms)"
+          runbook: "deploy/README.md#observability-llm-traces-and-metrics"

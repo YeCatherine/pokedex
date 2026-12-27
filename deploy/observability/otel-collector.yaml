@@ -1,0 +1,99 @@
+# OpenTelemetry Collector: receives the services' spans (OTLP), sends them to
+# Tempo, and turns the model-call spans into Prometheus metrics.
+#
+#   every span        -> Tempo (traces, searchable by trace id)
+#   model-call spans  -> spanmetrics: calls and latency per provider/model/fallback/status
+#                     -> sum: tokens in, tokens out and estimated cost per provider/model
+#
+# A model-call span is one with gen_ai.provider.name (services/search
+# gateway/telemetry.py sets it on every model call).
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 2s
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
+  # Only model calls feed the LLM metrics; retrieval stages and HTTP spans still go to Tempo.
+  filter/model-calls:
+    error_mode: ignore
+    traces:
+      span:
+        - 'attributes["gen_ai.provider.name"] == nil'
+
+connectors:
+  spanmetrics:
+    namespace: traces.span.metrics
+    histogram:
+      unit: ms
+      explicit:
+        buckets: [10ms, 25ms, 50ms, 100ms, 250ms, 500ms, 750ms, 1s, 1500ms, 2s, 3s, 4s, 6s, 10s, 20s, 30s]
+    dimensions:
+      - name: gen_ai.operation.name
+      - name: gen_ai.provider.name
+      - name: gen_ai.request.model
+      - name: pokedex.fallback
+    exemplars:
+      enabled: true
+    metrics_flush_interval: 15s
+  sum:
+    spans:
+      pokedex.llm.input_tokens:
+        source_attribute: gen_ai.usage.input_tokens
+        attributes:
+          - key: gen_ai.provider.name
+          - key: gen_ai.request.model
+      pokedex.llm.output_tokens:
+        source_attribute: gen_ai.usage.output_tokens
+        attributes:
+          - key: gen_ai.provider.name
+          - key: gen_ai.request.model
+      # From the price table in services/search gateway/prices.py; local models are 0.
+      pokedex.llm.cost_usd:
+        source_attribute: pokedex.llm.cost_usd
+        attributes:
+          - key: gen_ai.provider.name
+          - key: gen_ai.request.model
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    enable_open_metrics: true # exemplars: a latency bucket links to a trace in Tempo
+    resource_to_telemetry_conversion:
+      enabled: false
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp/tempo]
+    traces/model-calls:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/model-calls]
+      exporters: [spanmetrics, sum]
+    metrics:
+      receivers: [spanmetrics, sum]
+      processors: [batch]
+      exporters: [prometheus]
+  telemetry:
+    logs:
+      level: info

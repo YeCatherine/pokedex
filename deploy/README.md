@@ -129,3 +129,75 @@ Not verified: building the images, the base image tags on every platform,
 nginx accepting `nginx.conf` (no nginx locally), the SPA fallback, headers and
 proxying through nginx, `read_only` and `cap_drop` at run time, Ollama in a
 container, and hadolint (not installed).
+
+## Observability: LLM traces and metrics
+
+Every model call in the Pokédex is an OpenTelemetry span with the GenAI
+attributes (`gen_ai.operation.name`, `gen_ai.provider.name`,
+`gen_ai.request.model`, `gen_ai.usage.input_tokens`,
+`gen_ai.usage.output_tokens`) plus `pokedex.fallback`: true when a model was
+asked but its output was not served (the facts answer, the retrieval order or
+the rules were used instead). A failed call also has span status ERROR and
+`error.type`; an answer that fails the grounding check is a fallback, not an
+error. The search service sets them (`services/search` `gateway/telemetry.py`);
+pokedex-api adds one client span per call to the search service (no `gen_ai.*`
+there: the gateway calls no model, and copying the fields would count each call
+twice), so a trace starts at the gateway and the service's spans hang under it.
+The Rust re-ranker in `services/search-rs` is not instrumented yet.
+
+`deploy/observability/` runs the stack behind the compose profile
+`observability`, so nothing starts unless asked and `pnpm dev` stays light:
+
+| Service | Image | Host port (loopback) | Role |
+| --- | --- | --- | --- |
+| otel-collector | `otel/opentelemetry-collector-contrib:0.167.0` | 7271 (OTLP gRPC), 7272 (OTLP HTTP) | spans to Tempo; model-call spans to metrics (spanmetrics: calls and latency per provider, model, operation and fallback; sum: tokens and cost) |
+| tempo | `grafana/tempo:2.10.11` | 7274 | traces, local disk, 24 h |
+| prometheus | `prom/prometheus:v3.17.0` | 7273 | scrapes the collector; recording rules and the alert in `prometheus/rules/llm.yml` |
+| grafana | `grafana/grafana:13.4.1` | 7270 | provisioned datasources and the dashboard "Pokédex · model calls" (anonymous read-only on loopback) |
+
+```sh
+pnpm obs:up                                             # the four containers, project pokedex-obs
+OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:7272 \
+  SEARCH_ANSWER_LLM=ollama:qwen3:1.7b pnpm dev           # services export to the collector
+open http://127.0.0.1:7270/                              # the dashboard
+pnpm obs:e2e                                            # one Ask question -> its trace in Tempo -> metrics
+pnpm obs:down
+```
+
+With the container stack instead, merge the files (one network, so the
+collector is `otel-collector:4318`, the value `.env.example` suggests):
+
+```sh
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318 docker compose -f deploy/compose.yaml \
+  -f deploy/observability/compose.yaml --env-file deploy/.env --profile observability up -d --build --wait
+```
+
+In the container stack only search and drops get the variable today; the api
+service in `deploy/compose.yaml` does not pass `OTEL_EXPORTER_OTLP_ENDPOINT`
+yet, so its gateway spans export only when it runs natively.
+
+**Dashboard.** Model calls, p95 latency, fallback rate, error rate, tokens per
+call and estimated cost as totals for the time range; requests per second,
+p50/p95 latency per provider (exemplars link to the trace), tokens per call
+per model, fallback and error rate per provider, cost per model, and a table
+of recent model-call traces from Tempo. **Cost is an estimate:** the search
+service prices each call from the table in `gateway/prices.py`; local models
+(Ollama, llama.cpp, vLLM, Transformers.js) count as $0, and a hosted model
+without a listed price is left out, never guessed.
+
+**Alert.** `LlmLatencyP95AboveBudget`: p95 of one model call above 4000 ms
+for 5 minutes, per provider (Prometheus evaluates it; Grafana lists it). The
+budget sits well above what was measured here (answers about 0.5-0.7 s at p50,
+agent turns 2.7 s at p95) and below the api's 20 s answer timeout. No
+Alertmanager is configured, so it shows as firing in Prometheus and Grafana
+and notifies nobody.
+
+**Checks.** `pnpm obs:test` (`observability.test.mjs`) reads the files against
+each other and against the code: the spanmetrics dimensions are the agreed
+GenAI attributes and `telemetry.py` sets each of them; every metric and label
+the rules and the dashboard query is one the collector produces; ports, host
+names and datasource ids line up; every service is behind the profile, pinned,
+limited and on loopback. `e2e.mjs` asks one question through the gateway and
+fails unless Tempo has the trace with the gateway span as its single root, a
+model-call span with every GenAI attribute and token counts, and Prometheus
+has the call counted.
