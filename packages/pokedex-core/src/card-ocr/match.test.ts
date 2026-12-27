@@ -162,6 +162,27 @@ describe('matchCardText with the shipped names', () => {
     expect(result.candidates[0].speciesId).toBe(26);
   });
 
+  test.each([
+    'Stage 1 Evolves from Gastly',
+    'Phase 1 Entwickelt sich aus Nebulak',
+    'Niveau 1 Évolutior de Fantominus',
+    'Fase 1 Evoluciona de Gastly',
+    'Fase 1 Si evolve da Gastly',
+    '1進化ゴースから進化',
+    '1진화 고오스에서 진화',
+    '1阶进化从鬼斯进化而来'
+  ])('never takes the species it evolved from for the name: %s', (text) => {
+    // The real name line was lost; the small print above it was read well.
+    expect(matchCardText([line(text, 0.04, 0.03)]).status).toBe('none');
+    // And it does not outrank a name that was read.
+    expect(matchCardText([line(text, 0.04, 0.08), line('Haunter', 0.1, 0.06)]).candidates[0].speciesId).toBe(93);
+  });
+
+  test('names that only resemble the word "evolve" are still names', () => {
+    expect(matchCardText(card('Evoli')).candidates[0].speciesId).toBe(133);
+    expect(matchCardText(card('Elevoltek')).candidates[0].speciesId).toBe(466);
+  });
+
   test('is unsure, not wrong, when the read is too damaged', () => {
     const result = matchCardText(card('Pkchz'));
     expect(result.status).toBe('unsure');

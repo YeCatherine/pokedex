@@ -283,6 +283,13 @@ export const parseNumber = (lines: readonly OcrLine[]): number | undefined => {
   return undefined;
 };
 
+/**
+ * The small print that names another species: "Evolves from Gastly" in each
+ * UI language, by the part of the words OCR rarely loses (after
+ * normalizeName, so without accents or spaces). No species name contains one.
+ */
+const EVOLVES_FROM = /evol(?:v|ut|uc)|entwickelt|進化|进化|진화/;
+
 // --- the name index -------------------------------------------------------
 
 interface IndexEntry {
@@ -454,7 +461,7 @@ export const matchCardText = (lines: readonly OcrLine[], options: CardMatchOptio
   const index = indexOf(options.names ?? cardNames());
 
   const nameCandidates = trusted
-    .filter((l) => l.box.y + l.box.h / 2 <= topBand)
+    .filter((l) => l.box.y + l.box.h / 2 <= topBand && !EVOLVES_FROM.test(normalizeName(l.text)))
     .sort((a, b) => b.box.h - a.box.h)
     .slice(0, nameLines);
 
