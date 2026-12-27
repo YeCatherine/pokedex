@@ -7,6 +7,7 @@ export * from './agentStream';
 export * from './artwork';
 export * from './ask';
 export * from './askStream';
+export * from './card-ocr';
 export * from './collection';
 export * from './compare';
 export * from './dataError';
