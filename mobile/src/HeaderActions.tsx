@@ -2,10 +2,10 @@ import { IconButton, useFormaTheme } from "@forma/ui/native";
 import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { MoreIcon, SearchIcon } from "./Icons";
+import { CameraIcon, MoreIcon, SearchIcon } from "./Icons";
 import { SettingsSheet } from "./SettingsSheet";
 
-/** Header: one search entry and the ⋮ settings menu. */
+/** Header: one search entry, the camera (read a card) and the ⋮ settings menu. */
 export function HeaderActions() {
   const { theme } = useFormaTheme();
   const [open, setOpen] = useState(false);
@@ -17,6 +17,13 @@ export function HeaderActions() {
         size="sm"
         icon={<SearchIcon color={theme.color.text} />}
         onPress={() => router.push("/search")}
+      />
+      <IconButton
+        label="Camera"
+        variant="ghost"
+        size="sm"
+        icon={<CameraIcon color={theme.color.text} />}
+        onPress={() => router.push("/camera?mode=card")}
       />
       <IconButton
         label="Settings"

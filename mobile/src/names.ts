@@ -14,7 +14,7 @@ export type NamesFile = {
 };
 
 /** "Mr. Mime" -> "mr-mime", "Nidoran♀" -> "nidoran-f": the catalogue's slug. */
-const slug = (name: string) =>
+export const slug = (name: string) =>
   name
     .toLowerCase()
     .replace(/♀/g, "-f")

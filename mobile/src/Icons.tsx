@@ -1,7 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
 /**
- * Two header glyphs drawn with views, so they follow the theme colour and
+ * Header glyphs drawn with views, so they follow the theme colour and
  * need no icon font. Decorative: the buttons that hold them carry the name.
  */
 export function SearchIcon({ color, size = 20 }: { color: string; size?: number }) {
@@ -28,6 +28,43 @@ export function SearchIcon({ color, size = 20 }: { color: string; size?: number 
           },
         ]}
       />
+    </View>
+  );
+}
+
+export function CameraIcon({ color, size = 20 }: { color: string; size?: number }) {
+  const lens = size * 0.36;
+  return (
+    <View style={{ width: size, height: size }} importantForAccessibility="no">
+      <View
+        style={{
+          position: "absolute",
+          top: size * 0.08,
+          left: size * 0.32,
+          width: size * 0.36,
+          height: size * 0.14,
+          borderTopLeftRadius: 2,
+          borderTopRightRadius: 2,
+          backgroundColor: color,
+        }}
+      />
+      <View
+        style={{
+          position: "absolute",
+          top: size * 0.2,
+          width: size,
+          height: size * 0.68,
+          borderWidth: 2,
+          borderRadius: 4,
+          borderColor: color,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <View
+          style={{ width: lens, height: lens, borderRadius: lens / 2, borderWidth: 2, borderColor: color }}
+        />
+      </View>
     </View>
   );
 }

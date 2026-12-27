@@ -66,6 +66,7 @@ function ThemedStack({ reduceMotion }: { reduceMotion: boolean }) {
         <Stack.Screen name="compare" options={{ title: "Compare" }} />
         <Stack.Screen name="nearby" options={{ title: "Drops nearby" }} />
         <Stack.Screen name="ask" options={{ title: "Ask" }} />
+        <Stack.Screen name="camera" options={{ title: "Camera" }} />
       </Stack>
     </>
   );

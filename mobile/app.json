@@ -30,6 +30,14 @@
         {
           "locationWhenInUsePermission": "Drops nearby uses your location only while the app is open, to list creatures within walking distance. It is not stored."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Read my card reads the name on a photo you choose. The photo stays on this phone.",
+          "cameraPermission": "Read my card reads the name on a trading card you photograph. The photo stays on this phone.",
+          "microphonePermission": false
+        }
       ]
     ],
     "scheme": "pokedex"
