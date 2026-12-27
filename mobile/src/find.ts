@@ -1,7 +1,8 @@
 /**
  * Find: names on the device ranked as a person expects (exact, starts
- * with, a word starts with, contains), merged with the server's matches,
- * which can find by type or stat as well as by name.
+ * with, a word starts with, contains), then the device search's matches
+ * (nativeSearch.ts), merged with the server's, which can find by type or
+ * stat as well as by name.
  */
 
 type Entry = { id: number; name: string };
@@ -44,7 +45,7 @@ export type FindHit = {
 };
 
 export function mergeFind(
-  local: Entry[],
+  local: (Entry & { why?: string[] })[],
   server: { id?: number | null; name: string; why: string[] }[],
   limit = 50,
 ): FindHit[] {
@@ -53,7 +54,7 @@ export function mergeFind(
   for (const e of local) {
     if (seen.has(e.name)) continue;
     seen.add(e.name);
-    out.push({ id: e.id, name: e.name, why: [], source: "device" });
+    out.push({ id: e.id, name: e.name, why: e.why ?? [], source: "device" });
   }
   for (const h of server) {
     if (seen.has(h.name)) continue;

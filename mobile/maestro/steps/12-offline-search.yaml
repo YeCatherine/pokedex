@@ -1,0 +1,22 @@
+# Search with nothing to ask: a fresh install, no service, and still
+# "blue turtle" finds Squirtle on the device. iOS answers with the Rust
+# module, Android with the JavaScript search.
+#   stop the API first, then: $MAESTRO mobile/maestro/ios/12-offline-search.yaml
+# Clears the app's data, so run it apart from 2-collect to 5-upgrade.
+appId: dev.example.pokedex
+---
+- launchApp:
+    clearState: true
+- stopApp
+- retry:
+    maxRetries: 3
+    commands:
+      - openLink: ${OPEN_URL}
+      - extendedWaitUntil:
+          visible: 'Collection \(0\)'
+          timeout: 30000
+- openLink: ${LINK}search?mode=find&q=blue%20turtle
+- extendedWaitUntil:
+    visible: 'Squirtle, #007.*'
+    timeout: 15000
+- assertVisible: '.*the search service cannot be reached, showing matches from this device'

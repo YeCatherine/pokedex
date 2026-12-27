@@ -1,0 +1,4 @@
+# The dev build on the Android emulator; steps in ../steps/12-offline-search.yaml.
+appId: dev.example.pokedex
+---
+- runFlow: ../steps/12-offline-search.yaml

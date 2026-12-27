@@ -47,6 +47,17 @@ describe("mergeFind", () => {
     ]);
   });
 
+  test("the device search's matches keep their reasons and come before the server's", () => {
+    const merged = mergeFind(
+      [entries[2], { id: 7, name: "ripplet", why: ["words match"] }, { id: 12, name: "big-ripple", why: ["words match"] }],
+      [{ id: 12, name: "big-ripple", why: ["type: water"] }],
+    );
+    expect(merged).toEqual([
+      { id: 7, name: "ripplet", why: [], source: "device" },
+      { id: 12, name: "big-ripple", why: ["words match"], source: "device" },
+    ]);
+  });
+
   test("caps the list", () => {
     expect(mergeFind(entries, [], 2)).toHaveLength(2);
   });

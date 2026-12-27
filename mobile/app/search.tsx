@@ -10,6 +10,7 @@ import {
   stopAgent,
   type AgentStreamState,
   type DescribeQuery,
+  type ExploreEntry,
   type StreamFetch,
 } from "@pokedex/core";
 import {
@@ -39,25 +40,30 @@ import { GRAPHQL_URL } from "../src/api";
 import { AskBody } from "../src/AskBody";
 import { CreatureImage } from "../src/CreatureImage";
 import { findLocal, mergeFind, type FindHit } from "../src/find";
+import { searchOnDevice } from "../src/nativeSearch";
+import { NativeSearch } from "../src/nativeSearchModule";
 import { useSettings } from "../src/settingsStore";
 import { useStore } from "../src/store";
 import { useAsk } from "../src/useAsk";
+import { loadVisualIndex } from "../src/visualIndex";
 
 type Mode = "find" | "ask" | "describe" | "agent";
 
 const MODES: { id: Mode; label: string; hint: string }[] = [
-  { id: "find", label: "Find", hint: "Names on this device and matches from the search service." },
+  { id: "find", label: "Find", hint: "A name, a type or a few words. Works offline." },
   { id: "ask", label: "Ask", hint: "A question in plain words: a type, a stat, a move." },
   { id: "describe", label: "Describe", hint: "Describe how it looks: colour, shape, size." },
   { id: "agent", label: "Agent", hint: "The agent answers in steps you can follow." },
 ];
 const DESCRIBE_EXAMPLES = ["small blue fish", "red lizard with a flame", "green cat in a forest"];
 const SERVER_FIND_DELAY_MS = 400;
+const DEVICE_MATCHES = 12;
 
 /**
  * Search: one field, four ways to use it. Find ranks names on the device
  * as you type (@pokedex/core's exploreSearch, plus names in the chosen
- * language) and adds the search service's matches; Ask streams a grounded
+ * language), then the on-device search's matches (the Rust module, or
+ * JavaScript without it), and adds the search service's; Ask streams a grounded
  * answer; Describe finds by looks; Agent answers in steps you can follow.
  * Deep link: pokedex://search?mode=ask&q=fastest+water+creature
  */
@@ -172,14 +178,21 @@ export default function Search() {
   );
 }
 
-/** Find: names on the device at once, the service's matches after a pause. */
+/** Find: names and matches on the device at once, the service's after a pause. */
 function FindPanel({ query }: { query: string }) {
   const { saved } = useStore();
   const { settings, nameOf } = useSettings();
   const catalog = saved.catalog?.entries;
   const [server, setServer] = useState<{ q: string; hits: { id?: number | null; name: string; why: string[] }[] }>({ q: "", hits: [] });
   const [serverDown, setServerDown] = useState(false);
+  const [index, setIndex] = useState<ExploreEntry[]>([]);
   const q = query.trim();
+
+  // Both device searches get ready before the first key.
+  useEffect(() => {
+    NativeSearch.load();
+    loadVisualIndex().then(setIndex, () => setIndex([]));
+  }, []);
 
   // The shared ranking (names, prefixes, typos, "#25"), then names in the
   // chosen language, which the shared ranking does not know.
@@ -189,8 +202,9 @@ function FindPanel({ query }: { query: string }) {
     const device = found.ranked || /^#?\d+$/.test(q) ? found.results : [];
     const localized =
       settings.language === "en" ? [] : findLocal(catalog ?? [], q, nameOf);
-    return [...device, ...localized];
-  }, [catalog, q, nameOf, settings.language]);
+    const matches = searchOnDevice(NativeSearch, () => index, q, DEVICE_MATCHES, catalog).hits;
+    return [...device, ...localized, ...matches];
+  }, [catalog, index, q, nameOf, settings.language]);
 
   useEffect(() => {
     if (q.length < 2) return;
@@ -239,7 +253,7 @@ function FindPanel({ query }: { query: string }) {
     <View style={styles.group}>
       <FormaText variant="caption" accessibilityLiveRegion="polite">
         {hits.length === 1 ? "1 result" : `${hits.length} results`}
-        {serverDown ? " · the search service cannot be reached, showing names on this device" : ""}
+        {serverDown ? " · the search service cannot be reached, showing matches from this device" : ""}
       </FormaText>
       {hits.length === 0 ? (
         <EmptyState
@@ -259,7 +273,7 @@ function FindRow({ hit }: { hit: FindHit }) {
   const name = nameOf(hit);
   const detail = [
     hit.id != null ? `#${String(hit.id).padStart(3, "0")}` : null,
-    hit.source === "server" ? hit.why.join(" · ") || "From the search service" : null,
+    hit.why.join(" · ") || (hit.source === "server" ? "From the search service" : null),
   ]
     .filter(Boolean)
     .join(" · ");
