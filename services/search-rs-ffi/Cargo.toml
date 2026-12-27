@@ -1,0 +1,25 @@
+[package]
+name = "pokedex-search-rs-ffi"
+version = "0.1.0"
+edition = "2024"
+description = "The Pokédex search library for the phone apps, exported through UniFFI"
+
+[lib]
+name = "pokedex_search_rs_ffi"
+# staticlib for the iOS framework and the Android .so built by
+# uniffi-bindgen-react-native; lib for the Rust tests.
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[dependencies]
+pokedex-search-rs = { path = "../search-rs", default-features = false, features = ["mobile"] }
+uniffi = "0.31"
+
+[dev-dependencies]
+serde_json = "1.0.157"
+
+[profile.release]
+# Smaller app binaries; the library is small and has no panics on its hot path.
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = "debuginfo"
