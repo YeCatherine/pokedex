@@ -38,6 +38,7 @@ test("every client, service and library is one Nx project", () => {
     "@monorepo/pokedex-api",
     "@monorepo/pokemon-app",
     "@pokedex/core",
+    "@pokedex/mcp",
     "pokedex-desktop",
     "pokedex-drops-rs",
     "pokedex-mobile",
