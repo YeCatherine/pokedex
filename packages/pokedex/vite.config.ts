@@ -55,7 +55,9 @@ export default defineConfig({
           '404.html',
           'assets/semantic.worker-*.js',
           // The Camera page's opt-in downloads (see src/features/camera/cachePolicy.ts).
-          'assets/clip.worker-*.js'
+          'assets/clip.worker-*.js',
+          'assets/worker.min-*.js',
+          'assets/tesseract-core*.js'
         ]
       }
     })

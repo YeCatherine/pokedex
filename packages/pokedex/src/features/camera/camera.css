@@ -16,6 +16,29 @@
   padding-block: var(--forma-space-4);
 }
 
+.camera-field {
+  display: grid;
+  gap: var(--forma-space-1);
+  justify-items: start;
+  font-weight: 600;
+}
+
+.camera-select {
+  min-height: 44px;
+  padding-inline: var(--forma-space-3);
+  border: 1px solid var(--forma-color-border);
+  border-radius: var(--forma-radius-control, 0.5rem);
+  background: var(--forma-color-surface);
+  color: var(--forma-color-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.camera-select:focus-visible {
+  outline: 3px solid var(--forma-color-focus, var(--forma-color-accent));
+  outline-offset: 2px;
+}
+
 .camera-picker {
   display: grid;
   gap: var(--forma-space-2);

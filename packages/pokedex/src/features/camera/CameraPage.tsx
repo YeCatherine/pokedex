@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useSearchParams } from 'react-router';
 import { Tabs } from '@forma/ui';
 import WhoIsThis from './who/WhoIsThis';
-import ReadMyCard from './card/ReadMyCard';
 import { useCameraText } from './messages';
 import './camera.css';
+
+/** Its own chunk: the card matcher carries every creature name in eight languages. */
+const ReadMyCard = React.lazy(() => import('./card/ReadMyCard'));
 
 export type CameraMode = 'who' | 'card';
 const isMode = (value: string | null): value is CameraMode => value === 'who' || value === 'card';
@@ -34,7 +36,15 @@ const CameraPage: React.FC = () => {
           setParams(isMode(id) && id !== 'who' ? { mode: id } : { mode: 'who' }, { replace: true })
         }
       >
-        {(selected) => (selected === 'card' ? <ReadMyCard /> : <WhoIsThis />)}
+        {(selected) =>
+          selected === 'card' ? (
+            <Suspense fallback={null}>
+              <ReadMyCard />
+            </Suspense>
+          ) : (
+            <WhoIsThis />
+          )
+        }
       </Tabs>
     </div>
   );

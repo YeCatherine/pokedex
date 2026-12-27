@@ -18,7 +18,7 @@ const en = {
   'picker.preview': 'Your photo',
   'model.title': 'Photo search model',
   'model.offer':
-    'Matching a photo needs the CLIP image model ({model}), about {size} MB. It downloads once, stays on this device and then works offline.',
+    'Matching a photo needs the CLIP image model ({model}) and the program that runs it, about {size} MB together. They download once, stay on this device and then work offline.',
   'model.saveData': 'Data saver is on. The download is large; consider Wi-Fi.',
   'model.download': 'Download model ({size} MB)',
   'model.downloading': 'Downloading the model…',
@@ -34,6 +34,8 @@ const en = {
   'who.resultsLabel': 'Closest matches',
   'who.failed': 'That image could not be read. Try another photo.',
   'card.title': 'Card reader',
+  'card.language': 'Language on the card',
+  'card.remove': 'Remove text reader',
   'card.offer':
     'Reading a card needs the Tesseract text reader, about {size} MB the first time (text for {languages}). It stays on this device and then works offline.',
   'card.download': 'Download text reader ({size} MB)',
@@ -63,7 +65,7 @@ const de: Dictionary = {
   'picker.preview': 'Dein Foto',
   'model.title': 'Modell für die Fotosuche',
   'model.offer':
-    'Der Fotovergleich braucht das CLIP-Bildmodell ({model}), etwa {size} MB. Es wird einmal geladen, bleibt auf diesem Gerät und funktioniert dann offline.',
+    'Der Fotovergleich braucht das CLIP-Bildmodell ({model}) und das Programm, das es ausführt, zusammen etwa {size} MB. Beides wird einmal geladen, bleibt auf diesem Gerät und funktioniert dann offline.',
   'model.saveData': 'Datensparmodus ist an. Der Download ist groß; besser im WLAN.',
   'model.download': 'Modell laden ({size} MB)',
   'model.downloading': 'Modell wird geladen…',
@@ -79,6 +81,8 @@ const de: Dictionary = {
   'who.resultsLabel': 'Ähnlichste Treffer',
   'who.failed': 'Dieses Bild ließ sich nicht lesen. Versuche ein anderes Foto.',
   'card.title': 'Kartenleser',
+  'card.language': 'Sprache der Karte',
+  'card.remove': 'Texterkenner entfernen',
   'card.offer':
     'Zum Lesen einer Karte braucht es den Texterkenner Tesseract, beim ersten Mal etwa {size} MB (Text für {languages}). Er bleibt auf diesem Gerät und funktioniert dann offline.',
   'card.download': 'Texterkenner laden ({size} MB)',
@@ -106,7 +110,7 @@ const fr: Dictionary = {
   'picker.preview': 'Votre photo',
   'model.title': 'Modèle de recherche par photo',
   'model.offer':
-    'Comparer une photo demande le modèle d’images CLIP ({model}), environ {size} Mo. Il se télécharge une fois, reste sur cet appareil et fonctionne ensuite hors ligne.',
+    'Comparer une photo demande le modèle d’images CLIP ({model}) et le programme qui l’exécute, environ {size} Mo en tout. Ils se téléchargent une fois, restent sur cet appareil et fonctionnent ensuite hors ligne.',
   'model.saveData': 'L’économiseur de données est activé. Le téléchargement est lourd ; préférez le Wi-Fi.',
   'model.download': 'Télécharger le modèle ({size} Mo)',
   'model.downloading': 'Téléchargement du modèle…',
@@ -122,6 +126,8 @@ const fr: Dictionary = {
   'who.resultsLabel': 'Les plus proches',
   'who.failed': 'Cette image n’a pas pu être lue. Essayez une autre photo.',
   'card.title': 'Lecteur de cartes',
+  'card.language': 'Langue de la carte',
+  'card.remove': 'Supprimer le lecteur de texte',
   'card.offer':
     'Lire une carte demande le lecteur de texte Tesseract, environ {size} Mo la première fois (texte pour {languages}). Il reste sur cet appareil et fonctionne ensuite hors ligne.',
   'card.download': 'Télécharger le lecteur de texte ({size} Mo)',
@@ -148,7 +154,7 @@ const es: Dictionary = {
   'picker.preview': 'Tu foto',
   'model.title': 'Modelo de búsqueda por foto',
   'model.offer':
-    'Comparar una foto necesita el modelo de imágenes CLIP ({model}), unos {size} MB. Se descarga una vez, se queda en este dispositivo y luego funciona sin conexión.',
+    'Comparar una foto necesita el modelo de imágenes CLIP ({model}) y el programa que lo ejecuta, unos {size} MB en total. Se descargan una vez, se quedan en este dispositivo y luego funcionan sin conexión.',
   'model.saveData': 'El ahorro de datos está activado. La descarga es grande; mejor con Wi-Fi.',
   'model.download': 'Descargar modelo ({size} MB)',
   'model.downloading': 'Descargando el modelo…',
@@ -164,6 +170,8 @@ const es: Dictionary = {
   'who.resultsLabel': 'Las más parecidas',
   'who.failed': 'No se pudo leer esa imagen. Prueba con otra foto.',
   'card.title': 'Lector de cartas',
+  'card.language': 'Idioma de la carta',
+  'card.remove': 'Quitar el lector de texto',
   'card.offer':
     'Leer una carta necesita el lector de texto Tesseract, unos {size} MB la primera vez (texto para {languages}). Se queda en este dispositivo y luego funciona sin conexión.',
   'card.download': 'Descargar lector de texto ({size} MB)',
@@ -191,7 +199,7 @@ const it: Dictionary = {
   'picker.preview': 'La tua foto',
   'model.title': 'Modello di ricerca per foto',
   'model.offer':
-    'Confrontare una foto richiede il modello di immagini CLIP ({model}), circa {size} MB. Si scarica una volta, resta su questo dispositivo e poi funziona offline.',
+    'Confrontare una foto richiede il modello di immagini CLIP ({model}) e il programma che lo esegue, circa {size} MB in tutto. Si scaricano una volta, restano su questo dispositivo e poi funzionano offline.',
   'model.saveData': 'Il risparmio dati è attivo. Il download è grande; meglio con il Wi-Fi.',
   'model.download': 'Scarica il modello ({size} MB)',
   'model.downloading': 'Download del modello…',
@@ -207,6 +215,8 @@ const it: Dictionary = {
   'who.resultsLabel': 'Le più simili',
   'who.failed': 'Impossibile leggere l’immagine. Prova un’altra foto.',
   'card.title': 'Lettore di carte',
+  'card.language': 'Lingua della carta',
+  'card.remove': 'Rimuovi il lettore di testo',
   'card.offer':
     'Leggere una carta richiede il lettore di testo Tesseract, circa {size} MB la prima volta (testo per {languages}). Resta su questo dispositivo e poi funziona offline.',
   'card.download': 'Scarica il lettore di testo ({size} MB)',
@@ -233,7 +243,7 @@ const ja: Dictionary = {
   'picker.preview': 'あなたの写真',
   'model.title': '写真検索モデル',
   'model.offer':
-    '写真の照合には CLIP 画像モデル（{model}、約 {size} MB）が必要です。ダウンロードは一度だけで、この端末に保存され、以後はオフラインでも使えます。',
+    '写真の照合には CLIP 画像モデル（{model}）とその実行プログラム（合計約 {size} MB）が必要です。ダウンロードは一度だけで、この端末に保存され、以後はオフラインでも使えます。',
   'model.saveData': 'データセーバーがオンです。ダウンロードが大きいので Wi-Fi をおすすめします。',
   'model.download': 'モデルをダウンロード（{size} MB）',
   'model.downloading': 'モデルをダウンロード中…',
@@ -249,6 +259,8 @@ const ja: Dictionary = {
   'who.resultsLabel': '近い結果',
   'who.failed': 'この画像を読み取れませんでした。別の写真をお試しください。',
   'card.title': 'カードリーダー',
+  'card.language': 'カードの言語',
+  'card.remove': '文字認識を削除',
   'card.offer':
     'カードを読むには文字認識エンジン Tesseract が必要です。初回は約 {size} MB（{languages} の文字データ）。この端末に保存され、以後はオフラインでも使えます。',
   'card.download': '文字認識をダウンロード（{size} MB）',
@@ -275,7 +287,7 @@ const ko: Dictionary = {
   'picker.preview': '내 사진',
   'model.title': '사진 검색 모델',
   'model.offer':
-    '사진 비교에는 CLIP 이미지 모델({model}, 약 {size} MB)이 필요합니다. 한 번만 내려받아 이 기기에 보관되며 이후에는 오프라인에서도 작동합니다.',
+    '사진 비교에는 CLIP 이미지 모델({model})과 실행 프로그램(합계 약 {size} MB)이 필요합니다. 한 번만 내려받아 이 기기에 보관되며 이후에는 오프라인에서도 작동합니다.',
   'model.saveData': '데이터 절약 모드가 켜져 있습니다. 용량이 크니 Wi-Fi를 권장합니다.',
   'model.download': '모델 내려받기 ({size} MB)',
   'model.downloading': '모델을 내려받는 중…',
@@ -291,6 +303,8 @@ const ko: Dictionary = {
   'who.resultsLabel': '가장 비슷한 결과',
   'who.failed': '이 이미지를 읽을 수 없습니다. 다른 사진을 사용해 보세요.',
   'card.title': '카드 리더',
+  'card.language': '카드의 언어',
+  'card.remove': '텍스트 인식기 제거',
   'card.offer':
     '카드를 읽으려면 텍스트 인식기 Tesseract가 필요합니다. 처음에 약 {size} MB({languages} 텍스트 데이터)를 내려받으며, 이 기기에 보관되어 이후에는 오프라인에서도 작동합니다.',
   'card.download': '텍스트 인식기 내려받기 ({size} MB)',
@@ -315,7 +329,8 @@ const zhHans: Dictionary = {
   'picker.hint': '也可以把图片拖到这里或直接粘贴。',
   'picker.preview': '你的照片',
   'model.title': '照片搜索模型',
-  'model.offer': '比对照片需要 CLIP 图像模型（{model}，约 {size} MB）。只需下载一次，保存在本设备上，之后可离线使用。',
+  'model.offer':
+    '比对照片需要 CLIP 图像模型（{model}）及其运行程序（共约 {size} MB）。只需下载一次，保存在本设备上，之后可离线使用。',
   'model.saveData': '已开启省流量模式。下载较大，建议使用 Wi-Fi。',
   'model.download': '下载模型（{size} MB）',
   'model.downloading': '正在下载模型…',
@@ -331,6 +346,8 @@ const zhHans: Dictionary = {
   'who.resultsLabel': '最相似的结果',
   'who.failed': '无法读取这张图片，请换一张照片。',
   'card.title': '卡牌读取',
+  'card.language': '卡牌上的语言',
+  'card.remove': '移除文字识别',
   'card.offer':
     '读取卡牌需要 Tesseract 文字识别，首次约 {size} MB（{languages} 的文字数据）。它会保存在本设备上，之后可离线使用。',
   'card.download': '下载文字识别（{size} MB）',
