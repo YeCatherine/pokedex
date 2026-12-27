@@ -116,7 +116,7 @@ test('every section, Your data and Ops included, can be reached in the bottom ba
   const bar = page.getByRole('navigation', { name: 'Sections' });
   const links = bar.getByRole('link');
   // Ask and Describe live in Smart search, the bar's search action next to Explore.
-  await expect(links).toHaveText(['Explore', 'Nearby', 'Collection', 'Compare', 'Your data', 'Ops']);
+  await expect(links).toHaveText(['Explore', 'Nearby', 'Collection', 'Compare', 'Camera', 'Your data', 'Ops']);
   const tabs = bar.locator('a, button');
   await expect(tabs.nth(1)).toHaveAccessibleName('Smart search');
   // Tab along the bar: each tab scrolls into view as it takes focus.

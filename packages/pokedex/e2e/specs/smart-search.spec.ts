@@ -43,7 +43,7 @@ test('the toolbar keeps the sections; Ask and Describe moved into Smart search',
   test.skip(info.project.name !== 'desktop-chromium', 'the header nav is the desktop layout');
   await page.goto('');
   const nav = page.getByRole('navigation', { name: 'Main' });
-  await expect(nav.getByRole('link')).toHaveText(['Explore', 'Collection', 'Compare']);
+  await expect(nav.getByRole('link')).toHaveText(['Explore', 'Collection', 'Compare', 'Camera']);
   await expect(toolbarSearch(page)).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K /');
   await expect(page.getByRole('banner').getByRole('button', { name: 'More options' })).toBeVisible();
 });
