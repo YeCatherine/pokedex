@@ -1,8 +1,6 @@
-**Live demo:** [yecatherine.github.io/pokedex-monorepo](https://yecatherine.github.io/pokedex-monorepo/)
-
-The demo shows real Pokémon, read from [PokéAPI](https://pokeapi.co) by your browser, with Find, Describe, Explore, Compare, the Collection and a guided tour. Ask, the agent, drops nearby and your own data need the full local stack (`pnpm dev`, below).
-
 # Pokédex: AI search on web, phone and desktop
+
+[Watch the demo](docs/demo/pokedex-tour.mp4) · [Run locally](#run-it) · [Explore the architecture](#architecture)
 
 An AI-first Pokédex. Ask a question in plain words and it answers with
 retrieval-augmented search: BM25 and vectors fused with RRF, and a grounded
@@ -21,17 +19,15 @@ runs offline on fixture data.
 
 ![Real Pokémon tour: Explore, Describe, Pikachu, starter comparison, Collection and light theme](docs/demo/pokedex-tour.gif)
 
-| Ask: grounded answer                                                                                                                                     | Describe it: search by looks                                                                                                | Drops nearby (Rust service)                                                                                                        |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/demo/02-ask.png" width="300" alt="Ask page: lightning mouse-like creature understood as type spark, a grounded answer and three matches"> | <img src="docs/demo/03-describe.png" width="300" alt="Describe it page with on-device matches and the optional model card"> | <img src="docs/demo/06-nearby.png" width="300" alt="Drops nearby: creatures within walking distance with direction and time left"> |
+The [recorded tour](docs/testing.md#recording-the-demo) uses real Pokémon from [PokéAPI](https://pokeapi.co). Run `pnpm dev` to try the full stack, including Ask, the agent and nearby drops.
 
-| Phone web                                                                    | Phone web                                                            | iOS app (simulator)                                                                                          | Android app (emulator)                                                                                                  |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/demo/phone-explore.png" width="180" alt="Explore on a phone"> | <img src="docs/demo/phone-ask.png" width="180" alt="Ask on a phone"> | <img src="docs/demo/native-ios-list.png" width="180" alt="Expo app on the iOS simulator: list with sprites"> | <img src="docs/demo/native-android-detail.png" width="180" alt="Expo app on the Android emulator: detail with artwork"> |
+**Mobile web**
 
-![The live demo's guided tour: the Smart search step, spotlit, in the dark theme](docs/demo/pages-demo-tour.png)
+| Explore | Describe | Details | Compare |
+| --- | --- | --- | --- |
+| <img src="docs/demo/live-phone-explore.png" width="180" alt="Explore the Pokémon catalogue on a phone"> | <img src="docs/demo/live-phone-describe.png" width="180" alt="Search results for yellow mouse"> | <img src="docs/demo/live-phone-detail.png" width="180" alt="Charizard with Fire and Flying types"> | <img src="docs/demo/live-phone-compare.png" width="180" alt="Compare Bulbasaur, Charmander and Squirtle"> |
 
-[MP4 version of the tour](docs/demo/pokedex-tour.mp4) · more stills in [docs/demo](docs/demo) · the tour is a Playwright script ([testing.md](docs/testing.md#recording-the-demo))
+![The guided tour shows how to open a Pokémon card and add it to your collection](docs/demo/live-guided-tour.png)
 
 ## What is in it
 
@@ -94,7 +90,7 @@ and the rules are in [docs/development.md](docs/development.md#monorepo-nx);
 
 ## Results
 
-On 21 December 2026, [`35b90d6`](https://github.com/YeCatherine/pokedex-monorepo/commit/35b90d6f9ca48aacca8635668aec767431c6462b)
+On 21 December 2026, [`35b90d6`](https://github.com/YeCatherine/pokedex/commit/35b90d6f9ca48aacca8635668aec767431c6462b)
 passed all seven workspace test targets with the Nx cache disabled. These
 runs used offline fixtures on Apple silicon, without a language model.
 
@@ -108,7 +104,7 @@ runs used offline fixtures on Apple silicon, without a language model.
 [coverage requirements and browser suites](docs/testing.md).
 
 The earlier Playwright run used the source now at
-[`8326e2e`](https://github.com/YeCatherine/pokedex-monorepo/commit/8326e2e21d1634e9867de4dbb456c315726dc422).
+[`8326e2e`](https://github.com/YeCatherine/pokedex/commit/8326e2e21d1634e9867de4dbb456c315726dc422).
 It passed 244 offline tests (4 skipped), 79 API tests (1 skipped), 14 nearby
 tests, 24 Compare remote tests and 14 visual checks. It predates the Pages demo.
 
@@ -187,33 +183,9 @@ Run the two offline benchmarks from the repository root. They use the
 | Working in this repo (people and AI agents)     | [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [docs/pnpm.md](docs/pnpm.md)      |
 | What changed                                    | [CHANGELOG.md](CHANGELOG.md)                                                                  |
 
-## Known limitations
-
-- **No physical devices.** The Expo app was verified on the iOS simulator
-  and the Android emulator only. For Android that means the emulator, never
-  a phone.
-- **No live hosted LLM calls.** The hosted model is wired in and priced but
-  has never been called. Every model number comes from local models on a
-  laptop, often under heavy load, so the latencies are pessimistic.
-- **Docker.** The Compose stack was verified with `docker compose up` on
-  OrbStack using the source now at [`6f84c66`](https://github.com/YeCatherine/pokedex-monorepo/commit/6f84c66f6e9a30ecc0309065b4aefef2c8f522d4).
-  Later commits were checked with `docker build` of
-  the web image and `deploy/compose.test.mjs`, not with another full stack
-  run.
-- **GitHub Pages.** The Pages workflow (`.github/workflows/pages.yml`)
-  checks the demo on the offline fixtures
-  (`pnpm --filter @monorepo/pokemon-app run build:pages-demo`), then deploys
-  the live build on real Pokémon (`build:pages-demo:live`). It has not run on
-  GitHub; its steps were run locally.
-- **Small local model.** `qwen3:1.7b` fails the grounding check on 6–9% of
-  answers, which are then replaced by facts answers. As an agent planner it
-  passes 24 of 30 tasks, so the rules planner stays the default.
-- **Your data** lives in one process's memory: a restart or a second replica
-  loses it.
-
 ---
 
 Pokémon and Pokémon character names are trademarks of Nintendo, Game Freak and
 The Pokémon Company. This is a fan project, not affiliated with them; Pokémon
 data and images in the live demo come from [PokéAPI](https://pokeapi.co) at
-run time and are not stored in this repository.
+run time. The screenshots and recording above show the app using that data.

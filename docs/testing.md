@@ -124,7 +124,8 @@ service worker is blocked during these runs; with it, Lighthouse waits out its
 
 The [README tour](../packages/pokedex/e2e/demo/live-tour.spec.ts) records
 the Pages app in Chromium. It checks that the artwork in view has loaded,
-captures six clips and joins them into a GIF and MP4. This command needs
+captures six clips and joins them into a GIF and MP4. It also refreshes
+the four mobile web screenshots and the guided tour image. This command needs
 internet access to PokéAPI and its sprite host, plus ffmpeg on your PATH.
 
 ```bash

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { caption, hold } from './caption';
+import { caption, hold, still } from './caption';
 
 // Lazy images below the viewport won't load until the user scrolls.
 // A bundled placeholder must never count as successful artwork.
@@ -27,12 +27,14 @@ async function artworkReady(page: Page, selector: string) {
     .toBe(true);
 }
 
-test('real Pokémon product tour', async ({ page }, info) => {
+test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('pokedex.demoTour', 'done');
     localStorage.setItem('pokedex-theme', 'dark');
   });
+});
 
+test('real Pokémon product tour', async ({ page }, info) => {
   // Start each clip only after the page is ready, so network delays stay out of the tour.
   const scene = async (step: number, title: string, text: string, action?: () => Promise<void>) => {
     await caption(page, step, 6, title, text);
@@ -104,4 +106,49 @@ test('real Pokémon product tour', async ({ page }, info) => {
     await page.keyboard.press('Escape');
     await expect(page.locator('html')).toHaveAttribute('data-forma-theme', 'light');
   });
+});
+
+test('live gallery on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('');
+  await expect(page.getByText('Live demo', { exact: true })).toBeVisible();
+  await expect(page.locator('.spotlight__types')).not.toBeEmpty();
+  await artworkReady(page, '.spotlight__image');
+  await page.locator('.spotlight').evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 84));
+  await still(page, 'live-phone-explore');
+
+  await page.goto('describe?q=yellow%20mouse');
+  await expect(page.locator('.describe-results')).toContainText('pikachu');
+  await artworkReady(page, '.describe-result__img');
+  await still(page, 'live-phone-describe');
+
+  await page.goto('pokemon/charizard');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Charizard');
+  await expect(page.getByText('Live demo', { exact: true })).toBeVisible();
+  await page.locator('.detail-hero').evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 84));
+  await artworkReady(page, '.detail-hero img');
+  await still(page, 'live-phone-detail');
+
+  await page.goto('compare?names=bulbasaur,charmander,squirtle');
+  await expect(page.locator('main thead th a')).toHaveCount(3);
+  await expect(page.getByText('Live demo', { exact: true })).toBeVisible();
+  await page.locator('main').evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 70));
+  await expect(page.locator('.compare-slot__img')).toHaveCount(3);
+  await artworkReady(page, '.compare-slot__img');
+  await still(page, 'live-phone-compare');
+});
+
+test('live gallery guided tour', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('?tour=1');
+  const tour = page.getByRole('alertdialog');
+  await expect(tour).toContainText('PokéAPI');
+  for (const title of [/Smart search/, /^Explore$/, /Creature cards/]) {
+    await tour.getByRole('button', { name: 'Next' }).click();
+    await expect(tour).toHaveAccessibleName(title);
+  }
+  await expect(page.locator('.react-joyride__floater')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.pokemon-card').first()).toBeInViewport({ ratio: 0.95 });
+  await artworkReady(page, '.pokemon-card img');
+  await still(page, 'live-guided-tour');
 });
