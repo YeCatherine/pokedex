@@ -44,6 +44,11 @@ They talk to one gateway, which calls the search and location services. The
 search service calls the language models. The desktop and iOS apps can also
 search offline with the Rust port.
 
+![Architecture: the web, phone and desktop apps and the MCP server share @pokedex/core and call the pokedex-api gateway, which calls PokéAPI, the Python search service and the Rust drops service. The search service calls local models. Rust search, browser models and Apple Vision run on the device.](docs/architecture/architecture.png)
+
+<details>
+<summary>The same as a detailed diagram, with folder names</summary>
+
 ```mermaid
 flowchart LR
   subgraph Clients
@@ -75,6 +80,8 @@ flowchart LR
   API -->|drops, catches| DR
   S --> GW --> LM
 ```
+
+</details>
 
 Nx build graph: the web and Expo apps depend on `@pokedex/core`, and the
 desktop shell depends on the web app and on search-rs. The API and the
