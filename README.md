@@ -103,8 +103,9 @@ records](docs/adr/README.md) hold the full trade-offs.
 | **services/search-rs** (Rust, axum)   | A measurement, not a second product: the same retrieval, held to the same top 10 on all 142 questions. The plan gave it a fixed 5-day budget and a narrow scope (retrieval only; no model gateway). The desktop app embeds it to answer offline, with the decision model ported so it decides offline too. | Drop it. The service of record stays Python either way; the port shows what moving the hot path would buy (table below) and what it costs: two code bases, kept equal by a parity test. |
 | **services/drops-rs** (Rust)          | Location and catch rules for Drops nearby. Spawns are deterministic per place and time window, so the rules sit in one small service with their own tests.                                                                                              | Fold it into the API. This is the weakest case for a separate service: it is small, and if it stays small, merging it is the simpler choice.                                            |
 
-Not built, on purpose: no vector database (1,025 entries fit in memory and
-index in about 5 ms), no message queue, no Kubernetes, no user accounts. The
+Not built, on purpose: no vector database (1,025 entries fit in memory,
+index in about 0.4 s and answer in 24 ms at p50, 37 ms at p99:
+[catalogue-size.md](services/search/evals/results/catalogue-size.md)), no message queue, no Kubernetes, no user accounts. The
 hosted model is wired in but never called: a run costs money, so it needs
 the owner's go-ahead.
 
@@ -152,6 +153,9 @@ not measured. Details and caveats are in [docs/slo.md](docs/slo.md).
 
 ### Models compared on the same 142 questions
 
+These runs use the 30-creature offline catalogue, so the latencies are not
+those of the 1,025 real Pokémon.
+
 Run on 22 December 2026 on an Apple silicon Mac (14 cores, 36 GB), one query
 at a time after a warm-up, load average 9 at the start and 22 at the end.
 Full table, with tokens and the hosted row: [providers.md](services/search/evals/results/providers.md).
@@ -178,6 +182,10 @@ on the 14 of 142 questions it is routed to.
 
 ### Python vs Rust, same retrieval
 
+Also on the 30-creature offline catalogue. Over the real one, the Rust port
+returns Python's top 10 on all 26 test questions about real species; its speed
+there has not been measured.
+
 Run on 22 December 2026, same machine, load average about 4. Full table:
 [rust-vs-python.md](services/search/evals/results/rust-vs-python.md).
 
@@ -190,8 +198,9 @@ Run on 22 December 2026, same machine, load average about 4. Full table:
 | server memory MB                | 201.7            | 9.4                                       |
 
 What it shows: Rust is about 5× the throughput at a twentieth of the
-memory, but Python answers in under 2.5 ms at p99 already. At this
-catalogue's size Python stays the service of record; the port pays off on
+memory, but Python answers in under 2.5 ms at p99 here, and in
+about 37 ms in-process over the 1,025 real species. That is fast enough, so
+Python stays the service of record; the port pays off on
 the desktop, where it runs in-process with no Python at all.
 
 [Feature measurements](docs/features.md) also cover earlier Lighthouse
