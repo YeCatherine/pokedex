@@ -24,6 +24,16 @@ npm run ios          # generate ios/, build, install on the simulator, start Met
 npm start            # later: Metro alone, for the installed build
 ```
 
+The same build by hand, for one simulator and with the build output where you
+want it:
+
+```bash
+npx expo prebuild -p ios
+xcodebuild -workspace ios/Pokedex.xcworkspace -scheme Pokedex -configuration Debug \
+  -sdk iphonesimulator -destination 'name=iPhone 17 Pro' -derivedDataPath <folder> ARCHS=arm64 build
+xcrun simctl install booted <folder>/Build/Products/Debug-iphonesimulator/Pokedex.app
+```
+
 Without `npm run native:ios` the app still builds. It then searches in
 JavaScript, as it does in Expo Go (`npm run start:go`), on the web and on
 Android, where the Rust module is not set up. `src/nativeSearch.ts` makes the
@@ -43,6 +53,9 @@ The JavaScript search is the faster one: on the simulator, about 0.2 ms a
 question against about 2 ms, and its index is ready in about 16 ms against
 about 250 ms. The Rust module is there for its answers, which are the search
 service's own, with no network. Both are quick enough to run on every key.
+The module adds 3.8 MB to a release build of the app (1 MB compressed),
+measured on a simulator build with the binary stripped.
+
 `bench/native-search.md` has the times and the check against the Python
 service's answers, made in the app by `scripts/bench-search.mjs`:
 
