@@ -3,7 +3,7 @@
 #
 #   every span        -> Tempo (traces, searchable by trace id)
 #   model-call spans  -> spanmetrics: calls and latency per provider/model/fallback/status
-#                     -> sum: tokens in, tokens out and estimated cost per provider/model
+#                     -> signal_to_metrics: tokens in, tokens out and estimated cost per provider/model
 #
 # A model-call span is one with gen_ai.provider.name (services/search
 # gateway/telemetry.py sets it on every model call).
@@ -23,6 +23,8 @@ processors:
     check_interval: 1s
     limit_percentage: 80
     spike_limit_percentage: 20
+  # signal_to_metrics emits what each batch added; Prometheus needs running totals.
+  delta_to_cumulative:
   # Only model calls feed the LLM metrics; retrieval stages and HTTP spans still go to Tempo.
   filter/model-calls:
     error_mode: ignore
@@ -45,24 +47,35 @@ connectors:
     exemplars:
       enabled: true
     metrics_flush_interval: 15s
-  sum:
+  # Not the sum connector: in 0.167.0 it adds a value once per attribute it groups
+  # by, so with provider and model every total came out doubled.
+  signal_to_metrics:
     spans:
-      pokedex.llm.input_tokens:
-        source_attribute: gen_ai.usage.input_tokens
+      - name: pokedex.llm.input_tokens
+        conditions: ['attributes["gen_ai.usage.input_tokens"] != nil']
         attributes:
           - key: gen_ai.provider.name
           - key: gen_ai.request.model
-      pokedex.llm.output_tokens:
-        source_attribute: gen_ai.usage.output_tokens
+        sum:
+          value: Double(attributes["gen_ai.usage.input_tokens"])
+          monotonic: true
+      - name: pokedex.llm.output_tokens
+        conditions: ['attributes["gen_ai.usage.output_tokens"] != nil']
         attributes:
           - key: gen_ai.provider.name
           - key: gen_ai.request.model
+        sum:
+          value: Double(attributes["gen_ai.usage.output_tokens"])
+          monotonic: true
       # From the price table in services/search gateway/prices.py; local models are 0.
-      pokedex.llm.cost_usd:
-        source_attribute: pokedex.llm.cost_usd
+      - name: pokedex.llm.cost_usd
+        conditions: ['attributes["pokedex.llm.cost_usd"] != nil']
         attributes:
           - key: gen_ai.provider.name
           - key: gen_ai.request.model
+        sum:
+          value: Double(attributes["pokedex.llm.cost_usd"])
+          monotonic: true
 
 exporters:
   otlp/tempo:
@@ -89,10 +102,10 @@ service:
     traces/model-calls:
       receivers: [otlp]
       processors: [memory_limiter, filter/model-calls]
-      exporters: [spanmetrics, sum]
+      exporters: [spanmetrics, signal_to_metrics]
     metrics:
-      receivers: [spanmetrics, sum]
-      processors: [batch]
+      receivers: [spanmetrics, signal_to_metrics]
+      processors: [delta_to_cumulative, batch]
       exporters: [prometheus]
   telemetry:
     logs:

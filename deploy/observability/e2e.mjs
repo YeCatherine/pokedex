@@ -85,13 +85,52 @@ const hex = (id) =>
     ? Buffer.from(id, "base64").toString("hex")
     : id;
 
+/** Model calls and tokens counted so far, over every provider (0 while there is no series yet). */
+const COUNTERS = {
+  calls: 'traces_span_metrics_calls_total{gen_ai_provider_name!=""}',
+  "input tokens": "pokedex_llm_input_tokens_total",
+  "output tokens": "pokedex_llm_output_tokens_total",
+};
+async function counters() {
+  const entries = Object.entries(COUNTERS).map(async ([name, metric]) => {
+    const r = await fetch(
+      `${PROMETHEUS}/api/v1/query?query=${encodeURIComponent(`sum(${metric})`)}`,
+    );
+    const j = await r.json();
+    return [name, Number(j.data.result[0]?.value[1] ?? 0)];
+  });
+  return Object.fromEntries(await Promise.all(entries));
+}
+
+/** The counters once a call is counted and nothing has changed for 45 s (three flushes and scrapes). */
+async function settled() {
+  let last = await counters();
+  let since = Date.now();
+  for (const end = Date.now() + 180_000; Date.now() < end; await sleep(3000)) {
+    const now = await counters();
+    if (JSON.stringify(now) !== JSON.stringify(last)) {
+      last = now;
+      since = Date.now();
+    } else if (now.calls > 0 && Date.now() - since > 45_000) return now;
+  }
+  fail(`the metrics did not settle: ${JSON.stringify(last)}`);
+}
+
 const query = `query Ask($q: String!) { search(q: $q, first: 5, answer: true) { traceId answerStatus answer { provider model } } }`;
-const res = await fetch(`${API}/graphql`, {
-  method: "POST",
-  headers: { "content-type": "application/json" },
-  body: JSON.stringify({ query, variables: { q: ASK } }),
-});
-const body = await res.json();
+const ask = async () => {
+  const res = await fetch(`${API}/graphql`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ query, variables: { q: ASK } }),
+  });
+  return res.json();
+};
+// The first question loads the local model, which can take longer than the
+// gateway waits, so it is not the one checked. Once its metrics are in, the
+// totals below can only rise by the checked question.
+await ask();
+const before = await settled();
+const body = await ask();
 const search = body.data?.search;
 if (!search)
   fail(`the Ask query failed: ${JSON.stringify(body.errors ?? body)}`);
@@ -141,17 +180,26 @@ console.log(
 if (roots.length !== 1 || roots[0] !== gateway)
   fail("the gateway span is not the single root of the trace");
 
-const metric = await until(
-  "model-call metrics in Prometheus",
-  async () => {
-    const r = await fetch(
-      `${PROMETHEUS}/api/v1/query?query=${encodeURIComponent('sum by (gen_ai_provider_name, gen_ai_request_model, pokedex_fallback) (traces_span_metrics_calls_total{gen_ai_provider_name!=""})')}`,
+const sum = (key) => calls.reduce((n, c) => n + (c.attributes[key] ?? 0), 0);
+const expected = {
+  calls: calls.length,
+  "input tokens": sum(USAGE[0]),
+  "output tokens": sum(USAGE[1]),
+};
+let rise;
+const counted = async () => {
+  const now = await counters();
+  rise = Object.fromEntries(
+    Object.keys(expected).map((k) => [k, now[k] - before[k]]),
+  );
+  return Object.keys(expected).every((k) => rise[k] === expected[k]);
+};
+for (const end = Date.now() + 90_000; !(await counted()); await sleep(2000))
+  if (Date.now() > end)
+    fail(
+      `Prometheus rose by ${JSON.stringify(rise)}, the trace has ${JSON.stringify(expected)} (is something else asking?)`,
     );
-    const j = await r.json();
-    return j.data?.result?.length ? j.data.result : undefined;
-  },
-  90_000,
+console.log(
+  `metrics: Prometheus rose by ${JSON.stringify(rise)}, as in the trace`,
 );
-for (const m of metric)
-  console.log(`metric: calls ${JSON.stringify(m.metric)} = ${m.value[1]}`);
 console.log("PASS");

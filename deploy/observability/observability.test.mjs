@@ -15,7 +15,9 @@ const ROOT = join(OBS, "..", "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const { parse } = createRequire(import.meta.url)("yaml");
 
-const compose = parse(read("deploy/observability/compose.yaml"), { merge: true });
+const compose = parse(read("deploy/observability/compose.yaml"), {
+  merge: true,
+});
 const collector = parse(read("deploy/observability/otel-collector.yaml"));
 const tempo = parse(read("deploy/observability/tempo.yaml"));
 const prometheus = parse(
@@ -48,6 +50,11 @@ function modelCallAttributes() {
 /** Prometheus label for an OpenTelemetry attribute (the exporter's underscore escaping). */
 const label = (attribute) => attribute.replace(/[^a-zA-Z0-9_]/g, "_");
 
+/** The token and cost totals, and the span attribute each one adds up. */
+const totals = collector.connectors.signal_to_metrics?.spans ?? [];
+const sourceOf = (spec) =>
+  spec.sum.value.match(/^Double\(attributes\["([^"]+)"\]\)$/)?.[1];
+
 /** Metric names the collector exports, derived from its connector config. */
 function exportedMetrics() {
   const span = collector.connectors.spanmetrics;
@@ -56,8 +63,7 @@ function exportedMetrics() {
   const metrics = new Set([`${base}_calls_total`]);
   for (const suffix of ["bucket", "sum", "count"])
     metrics.add(`${base}_duration_milliseconds_${suffix}`);
-  for (const name of Object.keys(collector.connectors.sum.spans))
-    metrics.add(`${label(name)}_total`);
+  for (const { name } of totals) metrics.add(`${label(name)}_total`);
   return metrics;
 }
 
@@ -288,13 +294,13 @@ test("the LLM metrics are built from the agreed GenAI attributes, which the sear
     "pokedex.llm.cost_usd",
   ])
     assert.ok(attributes.has(name), `services/search never sets ${name}`);
-  for (const [metric, spec] of Object.entries(collector.connectors.sum.spans)) {
+  for (const spec of totals) {
     assert.ok(
-      attributes.has(spec.source_attribute),
-      `${metric} sums ${spec.source_attribute}, which no span has`,
+      attributes.has(sourceOf(spec)),
+      `${spec.name} sums ${sourceOf(spec)}, which no span has`,
     );
     for (const a of spec.attributes)
-      assert.ok(attributes.has(a.key), `${metric} groups by unset ${a.key}`);
+      assert.ok(attributes.has(a.key), `${spec.name} groups by unset ${a.key}`);
   }
   // Only model-call spans feed the metrics: the filter drops spans without a provider.
   assert.match(
@@ -393,7 +399,36 @@ test("the estimated cost uses the service's price table, where local models are 
     /LOCAL_PROVIDERS = frozenset\(\{"ollama", "llamacpp", "vllm", "transformersjs"\}\)/,
   );
   assert.equal(
-    collector.connectors.sum.spans["pokedex.llm.cost_usd"].source_attribute,
+    sourceOf(totals.find((t) => t.name === "pokedex.llm.cost_usd")),
     "pokedex.llm.cost_usd",
   );
+});
+
+test("tokens and cost reach Prometheus as running totals", () => {
+  // The connector emits what each batch added; without these two settings the
+  // exporter shows the last batch as the total, or a gauge without _total.
+  const pipelines = Object.values(collector.service.pipelines).filter((p) =>
+    p.receivers.includes("signal_to_metrics"),
+  );
+  assert.ok(pipelines.length, "no pipeline takes the totals to Prometheus");
+  for (const p of pipelines) {
+    assert.ok(p.exporters.includes("prometheus"));
+    assert.equal(p.processors[0], "delta_to_cumulative");
+  }
+  for (const spec of totals)
+    assert.equal(spec.sum.monotonic, true, `${spec.name} is not a counter`);
+  // The sum connector counts a value once per attribute it groups by.
+  assert.ok(!("sum" in collector.connectors), "the sum connector doubles");
+});
+
+test("a healthy provider has a fallback and an error rate of 0, not an empty panel", () => {
+  // Without a single failure the numerator has no series, and nothing / n is nothing.
+  const ratios = [...ruleExprs(), ...dashboardExprs()].filter(
+    (e) =>
+      /pokedex_fallback="true"|STATUS_CODE_ERROR"/.test(e) &&
+      !/status_code!=/.test(e),
+  );
+  assert.ok(ratios.length >= 4, "the rate expressions were not found");
+  for (const expr of ratios)
+    assert.match(expr, /\bor\b/, `empty when nothing failed: ${expr}`);
 });

@@ -150,7 +150,7 @@ The Rust re-ranker in `services/search-rs` is not instrumented yet.
 
 | Service | Image | Host port (loopback) | Role |
 | --- | --- | --- | --- |
-| otel-collector | `otel/opentelemetry-collector-contrib:0.167.0` | 7271 (OTLP gRPC), 7272 (OTLP HTTP) | spans to Tempo; model-call spans to metrics (spanmetrics: calls and latency per provider, model, operation and fallback; sum: tokens and cost) |
+| otel-collector | `otel/opentelemetry-collector-contrib:0.167.0` | 7271 (OTLP gRPC), 7272 (OTLP HTTP) | spans to Tempo; model-call spans to metrics (spanmetrics: calls and latency per provider, model, operation and fallback; signal_to_metrics: tokens and cost) |
 | tempo | `grafana/tempo:2.10.11` | 7274 | traces, local disk, 24 h |
 | prometheus | `prom/prometheus:v3.17.0` | 7273 | scrapes the collector; recording rules and the alert in `prometheus/rules/llm.yml` |
 | grafana | `grafana/grafana:13.4.1` | 7270 | provisioned datasources and the dashboard "Pokédex · model calls" (anonymous read-only on loopback) |
@@ -200,4 +200,5 @@ names and datasource ids line up; every service is behind the profile, pinned,
 limited and on loopback. `e2e.mjs` asks one question through the gateway and
 fails unless Tempo has the trace with the gateway span as its single root, a
 model-call span with every GenAI attribute and token counts, and Prometheus
-has the call counted.
+rises by exactly that call and its tokens. It asks one question first to load the
+model, so ask nothing else while it runs.

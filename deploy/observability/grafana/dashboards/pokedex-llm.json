@@ -150,7 +150,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(traces_span_metrics_calls_total{pokedex_fallback=\"true\"}[$__range])) / sum(increase(traces_span_metrics_calls_total{gen_ai_provider_name!=\"\"}[$__range]))",
+          "expr": "(sum(increase(traces_span_metrics_calls_total{pokedex_fallback=\"true\"}[$__range])) or vector(0)) / sum(increase(traces_span_metrics_calls_total{gen_ai_provider_name!=\"\"}[$__range]))",
           "legendFormat": "",
           "instant": true,
           "range": false
@@ -543,7 +543,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "pokedex:llm_error_ratio:5m or (pokedex:llm_fallback_ratio:5m * 0)",
+          "expr": "pokedex:llm_error_ratio:5m",
           "legendFormat": "{{gen_ai_provider_name}}"
         }
       ],
