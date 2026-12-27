@@ -30,7 +30,7 @@ want it:
 ```bash
 npx expo prebuild -p ios
 xcodebuild -workspace ios/Pokedex.xcworkspace -scheme Pokedex -configuration Debug \
-  -sdk iphonesimulator -destination 'name=iPhone 17 Pro' -derivedDataPath <folder> ARCHS=arm64 build
+  -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath <folder> ARCHS=arm64 build
 xcrun simctl install booted <folder>/Build/Products/Debug-iphonesimulator/Pokedex.app
 ```
 
