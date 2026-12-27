@@ -32,6 +32,27 @@ otherwise Find). Source: `packages/pokedex/src/features/smart-search/`. The
 Expo app has the same shape: one Search screen with Find, Ask, Describe and
 Agent modes (`mobile/app/search.tsx`).
 
+## Camera: photo search and card reader
+
+`/camera` has two tabs, `?mode=who` and `?mode=card`. Both run in the
+browser, download only after the person agrees to the size shown, and then
+work offline; no photo leaves the device.
+
+**Who is this?** compares a photo with the official artwork of the 1,025
+species, using CLIP ViT-B/32 (q8) on WebGPU, or WebAssembly without it. The
+first download is about 118 MB. On pictures that are not in the index the
+right species came first for 93.9% of HOME renders but only 55.7% of the
+small game sprites. WebAssembly was the faster backend on the machine
+measured ([results](../services/search/evals/results/clip.md)). Photos of
+real toys and drawings were not measured.
+
+**Read my card** reads the printed name with Tesseract.js (5 to 7 MB, one
+language at a time) and the matcher in `@pokedex/core`, and says "Not sure"
+rather than guess. On 400 synthetic cards it named 82.8% right and 1 wrong,
+and was not sure of the rest; Korean and Chinese are the weakest
+([results](../services/search/evals/results/card-ocr.md)). Real cards were
+not measured.
+
 ## Ask: grounded answers, streamed
 
 Ask turns a question into a typed filter ("fast water creatures" → type

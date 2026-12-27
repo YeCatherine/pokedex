@@ -58,6 +58,9 @@ gateway, search services in Python and Rust, and one Nx monorepo around them.
   behind a versioned contract), and a collection store that never duplicates
   or drops entries.
 - Installable PWA with offline collection browsing and cache upgrades.
+- Camera page: photo search with CLIP and a trading-card reader with
+  Tesseract.js, both opt-in, on the device and offline after install, with
+  committed evals.
 - Pages: Ask (streamed answer with Stop), smart faceted search on Explore,
   Your data (upload a catalogue and ask it), Ops (latency, fallbacks, errors,
   cost; can be built out with `OPS=0`), and Drops nearby on an OpenStreetMap
