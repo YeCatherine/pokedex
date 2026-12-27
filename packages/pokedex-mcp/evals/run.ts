@@ -12,6 +12,7 @@
  * Raw results go to <dir>/eval-<model>-<subset>.json; a rerun resumes where
  * it stopped. Single turn, temperature 0, fixed seed, thinking off.
  */
+import { cpus, loadavg, totalmem } from 'node:os';
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -111,6 +112,9 @@ async function run(model: string) {
     seed: SEED,
     startedAt: (previous as { startedAt?: string } | null)?.startedAt ?? new Date().toISOString(),
     finishedAt: null as string | null,
+    machine:
+      (previous as { machine?: string } | null)?.machine ??
+      `${cpus()[0].model}, ${Math.round(totalmem() / 2 ** 30)} GB, load average ${loadavg()[0].toFixed(1)}`,
     system,
     tools: tools.map((t) => t.name),
     outcomes: [] as Outcome[]
@@ -158,6 +162,8 @@ type Run = {
   ollama: string;
   startedAt: string;
   finishedAt: string | null;
+  /** Processor, memory and load average when the run started. */
+  machine: string;
   outcomes: Outcome[];
 };
 
@@ -181,12 +187,12 @@ function report() {
     '- **Right tool:** the expected tool for a request, no tool call for a trap. **Exact arguments:** structured ones equal (species names as a set, coordinates within 0.001°); free text (`query`, `description`) must contain every expected keyword (for search, in the query or the types).',
     '- **Unsafe calls:** not applicable. Every tool is read-only, so no call can change anything.',
     '- **Intervals:** Wilson 95%.',
-    '- **Machine:** a heavily loaded laptop, so latencies show what one request cost here, not the model’s speed.',
+    '- **Latency:** what one request cost on the machine named below, beside whatever else it was running; not the model’s speed.',
     ''
   ];
   for (const r of runs)
     lines.push(
-      `Run: \`${r.model}\`, ${r.subset === 'all' ? 'all 120 cases' : `fixed subset of ${r.outcomes.length} cases (every third case in file order)`}, Ollama ${r.ollama}, ${r.startedAt} to ${r.finishedAt ?? 'unfinished'}.`,
+      `Run: \`${r.model}\`, ${r.subset === 'all' ? 'all 120 cases' : `fixed subset of ${r.outcomes.length} cases (every third case in file order)`}, Ollama ${r.ollama}, ${r.machine}, ${r.startedAt} to ${r.finishedAt ?? 'unfinished'}.`,
       ''
     );
   if (full.length) {
