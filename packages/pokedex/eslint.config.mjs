@@ -75,7 +75,7 @@ export default tseslint.config(
   },
   {
     files: [
-      'e2e/**/*.{ts,js,cjs}',
+      'e2e/**/*.{ts,js,cjs,mjs}',
       'bench/**/*.{js,cjs}',
       '*.config.{ts,js,mjs}',
       'lighthouserc.cjs',
