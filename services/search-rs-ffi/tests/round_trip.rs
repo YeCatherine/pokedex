@@ -92,6 +92,19 @@ fn a_broken_catalogue_is_an_error_not_a_crash() {
 }
 
 #[test]
+fn ids_cross_as_javascript_numbers() {
+    // A 64-bit integer reaches JavaScript as a bigint, which is not the id the
+    // rest of the app uses.
+    let index = load(FIXTURES.to_string()).unwrap();
+    let id: u32 = index.search("Fernlynx".to_string(), 1)[0].id;
+    assert_eq!(id, 1);
+    match load(FIXTURES.replacen("\"id\": 1,", "\"id\": -1,", 1)) {
+        Err(SearchError::Catalogue { message }) => assert!(message.contains("-1"), "{message}"),
+        Ok(_) => panic!("a negative id loaded"),
+    }
+}
+
+#[test]
 fn the_bundled_catalogue_is_the_real_one() {
     let index: std::sync::Arc<Index> = load_bundled();
     assert_eq!(index.size(), 1025);

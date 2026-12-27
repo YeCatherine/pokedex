@@ -27,7 +27,8 @@ static ROUTER: LazyLock<DecisionModel> = LazyLock::new(|| {
 /// One match, the same fields as the search service's hits.
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
 pub struct Hit {
-    pub id: i64,
+    /// 32 bits, so it is a number in JavaScript rather than a bigint.
+    pub id: u32,
     pub name: String,
     pub score: f64,
     /// Why it matched ("name", "words match", ...), as the service reports it.
@@ -73,7 +74,8 @@ impl Index {
             .hits
             .into_iter()
             .map(|h| Hit {
-                id: h.id,
+                // load() refused a catalogue where this would not fit.
+                id: h.id as u32,
                 name: h.name,
                 score: h.score,
                 why: h.why,
@@ -92,6 +94,11 @@ impl Index {
 pub fn load(corpus_json: String) -> Result<Arc<Index>, SearchError> {
     let catalogue =
         corpus::parse(&corpus_json).map_err(|message| SearchError::Catalogue { message })?;
+    if let Some(c) = catalogue.iter().find(|c| u32::try_from(c.id).is_err()) {
+        return Err(SearchError::Catalogue {
+            message: format!("{}: id {} is out of range", c.name, c.id),
+        });
+    }
     Ok(Arc::new(Index {
         searcher: Searcher::new(catalogue),
     }))
