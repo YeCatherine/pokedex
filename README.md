@@ -1,56 +1,37 @@
 # Pokédex: AI search on web, phone and desktop
 
-[Watch the demo](docs/demo/pokedex-tour.mp4) · [Run locally](#run-it) · [Explore the architecture](#architecture)
+[Watch the demo](docs/demo/pokedex-tour.mp4) · [Tech stack](#tech-stack) · [Architecture](#architecture) · [Run locally](#run-it)
 
-An AI-first Pokédex. Ask a question in plain words and it answers with
-retrieval-augmented search: BM25 and vectors fused with RRF, and a grounded
-answer streamed from a **local** model. The answer cites only creatures the
-search returned, and a facts answer replaces any reply that fails the
-grounding check. You can also find a creature by describing its looks or
-hand a multi-step question to a bounded agent. The models run locally
-(Ollama, llama.cpp, vLLM) or in the browser (Transformers.js); a hosted model
-is wired in but never called.
-
-The same domain package serves three clients: a web app (PWA), an Expo app
-for iOS and Android, and a Tauri desktop app. Behind them sit a NestJS
-GraphQL gateway, a Python search service with a Rust parity port, and a Rust
-location service. One Nx monorepo builds and tests all of it. The app runs on
-all 1,025 real Pokémon from PokéAPI; the automated tests use a small offline
-catalogue so they never depend on the network.
+Pokédex is an app for finding and exploring all 1,025 Pokémon by asking in
+plain words, such as "lightning mouse-like creature". It runs on the web, on
+phones and on the desktop. The answers come from AI search over the catalogue
+and a language model that runs on your own machine. The model may cite only
+creatures the search found, and an answer that fails that check is replaced by
+plain facts.
 
 ![Real Pokémon tour: Explore, Describe, Pikachu, starter comparison, Collection and light theme](docs/demo/pokedex-tour.gif)
 
-The [recorded tour](docs/testing.md#recording-the-demo) uses real Pokémon from [PokéAPI](https://pokeapi.co). Run `pnpm dev` to try the full stack, including Ask, the agent and nearby drops.
+## Tech stack
 
-**Mobile web**
-
-| Explore | Describe | Details | Compare |
-| --- | --- | --- | --- |
-| <img src="docs/demo/live-phone-explore.png" width="180" alt="Explore the Pokémon catalogue on a phone"> | <img src="docs/demo/live-phone-describe.png" width="180" alt="Search results for yellow mouse"> | <img src="docs/demo/live-phone-detail.png" width="180" alt="Charizard with Fire and Flying types"> | <img src="docs/demo/live-phone-compare.png" width="180" alt="Compare Bulbasaur, Charmander and Squirtle"> |
-
-![The guided tour shows how to open a Pokémon card and add it to your collection](docs/demo/live-guided-tour.png)
-
-## What is in it
-
-- **Smart search** (web and Expo) puts four modes in one place:
-  - **Find:** instant results on the device.
-  - **Ask:** a question becomes a typed filter, then a grounded, streamed answer that you can stop.
-  - **Describe:** find a creature by its looks, optionally with an in-browser model.
-  - **Agent:** a bounded tool loop of at most 6 calls, 20 s and 4 000 tokens.
-- **Explore:** faceted search with every bit of state in the URL. Also detail
-  pages, Compare (loaded as a federated module), an offline collection, and
-  8 languages.
-- **Your data:** upload a CSV or JSON catalogue, check the inferred column
-  mapping, then search and ask it with the same pipeline.
-- **Drops nearby:** creatures appear in map cells around you on an
-  OpenStreetMap map, and the server checks every catch.
-- **Ops:** latency per stage, fallback and grounded rates, errors, tokens and
-  cost per request. OpenTelemetry traces run from the gateway to the model.
-
-Each feature in detail, with its dated measurements:
-[docs/features.md](docs/features.md).
+| Part | Built with |
+| --- | --- |
+| Web app (PWA) | React 19, TypeScript, Vite, Module Federation, Workbox, Leaflet, the Forma design system |
+| Phone app | Expo 58, React Native 0.88, Expo Router; Rust search and Apple Vision text recognition as native modules on iOS |
+| Desktop app | Tauri 2, with the Rust search built in |
+| API gateway | NestJS 12, GraphQL and REST, server-sent events |
+| Search and AI | Python 3.12, FastAPI; BM25 and vectors fused with RRF, answers grounded in the results (RAG), a bounded agent |
+| Rust services | axum and tokio; UniFFI for the phone module |
+| Models | Local: Ollama, llama.cpp or vLLM. In the browser: Transformers.js (text and CLIP), Tesseract.js. A hosted model is wired in but never called |
+| AI tools | An MCP server with five read-only tools |
+| Observability | OpenTelemetry, Tempo, Prometheus, Grafana |
+| Monorepo and tests | Nx, pnpm, Vitest, Jest, Playwright, pytest, cargo test |
 
 ## Architecture
+
+Three apps share one TypeScript package for search rules and typed GraphQL.
+They talk to one gateway, which calls the search and location services. The
+search service calls the language models. The desktop and iOS apps can also
+search offline with the Rust port.
 
 ```mermaid
 flowchart LR
@@ -60,7 +41,8 @@ flowchart LR
     D["Desktop app<br/>Tauri, desktop/"]
   end
   Core["@pokedex/core<br/>search rules, typed GraphQL,<br/>stream reducers"]
-  TB["In-browser model<br/>Transformers.js, opt-in"]
+  TB["In-browser models<br/>Transformers.js, Tesseract.js, opt-in"]
+  MCP["pokedex-mcp<br/>5 read-only tools for AI clients"]
   API["pokedex-api, NestJS<br/>GraphQL + REST gateway<br/>cache, budgets, SSE relay, Ops"]
   PA[("PokeAPI")]
   S["services/search, Python<br/>hybrid retrieval, grounding,<br/>agent, own catalogues"]
@@ -73,6 +55,8 @@ flowchart LR
   W -. opt-in .-> TB
   W -->|GraphQL, SSE| API
   M -->|GraphQL, SSE| API
+  M -->|offline search, iOS| RS
+  MCP -->|GraphQL| API
   D -->|embeds the web build| W
   D -->|offline Ask| RS
   API -->|budgeted reads| PA
@@ -88,6 +72,43 @@ Python and Rust services are separate services. ESLint and
 and the rules are in [docs/development.md](docs/development.md#monorepo-nx);
 `pnpm graph` opens it in the browser. Why it is built this way: the
 [architecture decision records](docs/adr/README.md).
+
+## What is in it
+
+- **Smart search** (web and Expo) puts four modes in one place:
+  - **Find:** instant results on the device.
+  - **Ask:** a question becomes a typed filter, then a grounded, streamed answer that you can stop.
+  - **Describe:** find a creature by its looks, optionally with an in-browser model.
+  - **Agent:** a bounded tool loop of at most 6 calls, 20 s and 4 000 tokens.
+- **Explore:** faceted search with every bit of state in the URL. Also detail
+  pages, Compare (loaded as a federated module), an offline collection, and
+  8 languages.
+- **Your data:** upload a CSV or JSON catalogue, check the inferred column
+  mapping, then search and ask it with the same pipeline.
+- **Camera:** find a Pokémon from a photo, or read the name on a trading card.
+  In the browser it works offline and no photo leaves the device; the iOS app
+  reads cards.
+- **MCP server:** Claude, Cursor or a local model can search the catalogue
+  through [five read-only tools](packages/pokedex-mcp/README.md).
+- **Drops nearby:** creatures appear in map cells around you on an
+  OpenStreetMap map, and the server checks every catch.
+- **Ops:** latency per stage, fallback and grounded rates, errors, tokens and
+  cost per request. OpenTelemetry traces run from the gateway to the model.
+
+Each feature in detail, with its dated measurements:
+[docs/features.md](docs/features.md).
+
+## Screens
+
+The [recorded tour](docs/testing.md#recording-the-demo) uses real Pokémon from [PokéAPI](https://pokeapi.co). Run `pnpm dev` to try the full stack, including Ask, the agent and nearby drops.
+
+**Mobile web**
+
+| Explore | Describe | Details | Compare |
+| --- | --- | --- | --- |
+| <img src="docs/demo/live-phone-explore.png" width="180" alt="Explore the Pokémon catalogue on a phone"> | <img src="docs/demo/live-phone-describe.png" width="180" alt="Search results for yellow mouse"> | <img src="docs/demo/live-phone-detail.png" width="180" alt="Charizard with Fire and Flying types"> | <img src="docs/demo/live-phone-compare.png" width="180" alt="Compare Bulbasaur, Charmander and Squirtle"> |
+
+![The guided tour shows how to open a Pokémon card and add it to your collection](docs/demo/live-guided-tour.png)
 
 ## Why this shape, not simpler
 
