@@ -1,7 +1,7 @@
 //! Natural-language query -> typed filter (port of query.py; same rules, same output).
 
 use crate::corpus::Creature;
-use crate::text::{edit_distance, is_stop, type_word, words};
+use crate::text::{catalogue_type, edit_distance, is_stop, words};
 use regex::Regex;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -153,13 +153,19 @@ pub fn parse(query: &str, catalogue: &[Creature]) -> ParsedQuery {
         }
     }
 
+    let types: HashSet<&str> = catalogue
+        .iter()
+        .flat_map(|c| c.types.iter().map(String::as_str))
+        .collect();
     let tokens = words(&q);
     for token in &tokens {
         if used.contains(token) || is_stop(token) {
             continue;
         }
-        if let Some(t) = type_word(token).filter(|t| !out.types.iter().any(|x| x == t)) {
-            out.types.push(t.to_string());
+        if let Some(t) = catalogue_type(token, &types) {
+            if !out.types.iter().any(|x| x == t) {
+                out.types.push(t.to_string());
+            }
             used.insert(token.clone());
         } else if let Some(stat) = lookup(&SUPERLATIVES, token) {
             out.sort_by = Some(stat.to_string());

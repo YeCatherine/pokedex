@@ -6,7 +6,7 @@ import math
 from pokedex_search import corpus
 from pokedex_search.evals import ROOT, load_cases
 from pokedex_search.gateway.decision import DecisionModel
-from pokedex_search.golden import MODEL_PATH, rerank_requests
+from pokedex_search.golden import MODEL_PATH, REAL_CORPUS, real_questions, rerank_requests, top10
 from pokedex_search.search import Searcher
 
 
@@ -20,6 +20,12 @@ def test_golden_answers_match_the_current_python_search():
         if [h.name for h in result.hits] != g["names"] or result.parsed.model_dump() != g["parsed"]:
             stale.append(g["q"])
     assert stale == [], "regenerate with: uv run python -m pokedex_search.golden"
+
+
+def test_golden_answers_over_the_real_catalogue_match_the_current_python_search():
+    golden = json.loads((ROOT / "golden" / "top10-real.json").read_text())
+    fresh = top10(Searcher(corpus.load(REAL_CORPUS)), real_questions())
+    assert golden == fresh, "regenerate with: uv run python -m pokedex_search.golden"
 
 
 # The decision model's port (services/search-rs/src/decision.rs) runs these weights and must

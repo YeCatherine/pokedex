@@ -34,6 +34,11 @@ pub struct Creature {
     pub evolves_from: Option<String>,
     pub evolves_to: Vec<String>,
     pub evolution: Option<Evolution>,
+    // Only the real catalogue has these: what the species is called and looks like.
+    pub genus: Option<String>,
+    pub color: Option<String>,
+    pub shape: Option<String>,
+    pub habitat: Option<String>,
 }
 
 impl Creature {
@@ -41,12 +46,21 @@ impl Creature {
         self.evolution.as_ref().and_then(|e| e.item.as_deref())
     }
 
-    /// What lexical and vector search index: names, types, abilities, moves, evolution.
+    /// What lexical and vector search index: names, types, abilities, genus, looks, moves, evolution.
     pub fn text(&self) -> String {
         let mut parts: Vec<String> = vec![self.name.clone(), self.display_name.clone()];
         parts.extend(self.types.iter().cloned());
         parts.extend(self.types.iter().cloned());
         parts.extend(self.abilities.iter().cloned());
+        let filled = |field: &Option<String>| field.clone().filter(|v| !v.is_empty());
+        if let Some(genus) = filled(&self.genus) {
+            parts.extend([genus.clone(), genus]);
+        }
+        parts.extend(
+            [&self.color, &self.shape, &self.habitat]
+                .into_iter()
+                .filter_map(filled),
+        );
         for m in &self.moves {
             parts.push(m.name.clone());
             parts.push(m.effect.clone());

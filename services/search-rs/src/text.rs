@@ -2,6 +2,7 @@
 //! (port of pokedex_search/text.py; behaviour must match it exactly).
 
 use regex::Regex;
+use std::collections::HashSet;
 use std::sync::LazyLock;
 
 pub const TYPES: [&str; 9] = [
@@ -50,6 +51,42 @@ const TYPE_WORD_PAIRS: [(&str, &str); 41] = [
     ("shadow", "shade"),
     ("shadows", "shade"),
     ("night", "shade"),
+];
+
+/// Everyday words for PokeAPI's own types, used when the catalogue is the real one.
+const REAL_TYPE_WORD_PAIRS: [(&str, &str); 32] = [
+    ("flame", "fire"),
+    ("flames", "fire"),
+    ("burning", "fire"),
+    ("hot", "fire"),
+    ("plant", "grass"),
+    ("plants", "grass"),
+    ("leafy", "grass"),
+    ("woods", "grass"),
+    ("rocky", "rock"),
+    ("stone", "rock"),
+    ("bird", "flying"),
+    ("birds", "flying"),
+    ("wings", "flying"),
+    ("wind", "flying"),
+    ("sea", "water"),
+    ("ocean", "water"),
+    ("aquatic", "water"),
+    ("swimming", "water"),
+    ("icy", "ice"),
+    ("frozen", "ice"),
+    ("electricity", "electric"),
+    ("lightning", "electric"),
+    ("thunder", "electric"),
+    ("shadow", "ghost"),
+    ("shadows", "ghost"),
+    ("night", "dark"),
+    ("metal", "steel"),
+    ("poisonous", "poison"),
+    ("toxic", "poison"),
+    ("bug", "bug"),
+    ("insect", "bug"),
+    ("insects", "bug"),
 ];
 
 pub const STOP: [&str; 43] = [
@@ -110,6 +147,20 @@ pub fn type_word(word: &str) -> Option<&'static str> {
         .iter()
         .find(|(w, _)| *w == word)
         .map(|(_, t)| *t)
+}
+
+/// The catalogue type an everyday word means, or None. A word that is one of the
+/// catalogue's types means itself; otherwise its fixture synonym or its PokeAPI
+/// synonym, whichever the catalogue has ("fire" is the fixtures' ember and PokeAPI's fire).
+pub fn catalogue_type<'a>(word: &str, types: &HashSet<&'a str>) -> Option<&'a str> {
+    let real = REAL_TYPE_WORD_PAIRS
+        .iter()
+        .find(|(w, _)| *w == word)
+        .map(|(_, t)| *t);
+    [Some(word), type_word(word), real]
+        .into_iter()
+        .flatten()
+        .find_map(|t| types.get(t).copied())
 }
 
 pub fn is_stop(word: &str) -> bool {

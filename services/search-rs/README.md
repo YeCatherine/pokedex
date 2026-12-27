@@ -50,18 +50,23 @@ stale). It passes 142 of 142. Changing the fusion constant breaks 5 answers
 and fails it; the fuzzy-name length rule changes no eval answer, so a unit
 test covers it (`query::tests`).
 
+Those questions run over the 30 offline creatures. A second test in the same
+file does the same for the 26 questions about real species in
+`../search/evals/visual_real.jsonl`, over the 1,025-species catalogue
+(`evals/golden/top10-real.json`). It passes 26 of 26.
+
 `tests/decision_parity.rs` requires Python's intent and rounded confidence
 on all 142 questions and each probability within 1e-9
 (`evals/golden/decisions.json`); it matches 142 of 142, largest difference
 3.3e-16, and failed on all 142 against a stub. `tests/rerank_parity.rs`
 requires the request body Python sends for each of the 14 questions it
 routes to a model, and no request for the others (`evals/golden/rerank.json`).
-`python -m pokedex_search.golden` writes all three golden files and the
+`python -m pokedex_search.golden` writes every golden file and the
 weights; Python tests fail when any is stale.
 
 ## Python vs Rust
 
-Measured by `python -m pokedex_search.vs_rust` on arm64 Darwin 27.2.0; Python 3.13.17 (uvicorn, 1 worker), Rust release build (axum, tokio multi-thread). Same machine, same client, servers on 127.0.0.1, hashing embedder, no re-ranker. Throughput: 10000 requests of "a ghost that strikes from the shadows" with ApacheBench. Machine load average (1 / 5 / 15 min): 4.18 / 9.13 / 18.33 at the start, 3.88 / 8.42 / 17.65 at the end.
+Measured over the 30 offline creatures by `python -m pokedex_search.vs_rust` on arm64 Darwin 27.2.0; Python 3.13.17 (uvicorn, 1 worker), Rust release build (axum, tokio multi-thread). Same machine, same client, servers on 127.0.0.1, hashing embedder, no re-ranker. Throughput: 10000 requests of "a ghost that strikes from the shadows" with ApacheBench. Machine load average (1 / 5 / 15 min): 4.18 / 9.13 / 18.33 at the start, 3.88 / 8.42 / 17.65 at the end.
 
 |                                                                                  | Python (FastAPI) | Rust (axum)      |
 | -------------------------------------------------------------------------------- | ---------------- | ---------------- |

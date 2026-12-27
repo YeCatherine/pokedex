@@ -4,6 +4,7 @@ uv run python -m pokedex_search.golden
 
 writes
   evals/golden/top10.json       top 10 and parsed filter per question (retrieval)
+  evals/golden/top10-real.json  the same for the visual questions about real species, over the real catalogue
   evals/golden/decisions.json   the decision model's intent, confidence and probabilities per question
   evals/golden/rerank.json      the re-rank request a local model gets for each question routed to it
   data/decision-model.json      the decision model's trained weights, which the Rust port runs
@@ -23,17 +24,23 @@ from .search import Searcher
 
 DATA = ROOT.parent / "data"
 MODEL_PATH = DATA / "decision-model.json"
+REAL_CORPUS = DATA / "pokeapi-corpus.json"
+REAL_QUESTIONS = ROOT / "visual_real.jsonl"
 #: The local model the desktop app asks by default; the request body names it.
 RERANK_PROVIDER, RERANK_MODEL = "ollama", "qwen3:1.7b"
 
 
-def top10(searcher: Searcher) -> list[dict]:
+def top10(searcher: Searcher, questions: list[str]) -> list[dict]:
     rows = []
-    for case in load_cases():
-        result = searcher.search(case.q, 10)
+    for q in questions:
+        result = searcher.search(q, 10)
         names = [h.name for h in result.hits]
-        rows.append({"q": case.q, "names": names, "parsed": result.parsed.model_dump()})
+        rows.append({"q": q, "names": names, "parsed": result.parsed.model_dump()})
     return rows
+
+
+def real_questions() -> list[str]:
+    return [json.loads(line)["q"] for line in REAL_QUESTIONS.read_text().splitlines() if line.strip()]
 
 
 def decisions(model: DecisionModel) -> list[dict]:
@@ -83,7 +90,8 @@ def main() -> int:
     searcher = Searcher(catalogue)
     model = DecisionModel(catalogue)
     outputs = {
-        ROOT / "golden" / "top10.json": top10(searcher),
+        ROOT / "golden" / "top10.json": top10(searcher, [c.q for c in load_cases()]),
+        ROOT / "golden" / "top10-real.json": top10(Searcher(corpus.load(REAL_CORPUS)), real_questions()),
         ROOT / "golden" / "decisions.json": decisions(model),
         ROOT / "golden" / "rerank.json": rerank_requests(searcher, model),
     }

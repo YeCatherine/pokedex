@@ -1,0 +1,742 @@
+[
+ {
+  "q": "yellow mouse",
+  "names": [
+   "swellow",
+   "rellor",
+   "bidoof",
+   "sandshrew",
+   "sandslash",
+   "taillow",
+   "raichu",
+   "pichu",
+   "pawmi",
+   "pikachu"
+  ],
+  "parsed": {
+   "text": "mouse",
+   "names": [
+    "swellow"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "tiny blue turtle",
+  "names": [
+   "squirtle",
+   "wartortle",
+   "pidove",
+   "turtonator",
+   "natu",
+   "azelf",
+   "aurorus",
+   "amaura",
+   "regice",
+   "rookidee"
+  ],
+  "parsed": {
+   "text": "tiny blue turtle",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "green seed creature",
+  "names": [
+   "seel",
+   "venusaur",
+   "serperior",
+   "copperajah",
+   "rillaboom",
+   "dewgong",
+   "torterra",
+   "zygarde",
+   "dreepy",
+   "chespin"
+  ],
+  "parsed": {
+   "text": "green",
+   "names": [
+    "seel"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "pink balloon",
+  "names": [
+   "igglybuff",
+   "drifloon",
+   "jigglypuff",
+   "wigglytuff",
+   "qwilfish",
+   "exeggcute",
+   "porygon",
+   "mew",
+   "cherubi",
+   "skitty"
+  ],
+  "parsed": {
+   "text": "pink balloon",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "purple ghost made of gas",
+  "names": [
+   "gastly",
+   "haunter",
+   "jellicent",
+   "basculegion",
+   "frillish",
+   "aegislash",
+   "doublade",
+   "gimmighoul",
+   "gengar",
+   "misdreavus"
+  ],
+  "parsed": {
+   "text": "made gas",
+   "names": [
+    "wurmple"
+   ],
+   "types": [
+    "ghost"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "red lizard with a flame",
+  "names": [
+   "emboar",
+   "oricorio",
+   "magcargo",
+   "slugma",
+   "armarouge",
+   "fennekin",
+   "magmortar",
+   "charcadet",
+   "camerupt",
+   "pignite"
+  ],
+  "parsed": {
+   "text": "red",
+   "names": [
+    "liepard"
+   ],
+   "types": [
+    "fire"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "brown fox",
+  "names": [
+   "unown",
+   "aron",
+   "vulpix",
+   "ninetales",
+   "abra",
+   "arcanine",
+   "thievul",
+   "nickit",
+   "delphox",
+   "zorua"
+  ],
+  "parsed": {
+   "text": "brown fox",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "big sleeping creature",
+  "names": [
+   "snorlax",
+   "loudred",
+   "kingambit",
+   "honchkrow",
+   "ursaring",
+   "munchlax",
+   "teddiursa",
+   "corvisquire",
+   "rookidee",
+   "ursaluna"
+  ],
+  "parsed": {
+   "text": "big sleeping",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "blue dragon serpent",
+  "names": [
+   "bagon",
+   "reshiram",
+   "garchomp",
+   "salamence",
+   "latios",
+   "gabite",
+   "gible",
+   "miraidon",
+   "kingdra",
+   "walking-wake"
+  ],
+  "parsed": {
+   "text": "blue serpent",
+   "names": [],
+   "types": [
+    "dragon"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "yellow electric chick",
+  "names": [
+   "jolteon",
+   "galvantula",
+   "joltik",
+   "electabuzz",
+   "raikou",
+   "yamper",
+   "electivire",
+   "xurkitree",
+   "elekid",
+   "raichu"
+  ],
+  "parsed": {
+   "text": "chick",
+   "names": [
+    "swellow"
+   ],
+   "types": [
+    "electric"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "white seal",
+  "names": [
+   "seel",
+   "reshiram",
+   "swanna",
+   "smeargle",
+   "beartic",
+   "dewgong",
+   "butterfree",
+   "amoonguss",
+   "foongus",
+   "florges"
+  ],
+  "parsed": {
+   "text": "white",
+   "names": [
+    "seel"
+   ],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "psychic purple cat",
+  "names": [
+   "abra",
+   "kadabra",
+   "alakazam",
+   "slowpoke",
+   "slowbro",
+   "drowzee",
+   "hypno",
+   "exeggcute",
+   "exeggutor",
+   "starmie"
+  ],
+  "parsed": {
+   "text": "cat",
+   "names": [
+    "wurmple"
+   ],
+   "types": [
+    "psychic"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "gray rock snake",
+  "names": [
+   "onix",
+   "rhyhorn",
+   "carbink",
+   "nosepass",
+   "rhyperior",
+   "rhydon",
+   "iron-boulder",
+   "terrakion",
+   "stakataka",
+   "shieldon"
+  ],
+  "parsed": {
+   "text": "gray snake",
+   "names": [],
+   "types": [
+    "rock"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "bat in a cave",
+  "names": [
+   "zubat",
+   "crobat",
+   "golbat",
+   "woobat",
+   "gabite",
+   "druddigon",
+   "whismur",
+   "lunatone",
+   "swinub",
+   "nosepass"
+  ],
+  "parsed": {
+   "text": "bat cave",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "pink fairy",
+  "names": [
+   "tinkatink",
+   "spritzee",
+   "aromatisse",
+   "tinkatuff",
+   "hatterene",
+   "enamorus",
+   "tapu-lele",
+   "mime-jr",
+   "tinkaton",
+   "wigglytuff"
+  ],
+  "parsed": {
+   "text": "pink",
+   "names": [],
+   "types": [
+    "fairy"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "orange dragon with wings",
+  "names": [
+   "salamence",
+   "altaria",
+   "dragonite",
+   "rayquaza",
+   "noibat",
+   "noivern"
+  ],
+  "parsed": {
+   "text": "orange",
+   "names": [],
+   "types": [
+    "dragon",
+    "flying"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "jellyfish in the sea",
+  "names": [
+   "tentacool",
+   "tentacruel",
+   "feebas",
+   "magikarp",
+   "goldeen",
+   "seaking",
+   "binacle",
+   "corphish",
+   "kabuto",
+   "blastoise"
+  ],
+  "parsed": {
+   "text": "jellyfish",
+   "names": [],
+   "types": [
+    "water"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "small green bug",
+  "names": [
+   "metapod",
+   "araquanid",
+   "spidops",
+   "burmy",
+   "caterpie",
+   "forretress",
+   "wormadam",
+   "durant",
+   "charjabug",
+   "dustox"
+  ],
+  "parsed": {
+   "text": "small green",
+   "names": [],
+   "types": [
+    "bug"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "penguin",
+  "names": [
+   "piplup",
+   "eiscue",
+   "prinplup",
+   "sandaconda",
+   "sandshrew",
+   "silicobra",
+   "sandslash",
+   "excadrill",
+   "sandygast",
+   "palossand"
+  ],
+  "parsed": {
+   "text": "penguin",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "owl",
+  "names": [
+   "noctowl",
+   "hoothoot",
+   "leafeon",
+   "grovyle",
+   "simisage",
+   "turtwig",
+   "chikorita",
+   "arcanine",
+   "bayleef",
+   "serperior"
+  ],
+  "parsed": {
+   "text": "owl",
+   "names": [],
+   "types": [],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "lightning mouse-like creature",
+  "names": [
+   "pawmi",
+   "pawmo",
+   "pichu",
+   "raichu",
+   "pikachu",
+   "minun",
+   "raging-bolt",
+   "plusle",
+   "stunfisk",
+   "helioptile"
+  ],
+  "parsed": {
+   "text": "mouse-like mouse",
+   "names": [],
+   "types": [
+    "electric"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "electric mouse",
+  "names": [
+   "pawmi",
+   "pawmo",
+   "pichu",
+   "raichu",
+   "pikachu",
+   "minun",
+   "raging-bolt",
+   "plusle",
+   "stunfisk",
+   "helioptile"
+  ],
+  "parsed": {
+   "text": "mouse",
+   "names": [],
+   "types": [
+    "electric"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "fire horse",
+  "names": [
+   "emboar",
+   "ceruledge",
+   "charmander",
+   "charmeleon",
+   "charizard",
+   "vulpix",
+   "ninetales",
+   "growlithe",
+   "arcanine",
+   "ponyta"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [
+    "horsea"
+   ],
+   "types": [
+    "fire"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "ice bird",
+  "names": [
+   "delibird",
+   "articuno"
+  ],
+  "parsed": {
+   "text": "",
+   "names": [],
+   "types": [
+    "ice",
+    "flying"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "ghost cat",
+  "names": [
+   "gastly",
+   "haunter",
+   "gengar",
+   "misdreavus",
+   "shedinja",
+   "sableye",
+   "shuppet",
+   "banette",
+   "duskull",
+   "dusclops"
+  ],
+  "parsed": {
+   "text": "cat",
+   "names": [],
+   "types": [
+    "ghost"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ },
+ {
+  "q": "electric dog",
+  "names": [
+   "boltund",
+   "regieleki",
+   "plusle",
+   "iron-hands",
+   "minun",
+   "miraidon",
+   "iron-thorns",
+   "heliolisk",
+   "vikavolt",
+   "pawmi"
+  ],
+  "parsed": {
+   "text": "dog",
+   "names": [],
+   "types": [
+    "electric"
+   ],
+   "move": null,
+   "ability": null,
+   "min_stats": {},
+   "sort_by": null,
+   "evolves_from": null,
+   "evolves_into": null,
+   "evolves_with_item": false
+  }
+ }
+]
