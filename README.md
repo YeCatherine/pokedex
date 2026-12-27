@@ -19,7 +19,7 @@ GraphQL gateway, a Python search service with a Rust parity port, and a Rust
 location service. One Nx monorepo builds and tests all of it, and everything
 runs offline on fixture data.
 
-![Product tour: Explore, Ask, Describe it, Detail, Compare, Drops nearby, Collection, light theme](docs/demo/pokedex-tour.gif)
+![Real Pokémon tour: Explore, Describe, Pikachu, starter comparison, Collection and light theme](docs/demo/pokedex-tour.gif)
 
 | Ask: grounded answer                                                                                                                                     | Describe it: search by looks                                                                                                | Drops nearby (Rust service)                                                                                                        |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |

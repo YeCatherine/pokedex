@@ -10,6 +10,7 @@ import adapter from './playwright.adapter.config';
 export default defineConfig({
   ...adapter,
   testDir: './e2e/demo',
+  testIgnore: /live-tour\.spec\.ts/,
   outputDir: './test-results/demo',
   timeout: 180000,
   reporter: [['list']],
